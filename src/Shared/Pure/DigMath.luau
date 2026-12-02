@@ -2,11 +2,9 @@
 -- Dig for Animals: DigMath (pure)
 -- Install: ReplicatedStorage/Game/Pure/DigMath (ModuleScript)
 --
--- Every conversion between depth in METRES (the game's number, owned by the
--- server) and STUDS on the cliff (where things are drawn), dig speed, and the
--- Dig Power gate. Each layer is the same height on the cliff, so one metre is
--- a different number of studs in each layer. Server and client share these
--- functions.
+-- Depth, dig speed and the Dig Power gate over a list of rows ("layers": since S1 of the game scripting plan,
+-- 2026-12-02, the world's biomes, from Pure/BiomeBands). Depth is in studs below the pit's resting floor; the old
+-- metres-to-cliff-studs conversions went with the greybox cliff. Server and client share these functions.
 -- Decision Q18: Dig Power is the only thing that opens layers (openLayer), and
 -- every layer takes the same number of swings to dig through, whatever the
 -- gear (swingMetres). validateLayers proves the starter lantern can dig
@@ -28,24 +26,6 @@ function DigMath.layerIndex(metres: number, layers: { Layer }): number
 		end
 	end
 	return #layers
-end
-
--- Studs below the surface for a depth in metres.
-function DigMath.studs(metres: number, layers: { Layer }, layerStuds: number): number
-	local m = math.max(metres, 0)
-	local index = DigMath.layerIndex(m, layers)
-	local layer = layers[index]
-	local within = math.clamp((m - layer.from) / (layer.to - layer.from), 0, 1)
-	return (index - 1 + within) * layerStuds
-end
-
--- The reverse of studs(): metres for a number of studs below the surface.
-function DigMath.metres(studsDown: number, layers: { Layer }, layerStuds: number): number
-	local s = math.clamp(studsDown, 0, #layers * layerStuds)
-	local index = math.min(math.floor(s / layerStuds) + 1, #layers)
-	local layer = layers[index]
-	local within = s / layerStuds - (index - 1)
-	return layer.from + within * (layer.to - layer.from)
 end
 
 -- Metres one swing digs in a layer: its length over its swings. No gear,

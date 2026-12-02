@@ -10,6 +10,8 @@
 -- Decision Q18: a shovel's only stat is luck. Its row shows the luck and, from
 -- the server (Den.Preview, the roll's own maths), how the next shovel changes
 -- the chance of the rarest animal in the deepest open layer.
+-- D1 (2026-12-02): the Habitat and Backpack rows replace the lantern and cage rows (the Upgrade workshop's stand-in);
+-- the room row reads as plot spots. Reviewed, not run.
 -- Status: run in Studio (Phase 2; on screen 2026-11-26: the Training and luck rows, the shovel preview, buying and using a Carrot). Not clicked on screen: the gear rows and the Training-row Buy.
 
 local Players = game:GetService("Players")
@@ -66,14 +68,18 @@ local function gearInfo(kind: string): (string, string?, number?)
 		local cap = attr("BurrowCapacity", GameConfig.Burrow.startRooms * per)
 		local rooms = cap // per
 		local price = GearMath.roomPrice(rooms, GameConfig.Burrow)
-		local now = `<b>Burrow</b>  {rooms} rooms, {cap} animals`
-		return now, if price then `{rooms + 1} rooms, {cap + per} animals` else nil, price
+		local now = `<b>Plot</b>  {cap} spots`
+		return now, if price then `{cap + per} spots` else nil, price
 	end
 	local ladder, tier, stat, unit
 	if kind == "Shovel" then
 		ladder, tier, stat, unit = GameConfig.Shovels, attr("ShovelTier", 1), "luck", ""
 	elseif kind == "Lantern" then
 		ladder, tier, stat, unit = GameConfig.Lanterns, attr("LanternTier", 1), "seconds", " s of light per dive"
+	elseif kind == "Backpack" then
+		ladder, tier, stat, unit = GameConfig.Backpacks, attr("BackpackTier", 1), "size", " animals off the plot"
+	elseif kind == "Habitat" then
+		ladder, tier, stat, unit = GameConfig.Habitats, attr("HabitatTier", 1), "income", ""
 	elseif kind == "Boulder" then
 		ladder, tier, stat, unit = GameConfig.Smash.boulders, attr("BoulderTier", 1), "perSmash", " Dig Power per smash"
 	else
@@ -87,6 +93,8 @@ local function gearInfo(kind: string): (string, string?, number?)
 			return `Luck x{Ui.luck(t.luck)}`
 		elseif kind == "Boulder" then
 			return `+{Ui.number(t.perSmash)}{unit}`
+		elseif kind == "Habitat" then
+			return string.format("x%.2f plot income", t.income)
 		end
 		return `{t[stat]}{unit}`
 	end
@@ -198,14 +206,15 @@ function ShopController.Start()
 		end)
 	end
 	Panel.heading(panel, nextOrder(), "Gear  (kept when you rebirth)")
-	for _, kind in { "Shovel", "Lantern", "Cage", "Room" } do
+	-- D1: Habitat and Backpack in the lantern's and the cage's places
+	for _, kind in { "Shovel", "Habitat", "Backpack", "Room" } do
 		local label, buttons = Panel.row(panel, nextOrder(), 1, if kind == "Shovel" then 84 else nil)
 		local row: GearRow = { kind = kind, label = label, buy = buttons[1] }
 		table.insert(gearRows, row)
 		row.buy.Activated:Connect(function()
 			local result = request("Gear.Upgrade", kind)
 			if result and result.ok then
-				HudController.Banner(if kind == "Room" then "New burrow room!" else `New {kind:lower()}!`, Color3.fromRGB(150, 235, 150), 1.5)
+				HudController.Banner(if kind == "Room" then "More plot spots!" else `New {kind:lower()}!`, Color3.fromRGB(150, 235, 150), 1.5)
 			end
 		end)
 	end
@@ -239,7 +248,7 @@ function ShopController.Start()
 		Panel.toggle(panel)
 	end, "shovel")
 
-	for _, name in { "Coins", "ShovelTier", "LanternTier", "CageTier", "BoulderTier", "BurrowCapacity", "Snack" } do
+	for _, name in { "Coins", "ShovelTier", "LanternTier", "CageTier", "BackpackTier", "HabitatTier", "BoulderTier", "BurrowCapacity", "Snack" } do
 		player:GetAttributeChangedSignal(name):Connect(function()
 			if panel.frame.Visible then
 				refresh()

@@ -9,8 +9,10 @@
 --   uploaded sheet  the sheet has an id: Image = id, plus ImageRectOffset/Size on an atlas
 --   neither         nothing is drawn, so a missing image never errors
 -- Since round 4 (2026-12-01) every image is our own art; the vault-pack placeholders are gone.
--- Status: no sheet uploaded yet. Max uploads art/ui/upload/ under the group SlopLab and the 17 ids
--- go into Assets.Ids below (art/ui/upload/README.md; round 13 added soil, wood, turf, decor, banners).
+-- Status: no sheet uploaded yet. Max uploads art/ui/upload/ under the group SlopLab and the 22 ids
+-- go into Assets.Ids below (art/ui/upload/README.md; round 13 added soil, wood, turf, decor, banners;
+-- round 16 put in the 24 long shovels and the 115 stud animals, the animals on four sheets; round 18 added
+-- grass_blades and grass_drips).
 
 local AssetMap = require(script.Parent.AssetMap)
 
@@ -18,13 +20,18 @@ local Assets = {}
 
 -- Uploaded ids by SHEET name (AssetMap.Sheets), "rbxassetid://...". Empty until the upload.
 Assets.Ids = {
-	-- atlas_animals = "rbxassetid://",
+	-- atlas_animals_1 = "rbxassetid://",
+	-- atlas_animals_2 = "rbxassetid://",
+	-- atlas_animals_3 = "rbxassetid://",
+	-- atlas_animals_4 = "rbxassetid://",
 	-- atlas_banners = "rbxassetid://",
 	-- atlas_boulders = "rbxassetid://",
 	-- atlas_decor = "rbxassetid://",
 	-- atlas_icons = "rbxassetid://",
 	-- atlas_shovels = "rbxassetid://",
 	-- glow = "rbxassetid://",
+	-- grass_blades = "rbxassetid://",
+	-- grass_drips = "rbxassetid://",
 	-- paper = "rbxassetid://",
 	-- pattern_dig = "rbxassetid://",
 	-- soil = "rbxassetid://",

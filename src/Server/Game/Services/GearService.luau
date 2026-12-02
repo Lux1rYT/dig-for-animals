@@ -12,16 +12,24 @@
 -- odds a dive shows are the odds it rolls.
 -- Boulders (GameConfig.Smash.boulders) are a fourth ladder: Dig Power per
 -- smash at the Boulder Smash station, kept through a rebirth like all gear.
--- Remotes: Gear.Upgrade(kind, expectedTier?)   kind = "Shovel" | "Lantern" | "Cage" | "Room" | "Boulder"
+-- D1, the throw loop (Max, 2026-12-02): two more ladders, Backpack (room off the plot, GameConfig.Backpacks) and
+-- Habitat (the plot's income, GameConfig.Habitats), in the cage's and the lantern's places; BurrowService reads their
+-- tiers from the Gear slice and is refreshed after a purchase. Snacks are armed at the bar: the chip's tap
+-- (Gear.ArmSnack) picks the snack and arms one for the next throw; the shovel drop's strike takes it only when armed
+-- (TakeArmedSnack), then disarms. The hand dig still takes the equipped snack every dive (TakeSnack).
+-- Remotes: Gear.Upgrade(kind, expectedTier?)   kind = "Shovel" | "Lantern" | "Cage" | "Room" | "Boulder" | "Backpack" | "Habitat"
 --            expectedTier: the tier the caller means to end on. Already owned = ok with no charge; more than one
 --            step ahead = "Stale". So a repeat of the same request never buys twice. A second tap that
 --            lands after the reply asks for the next tier and buys it, on every row (2026-11-26 review).
 --          Gear.EquipSnack(snackId)
--- Attributes: ShovelTier, LanternTier, CageTier, BoulderTier, Snack, SnackStock_<id>
+--          Gear.ArmSnack(snackId)   "None" disarms; a snack id equips it and arms one for the next throw (D1)
+-- Attributes: ShovelTier, LanternTier, CageTier, BoulderTier, BackpackTier, HabitatTier, Snack, SnackStock_<id>, SnackArmed
+-- D1 (Backpack, Habitat, ArmSnack, TakeArmedSnack): reviewed, not run.
 -- Signal: GearService.Upgraded(player, kind, tier)
 -- Status: run in Studio (Phase 2; 2026-11-26 from a client: shovel luck, the dive check, boulder upgrades, a repeated request with the same expected tier, Stale and bad input; on screen: the Chalk Rock upgrade with F).
 -- The ActivityService.Action hooks (2026-12-02): Gear.EquipSnack run in Studio (it opened the active-time window); Gear.Upgrade reviewed, not run.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -48,6 +56,8 @@ export type Config = {
 	shovels: { any },
 	lanterns: { any },
 	cages: { any },
+	backpacks: { any }, -- GameConfig.Backpacks (D1)
+	habitats: { any }, -- GameConfig.Habitats (D1)
 	boulders: { any }, -- GameConfig.Smash.boulders
 	burrow: any,
 	snacks: { [string]: any },
@@ -74,7 +84,10 @@ local function config(): Config
 	return cfg :: Config
 end
 
-local LADDERS = { Shovel = "shovels", Lantern = "lanterns", Cage = "cages", Boulder = "boulders" }
+local LADDERS = { Shovel = "shovels", Lantern = "lanterns", Cage = "cages", Boulder = "boulders", Backpack = "backpacks", Habitat = "habitats" }
+
+-- A snack armed for the next throw (session only: a rejoin starts disarmed).
+local armed: { [Player]: boolean } = {}
 
 local function publishSnacks(player: Player)
 	local profile = PlayerData.Get(player)
@@ -88,6 +101,7 @@ local function publishSnacks(player: Player)
 		end
 	end
 	player:SetAttribute("Snack", profile.Data.Gear.Snack)
+	player:SetAttribute("SnackArmed", armed[player] == true)
 end
 
 local function publish(player: Player)
@@ -100,6 +114,8 @@ local function publish(player: Player)
 	player:SetAttribute("LanternTier", gear.Lantern)
 	player:SetAttribute("CageTier", gear.Cage)
 	player:SetAttribute("BoulderTier", gear.Boulder)
+	player:SetAttribute("BackpackTier", gear.Backpack)
+	player:SetAttribute("HabitatTier", gear.Habitat)
 	publishSnacks(player)
 end
 
@@ -167,6 +183,17 @@ function GearService.TakeSnack(player: Player): string
 	return id
 end
 
+-- The shovel drop's strike (D1): the snack only when one was armed at the bar, and the arm is used up either way.
+function GearService.TakeArmedSnack(player: Player): string
+	if not armed[player] then
+		return NONE
+	end
+	armed[player] = nil
+	local id = GearService.TakeSnack(player)
+	publishSnacks(player)
+	return id
+end
+
 -- The snack that TakeSnack would use, without taking it (for checks).
 function GearService.EquippedSnack(player: Player): string
 	local profile = PlayerData.Get(player)
@@ -187,6 +214,7 @@ function GearService.ResetForRebirth(player: Player)
 		end
 	end
 	profile.Data.Gear.Snack = NONE
+	armed[player] = nil
 	PlayerData.MarkDirty(profile)
 	publishSnacks(player)
 end
@@ -238,6 +266,9 @@ local function upgrade(player: Player, kind: string, expected: number?): Net.Res
 	end
 	PlayerData.MarkDirty(profile)
 	publish(player)
+	if kind == "Backpack" or kind == "Habitat" then
+		BurrowService.Refresh(player) -- the backpack's size or the plot's income changed
+	end
 	Funnel.mark(player, "first_upgrade")
 	if kind == "Boulder" then
 		Funnel.mark(player, "first_boulder")
@@ -262,10 +293,40 @@ local function equipSnack(player: Player, snackId: string): Net.Result
 		end
 	end
 	profile.Data.Gear.Snack = snackId
+	if snackId == NONE then
+		armed[player] = nil
+	end
 	PlayerData.MarkDirty(profile)
 	publishSnacks(player)
 	ActivityService.Action(player, "snack")
 	return Net.ok({ snack = snackId })
+end
+
+-- The snack chip at the bar (D1): a snack id equips that snack and arms one for the next throw; "None" disarms. The
+-- same checks as equipping (allowed for this account, at least one owned). Nothing is taken until the strike.
+local function armSnack(player: Player, snackId: string): Net.Result
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return Net.fail("NotReady")
+	end
+	if snackId == NONE then
+		armed[player] = nil
+		publishSnacks(player)
+		return Net.ok({ snack = profile.Data.Gear.Snack, armed = false })
+	end
+	local allowed, why = DenService.CanUseSnack(player, snackId)
+	if not allowed then
+		return Net.fail(why or "Restricted")
+	end
+	if Inventory.Count(player, snackId) < 1 then
+		return Net.fail("NotOwned")
+	end
+	profile.Data.Gear.Snack = snackId
+	armed[player] = true
+	PlayerData.MarkDirty(profile)
+	publishSnacks(player)
+	ActivityService.Action(player, "snack")
+	return Net.ok({ snack = snackId, armed = true })
 end
 
 -- Old or edited saves: tiers clamped into the ladders, unknown snack unequipped.
@@ -308,6 +369,8 @@ function GearService.Init(newConfig: Config)
 	assert(best * L.boostRoom <= L.cap + 1e-9, `GearService: best coin luck x{best} must leave x{L.boostRoom} of room under Luck.cap x{L.cap}`)
 	GearMath.validateLadder("Lanterns", newConfig.lanterns, "seconds")
 	GearMath.validateLadder("Cages", newConfig.cages, "capacity")
+	GearMath.validateLadder("Backpacks", newConfig.backpacks, "size")
+	GearMath.validateLadder("Habitats", newConfig.habitats, "income")
 	GearMath.validateBoulders(newConfig.boulders)
 	GearMath.validateRooms(newConfig.burrow)
 	assert(newConfig.snacks[NONE] and newConfig.snacks[NONE].price == 0, "GearService: Snacks needs a free 'None'")
@@ -321,13 +384,13 @@ function GearService.Init(newConfig: Config)
 	cfg = newConfig
 
 	PlayerData.RegisterSlice("Gear", function()
-		return { Shovel = 1, Lantern = 1, Cage = 1, Boulder = 1, Snack = NONE }
+		return { Shovel = 1, Lantern = 1, Cage = 1, Boulder = 1, Backpack = 1, Habitat = 1, Snack = NONE }
 	end)
 
 	local r = newConfig.rates
 	Net.Handle("Gear.Upgrade", {
 		rate = r.GearUpgrade,
-		args = { T.oneOf({ "Shovel", "Lantern", "Cage", "Room", "Boulder" }), T.optional(T.integer(2, 1000)) },
+		args = { T.oneOf({ "Shovel", "Lantern", "Cage", "Room", "Boulder", "Backpack", "Habitat" }), T.optional(T.integer(2, 1000)) },
 		handler = upgrade,
 	})
 	Net.Handle("Gear.EquipSnack", {
@@ -335,10 +398,18 @@ function GearService.Init(newConfig: Config)
 		args = { T.key(newConfig.snacks) },
 		handler = equipSnack,
 	})
+	Net.Handle("Gear.ArmSnack", {
+		rate = r.GearArmSnack,
+		args = { T.key(newConfig.snacks) },
+		handler = armSnack,
+	})
 
 	PlayerData.Loaded:Connect(reconcile)
 	Inventory.Changed:Connect(function(player: Player)
 		publishSnacks(player)
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		armed[player] = nil
 	end)
 end
 

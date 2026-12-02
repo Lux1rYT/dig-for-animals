@@ -8,7 +8,8 @@
 --   3. Cross-module hooks              (luck sources, multipliers)
 --   4. Receipts.Start                  (the only ProcessReceipt)
 --   5. PlayerData.Start                (loads players; nothing loads before slices exist)
--- Status: run in Studio (Phases 1-2; the Q18 wiring 2026-11-26).
+-- Status: run in Studio (Phases 1-2; the Q18 wiring 2026-11-26). The new world's wiring (S1, 2026-12-02: WorldMap
+-- first, the biome rows from the world's markers, no server-built map): reviewed, not run.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -26,6 +27,8 @@ local Receipts = require(Server.Receipts)
 local EggHatch = require(Server.EggHatch)
 local Shop = require(Server.Shop)
 
+local WorldInfo = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("WorldInfo"))
+local WorldMap = require(Services.WorldMap)
 local PlotService = require(Services.PlotService)
 local DenService = require(Services.DenService)
 local BurrowService = require(Services.BurrowService)
@@ -52,9 +55,12 @@ EggHatch.Init(Config.Eggs) -- luck authority only; zero eggs
 Shop.Init(Config.Shop) -- snacks for coins
 
 -- 2b. Game services (same shape: Init asserts config, registers slice and remotes)
-PlotService.Init(GameConfig.Map, GameConfig.Layers)
+-- The world first: it is read, not built (Workspace.World, the world chat's), and its bands become the biome rows.
+WorldMap.Init()
+local biomes = WorldInfo.rows()
+PlotService.Init()
 DenService.Init({
-	layers = GameConfig.Layers,
+	layers = biomes,
 	snacks = GameConfig.Snacks,
 	rarities = GameConfig.Rarities,
 	rarityOrder = GameConfig.RarityOrder,
@@ -63,6 +69,7 @@ DenService.Init({
 	sizes = GameConfig.Sizes,
 	maxLuck = GameConfig.Luck.cap,
 	luck = GameConfig.Luck,
+	levels = GameConfig.Levels,
 	shovels = GameConfig.Shovels,
 	rates = Guards.rates,
 })
@@ -71,6 +78,9 @@ BurrowService.Init({
 	mutations = GameConfig.Mutations,
 	sizes = GameConfig.Sizes,
 	burrow = GameConfig.Burrow,
+	backpacks = GameConfig.Backpacks,
+	habitats = GameConfig.Habitats,
+	rarityOrder = GameConfig.RarityOrder,
 	releaseCoinsPerIncome = GameConfig.Economy.releaseCoinsPerIncome,
 	traitIncomeCap = GameConfig.Economy.traitIncomeCap,
 	ceiling = GameConfig.Limits.currencyCeiling,
@@ -80,6 +90,8 @@ GearService.Init({
 	shovels = GameConfig.Shovels,
 	lanterns = GameConfig.Lanterns,
 	cages = GameConfig.Cages,
+	backpacks = GameConfig.Backpacks,
+	habitats = GameConfig.Habitats,
 	boulders = GameConfig.Smash.boulders,
 	burrow = GameConfig.Burrow,
 	snacks = GameConfig.Snacks,
@@ -89,10 +101,15 @@ GearService.Init({
 })
 IncomeService.Init(GameConfig.Income)
 DiveService.Init({
-	layers = GameConfig.Layers,
+	layers = biomes,
 	animals = GameConfig.Animals,
 	dig = GameConfig.Dig,
 	dive = GameConfig.Dive,
+	pit = GameConfig.Pit,
+	digBar = GameConfig.DigBar,
+	reveal = GameConfig.Reveal,
+	drop = GameConfig.Drop,
+	levels = GameConfig.Levels,
 	lanterns = GameConfig.Lanterns,
 	cages = GameConfig.Cages,
 	onboarding = GameConfig.Onboarding,
@@ -103,8 +120,8 @@ CoaxService.Init({
 	animals = GameConfig.Animals,
 	guards = Guards,
 })
-SmashService.Init({ smash = GameConfig.Smash, dig = GameConfig.Dig, rates = Guards.rates, map = GameConfig.Map, dive = GameConfig.Dive })
-RebirthService.Init({ rebirth = GameConfig.Rebirth, ceiling = GameConfig.Limits.currencyCeiling, rates = Guards.rates, layerCount = #GameConfig.Layers })
+SmashService.Init({ smash = GameConfig.Smash, dig = GameConfig.Dig, rates = Guards.rates })
+RebirthService.Init({ rebirth = GameConfig.Rebirth, ceiling = GameConfig.Limits.currencyCeiling, rates = Guards.rates, layerCount = #biomes })
 -- The leaderboards (2026-12-02): active play time first (its "Play" slice feeds a board), then the three boards.
 -- Both register profile slices, so they stay before PlayerData.Start.
 ActivityService.Init(GameConfig.ActiveTime)
@@ -136,6 +153,10 @@ if game:GetService("RunService"):IsStudio() then
 				end
 			end
 			return #BurrowService.Deposit(player, haul)
+		end,
+		-- After a test sets the Backpack or Habitat tier (D1): the backpack's size and the plot's income.
+		refreshBurrow = function(player: Player)
+			BurrowService.Refresh(player)
 		end,
 	})
 end

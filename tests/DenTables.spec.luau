@@ -8,12 +8,14 @@ local DenTables = require(Game.Pure.DenTables)
 local IncomeMath = require(Game.Pure.IncomeMath)
 local DigMath = require(Game.Pure.DigMath)
 local GameConfig = require(Game.GameConfig)
+-- The old layers 5-7's animals: owned by players, in no biome until Max's roster (S1, 2026-12-02).
+local WAITING = { "QuartzLizard", "GemTortoise", "CrystalDeer", "DiamondRhino", "Raptor", "Stegosaurus", "Triceratops", "TRex", "LavaSalamander", "EmberFox", "MagmaBear", "Phoenix", "CoreDragon" }
 
 local RULE = GameConfig.Luck
 local UNIFORM = { ranked = false }
 
 local function build()
-	return DenTables.build(GameConfig.Layers, GameConfig.Rarities, GameConfig.RarityOrder, GameConfig.Animals)
+	return DenTables.build(GameConfig.Biomes, GameConfig.Rarities, GameConfig.RarityOrder, GameConfig.Animals)
 end
 
 local function sum(finals)
@@ -35,10 +37,10 @@ end
 
 return function()
 	describe("DenTables.build on GameConfig", function()
-		it("builds one tier list for every playable layer, and none for the rest", function()
+		it("builds one tier list for every playable biome, and none for the rest", function()
 			local tables = build()
-			local playable = DigMath.deepestPlayable(GameConfig.Layers)
-			for index, layer in GameConfig.Layers do
+			local playable = DigMath.deepestPlayable(GameConfig.Biomes)
+			for index, layer in GameConfig.Biomes do
 				if index <= playable then
 					expect(tables[layer.id]).to.be.ok()
 					expect(#tables[layer.id] >= 2).to.equal(true)
@@ -242,9 +244,12 @@ return function()
 	end)
 
 	describe("GameConfig consistency", function()
-		it("gives every animal a positive income and a layer that lists it", function()
+		it("gives every animal a positive income, and a biome that lists it at its income band (or waits for one)", function()
 			local listed = {}
-			for index, layer in GameConfig.Layers do
+			for _, id in WAITING do
+				listed[id] = GameConfig.Animals[id].layer -- no biome yet: its income band stays its old layer's
+			end
+			for index, layer in GameConfig.Biomes do
 				for _, tier in layer.tiers or {} do
 					for _, entry in tier.animals do
 						expect(listed[entry.id]).to.equal(nil)

@@ -11,7 +11,7 @@
 
 local RebirthMath = {}
 
-export type Config = { baseCost: number, costGrowth: number, multiplierBase: number, maxRebirths: number, needsLayer: number? }
+export type Config = { baseCost: number, costGrowth: number, multiplierBase: number, maxRebirths: number, needsBiome: number?, needsLevel: number? }
 
 -- Coins needed for the next rebirth after n, or nil when n is at the maximum.
 function RebirthMath.cost(n: number, c: Config): number?

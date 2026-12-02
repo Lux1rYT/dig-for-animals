@@ -142,13 +142,28 @@ end
 -- Stations
 ---------------------------------------------------------------------------
 
+local missUntil: { [number]: number } = {} -- plots looked at without a boulder site: not looked at again until then
+
 local function station(index: number): Station?
 	local existing = stations[index]
 	if existing then
 		return existing
 	end
+	if os.clock() < (missUntil[index] or 0) then
+		return nil
+	end
+	missUntil[index] = os.clock() + 5 -- a plot without a site (all of them until S2) is checked every 5 s, not every frame
 	local model = World.plotModel(index)
-	local pad = model and model:FindFirstChild("SmashPad")
+	-- The plot's boulder site: S2's PlotBoulder marker (the new world has none yet, so no boulder is drawn in S1).
+	local pad: Instance? = nil
+	if model then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and game:GetService("CollectionService"):HasTag(d, "PlotBoulder") then
+				pad = d
+				break
+			end
+		end
+	end
 	if not pad or not pad:IsA("BasePart") then
 		return nil
 	end
@@ -350,7 +365,7 @@ function SmashController.Prompt(kind: string): string
 	else
 		line1 = if key then `Hold {key} to smash: +{Ui.number(gain)} Dig Power per smash` else `Hold SMASH: +{Ui.number(gain)} Dig Power per smash`
 	end
-	local layers = GameConfig.Layers
+	local layers = World.rows()
 	local nextLayer = layers[attr("OpenLayer", 1) + 1]
 	local line2: string
 	if nextLayer and nextLayer.powerRequired then
@@ -476,7 +491,7 @@ function SmashController.Start()
 	RunService.RenderStepped:Connect(function(dt: number)
 		local now = os.clock()
 		local camera = Workspace.CurrentCamera
-		for index = 1, GameConfig.Map.plotCount do
+		for index = 1, World.plotCount() do
 			local s = station(index)
 			if s then
 				local owner = World.owner(index)
@@ -641,7 +656,7 @@ function SmashController.Start()
 		if type(before) ~= "number" or type(open) ~= "number" or open <= before then
 			return
 		end
-		local layer = GameConfig.Layers[open]
+		local layer = World.rows()[open]
 		if not layer then
 			return
 		end

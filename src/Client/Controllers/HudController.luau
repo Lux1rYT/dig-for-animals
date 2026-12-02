@@ -28,6 +28,7 @@ local Juice = require(script.Parent.Juice)
 local Sfx = require(script.Parent.Sfx)
 local AnimalModels = require(script.Parent.AnimalModels)
 local ArtConfig = require(GameShared:WaitForChild("ArtConfig")) :: any
+local World = require(script.Parent.World) -- the biome rows (S1: GameConfig.Layers is gone)
 
 local HudController = {}
 
@@ -306,12 +307,12 @@ local function renderOdds()
 	local open = attr("OpenLayer", 1)
 	for _, layer in odds.layers do
 		local index = 1
-		for i, def in GameConfig.Layers do
+		for i, def in World.rows() do
 			if def.id == layer.id then
 				index = i
 			end
 		end
-		local need = GameConfig.Layers[index].powerRequired
+		local need = World.rows()[index].powerRequired
 		row(if index > open and need then `{layer.name}  (opens at {Ui.number(need)} Dig Power)` else layer.name, white, true)
 		for _, entry in layer.rows do
 			local rarity = GameConfig.Rarities[entry.tier]
@@ -390,7 +391,7 @@ function HudController.Start()
 	Ui.label({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(0.97, 0.08), Size = UDim2.fromScale(0.27, 0.38), TextXAlignment = Enum.TextXAlignment.Right, Text = "Dig Power", TextColor3 = Color3.fromRGB(200, 200, 255) }, digBar)
 	digBarFrame = digBar
 	local function refreshDig()
-		local layers = GameConfig.Layers
+		local layers = World.rows()
 		local open = attr("OpenLayer", 1)
 		local power = attr("DigPower", 0)
 		local nextLayer = layers[open + 1]

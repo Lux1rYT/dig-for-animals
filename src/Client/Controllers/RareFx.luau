@@ -69,7 +69,7 @@ end
 
 -- The species' share in its layer at no luck: a fallback when the server sent no chance.
 local function baseSpeciesOneIn(species: string): number
-	for _, layer in GameConfig.Layers do
+	for _, layer in GameConfig.Biomes do
 		local total, weight = 0, 0
 		for _, tier in layer.tiers do
 			total += tier.weight

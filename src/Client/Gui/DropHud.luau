@@ -1,0 +1,806 @@
+--!strict
+-- Dig for Animals: Gui/DropHud
+-- Install: StarterPlayerScripts/Client/Gui/DropHud (ModuleScript)
+--
+-- The shovel drop's readouts (draft, GUI round 21, 2026-12-02). Max: "please begin creating a gui and ui when
+-- digging", with a video of the game-code chat's block-out (DropController, GameConfig.Drop) as the "beginning
+-- product". The block-out drew greybox readouts and left their look to this chat; this module draws them in the
+-- dig-site style from data the controller hands over every frame. It decides nothing.
+--   title    top centre: the biome's name and its level ("CRYSTAL FALLS II": Max's three levels per biome,
+--            2026-12-02) over a segment per level that fills as the shovel goes through it. Phones: in Roblox's top
+--            bar row, like the HUD's depth gauge; bigger screens: under it
+--   luck     top right: a wooden card with the clover, the luck the animal rolls at (it climbs as the shovel slows and
+--            freezes at the stop) and "UP TO EPIC", the rarest tier this biome can give, on a ribbon in its colour
+--            (a tier, never an animal: the odds shown must be the real ones); it pops when a new biome begins
+--   ladder   the right edge: a glass tube of the open biomes' earth layers that light up down to the shovel as it
+--            passes them, the shovel riding it, a gold notch at your record, each layer's name beside it
+--   lines    a second ScreenGui with no insets (viewport points map 1:1): the depth on a line through the shovel
+--            ("44.9 m"), and a gold line at your record ("BEST 135.1 m") until the shovel passes it; then NEW RECORD!
+--            stamps in over the middle of the screen
+--   SKIP     the controller shows it after GameConfig.Drop.skipAfter: left of Roblox's jump button on touch screens
+--            (the drop leaves the touch controls up), the bottom right corner otherwise; `skipped` fires
+--   card     ending A: the animal's card rises at the bottom: its name fills in (the controller's clock:
+--            cardLetters), its rarity in words on a ribbon in its colour, its mutation, NEW! for a first find, the luck
+--            it rolled at and what it earns
+-- Depths are metres (the controller converts studs). The level and how far through it the shovel is are the
+-- game-code chat's rules (GameConfig owns them); this only draws them. Status: draft, run in the UI preview place
+-- with a frozen clock; not wired in.
+
+local Theme = require(script.Parent.Theme)
+local Kit = require(script.Parent.Kit)
+local Device = require(script.Parent.Device)
+local Motion = require(script.Parent.Motion)
+
+local DropHud = {}
+
+export type Biome = { name: string, chip: Color3, from: number, to: number } -- metres below the pit's rim
+export type Start = { biomes: { Biome }, maxDepth: number, record: number? }
+export type Reading = {
+	depth: number, -- metres: the shovel (or the animal on its way home)
+	biome: number, -- index into Start.biomes
+	level: number, -- 1 .. levels, within that biome
+	levels: number?, -- default 3 (Max, 2026-12-02)
+	through: number, -- 0 .. 1: how far through that level
+	luck: number, -- what the animal rolls at (min(luck x depth factor, cap)); frozen by the controller at the stop
+	tier: string?, -- the rarest tier this biome can give ("Epic")
+	focus: Vector2?, -- the shovel's viewport point (nil: no depth line)
+	recordY: number?, -- the record depth's viewport y (nil: off screen, behind, or passed)
+}
+export type Card = {
+	name: string,
+	rarity: string,
+	mutation: { name: string, color: Color3 }?,
+	new: boolean?, -- a first find (the Index's NEW!)
+	luck: number, -- the luck it was rolled at
+	income: string?, -- "+90/s"
+}
+export type DropHud = {
+	start: (Start) -> (),
+	update: (Reading) -> (),
+	newRecord: () -> (),
+	setSkip: (boolean) -> (),
+	skipped: BindableEvent,
+	card: (Card?) -> (),
+	cardLetters: (number) -> (), -- how much of the name shows (-1: all)
+	stop: () -> (),
+	layout: (Device.Profile) -> (),
+}
+
+local WHITE = Color3.new(1, 1, 1)
+local DARK = Theme.Color.Trench
+local NUMERALS = { "I", "II", "III", "IV", "V", "VI" }
+local TOPBAR = 58 -- px: Roblox's top bar row (a DeviceSafeInsets gui keeps it)
+local TITLE_W, TITLE_H = 340, 74
+local LUCK_W, LUCK_H = 220, 112
+local LADDER_W, TUBE_W = 200, 32
+local SKIP_W, SKIP_H = 150, 64
+local CATCH_W, CATCH_H = 480, 132
+local KNOB = 52 -- the shovel riding the tube (it overhangs the tube's ends by half)
+
+local function roman(n: number): string
+	return NUMERALS[n] or tostring(n)
+end
+
+local function hex(c: Color3): string
+	return string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
+end
+
+local function luckText(luck: number): string
+	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
+	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+end
+
+local function metres(d: number): string
+	return string.format("%.1f m", math.max(d, 0))
+end
+
+-- The HUD's wooden sign (Hud.luau's stat cards): boards on a darker lip, grain, an ink edge, two nails.
+local function woodCard(parent: Instance, w: number, h: number, radius: number, z: number): Frame
+	local lip = Kit.frame({ Name = "Lip", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Color.WoodLip, ZIndex = z, Parent = parent })
+	Kit.corner(lip, radius)
+	Kit.stroke(lip, 3)
+	local face = Kit.frame({ Name = "Face", Size = UDim2.new(1, 0, 1, -5), BackgroundColor3 = WHITE, ZIndex = z, Parent = lip })
+	Kit.corner(face, radius)
+	Kit.gradient(face, Theme.Color.WoodTop, Theme.Color.WoodBottom)
+	local grain = Kit.tile("wood", 0, { Name = "Grain", TileSize = UDim2.fromOffset(h * 3.2, h * 0.8), ImageTransparency = 0.08, ZIndex = z, Parent = face })
+	Kit.corner(grain, radius)
+	local shine = Kit.frame({ Name = "Shine", Position = UDim2.fromOffset(radius * 0.7, 4), Size = UDim2.new(1, -radius * 1.4, 0, 3), BackgroundColor3 = WHITE, BackgroundTransparency = 0.55, ZIndex = z, Parent = face })
+	Kit.round(shine)
+	for _, side in { 0, 1 } do
+		local nail = Kit.frame({ Name = "Nail", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(side, if side == 0 then 9 else -9, 0, 9), Size = UDim2.fromOffset(8, 8), BackgroundColor3 = Theme.Color.Nail, ZIndex = z + 1, Parent = lip })
+		Kit.round(nail)
+		Kit.stroke(nail, 1.5)
+	end
+	local _ = w
+	return face
+end
+
+-- A frame that scales round its centre (UIScale "Pop") inside a cluster that has the device scale ("Fit").
+local function popper(parent: Instance, z: number): (Frame, UIScale)
+	local f = Kit.frame({ Name = "Pop", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = z, Parent = parent })
+	local s = Kit.new("UIScale", { Name = "Pop", Parent = f })
+	return f, s
+end
+
+function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
+	local skipped = Instance.new("BindableEvent")
+	-- the entrance: each readout slides in from its own edge (0.3 s Back Out) when a drop starts. Its own, not Kit.hider:
+	-- the readouts start hidden, and Kit.hider measures where to slide only when it hides from shown
+	local homes: { [GuiObject]: UDim2 } = {}
+	local aways: { [GuiObject]: Vector2 } = {}
+	local entering = 0
+	local function cluster(name: string, w: number, h: number, anchor: Vector2): (Frame, UIScale)
+		local f = Kit.frame({ Name = name, AnchorPoint = anchor, Size = UDim2.fromOffset(w, h), Parent = gui })
+		local fit = Kit.new("UIScale", { Name = "Fit", Parent = f })
+		return f, fit
+	end
+
+	-------------------------------------------------------------------- title: the biome, its level
+	-- the HUD's depth gauge look: soil under a grass edge, the name in big letters, a trench of level segments
+	local title, titleFit = cluster("Title", TITLE_W, TITLE_H, Vector2.new(0.5, 0))
+	Kit.shadow(title, 4, 16, 0.6)
+	local plate = Kit.frame({ Name = "Plate", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ZIndex = 1, Parent = title })
+	Kit.corner(plate, 16)
+	Kit.stroke(plate, 3)
+	Kit.gradient(plate, Theme.Color.SoilTop:Lerp(Theme.Color.BodyTop, 0.45), Theme.Color.BodyBottom)
+	local soil = Kit.tile("soil", 0, { Name = "Soil", TileSize = UDim2.fromOffset(72, 72), ImageTransparency = 0.35, ZIndex = 1, Parent = plate })
+	Kit.corner(soil, 16)
+	Kit.grassTop(plate, { radius = 16, band = 9, z = 1, fringe = 9 })
+	-- Luckiest Guy sits 0.145 of its size high in its box (Kit.DisplayLift): the label is nudged down
+	local nameLabel = Kit.text({ Name = "Name", Text = "", Position = UDim2.fromOffset(10, 9), Size = UDim2.new(1, -20, 0, 34), TextSize = 28, Font = "Display", Stroke = 3, Rich = true, ZIndex = 3, Parent = title })
+	local trench = Kit.frame({ Name = "Levels", Position = UDim2.new(0, 16, 1, -25), Size = UDim2.new(1, -32, 0, 16), BackgroundTransparency = 1, ZIndex = 2, Parent = title })
+	Kit.list(trench, true, 6)
+	local segs: { { back: Frame, fill: Frame, flash: Frame } } = {}
+	local function buildSegments(n: number)
+		for _, s in segs do
+			s.back:Destroy()
+		end
+		table.clear(segs)
+		for i = 1, n do
+			local back = Kit.frame({ Name = "Level" .. i, Size = UDim2.new(1 / n, -6 * (n - 1) / n, 1, 0), BackgroundColor3 = DARK, LayoutOrder = i, ZIndex = 3, Parent = trench })
+			Kit.round(back)
+			Kit.stroke(back, 2)
+			local fill = Kit.frame({ Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = WHITE, ZIndex = 4, Parent = back })
+			Kit.round(fill)
+			local shine = Kit.frame({ Name = "Shine", Position = UDim2.new(0, 4, 0, 2), Size = UDim2.new(1, -8, 0, 3), BackgroundColor3 = WHITE, BackgroundTransparency = 0.45, ZIndex = 5, Parent = fill })
+			Kit.round(shine)
+			-- a level just completed flashes white
+			local flash = Kit.frame({ Name = "Flash", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BackgroundTransparency = 1, ZIndex = 6, Parent = back })
+			Kit.round(flash)
+			segs[i] = { back = back, fill = fill, flash = flash }
+		end
+	end
+
+	-------------------------------------------------------------------- luck: the luck card
+	local luck, luckFit = cluster("Luck", LUCK_W, LUCK_H, Vector2.new(1, 0))
+	Kit.shadow(luck, 4, 14, 0.6)
+	local luckPopFrame, luckPop = popper(luck, 2)
+	local luckFace = woodCard(luckPopFrame, LUCK_W, LUCK_H, 14, 2)
+	Kit.image("icon_clover", { Name = "Clover", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(36, 32), Size = UDim2.fromOffset(54, 54), ZIndex = 4, Parent = luckFace })
+	local valueHolder = Kit.frame({ Name = "Value", Position = UDim2.fromOffset(66, 6), Size = UDim2.new(1, -74, 0, 52), ZIndex = 4, Parent = luckFace })
+	local _valueFrame, valuePop = popper(valueHolder, 4)
+	local luckValue = Kit.text({ Name = "Text", Text = "x1", Size = UDim2.fromScale(1, 1), TextSize = 40, Font = "Body", Color = Theme.Color.Luck, Stroke = 3, X = "left", Rich = true, ZIndex = 5, Parent = _valueFrame })
+	-- the rarest tier on a ribbon in its colour
+	local ribbon = Kit.frame({ Name = "Tier", Position = UDim2.new(0, 10, 1, -46), Size = UDim2.new(1, -20, 0, 36), BackgroundColor3 = WHITE, ZIndex = 4, Parent = luckFace })
+	Kit.round(ribbon)
+	Kit.stroke(ribbon, 2.5)
+	local ribbonGradient = Kit.gradient(ribbon, WHITE, WHITE)
+	local tierText = Kit.text({ Name = "Text", Text = "", Position = UDim2.fromOffset(0, 3), TextSize = 20, Font = "Display", Stroke = 2.5, ZIndex = 5, Parent = ribbon })
+
+	-------------------------------------------------------------------- ladder: the biomes' layers
+	local ladder, ladderFit = cluster("Ladder", LADDER_W, 300, Vector2.new(1, 0))
+	local tube = Kit.frame({ Name = "Tube", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 0), Size = UDim2.new(0, TUBE_W, 1, 0), BackgroundColor3 = WHITE, ZIndex = 2, Parent = ladder })
+	Kit.round(tube)
+	Kit.stroke(tube, 3)
+	local darkBands = Kit.new("UIGradient", { Rotation = 90, Parent = tube })
+	-- the layers the shovel has passed, lit in their colour (one gradient with hard stops, so the round ends stay round:
+	-- round 15's lesson)
+	local lit = Kit.frame({ Name = "Lit", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ZIndex = 3, Parent = tube })
+	Kit.round(lit)
+	local litBands = Kit.new("UIGradient", { Rotation = 90, Parent = lit })
+	local glass = Kit.frame({ Name = "Glass", Position = UDim2.new(0, 6, 0, 12), Size = UDim2.new(0, 5, 1, -24), BackgroundColor3 = WHITE, BackgroundTransparency = 0.5, ZIndex = 5, Parent = tube })
+	Kit.round(glass)
+	local bestNotch = Kit.frame({ Name = "Best", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(1, 16, 0, 8), BackgroundColor3 = Theme.Color.Coin, Visible = false, ZIndex = 6, Parent = tube })
+	Kit.round(bestNotch)
+	Kit.stroke(bestNotch, 2)
+	local knob = Kit.image("icon_shovel", { Name = "Shovel", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(KNOB, KNOB), ZIndex = 8, Parent = tube })
+	local names: { { label: TextLabel, fits: boolean } } = {}
+
+	-------------------------------------------------------------------- SKIP
+	local skip, skipFit = cluster("Skip", SKIP_W, SKIP_H, Vector2.new(1, 1))
+	local skipButton = Kit.button({ Name = "SkipButton", Swatch = "Dark", Size = UDim2.fromScale(1, 1), Text = "SKIP", TextSize = 26, Icon = "icon_next", IconSize = 30, Corner = 14, Lip = 6, Parent = skip })
+	if skipButton.icon then
+		skipButton.icon.LayoutOrder = 3 -- the arrow after the word
+	end
+	skip.Visible = false
+	skipButton.button.Activated:Connect(function()
+		skipped:Fire()
+	end)
+
+	-------------------------------------------------------------------- NEW RECORD!
+	-- the frame is the plate's size; the sunburst and sparkles overflow it (decoration over nothing tappable)
+	local record, recordFit = cluster("NewRecord", 420, 80, Vector2.new(0.5, 0.5))
+	local recordPopFrame, recordPop = popper(record, 20)
+	local recordBurst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(360, 360), ImageColor3 = Theme.Color.Coin, ImageTransparency = 0.35, ZIndex = 20, Parent = recordPopFrame })
+	local recordPlate = Kit.frame({ Name = "Plate", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(420, 80), Rotation = -4, BackgroundColor3 = WHITE, ZIndex = 21, Parent = recordPopFrame })
+	Kit.corner(recordPlate, 16)
+	Kit.stroke(recordPlate, 4)
+	Kit.gradient(recordPlate, Theme.Swatch.Orange.top, Theme.Swatch.Orange.bottom)
+	local recordWord = Kit.text({ Name = "Word", Text = "NEW RECORD!", Position = UDim2.fromOffset(0, 7), TextSize = 50, Font = "Display", Stroke = 4, ZIndex = 22, Parent = recordPlate })
+	local sparkles: { ImageLabel } = {}
+	for i, at in { Vector2.new(-0.42, -0.36), Vector2.new(0.44, -0.3), Vector2.new(0.38, 0.4), Vector2.new(-0.36, 0.42) } do
+		sparkles[i] = Kit.image("decor_sparkle", { Name = "Sparkle", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + at.X, 0.5 + at.Y), Size = UDim2.fromOffset(34, 34), ImageTransparency = 1, ZIndex = 23, Parent = recordPopFrame })
+	end
+	record.Visible = false
+	local recordSpin: Kit.Spinner? = nil
+	local recordStrokes: { { stroke: UIStroke, base: number } } = {}
+	for _, d in record:GetDescendants() do
+		if d:IsA("UIStroke") then
+			table.insert(recordStrokes, { stroke = d, base = d.Transparency })
+		end
+	end
+
+	-------------------------------------------------------------------- card: ending A's animal
+	local catch, catchFit = cluster("Catch", CATCH_W, CATCH_H, Vector2.new(0.5, 1))
+	local catchPopFrame, catchPop = popper(catch, 2)
+	Kit.shadow(catchPopFrame, 5, 16, 0.5)
+	local catchFace = Kit.frame({ Name = "Face", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ClipsDescendants = true, ZIndex = 2, Parent = catchPopFrame })
+	Kit.corner(catchFace, 16)
+	local catchStroke = Kit.stroke(catchFace, 3)
+	local catchGradient = Kit.gradient(catchFace, WHITE, WHITE)
+	local catchBurst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -78, 0.5, 0), Size = UDim2.fromOffset(320, 320), ImageTransparency = 0.6, ZIndex = 2, Parent = catchFace })
+	local catchStuds = Kit.tile("stud", 26, { Name = "Studs", ImageTransparency = 0.88, ZIndex = 2, Parent = catchFace })
+	Kit.corner(catchStuds, 16)
+	local catchShine = Kit.frame({ Name = "Shine", Position = UDim2.fromOffset(8, 5), Size = UDim2.new(1, -16, 0, 26), BackgroundColor3 = WHITE, BackgroundTransparency = 0.8, ZIndex = 2, Parent = catchFace })
+	Kit.corner(catchShine, 10)
+	local catchName = Kit.text({ Name = "Name", Text = "", Position = UDim2.fromOffset(22, 14), Size = UDim2.new(1, -200, 0, 48), TextSize = 38, Font = "Display", Stroke = 3.5, X = "left", ZIndex = 4, Parent = catchFace })
+	local facts = Kit.frame({ Name = "Facts", Position = UDim2.fromOffset(22, 74), Size = UDim2.new(1, -200, 0, 38), ZIndex = 4, Parent = catchFace })
+	Kit.list(facts, true, 8)
+	local rarityPill = Kit.frame({ Name = "Rarity", Size = UDim2.fromOffset(0, 36), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = WHITE, LayoutOrder = 1, ZIndex = 5, Parent = facts })
+	Kit.round(rarityPill)
+	Kit.stroke(rarityPill, 2.5)
+	local rarityGradient = Kit.gradient(rarityPill, WHITE, WHITE)
+	Kit.padding(rarityPill, 14, 0, 14, 0)
+	local rarityText = Kit.text({ Name = "Text", Text = "", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 21, Font = "Display", Stroke = 2.5, ZIndex = 6, Parent = rarityPill })
+	rarityText.Position = UDim2.fromOffset(0, 3)
+	local mutationChip: Frame? = nil
+	-- the right column: the luck it rolled at, what it earns
+	local stats = Kit.frame({ Name = "Stats", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.fromOffset(160, 100), ZIndex = 4, Parent = catchFace })
+	local luckPill = Kit.frame({ Name = "Luck", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.3, ZIndex = 5, Parent = stats })
+	Kit.round(luckPill)
+	Kit.padding(luckPill, 8, 0, 14, 0)
+	Kit.list(luckPill, true, 4)
+	Kit.image("icon_clover", { Size = UDim2.fromOffset(34, 34), LayoutOrder = 1, ZIndex = 6, Parent = luckPill })
+	local catchLuck = Kit.text({ Name = "Text", Text = "", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 26, Font = "Body", Color = Theme.Color.Luck, Stroke = 2.5, LayoutOrder = 2, ZIndex = 6, Parent = luckPill })
+	local incomePill = Kit.frame({ Name = "Income", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 54), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.3, ZIndex = 5, Parent = stats })
+	Kit.round(incomePill)
+	Kit.padding(incomePill, 8, 0, 14, 0)
+	Kit.list(incomePill, true, 4)
+	Kit.image("icon_coin", { Size = UDim2.fromOffset(30, 30), LayoutOrder = 1, ZIndex = 6, Parent = incomePill })
+	local catchIncome = Kit.text({ Name = "Text", Text = "", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 24, Font = "Body", Color = Theme.Color.Coin, Stroke = 2.5, LayoutOrder = 2, ZIndex = 6, Parent = incomePill })
+	local newTag = Kit.tag({ Text = "NEW!", Swatch = "Yellow", Position = UDim2.new(0, 16, 0, -4), Rotation = -10, TextSize = 21, Height = 32, ZIndex = 9, Parent = catchPopFrame })
+	Kit.rock(newTag, 7, 1.3)
+	catch.Visible = false
+
+	-------------------------------------------------------------------- lines (the viewport gui)
+	local depthLine = Kit.frame({ Name = "DepthLine", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = WHITE, BackgroundTransparency = 0.4, Visible = false, ZIndex = 2, Parent = lines })
+	-- the two tags have measured widths (sized automatically under a UIScale, the BEST tag cut its last letter)
+	local depthTag = Kit.frame({ Name = "Tag", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.fromOffset(100, 36), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.2, ZIndex = 3, Parent = depthLine })
+	Kit.round(depthTag)
+	Kit.stroke(depthTag, 2, WHITE, 0.55)
+	local depthFit = Kit.new("UIScale", { Name = "Fit", Parent = depthTag })
+	local depthText = Kit.text({ Name = "Text", Text = "", TextSize = 22, Font = "Body", Stroke = 2, ZIndex = 4, Parent = depthTag })
+	local recordLine = Kit.frame({ Name = "RecordLine", AnchorPoint = Vector2.new(0, 0.5), Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = Theme.Color.Coin, BackgroundTransparency = 0.1, Visible = false, ZIndex = 2, Parent = lines })
+	local bestTag = Kit.frame({ Name = "Best", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.5, 0), Size = UDim2.fromOffset(120, 34), BackgroundColor3 = WHITE, ZIndex = 3, Parent = recordLine })
+	Kit.corner(bestTag, 8)
+	Kit.stroke(bestTag, 2.5)
+	Kit.gradient(bestTag, Theme.Swatch.Yellow.top, Theme.Swatch.Yellow.bottom)
+	local bestText = Kit.text({ Name = "Text", Text = "BEST", Position = UDim2.fromOffset(0, 3), TextSize = 20, Font = "Display", Color = Color3.fromRGB(150, 40, 30), Stroke = 0, ZIndex = 4, Parent = bestTag })
+	local bestFit = Kit.new("UIScale", { Name = "Fit", Parent = bestTag })
+
+	-------------------------------------------------------------------- state
+	local biomes: { Biome } = {}
+	local maxDepth = 1
+	local recordDepth: number? = nil
+	local u = 1
+	local touchUi = false
+	local lastFocusY: number? = nil -- the shovel's tag, in this gui's pixels (NEW RECORD! keeps off it)
+	local recordHome = 0 -- NEW RECORD!'s resting centre (layout)
+	local recordIntent = 0 -- a newer stamp ends an older one's run (it would hide the new one when its time is up)
+	local catchIntent = 0
+	local recordTop = 0 -- the highest its top may go: under the title
+	local shown = { biome = 0, level = 0, levels = 0, luck = "", tier = "-", name = "" }
+	local lastPulse = -1
+	local cardName = ""
+
+	local function bandSequence(bright: boolean): ColorSequence
+		local keys = {}
+		local n = #biomes
+		for i, b in biomes do
+			local c = if bright then b.chip else b.chip:Lerp(DARK, 0.62)
+			local t0 = if i == 1 then 0 else math.clamp(b.from / maxDepth + 0.001, 0, 1)
+			local t1 = if i == n then 1 else math.clamp(b.to / maxDepth - 0.001, t0 + 0.0005, 1)
+			table.insert(keys, ColorSequenceKeypoint.new(t0, c))
+			table.insert(keys, ColorSequenceKeypoint.new(t1, c))
+		end
+		if #keys == 0 then
+			return ColorSequence.new(DARK)
+		end
+		return ColorSequence.new(keys)
+	end
+
+	local function litTo(share: number)
+		if share <= 0.003 then
+			lit.Visible = false
+			return
+		end
+		lit.Visible = true
+		if share >= 0.997 then
+			litBands.Transparency = NumberSequence.new(0)
+			return
+		end
+		litBands.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(share - 0.002, 0),
+			NumberSequenceKeypoint.new(share + 0.002, 1),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+	end
+
+	-- the layers' names beside the tube: each where its layer is; one too thin to hold a name shows it only while
+	-- the shovel is in it (laid out again whenever the ladder's height changes)
+	local function placeNames(ladderUnits: number)
+		for i, entry in names do
+			local b = biomes[i]
+			entry.fits = (b.to - b.from) / maxDepth * ladderUnits >= 26
+			entry.label.Visible = entry.fits or i == shown.biome
+		end
+	end
+
+	local function setTier(tier: string?)
+		local key = tier or ""
+		if key == shown.tier then
+			return
+		end
+		shown.tier = key
+		ribbon.Visible = tier ~= nil
+		if tier then
+			local rc = Theme.Rarity[tier] or Theme.Rarity.Common
+			-- Secret is near black in the game: a deep violet ribbon
+			local top = if tier == "Secret" then Color3.fromRGB(110, 80, 150) else rc:Lerp(WHITE, 0.1)
+			local bottom = if tier == "Secret" then Color3.fromRGB(40, 28, 60) else rc:Lerp(DARK, 0.35)
+			ribbonGradient.Color = ColorSequence.new(top, bottom)
+			tierText.Text = `UP TO {string.upper(tier)}`
+		end
+	end
+
+	local function pop(scale: UIScale, from: number, seconds: number)
+		if Motion.reduced() then
+			scale.Scale = 1
+			return
+		end
+		Motion.run(function(t)
+			local a = math.clamp(t / seconds, 0, 1)
+			scale.Scale = from + (1 - from) * Motion.ease(a, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			return a >= 1
+		end, scale)
+	end
+
+	local function flash(f: Frame)
+		if Motion.reduced() then
+			return
+		end
+		Motion.run(function(t)
+			local a = math.clamp(t / 0.35, 0, 1)
+			f.BackgroundTransparency = 0.15 + 0.85 * a
+			return a >= 1
+		end, f)
+	end
+
+	local function start(s: Start)
+		biomes = s.biomes
+		maxDepth = math.max(s.maxDepth, 1)
+		recordDepth = s.record
+		darkBands.Color = bandSequence(false)
+		litBands.Color = bandSequence(true)
+		for _, entry in names do
+			entry.label:Destroy()
+		end
+		table.clear(names)
+		for i, b in biomes do
+			local label = Kit.text({ Name = "Name" .. i, Text = b.name, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -(TUBE_W + 22), (b.from + b.to) / 2 / maxDepth, 0), Size = UDim2.fromOffset(LADDER_W - TUBE_W - 24, 24), TextSize = 19, Font = "Body", Stroke = 2.5, X = "right", ZIndex = 4, Parent = ladder })
+			names[i] = { label = label, fits = true }
+		end
+		placeNames(ladder.Size.Y.Offset)
+		bestNotch.Visible = recordDepth ~= nil and recordDepth > 0 and recordDepth <= maxDepth
+		if recordDepth then
+			bestNotch.Position = UDim2.fromScale(0.5, math.clamp(recordDepth / maxDepth, 0, 1))
+			bestText.Text = `BEST {metres(recordDepth)}`
+			bestTag.Size = UDim2.fromOffset(Kit.textWidth(bestText.Text, 20, "Display") + 28, 34)
+		end
+		shown = { biome = 0, level = 0, levels = 0, luck = "", tier = "-", name = "" }
+		record.Visible = false
+		catch.Visible = false
+		skip.Visible = false
+		lit.Visible = false
+		gui.Enabled = true
+		lines.Enabled = true
+		entering += 1
+		local mine = entering
+		if Motion.reduced() then
+			for f, h in homes do
+				f.Position = h
+			end
+			return
+		end
+		Motion.run(function(t)
+			if entering ~= mine then
+				return true
+			end
+			local a = math.clamp(t / 0.3, 0, 1)
+			local k = 1 - Motion.ease(a, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			for f, h in homes do
+				local v = aways[f] or Vector2.zero
+				f.Position = h + UDim2.fromOffset(v.X * k, v.Y * k)
+			end
+			return a >= 1
+		end, gui)
+	end
+
+	local function update(r: Reading)
+		local levels = math.max(r.levels or 3, 1)
+		if levels ~= shown.levels then
+			buildSegments(levels)
+			shown.levels = levels
+			shown.biome = 0
+		end
+		local b = biomes[r.biome]
+		local level = math.clamp(r.level, 1, levels)
+		if b and r.biome ~= shown.biome then
+			local first = shown.biome == 0
+			shown.biome = r.biome
+			for _, s in segs do
+				s.back.BackgroundColor3 = b.chip:Lerp(DARK, 0.7)
+				s.fill.BackgroundColor3 = b.chip:Lerp(WHITE, 0.12)
+			end
+			for i, entry in names do
+				local here = i == r.biome
+				entry.label.FontFace = if here then (Theme.Font :: any).Display else (Theme.Font :: any).Body
+				entry.label.TextColor3 = if here then biomes[i].chip:Lerp(WHITE, 0.55) else Color3.fromRGB(236, 226, 212)
+				entry.label.TextSize = if here then 21 else 19
+				entry.label.Visible = entry.fits or here
+			end
+			if not first then
+				-- a new biome: the card "upgrades" with a pop
+				pop(luckPop, 1.18, 0.4)
+			end
+		end
+		-- the name and the level
+		local text = if b then `{string.upper(b.name)}  <font color="{hex(Theme.Color.Coin)}">{roman(level)}</font>` else ""
+		if text ~= shown.name then
+			if shown.level ~= 0 and level > shown.level and segs[shown.level] then
+				flash(segs[shown.level].flash)
+			end
+			shown.name = text
+			shown.level = level
+			nameLabel.Text = text
+			-- as big as fits (28 units down to 20)
+			local plain = if b then `{string.upper(b.name)}  {roman(level)}` else ""
+			local size = 28
+			while size > 20 and Kit.textWidth(plain, size, "Display") > TITLE_W - 24 do
+				size -= 1
+			end
+			nameLabel.TextSize = size
+		end
+		for i, s in segs do
+			local share = if i < level then 1 elseif i == level then math.clamp(r.through, 0, 1) else 0
+			s.fill.Size = UDim2.fromScale(share, 1)
+			s.fill.Visible = share > 0.02
+		end
+		-- the luck: a small bump each time the number grows (at most every 0.12 s)
+		local lt = luckText(r.luck)
+		if lt ~= shown.luck then
+			shown.luck = lt
+			luckValue.Text = `{lt}<font size="22"> LUCK</font>`
+			local now = Motion.now()
+			if now - lastPulse > 0.12 then
+				lastPulse = now
+				pop(valuePop, 1.12, 0.14)
+			end
+		end
+		setTier(r.tier)
+		-- the ladder
+		local share = math.clamp(r.depth / maxDepth, 0, 1)
+		litTo(share)
+		knob.Position = UDim2.fromScale(0.5, share)
+		-- the lines
+		lastFocusY = if r.focus then r.focus.Y + lines.AbsolutePosition.Y - gui.AbsolutePosition.Y else nil
+		if r.focus then
+			depthLine.Visible = true
+			depthLine.Position = UDim2.fromOffset(0, r.focus.Y)
+			local dt = metres(r.depth)
+			if dt ~= depthText.Text then
+				depthText.Text = dt
+				depthTag.Size = UDim2.fromOffset(Kit.textWidth(dt, 22, "Body") + 30, 36)
+			end
+			local w = depthTag.Size.X.Offset * u
+			local x = r.focus.X + 40 * u
+			if x + w > lines.AbsoluteSize.X - 8 then
+				x = r.focus.X - 40 * u - w -- no room right of the shovel: left of it
+			end
+			depthTag.Position = UDim2.new(0, x, 0.5, 0)
+		else
+			depthLine.Visible = false
+		end
+		recordLine.Visible = r.recordY ~= nil and recordDepth ~= nil
+		if r.recordY then
+			recordLine.Position = UDim2.fromOffset(0, r.recordY)
+			-- on touch screens a line low on the screen puts its tag right of the move stick's corner
+			local low = r.recordY > lines.AbsoluteSize.Y * 0.5
+			bestTag.Position = UDim2.new(0, if touchUi and low then 170 else 14, 0.5, 0)
+		end
+	end
+
+	-- NEW RECORD! keeps off the shovel's depth tag (the shovel can be anywhere on the screen): above it when there is
+	-- room under the title, else just below it
+	local function placeRecord()
+		local h = 80 * recordFit.Scale
+		local y = recordHome
+		local fy = lastFocusY
+		if fy then
+			local half = 18 * u + 6
+			if y + h / 2 > fy - half and y - h / 2 < fy + half then
+				local above = fy - half - h / 2 - 6
+				-- below, it also clears the shovel's blade under its tag (about 40 units)
+				y = if above - h / 2 >= recordTop then above else fy + half + h / 2 + 40 * u
+			end
+		end
+		record.Position = UDim2.fromOffset(record.Position.X.Offset, y)
+	end
+
+	-- NEW RECORD!: stamps in (0.32 s Back Out from 0.4), stays, fades after 1.6 s; the gold line goes with it
+	local function newRecord()
+		placeRecord()
+		recordIntent += 1
+		local mine = recordIntent
+		recordLine.Visible = false
+		bestNotch.Visible = false
+		record.Visible = true
+		if recordSpin then
+			recordSpin:Disconnect()
+		end
+		recordSpin = Kit.spin(recordBurst, Theme.Motion.sunburstSpeed * 1.6)
+		if Motion.reduced() then
+			recordPop.Scale = 1
+			task.delay(1.6, function()
+				if recordIntent == mine then
+					record.Visible = false
+				end
+			end)
+			return
+		end
+		Motion.run(function(t)
+			if recordIntent ~= mine then
+				return true
+			end
+			recordPop.Scale = 0.4 + 0.6 * Motion.ease(t / 0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			for i, sp in sparkles do
+				local w = math.clamp((t - 0.12 - i * 0.07) / 0.5, 0, 1)
+				local hump = Motion.hump(w)
+				sp.ImageTransparency = 1 - hump
+				sp.Size = UDim2.fromOffset(10 + 30 * hump, 10 + 30 * hump)
+				sp.Rotation = w * 120
+			end
+			local fade = math.clamp((t - 1.6) / 0.25, 0, 1)
+			recordPlate.BackgroundTransparency = fade
+			recordWord.TextTransparency = fade
+			recordBurst.ImageTransparency = 0.35 + 0.65 * fade
+			for _, s in recordStrokes do
+				s.stroke.Transparency = s.base + (1 - s.base) * fade
+			end
+			if fade >= 1 then
+				record.Visible = false
+				recordPlate.BackgroundTransparency = 0
+				recordWord.TextTransparency = 0
+				recordBurst.ImageTransparency = 0.35
+				for _, s in recordStrokes do
+					s.stroke.Transparency = s.base
+				end
+				return true
+			end
+			return false
+		end, record)
+	end
+
+	local function card(c: Card?)
+		if not c then
+			catch.Visible = false
+			return
+		end
+		local rc = Theme.Rarity[c.rarity] or Theme.Rarity.Common
+		local secret = c.rarity == "Secret"
+		local top = if secret then Color3.fromRGB(86, 66, 112) else rc:Lerp(WHITE, 0.22)
+		local bottom = if secret then Color3.fromRGB(30, 22, 42) else rc:Lerp(Color3.fromRGB(30, 30, 50), 0.32)
+		catchGradient.Color = ColorSequence.new(top, bottom)
+		catchStroke.Color = if secret then WHITE else Theme.Ink
+		catchStroke.Thickness = if secret then 4 else 3
+		local old = catchStroke:FindFirstChildOfClass("UIGradient")
+		if old then
+			old:Destroy()
+		end
+		if secret then
+			-- the Index's and the Shop's Secret edge: a rainbow
+			Kit.new("UIGradient", {
+				Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
+					ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 220, 80)),
+					ColorSequenceKeypoint.new(0.66, Color3.fromRGB(90, 220, 255)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 110, 255)),
+				}),
+				Rotation = 45,
+				Parent = catchStroke,
+			})
+		end
+		catchBurst.ImageColor3 = if secret then WHITE else rc:Lerp(WHITE, 0.5)
+		-- the name, as big as fits (38 units down to 24)
+		cardName = string.upper(c.name)
+		local size = 38
+		while size > 24 and Kit.textWidth(cardName, size, "Display") > CATCH_W - 230 do
+			size -= 1
+		end
+		catchName.TextSize = size
+		catchName.Text = cardName
+		catchName.Position = UDim2.fromOffset(22, 14 + math.floor(size * Kit.DisplayLift * 0.5 + 0.5))
+		catchName.MaxVisibleGraphemes = -1
+		-- the rarity in words on a ribbon in its colour
+		local rtop = if secret then Color3.fromRGB(110, 80, 150) else rc:Lerp(WHITE, 0.08)
+		local rbottom = if secret then Color3.fromRGB(40, 28, 60) else rc:Lerp(DARK, 0.4)
+		rarityGradient.Color = ColorSequence.new(rtop, rbottom)
+		rarityText.Text = string.upper(c.rarity)
+		if mutationChip then
+			mutationChip:Destroy()
+			mutationChip = nil
+		end
+		if c.mutation then
+			mutationChip = Kit.chip({ Parent = facts, Text = string.upper(c.mutation.name), Color = c.mutation.color, Height = 36, TextSize = 20, LayoutOrder = 2, ZIndex = 6 })
+		end
+		catchLuck.Text = `{luckText(c.luck)} LUCK`
+		incomePill.Visible = c.income ~= nil
+		catchIncome.Text = c.income or ""
+		newTag.Visible = c.new == true
+		skip.Visible = false
+		catch.Visible = true
+		if Motion.reduced() then
+			catchPop.Scale = 1
+			catchPopFrame.Position = UDim2.fromScale(0.5, 0.5)
+			return
+		end
+		-- it rises out of the bottom and pops (0.32 s Back Out)
+		catchIntent += 1
+		local mine = catchIntent
+		Motion.run(function(t)
+			if catchIntent ~= mine then
+				return true
+			end
+			local e = Motion.ease(t / 0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			catchPop.Scale = 0.82 + 0.18 * e
+			catchPopFrame.Position = UDim2.new(0.5, 0, 0.5, 60 * (1 - math.clamp(t / 0.32, 0, 1)))
+			return t >= 0.32
+		end, catch)
+	end
+
+	local function cardLetters(n: number)
+		catchName.MaxVisibleGraphemes = if n < 0 or n >= #cardName then -1 else math.max(n, 0)
+	end
+
+	local function stop()
+		gui.Enabled = false
+		lines.Enabled = false
+		record.Visible = false
+		catch.Visible = false
+		skip.Visible = false
+		depthLine.Visible = false
+		recordLine.Visible = false
+		if recordSpin then
+			recordSpin:Disconnect()
+			recordSpin = nil
+		end
+		entering += 1
+		recordIntent += 1
+		catchIntent += 1
+	end
+
+	-------------------------------------------------------------------- layout
+	local function layout(p: Device.Profile)
+		u = p.hud
+		touchUi = p.touch
+		local area = gui.AbsoluteSize
+		local edge = math.floor(10 * math.max(u, 1))
+		local phone = p.kind == "phone"
+		local small = math.min(p.viewport.X, p.viewport.Y) <= 500
+		-- the title: phones in the top bar row's free middle (54 px of it); bigger screens under the row
+		if phone then
+			titleFit.Scale = math.min(u, (TOPBAR - 4) / TITLE_H)
+			title.Position = UDim2.fromOffset(area.X / 2, 2)
+		else
+			titleFit.Scale = u
+			title.Position = UDim2.fromOffset(area.X / 2, TOPBAR + 6)
+		end
+		-- the luck card: the top right corner (phones: in the top bar row's right end, which Roblox leaves free)
+		luckFit.Scale = u
+		local luckTop = if phone then 6 else TOPBAR + 6
+		luck.Position = UDim2.fromOffset(area.X - edge, luckTop)
+		-- the ladder: under the luck card down to above the jump button (touch) or SKIP (mouse); the shovel knob
+		-- overhangs the tube's ends by half its size
+		local top = luckTop + LUCK_H * u + 14 + KNOB / 2 * u
+		local bottom: number
+		if p.touch then
+			local jumpTop = area.Y - (if small then 90 else 210)
+			bottom = jumpTop - 14 - KNOB / 2 * u
+		else
+			bottom = area.Y - edge - SKIP_H * u - 16 - KNOB / 2 * u
+		end
+		local units = math.max((bottom - top) / u, 80)
+		ladderFit.Scale = u
+		ladder.Size = UDim2.fromOffset(LADDER_W, units)
+		ladder.Position = UDim2.fromOffset(area.X - edge, top)
+		placeNames(units)
+		-- SKIP: left of the jump button on touch screens (where the compact DIG sits), else the bottom right corner
+		skipFit.Scale = u
+		if p.touch then
+			local jumpRight, jumpBottom, jumpSize = if small then 95 else 170, if small then 90 else 210, if small then 70 else 120
+			skip.Position = UDim2.fromOffset(area.X - (jumpRight + 16), area.Y - (jumpBottom - jumpSize))
+		else
+			skip.Position = UDim2.fromOffset(area.X - edge, area.Y - edge)
+		end
+		-- NEW RECORD! over the upper middle; the card at the bottom middle (between the move stick and the jump button)
+		-- no wider than the room between the luck card and its mirror on the left (the iPhone 7 reached the card)
+		recordFit.Scale = math.min(u, (area.X - 2 * (LUCK_W * u + edge + 12)) / 420)
+		-- under the title, above where the fall camera keeps the shovel (at 0.32 it covered the shovel's depth tag)
+		recordHome = math.max(area.Y * 0.24, (if phone then TOPBAR else TOPBAR + 6 + TITLE_H * u) + 60 * u)
+		recordTop = (if phone then 2 + TITLE_H * titleFit.Scale else TOPBAR + 6 + TITLE_H * u) + 6
+		record.Position = UDim2.fromOffset(area.X / 2, recordHome)
+		placeRecord()
+		-- touch screens: no wider than the room between the move stick's corner and the jump button (the iPhone 7's HUD
+		-- scale drew it 7 px into the stick's corner)
+		local room = area.X
+		if p.touch then
+			local side = math.max(if small then 150 else 220, if small then 95 else 170)
+			room = area.X - 2 * (side + 12)
+		end
+		-- and clear of the ladder (its names reach in from the right edge: the biggest phone's card met them)
+		room = math.min(room, 2 * (area.X - edge - LADDER_W * u - 12 - area.X / 2))
+		catchFit.Scale = math.min(u, room / CATCH_W)
+		catch.Position = UDim2.fromOffset(area.X / 2, area.Y - edge - 6 * u)
+		depthFit.Scale = u
+		bestFit.Scale = u
+		-- where each readout rests, and where it slides in from: the title from above, the card and the ladder from the
+		-- right edge
+		homes[title] = title.Position
+		homes[luck] = luck.Position
+		homes[ladder] = ladder.Position
+		aways[title] = Vector2.new(0, -(TITLE_H * titleFit.Scale + 24))
+		aways[luck] = Vector2.new(LUCK_W * u + edge + 24, 0)
+		aways[ladder] = Vector2.new(LADDER_W * u + edge + 24, 0)
+	end
+
+	buildSegments(3)
+	gui.Enabled = false
+	lines.Enabled = false
+
+	return {
+		start = start,
+		update = update,
+		newRecord = newRecord,
+		setSkip = function(on: boolean)
+			skip.Visible = on
+		end,
+		skipped = skipped,
+		card = card,
+		cardLetters = cardLetters,
+		stop = stop,
+		layout = layout,
+	}
+end
+
+return DropHud

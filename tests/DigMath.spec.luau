@@ -1,11 +1,14 @@
 --!nonstrict
--- Dig for Animals spec: DigMath (depth, the Dig Power gate, fixed swings per layer). Pure logic only.
+-- Dig for Animals spec: DigMath (depth, the Dig Power gate, fixed swings per biome). Pure logic only.
+-- S1 (2026-12-02): the game's rows are the biomes, in studs below the resting floor, built from the world's bands
+-- (WorldFixture, the bands the world chat confirmed). The greybox cliff's studs/metres tests are gone with the cliff.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local Game = ReplicatedStorage:WaitForChild("Game")
 local DigMath = require(Game.Pure.DigMath)
 local GameConfig = require(Game.GameConfig)
-local ArtConfig = require(Game.ArtConfig)
+local WorldFixture = require(script.Parent.WorldFixture)
+local BIOMES = WorldFixture.rows()
 
 local LAYERS = {
 	{ from = 0, to = 25, swings = 125, powerRequired = 0, denSpacing = 2, tiers = {} },
@@ -15,7 +18,7 @@ local LAYERS = {
 
 local function copyLayers()
 	local out = {}
-	for i, layer in GameConfig.Layers do
+	for i, layer in BIOMES do
 		out[i] = table.clone(layer)
 	end
 	return out
@@ -31,8 +34,8 @@ return function()
 			expect(DigMath.layerIndex(75, LAYERS)).to.equal(3)
 			expect(DigMath.layerIndex(99999, LAYERS)).to.equal(3)
 		end)
-		it("puts the floor of an open layer in the next layer (DiveService caps it)", function()
-			local layers = GameConfig.Layers
+		it("puts the floor of an open biome in the next biome (DiveService caps it)", function()
+			local layers = BIOMES
 			for i = 1, #layers - 1 do
 				expect(DigMath.layerIndex(layers[i].to, layers)).to.equal(i + 1)
 				expect(math.min(DigMath.layerIndex(layers[i].to, layers), i)).to.equal(i)
@@ -40,42 +43,12 @@ return function()
 		end)
 	end)
 
-	describe("DigMath.studs and metres", function()
-		it("gives every layer the same height on the cliff", function()
-			expect(DigMath.studs(0, LAYERS, 64)).to.be.near(0)
-			expect(DigMath.studs(12.5, LAYERS, 64)).to.be.near(32)
-			expect(DigMath.studs(25, LAYERS, 64)).to.be.near(64)
-			expect(DigMath.studs(50, LAYERS, 64)).to.be.near(96)
-			expect(DigMath.studs(75, LAYERS, 64)).to.be.near(128)
-			expect(DigMath.studs(150, LAYERS, 64)).to.be.near(192)
-		end)
-		it("clamps below the last layer and above the surface", function()
-			expect(DigMath.studs(-5, LAYERS, 64)).to.be.near(0)
-			expect(DigMath.studs(1e6, LAYERS, 64)).to.be.near(192)
-		end)
-		it("round-trips metres -> studs -> metres on the real layers", function()
-			local layers = GameConfig.Layers
-			local step = GameConfig.Map.layerStuds
-			for _, m in { 0, 1, 12.5, 24.99, 25, 60, 75, 149, 300, 640, 800, 1199 } do
-				expect(DigMath.metres(DigMath.studs(m, layers, step), layers, step)).to.be.near(m, 1e-6)
-			end
-		end)
-		it("never decreases as depth grows", function()
-			local layers = GameConfig.Layers
-			local last = -1
-			for m = 0, 1200, 3 do
-				local s = DigMath.studs(m, layers, GameConfig.Map.layerStuds)
-				expect(s >= last).to.equal(true)
-				last = s
-			end
-		end)
-	end)
-
 	describe("DigMath.swingMetres", function()
-		it("is the layer length over its swings, with no gear or Dig Power term", function()
+		it("is the biome's height over its swings, with no gear or Dig Power term", function()
 			expect(DigMath.swingMetres(LAYERS[1])).to.be.near(0.2)
-			local expected = { 0.2, 0.4, 0.6, 1.2, 1.6, 2.4, 3.2 }
-			for i, layer in GameConfig.Layers do
+			-- biome 1 also holds the 8 studs between the resting floor and its top: 136 studs; the others 128
+			local expected = { 136 / 125, 128 / 125, 128 / 125, 128 / 125 }
+			for i, layer in BIOMES do
 				expect(DigMath.swingMetres(layer)).to.be.near(expected[i], 1e-9)
 			end
 		end)
@@ -92,7 +65,7 @@ return function()
 			expect(DigMath.openLayer(nil, LAYERS)).to.equal(1)
 		end)
 		it("matches the GameConfig gates exactly", function()
-			local layers = GameConfig.Layers
+			local layers = BIOMES
 			expect(DigMath.openLayer(0, layers)).to.equal(1)
 			for i = 2, #layers do
 				expect(DigMath.openLayer(layers[i].powerRequired - 1, layers)).to.equal(i - 1)
@@ -117,9 +90,9 @@ return function()
 	end)
 
 	describe("DigMath.maxDens", function()
-		it("bounds ShaftService.place on every GameConfig layer", function()
+		it("bounds ShaftService.place on every biome", function()
 			local ShaftService = require(ServerScriptService:WaitForChild("Game"):WaitForChild("Services"):WaitForChild("ShaftService"))
-			for _, layer in GameConfig.Layers do
+			for _, layer in BIOMES do
 				local bound = DigMath.maxDens(layer, GameConfig.Dive)
 				expect(bound).to.equal(12)
 				for seed = 1, 500 do
@@ -130,17 +103,17 @@ return function()
 	end)
 
 	describe("lanterns, cages and time never add depth", function()
-		it("lets the starter lantern dig through every layer while skipping every den", function()
+		it("lets the starter lantern dig through every biome while skipping every den", function()
 			local dive, dig = GameConfig.Dive, GameConfig.Dig
-			for _, layer in GameConfig.Layers do
+			for _, layer in BIOMES do
 				expect(DigMath.crossSeconds(layer, dive, dig.swingsPerSecond) <= GameConfig.Lanterns[1].seconds).to.equal(true)
 			end
-			DigMath.validateLayers(GameConfig.Layers, dive, GameConfig.Lanterns[1].seconds, dig.swingsPerSecond)
+			DigMath.validateLayers(BIOMES, dive, GameConfig.Lanterns[1].seconds, dig.swingsPerSecond)
 		end)
 		it("refuses layers that break the rule", function()
 			local dive, dig, starter = GameConfig.Dive, GameConfig.Dig, GameConfig.Lanterns[1].seconds
 			local slow = copyLayers()
-			slow[7].swings = 200
+			slow[#slow].swings = 200
 			expect(function()
 				DigMath.validateLayers(slow, dive, starter, dig.swingsPerSecond)
 			end).to.throw()
@@ -164,10 +137,10 @@ return function()
 		end)
 	end)
 
-	describe("GameConfig layers", function()
+	describe("GameConfig biomes on the world's bands", function()
 		it("are contiguous from 0, open at rising Dig Power and take whole swings", function()
 			local at, need = 0, -1
-			for i, layer in GameConfig.Layers do
+			for i, layer in BIOMES do
 				expect(layer.from).to.equal(at)
 				expect(layer.to > layer.from).to.equal(true)
 				if i == 1 then
@@ -180,13 +153,13 @@ return function()
 				at, need = layer.to, layer.powerRequired
 			end
 		end)
-		it("have at least one playable layer and fit above the engine's part floor", function()
-			expect(DigMath.deepestPlayable(GameConfig.Layers) >= 1).to.equal(true)
-			local bottom = GameConfig.Map.surfaceY - #GameConfig.Layers * GameConfig.Map.layerStuds
-			expect(bottom > -500).to.equal(true)
+		it("have at least one playable biome, above the destroy height the world needs (-2500)", function()
+			expect(DigMath.deepestPlayable(BIOMES) >= 1).to.equal(true)
+			local deepest = WorldFixture.bands[#BIOMES].bottom
+			expect(deepest > -2500 + 100).to.equal(true)
 		end)
 		it("let a new player's first dive reach every scripted den before the lantern ends", function()
-			local dig, layers = GameConfig.Dig, GameConfig.Layers
+			local dig, layers = GameConfig.Dig, BIOMES
 			local perSecond = DigMath.swingMetres(layers[1]) * dig.swingsPerSecond
 			local deepest, coaxSeconds = 0, 0
 			for _, den in GameConfig.Onboarding.firstDive do
@@ -197,14 +170,23 @@ return function()
 			expect(deepest / perSecond + coaxSeconds < GameConfig.Lanterns[1].seconds).to.equal(true)
 			expect(#GameConfig.Onboarding.firstDive <= GameConfig.Cages[1].capacity).to.equal(true)
 		end)
-		it("snap the dirt on every ride down and never while digging", function()
-			local fewestSwings = math.huge
-			for _, layer in GameConfig.Layers do
-				fewestSwings = math.min(fewestSwings, layer.swings)
+		it("put the first scripted den below the biggest dig bar head start (the first dive keeps all three)", function()
+			local biggest = 0
+			for _, zone in GameConfig.DigBar.zones do
+				biggest = math.max(biggest, zone.headStart)
 			end
-			local perSwing = GameConfig.Map.layerStuds / fewestSwings
-			expect(ArtConfig.Shaft.snapStuds < GameConfig.Map.layerStuds).to.equal(true)
-			expect(ArtConfig.Shaft.snapStuds > perSwing * GameConfig.Guards.rates.DigSwingBurst).to.equal(true)
+			expect(GameConfig.Onboarding.firstDive[1].depth > biggest).to.equal(true)
+		end)
+		it("snap a floor on a ride and never while digging", function()
+			local most = 0
+			for _, layer in BIOMES do
+				most = math.max(most, DigMath.swingMetres(layer))
+			end
+			local F = GameConfig.Floors
+			expect(F.snapStuds < BIOMES[2].to - BIOMES[2].from).to.equal(true)
+			expect(F.snapStuds > most * GameConfig.Guards.rates.DigSwingBurst).to.equal(true)
+			-- a floor following the server keeps up with the fastest digging
+			expect(F.followSpeed > most * GameConfig.Dig.swingsPerSecond).to.equal(true)
 		end)
 	end)
 end

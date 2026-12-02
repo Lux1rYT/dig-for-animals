@@ -53,3 +53,12 @@ art/world/kit/out*/
 art/world/blender/renders/
 art/world/screens/
 art/ui/screens/
+# The game scripting session's review captures (floor looks test, 2026-12-02), like the world and UI screens above
+art/scripting/floor_looks/
+art/scripting/shovel_drop/
+art/scripting/levels_ground/
+# Commit of S1 to D1 (2026-12-02): review captures, icon build outputs and place backups stay on disk, out of git
+art/world/research/phase3/floor_looks_blind/
+art/ui/icons2d/out/
+art/ui/icons3d/out/
+art/world/studio/versions/

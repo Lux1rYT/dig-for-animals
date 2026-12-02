@@ -15,6 +15,8 @@
 -- still cannot arrive before the ring could have run.
 -- Remotes: Den.Coax(index), Den.Tap(index, tapMs), Den.Skip(index) [listen]
 -- Status: run in Studio (Phase 1).
+-- S1 (2026-12-02): no coax or skip while the dive's readyAt is ahead (a ride or a biome reveal, whose seconds the
+-- lantern gets back): reviewed, not run.
 -- The ActivityService.Action hooks (coax, tap, skip; 2026-12-02): reviewed, not run.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -62,6 +64,11 @@ local function coax(player: Player, index: number): Net.Result
 	local dive = DiveService.Get(player)
 	if not dive then
 		return Net.fail("NotDiving")
+	end
+	-- Not during a ride or a biome reveal: the lantern gives the reveal's seconds back, so they must not be coax time
+	-- (S1 review, 2026-12-02).
+	if os.clock() < dive.readyAt then
+		return Net.fail("Busy")
 	end
 	expire(dive)
 	if dive.coax then
@@ -132,7 +139,7 @@ end
 
 local function skip(player: Player, index: number)
 	local dive = DiveService.Get(player)
-	if not dive then
+	if not dive or os.clock() < dive.readyAt then
 		return
 	end
 	expire(dive)

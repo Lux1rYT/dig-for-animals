@@ -101,18 +101,18 @@ Theme.Rarity = {
 Theme.RarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret" }
 
 -- The ten biomes of the world brief (decision W4 names). chip = the colour of its tab and
--- banner, picked from its palette in art/world/biome_palettes.json; 5, 7 and 9 have no
--- palette yet (their bible entries are still to write), so theirs are placeholders.
+-- banner, picked from its palette in art/world/biome_palettes.json. 5, 7 and 9 had placeholders
+-- until bible v003 (2026-12-02) gave them real palettes; their chips are now their walls' colours.
 Theme.Biomes = {
 	{ id = "BlossomValley", name = "Blossom Valley", chip = rgb(240, 106, 154) },
 	{ id = "CrystalFalls", name = "Crystal Falls", chip = rgb(47, 184, 160) },
 	{ id = "WaferCliffs", name = "Wafer Cliffs", chip = rgb(232, 168, 90) },
 	{ id = "GlowCircuit", name = "Glow Circuit", chip = rgb(42, 155, 232) },
-	{ id = "SudsySprings", name = "Sudsy Springs", chip = rgb(110, 200, 240), placeholder = true },
+	{ id = "SudsySprings", name = "Sudsy Springs", chip = rgb(134, 227, 184) }, -- mint wall #86E3B8
 	{ id = "EmberCore", name = "Ember Core", chip = rgb(240, 96, 42) },
-	{ id = "UpsideOutback", name = "Upside Outback", chip = rgb(217, 130, 43), placeholder = true },
+	{ id = "UpsideOutback", name = "Upside Outback", chip = rgb(238, 166, 124) }, -- sandstone wall #EEA67C
 	{ id = "StarSide", name = "Star Side", chip = rgb(91, 107, 214) },
-	{ id = "CheddarMoon", name = "Cheddar Moon", chip = rgb(242, 194, 48), placeholder = true },
+	{ id = "CheddarMoon", name = "Cheddar Moon", chip = rgb(255, 207, 63) }, -- cheese wall #FFCF3F
 	{ id = "VoidIsles", name = "Void Isles", chip = rgb(155, 72, 214) },
 }
 
@@ -138,6 +138,13 @@ Theme.Size = {
 	minText = 12, -- smallest drawn text in pixels, after scaling (phone rule)
 	minTap = 44, -- smallest drawn tap target in pixels (48 for HUD buttons)
 	panelHeight = 430, -- every panel is designed at this height and scaled to the screen
+	-- round 20 (Max's reference: the main action as a big button in the bottom middle, with its key): DIG in the
+	-- hub and at the pit is 268 x 92 in the bottom centre. While digging, at the boulder and during the dig bar it
+	-- is the compact 132 x 88 at the bottom right of rounds 17-19, so those screens keep their approved places.
+	digW = 268,
+	digH = 92,
+	digSmallW = 132,
+	digSmallH = 88,
 }
 
 Theme.Motion = {
@@ -195,24 +202,19 @@ Theme.Sounds = {
 }
 Theme.SoundGain = { open = 0.8, close = 0.6, click = 0.7, reveal = 0.8, land = 0.7, dig = 0.8, strike = 0.9, perfect = 0.8 }
 
--- Round 15: the dig bar's zones, from the bottom of the bar (0) to its top (1), weakest first.
--- SAMPLES for Max: the words (he asked for Perfect, Good, Bad; GREAT! is the suggested fourth),
--- where each zone starts and its colour. Every zone still starts the dig; only the bonus differs.
--- The marker moves like a swing (slow at both ends), so with these zones a random tap lands
--- PERFECT 22.5 % of the time, GREAT 14.4 %, GOOD 19.5 %, BAD 43.6 % (computed over the swing, 200,000 steps).
-Theme.DigZones = {
-	{ id = "Bad", word = "BAD", from = 0, color = rgb(255, 96, 76), low = rgb(232, 60, 52), high = rgb(255, 128, 64) },
-	{ id = "Good", word = "GOOD!", from = 0.40, color = rgb(255, 204, 64), low = rgb(255, 160, 54), high = rgb(255, 214, 70) },
-	{ id = "Great", word = "GREAT!", from = 0.70, color = rgb(176, 236, 72), low = rgb(204, 232, 74), high = rgb(150, 228, 76) },
-	{ id = "Perfect", word = "PERFECT!", from = 0.88, color = rgb(80, 230, 112), low = rgb(104, 226, 100), high = rgb(70, 214, 120) },
+-- Round 15: how the dig bar's results look (words and colours), by zone id. The zone edges, what each
+-- result gives and the bar's timing are gameplay numbers (the server judges the press): they live in
+-- GameConfig.DigBar (the scripting session's, 2026-12-02) and reach DigCharge through start(). Max asked
+-- for Perfect, Good and Bad; GREAT! is the suggested fourth. An id with no style here draws grey.
+Theme.DigZoneStyles = {
+	Bad = { word = "BAD", color = rgb(255, 96, 76), low = rgb(232, 60, 52), high = rgb(255, 128, 64) },
+	Good = { word = "GOOD!", color = rgb(255, 204, 64), low = rgb(255, 160, 54), high = rgb(255, 214, 70) },
+	Great = { word = "GREAT!", color = rgb(176, 236, 72), low = rgb(204, 232, 74), high = rgb(150, 228, 76) },
+	Perfect = { word = "PERFECT!", color = rgb(80, 230, 112), low = rgb(104, 226, 100), high = rgb(70, 214, 120) },
 }
 
--- Round 15: the dig bar's motion (seconds). The marker's swing takes `swing` from the bottom to the
--- top and back (the reference games take about 2 s); presses before the marker starts are ignored.
-Theme.Motion.digSwing = 1.8
+-- Round 15: the dig bar's own motion (seconds), presentation only
 Theme.Motion.digRise = 0.30 -- the bar rises out of its mound
-Theme.Motion.digStartDelay = 0.36 -- the marker starts moving once the bar stands
 Theme.Motion.digHold = 0.75 -- the result stays up this long before the bar sinks
-Theme.Motion.digAuto = 8 -- no press after this long: it presses itself (AFK players never get stuck)
 
 return Theme

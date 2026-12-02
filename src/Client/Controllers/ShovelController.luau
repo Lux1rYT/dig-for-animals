@@ -303,7 +303,7 @@ local function land(player: Player, entry: Held, power: boolean)
 	end
 	local recipe, scale = ShovelStrike.For(entry.tier)
 	local palette = ShovelFx.Palette(entry.tier)
-	local layer = GameConfig.Layers[player:GetAttribute("Layer") or 1]
+	local layer = GameConfig.Biomes[player:GetAttribute("Layer") or 1] -- (power strikes are off; ArtConfig.Layers has no biome looks)
 	local style = layer and ArtConfig.Layers[layer.id]
 	local ground = if style then Color3.fromRGB(style.shades[1][1], style.shades[1][2], style.shades[1][3]) else nil
 	local lite = not mine and distance > S.liteBeyond

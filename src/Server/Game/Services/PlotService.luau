@@ -2,37 +2,38 @@
 -- Dig for Animals: PlotService
 -- Install: ServerScriptService/Game/Services/PlotService (ModuleScript)
 --
--- One plot per player: a dig site with its shaft below. A plot is assigned
--- when the player joins (the server holds exactly as many players as there
--- are plots) and freed when they leave. Characters are placed on their own
--- plot, facing the cliff edge, every time they spawn.
--- Fall recovery: the floor of a shaft is drawn by each client, so a character
--- that is far below the surface while NOT diving (late join, a dropped frame)
--- is put back on its plot.
--- Status: run in Studio (Phase 1).
+-- One plot per player: the world's fenced plots round the hub (WorldMap.Plots, S1 of the game scripting plan). A plot
+-- is given on joining, with no claim step (Max, 2026-12-02: phone first), and freed when the player leaves; a server
+-- holds as many players as there are plots (MaxPlayers is a game setting). Characters spawn on their plot's spawn pad,
+-- facing the pit. The owner sign shows the owner's name ("Unclaimed" when free; the world's text).
+-- Fall recovery: dig floors are drawn by each client, so a character far below the resting floor while NOT diving
+-- (a late join, a dropped frame, streaming) is put back on its plot.
+-- S2 adds the plot's animals, its space and expansions, and the Boulder Smash site.
+-- Status: run in Studio 2026-12-02 (S1 play test in build/DigForAnimalsDev-World.rbxl, play solo: plot 1 given on joining, spawn on its pad, the same after a death). Not run: two or more players,
+-- leaving, fall recovery.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Signal = require(ReplicatedStorage:WaitForChild("LihFolk"):WaitForChild("Signal"))
-local GreyboxMap = require(script.Parent.GreyboxMap)
-local VoxelDress = require(script.Parent.VoxelDress)
-local WorldDress = require(script.Parent.WorldDress)
+local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("GameConfig")) :: any
+local WorldMap = require(script.Parent.WorldMap)
 local Funnel = require(script.Parent.Funnel)
 
-local RECOVER_BELOW = 10 -- studs under the surface
-local RECOVER_AFTER = 2 -- seconds spent there while not diving
+local FREE_TEXT = "Unclaimed" -- the world's own text on a free plot's sign
 
 local PlotService = {}
 PlotService.Assigned = Signal.new() -- (player, index)
 PlotService.Freed = Signal.new() -- (index, player)
 
-local plots: { GreyboxMap.Plot } = {}
+export type Plot = WorldMap.Plot
+
+local plots: { Plot } = {}
 local ownerOf: { [number]: Player } = {}
 local indexOf: { [Player]: number } = {}
 local belowSince: { [Player]: number } = {}
-local surfaceY = 0
+local restY = 0
 
 local function place(player: Player, character: Model)
 	local index = indexOf[player]
@@ -61,6 +62,13 @@ local function place(player: Player, character: Model)
 	Funnel.start(player)
 end
 
+local function setSign(index: number, text: string)
+	local label = plots[index].sign
+	if label then
+		label.Text = text
+	end
+end
+
 local function onPlayerAdded(player: Player)
 	if indexOf[player] then
 		return
@@ -70,7 +78,7 @@ local function onPlayerAdded(player: Player)
 			ownerOf[index] = player
 			indexOf[player] = index
 			plot.model:SetAttribute("OwnerUserId", player.UserId)
-			plot.sign.Text = player.DisplayName
+			setSign(index, player.DisplayName)
 			player:SetAttribute("Plot", index)
 			PlotService.Assigned:Fire(player, index)
 			break
@@ -95,23 +103,23 @@ local function onPlayerRemoving(player: Player)
 	end
 	indexOf[player] = nil
 	ownerOf[index] = nil
-	local plot = plots[index]
-	plot.model:SetAttribute("OwnerUserId", 0)
-	plot.sign.Text = `Plot {index}`
+	plots[index].model:SetAttribute("OwnerUserId", 0)
+	setSign(index, FREE_TEXT)
 	PlotService.Freed:Fire(index, player)
 end
 
 local function recoverFallen()
 	local now = os.clock()
+	local P = GameConfig.Pit
 	for player, index in indexOf do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		local below = root ~= nil and root:IsA("BasePart") and root.Position.Y < surfaceY - RECOVER_BELOW
+		local below = root ~= nil and root:IsA("BasePart") and root.Position.Y < restY - P.recoverBelow
 		if below and player:GetAttribute("Diving") ~= true then
 			local since = belowSince[player]
 			if not since then
 				belowSince[player] = now
-			elseif now - since >= RECOVER_AFTER and character then
+			elseif now - since >= P.recoverAfter and character then
 				belowSince[player] = nil
 				character:PivotTo(plots[index].spawn)
 			end
@@ -121,18 +129,14 @@ local function recoverFallen()
 	end
 end
 
-function PlotService.Init(map: any, layers: { any })
+-- WorldMap.Init must have run.
+function PlotService.Init()
 	assert(#plots == 0, "PlotService.Init called twice")
-	assert(map.plotCount >= 1 and map.plotSpacing > map.shaftSize + 4, "PlotService: bad map config")
-	plots = GreyboxMap.build(map, layers)
-	if map.style == "voxel" then
-		-- Phase 3 look over the same geometry (decision Q14).
-		local ArtConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Game"):WaitForChild("ArtConfig"))
-		local parts = VoxelDress.dress(game:GetService("Workspace"):WaitForChild("Map"), plots, map, layers, ArtConfig)
-		local worldParts = WorldDress.dress(game:GetService("Workspace"):WaitForChild("Map"), map, layers, ArtConfig)
-		print(`[VoxelDress] {parts} cliff decoration parts, {worldParts} world parts`)
+	plots = WorldMap.Plots()
+	restY = WorldMap.Info().restY
+	for index in plots do
+		plots[index].model:SetAttribute("OwnerUserId", 0)
 	end
-	surfaceY = map.surfaceY
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
 	for _, player in Players:GetPlayers() do
@@ -146,7 +150,7 @@ function PlotService.Init(map: any, layers: { any })
 	end)
 end
 
-function PlotService.Get(player: Player): GreyboxMap.Plot?
+function PlotService.Get(player: Player): Plot?
 	local index = indexOf[player]
 	return if index then plots[index] else nil
 end

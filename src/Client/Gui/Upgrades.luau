@@ -2,12 +2,12 @@
 -- Dig for Animals: Gui/Upgrades
 -- Install: StarterPlayerScripts/Client/Gui/Upgrades (ModuleScript)
 --
--- The Upgrade workshop (draft, round 6, 2026-12-02): the three gear ladders of the dig that the
--- new Shop does not carry (the old ShopController sold them next to the shovels):
---   LANTERN     seconds of light a dig (GameConfig.Lanterns: 50 to 80 s)
---   CAGE        animals carried a dig (GameConfig.Cages: 3 to 10)
---   PLOT SPACE  animals living on your plot (GameConfig.Burrow: 2 rooms of 3 to start, then rooms
---               bought in order; the world brief moved the animals from burrows to fenced plots)
+-- The Upgrade workshop (draft, round 6, 2026-12-02): the gear ladders the shops do not carry. Round 22 (2026-12-02,
+-- the shovel drop's rules, Max: "Yes, all six"): the lantern and the cage are gone with the hand dig; the ladders are
+--   BACKPACK    room for animals off the plot (GameConfig.Backpacks: 10 to 60)
+--   HABITAT     the plot's income, every animal on it earns more (GameConfig.Habitats: x1 to x1.95, about +10% a tier)
+--   PLOT SPACE  animals living on your plot (GameConfig.Burrow: 2 rooms of 3 to start, then rooms bought in order)
+-- The rows are data (Ladder): the same panel shows any ladders the game hands it.
 -- One row each: what you have, how far up the ladder you are, the next step and what it adds,
 -- and its price. The game's gear rule: bought in order, the best one owned is always in use,
 -- nothing to equip. Opens at the hub's Upgrade workshop. Renders data handed to set(); the
@@ -21,15 +21,15 @@ local Hud = require(script.Parent.Hud)
 local Upgrades = {}
 
 export type Ladder = {
-	id: string, -- "Lantern" | "Cage" | "Plot"
-	title: string, -- "LANTERN"
+	id: string, -- "Backpack" | "Habitat" | "Plot" (the Gear.Upgrade name)
+	title: string, -- "BACKPACK"
 	icon: string,
 	color: Color3, -- the plate behind the icon
 	tier: number, -- the owned step, 1-based
 	tiers: number,
-	now: string, -- "Oil Lamp, 55 s of light"
-	next: string?, -- "Brass Lantern"; nil: nothing left to buy
-	gain: string?, -- "+5 s"
+	now: string, -- "Rucksack, room for 20"
+	next: string?, -- "Explorer Pack"; nil: nothing left to buy
+	gain: string?, -- "+10 ROOM"
 	price: number?,
 }
 export type State = { coins: number, ladders: { Ladder } }
@@ -59,7 +59,7 @@ function Upgrades.new(gui: ScreenGui): Upgrades
 	local body = panel.body
 	local pressed = Instance.new("BindableEvent")
 
-	Kit.text({ Name = "Rule", Text = "Bought in order. Your best one is always in use.", Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -290, 0, 40), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 206, 235), Stroke = 0, X = "left", Wrap = true, ZIndex = 5, Parent = body })
+	Kit.text({ Name = "Rule", Text = "Bought in order. Your best one is always in use, and you keep it when you rebirth.", Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -290, 0, 40), TextSize = 17, Font = "Body", Color = Color3.fromRGB(230, 214, 190), Stroke = 0, X = "left", Wrap = true, ZIndex = 5, Parent = body })
 	-- the wallet, as in the Shop
 	local wallet = Kit.frame({ Name = "Wallet", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 8), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(18, 20, 40), BackgroundTransparency = 0.25, ZIndex = 5, Parent = body })
 	Kit.round(wallet)
@@ -89,7 +89,9 @@ function Upgrades.new(gui: ScreenGui): Upgrades
 
 		local ink = Theme.Color.PaperInk
 		Kit.text({ Name = "Title", Text = l.title, Position = UDim2.fromOffset(94, 4), Size = UDim2.fromOffset(236, 30), TextSize = 25, Font = "Display", Color = ink, Stroke = 0, X = "left", ZIndex = 7, Parent = r })
-		Kit.text({ Name = "Now", Text = l.now, Position = UDim2.fromOffset(94, 33), Size = UDim2.fromOffset(236, 24), TextSize = 19, Font = "Body", Color = ink, Stroke = 0, X = "left", ZIndex = 7, Parent = r })
+		-- the longest line ("Animal Paradise, income x1.95") draws 234 of its 236 units at 19: a size down when it is tight
+		local nowSize = if Kit.textWidth(l.now, 19, "Body") > 224 then 17 else 19
+		Kit.text({ Name = "Now", Text = l.now, Position = UDim2.fromOffset(94, 33), Size = UDim2.fromOffset(236, 24), TextSize = nowSize, Font = "Body", Color = ink, Stroke = 0, X = "left", ZIndex = 7, Parent = r })
 		-- the steps of the ladder: owned ones gold
 		local pips = Kit.frame({ Name = "Steps", Position = UDim2.fromOffset(94, 62), Size = UDim2.fromOffset(236, 18), ZIndex = 7, Parent = r })
 		Kit.list(pips, true, 5)

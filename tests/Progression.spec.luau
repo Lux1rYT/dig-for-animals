@@ -8,6 +8,8 @@ local GearMath = require(Game.Pure.GearMath)
 local RebirthMath = require(Game.Pure.RebirthMath)
 local IncomeMath = require(Game.Pure.IncomeMath)
 local DigMath = require(Game.Pure.DigMath)
+-- The old layers 5-7's animals: owned by players, in no biome until Max's roster (S1, 2026-12-02).
+local WAITING = { "QuartzLizard", "GemTortoise", "CrystalDeer", "DiamondRhino", "Raptor", "Stegosaurus", "Triceratops", "TRex", "LavaSalamander", "EmberFox", "MagmaBear", "Phoenix", "CoreDragon" }
 
 return function()
 	describe("Gear ladders in GameConfig", function()
@@ -57,7 +59,7 @@ return function()
 		end)
 		it("fits the longest lantern's dens into the den-index range", function()
 			local count = 0
-			for _, layer in GameConfig.Layers do
+			for _, layer in require(script.Parent.WorldFixture).rows() do
 				count += math.ceil((layer.to - layer.from) / (layer.denSpacing * (1 - GameConfig.Dive.denJitter))) + 1
 			end
 			expect(count <= GameConfig.Guards.maxDensPerDive).to.equal(true)
@@ -100,9 +102,9 @@ return function()
 		it("accepts GameConfig and keeps the last price under the coin ceiling", function()
 			RebirthMath.validate(c, GameConfig.Limits.currencyCeiling)
 		end)
-		it("asks for a layer that exists (needsLayer 0 = coins only)", function()
-			local needs = c.needsLayer or 0
-			expect(needs == math.floor(needs) and needs >= 0 and needs <= #GameConfig.Layers).to.equal(true)
+		it("asks for a biome that exists (needsBiome 0 = coins only)", function()
+			local needs = c.needsBiome or 0
+			expect(needs == math.floor(needs) and needs >= 0 and needs <= #GameConfig.Biomes).to.equal(true)
 		end)
 		it("costs base * growth^n and stops at the maximum", function()
 			expect(RebirthMath.cost(0, c)).to.equal(c.baseCost)
@@ -150,13 +152,16 @@ return function()
 		end)
 	end)
 
-	describe("Layers", function()
+	describe("Biomes", function()
 		it("are all playable now", function()
-			expect(DigMath.deepestPlayable(GameConfig.Layers)).to.equal(#GameConfig.Layers)
+			expect(DigMath.deepestPlayable(GameConfig.Biomes)).to.equal(#GameConfig.Biomes)
 		end)
-		it("have 29 animals, each in exactly one tier", function()
+		it("list each of the 29 animals once, except the 13 waiting for biomes 5-10", function()
 			local seen, count = {}, 0
-			for _, layer in GameConfig.Layers do
+			for _, id in WAITING do
+				seen[id] = true
+			end
+			for _, layer in GameConfig.Biomes do
 				for _, tier in layer.tiers do
 					for _, entry in tier.animals do
 						expect(seen[entry.id]).to.equal(nil)
@@ -165,7 +170,7 @@ return function()
 					end
 				end
 			end
-			expect(count).to.equal(29)
+			expect(count + #WAITING).to.equal(29)
 		end)
 	end)
 end

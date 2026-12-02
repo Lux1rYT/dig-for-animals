@@ -19,12 +19,17 @@
 --     bought with coins (cheapest first, boulders weighted by boulderBias) and
 --     kept through a rebirth. Bots walk to the boulder when the next layer is
 --     at most `horizon` seconds of smashing away, or when a rebirth is paid for
---     but waits on Rebirth.needsLayer; otherwise they dive again.
+--     but waits on Rebirth.needsBiome; otherwise they dive again.
 -- Run in PLAY mode on the server (Edit mode keeps old module copies):
 --   print(require(game.ServerStorage.Dev.EconomySim).report({ runs = 100, minutes = 180 }))
 -- What a bot is NOT: a real child on a phone. It never gets lost, never
 -- reads, never idles. Treat its times as a lower bound on real play.
--- Status: run in Studio (2026-11-26, Play mode on the server, 100 runs x 180 min per bot).
+-- S1 (2026-12-02): the layers are the world's biomes (WorldInfo.rows: run it in a place with the world, in Play mode),
+-- and the rebirth waits on Rebirth.needsBiome. Its 2026-11-26 results are stale (seven layers, the Magma Core gate):
+-- re-run it before tuning.
+-- Levels (2026-12-02): a dive digs to the floor of the deepest open level, dens roll at the level's luck step, every
+-- level's gate is a training goal, and the rebirth waits on Rebirth.needsBiome's level Rebirth.needsLevel.
+-- Status: run in Studio (2026-11-26, Play mode on the server, 100 runs x 180 min per bot); the S1 change: reviewed, not run.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -38,6 +43,7 @@ local IncomeMath = require(Game.Pure.IncomeMath)
 local GearMath = require(Game.Pure.GearMath)
 local RebirthMath = require(Game.Pure.RebirthMath)
 local SmashMath = require(Game.Pure.SmashMath)
+local LevelMath = require(Game.Pure.LevelMath)
 local ShaftService = require(ServerScriptService:WaitForChild("Game"):WaitForChild("Services"):WaitForChild("ShaftService"))
 
 local EconomySim = {}
@@ -65,10 +71,10 @@ EconomySim.Bots = {
 EconomySim.boulderBias = 0.5
 
 local C = GameConfig
-local layers = C.Layers
+local layers = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("WorldInfo")).rows()
 local deepest = DigMath.deepestPlayable(layers)
 local SMASH = C.Smash
-local tables = DenTables.build(C.Layers, C.Rarities, C.RarityOrder, C.Animals)
+local tables = DenTables.build(layers, C.Rarities, C.RarityOrder, C.Animals)
 local mutationTiers = DenTables.traits("Mutations", C.Mutations)
 local sizeTiers = DenTables.traits("Sizes", C.Sizes)
 local mutationsById = IncomeMath.byId(C.Mutations)
@@ -91,6 +97,25 @@ end
 
 local function openOf(power: number): number
 	return math.min(DigMath.openLayer(power, layers), deepest)
+end
+
+-- Levels (Max, 2026-12-02): every biome in GameConfig.Levels.count levels, each with its own Dig Power gate.
+local LEVELS = C.Levels
+local LCOUNT = if LEVELS then LEVELS.count else 1
+
+-- The Dig Power the rebirth waits on: Rebirth.needsBiome's level Rebirth.needsLevel.
+local function rebirthGate(): number
+	local needs = C.Rebirth.needsBiome or 0
+	if needs <= 0 then
+		return 0
+	end
+	return LevelMath.gate(layers[needs], C.Rebirth.needsLevel or 1)
+end
+
+-- The next level's gate above `power` (nil when every playable level is open).
+local function nextGate(power: number): number?
+	local b, _, need = LevelMath.next(layers, power)
+	return if b and b <= deepest then need else nil
 end
 
 local function coaxClass(rarity: string): any
@@ -119,15 +144,21 @@ local function dive(s: any, bot: Bot, rng: Random, luck: number): ({ any }, numb
 	local layer = layers[target]
 	local perSecond = C.Dig.swingsPerSecond * DigMath.swingMetres(layer)
 	local placed = if s.dives == 0 then ShaftService.scripted(C.Onboarding.firstDive, layer, C.Dive, rng) else ShaftService.place(layer, C.Dive, rng)
+	-- the dig stops at the floor of the deepest open level
+	local floor = if target == openOf(s.power) then LevelMath.floor(layer, s.power, LCOUNT) else layer.to
 	local t, depth, caught, times = 0, layer.from, {}, {}
 	for _, den in placed do
+		if den.depth >= floor then
+			break
+		end
 		local dt = (den.depth - depth) / perSecond
 		if t + dt > seconds then
 			return caught, seconds, times
 		end
 		t += dt
 		depth = den.depth
-		local animal = rollAnimal(rng, layer.id, luck, den.species)
+		local levelLuck = if LEVELS then LevelMath.luck(LEVELS, LevelMath.at(layer, den.depth, LCOUNT)) else 1
+		local animal = rollAnimal(rng, layer.id, math.min(luck * levelLuck, C.Luck.cap), den.species)
 		local class = coaxClass(animal.rarity)
 		t += bot.reaction + class.durationMs / 1000
 		if not den.easy then
@@ -145,7 +176,7 @@ local function dive(s: any, bot: Bot, rng: Random, luck: number): ({ any }, numb
 		end
 	end
 	-- No den left: dig on to the floor, where the dive ends ("Limit", or "Floor" at the bottom).
-	return caught, math.min(seconds, t + (layer.to - depth) / perSecond), times
+	return caught, math.min(seconds, t + (floor - depth) / perSecond), times
 end
 
 local function incomeRate(s: any): number
@@ -207,8 +238,7 @@ local function shop(s: any, log: { any })
 		end
 		table.insert(log, { t = s.t, what = best, price = bestPrice })
 	end
-	local needs = C.Rebirth.needsLayer or 0
-	if s.coins >= rebirthCost and openOf(s.power) >= needs then
+	if s.coins >= rebirthCost and s.power >= rebirthGate() then
 		s.coins = 0
 		s.rebirths += 1
 		s.power = C.Dig.startPower
@@ -232,6 +262,9 @@ local function smash(s: any, seconds: number, log: { any })
 		end
 		local before = openOf(s.power)
 		s.power = math.min(s.power + gained, C.Dig.maxPower)
+		if s.rebirths == 0 and not s.gateAt and s.power >= rebirthGate() then
+			s.gateAt = s.t + chunk
+		end
 		local after = openOf(s.power)
 		advance(s, chunk)
 		s.smashT += chunk
@@ -258,6 +291,7 @@ function EconomySim.run(bot: Bot, minutes: number, seed: number): (any, { any })
 		rooms = C.Burrow.startRooms, boulder = 1, rebirths = 0, burrow = {}, dives = 0, crack = 0,
 		openAt = { [1] = 0 } :: { [number]: number }, smashT = 0, boulderAt = {}, rebirthAt = {}, reopen = {}, sessions = {},
 		firstAnimal = nil :: number?, firstUncommon = nil :: number?, threeAt = nil :: number?, banked = 0, checkpoints = {},
+		gateAt = nil :: number?, -- first life: when Dig Power reached the rebirth's level gate
 	}
 	local log = {}
 	local horizon = minutes * 60
@@ -306,17 +340,16 @@ function EconomySim.run(bot: Bot, minutes: number, seed: number): (any, { any })
 		advance(s, bot.overhead)
 		shop(s, log)
 		-- Training: go to the boulder when the next layer is close, or when a paid-for rebirth waits on it.
-		local open = openOf(s.power)
-		if open < deepest then
-			local goal = layers[open + 1].powerRequired
+		local goal = nextGate(s.power) -- the next level (Max's levels: each one is a training goal)
+		if goal then
 			local eta = SmashMath.seconds(s.power, goal, rate(s))
 			local cost = RebirthMath.cost(s.rebirths, C.Rebirth) or math.huge
-			local waiting = s.coins >= cost and open < (C.Rebirth.needsLayer or 0)
+			local waiting = s.coins >= cost and s.power < rebirthGate()
 			if eta <= (if waiting then math.huge else bot.horizon) then
 				advance(s, bot.switchSeconds)
 				local t0 = s.t
 				local life = s.rebirths -- a rebirth mid-session ends it and counts it toward the life it started in
-				while openOf(s.power) < open + 1 and s.rebirths == life and s.t - t0 < 1800 do
+				while s.power < goal and s.rebirths == life and s.t - t0 < 1800 do
 					local left = SmashMath.seconds(s.power, goal, rate(s))
 					smash(s, math.min(5, left + 0.25), log)
 				end
@@ -371,6 +404,7 @@ function EconomySim.summarise(bot: Bot, runs: number, minutes: number): ({ strin
 		opens[L], neverOpen[L] = {}, 0
 	end
 	local rebirths: { [number]: { number } } = { {}, {}, {}, {}, {} }
+	local gates: { number } = {}
 	local firstAnimal, firstUncommon, three, share, longest, gaps, reopenMagma = {}, {}, {}, {}, {}, {}, {}
 	local tiers: { [number]: { number } } = {}
 	local incomes: { [number]: { number } } = {}
@@ -382,6 +416,9 @@ function EconomySim.summarise(bot: Bot, runs: number, minutes: number): ({ strin
 			else
 				neverOpen[L] += 1
 			end
+		end
+		if s.gateAt then
+			table.insert(gates, s.gateAt)
 		end
 		for k = 1, 5 do
 			if s.rebirthAt[k] then
@@ -441,6 +478,10 @@ function EconomySim.summarise(bot: Bot, runs: number, minutes: number): ({ strin
 	add("first Uncommon+", firstUncommon)
 	for L = 2, deepest do
 		add(`{layers[L].name} opens`, opens[L], neverOpen[L])
+	end
+	local needs = C.Rebirth.needsBiome or 0
+	if needs > 0 then
+		add(`{layers[needs].name} {LevelMath.roman(C.Rebirth.needsLevel or 1)} (rebirth gate)`, gates, runs - #gates)
 	end
 	for k = 1, 5 do
 		add(`rebirth {k}`, rebirths[k], runs - #rebirths[k])

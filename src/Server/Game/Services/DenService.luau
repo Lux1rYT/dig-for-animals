@@ -51,6 +51,7 @@ export type Config = {
 	sizes: { any },
 	maxLuck: number,
 	luck: any, -- GameConfig.Luck
+	levels: any?, -- GameConfig.Levels (holdRarestToLastLevel)
 	shovels: { any }, -- GameConfig.Shovels (for the preview's next tier)
 	rates: any, -- GameConfig.Guards.rates
 }
@@ -61,6 +62,7 @@ local DenService = {}
 
 local cfg: Config? = nil
 local tables: DenTables.Tables = {}
+local heldTables: DenTables.Tables = {} -- each biome without its rarest tier (Levels.holdRarestToLastLevel)
 local mutationTiers: { Odds.Tier } = {}
 local sizeTiers: { Odds.Tier } = {}
 local deepest = 1
@@ -80,9 +82,12 @@ local function luckFor(player: Player, snackId: string, extra: number?): (number
 end
 
 -- The single source of truth for (player, layer, snack).
-local function computeFinals(player: Player, layerId: string, snackId: string, extra: number?): ({ Odds.Final }, number, boolean)
+local function computeFinals(player: Player, layerId: string, snackId: string, extra: number?, lastLevel: boolean?): ({ Odds.Final }, number, boolean)
 	local luck, paidLuck = luckFor(player, snackId, extra)
-	return DenTables.finals(tables[layerId], luck, config().luck), luck, paidLuck
+	local c = config()
+	-- off by default: the same animals on every level
+	local held = c.levels and c.levels.holdRarestToLastLevel == true and lastLevel == false and heldTables[layerId]
+	return DenTables.finals(if held then held else tables[layerId], luck, c.luck), luck, paidLuck
 end
 
 -- Mutation and size are two more rolls with their own tables, shaped by the
@@ -103,14 +108,23 @@ function DenService.CanUseSnack(player: Player, snackId: string): (boolean, stri
 	return true, nil
 end
 
+-- The luck a roll for (player, snack) uses, and the cap over it (the shovel drop's luck number: the client shows
+-- min(this x the depth factor, cap), which is what DenService.Roll applies with that factor as biomeLuck).
+function DenService.Luck(player: Player, snackId: string): (number, number)
+	local luck = luckFor(player, snackId)
+	return luck, config().maxLuck
+end
+
 -- True when the layer has animals to roll.
 function DenService.HasTable(layerId: string): boolean
 	return tables[layerId] ~= nil
 end
 
 -- Rolls the animal in one den: species, then mutation, then size.
-function DenService.Roll(player: Player, layerId: string, snackId: string): Roll
-	local finals, luck, paidLuck = computeFinals(player, layerId, snackId)
+-- `biomeLuck`: the biome's own luck factor (GameConfig.Biomes[i].luck, 1 = off), under the same cap.
+-- `lastLevel`: whether the den is on its biome's last level (only matters with Levels.holdRarestToLastLevel on).
+function DenService.Roll(player: Player, layerId: string, snackId: string, biomeLuck: number?, lastLevel: boolean?): Roll
+	local finals, luck, paidLuck = computeFinals(player, layerId, snackId, biomeLuck, lastLevel)
 	local pick = Odds.Pick(finals, rng)
 	return {
 		species = pick.id,
@@ -137,7 +151,7 @@ function DenService.GetDisplayOdds(player: Player, snackId: string): { [string]:
 	local layers = {}
 	for _, layer in c.layers do
 		if tables[layer.id] then
-			local finals = computeFinals(player, layer.id, snackId)
+			local finals = computeFinals(player, layer.id, snackId, layer.luck)
 			local rows = Odds.Shown(finals)
 			for _, row in rows :: { any } do
 				row.name = c.animals[row.id].name
@@ -203,6 +217,16 @@ function DenService.Init(newConfig: Config)
 	assert(cfg == nil, "DenService.Init called twice")
 	DenTables.validateRule(newConfig.luck)
 	tables = DenTables.build(newConfig.layers, newConfig.rarities, newConfig.rarityOrder, newConfig.animals)
+	local withoutRarest = {}
+	for _, layer in newConfig.layers do
+		if layer.tiers and #layer.tiers > 1 then
+			local copy = table.clone(layer)
+			copy.tiers = table.clone(layer.tiers)
+			table.remove(copy.tiers) -- tiers are listed in ascending rarity: the last is the rarest
+			table.insert(withoutRarest, copy)
+		end
+	end
+	heldTables = DenTables.build(withoutRarest, newConfig.rarities, newConfig.rarityOrder, newConfig.animals)
 	assert(next(tables) ~= nil, "DenService: at least one layer needs tiers")
 	mutationTiers = DenTables.traits("Mutations", newConfig.mutations)
 	sizeTiers = DenTables.traits("Sizes", newConfig.sizes)

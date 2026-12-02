@@ -48,7 +48,7 @@ local GearService = require(script.Parent.GearService)
 local Funnel = require(script.Parent.Funnel)
 local ActivityService = require(script.Parent.ActivityService)
 
-export type Config = { smash: any, dig: any, rates: any, map: any, dive: any }
+export type Config = { smash: any, dig: any, rates: any }
 
 type Session = {
 	state: string, -- "On" | "Warn" | "Paused"
@@ -93,9 +93,10 @@ end
 
 -- At the player's OWN station, by the server's view of their position: alive, within siteRadius across the
 -- ground and inside the height band (SmashMath.atStation), so standing on top of a big boulder still counts.
-local function atStation(player: Player, pad: Vector3): boolean
+-- `pad` is nil while the plot has no Boulder Smash site (the new world has none until S2's PlotBoulder marker).
+local function atStation(player: Player, pad: Vector3?): boolean
 	local root = rootOf(player)
-	if not root or not alive(player) then
+	if not pad or not root or not alive(player) then
 		return false
 	end
 	local smash = config().smash
@@ -243,9 +244,9 @@ end
 
 function SmashService.Init(newConfig: Config)
 	assert(cfg == nil, "SmashService.Init called twice")
-	local smash, map, dive = newConfig.smash, newConfig.map, newConfig.dive
-	SmashMath.validate(smash)
-	assert(map.shaftSize / 2 + map.smashOffset > dive.siteRadius + smash.siteRadius, "SmashService: the dig site and the station overlap (shaftSize / 2 + smashOffset must be above Dive.siteRadius + Smash.siteRadius)")
+	SmashMath.validate(newConfig.smash)
+	-- The old check that the station kept clear of the dig site is gone with the greybox map (S1, 2026-12-02): dives
+	-- start in the pit, and the boulder's site in each plot comes in S2.
 	assert(newConfig.dig.maxPower > 0, "SmashService: Dig.maxPower must be above 0")
 	cfg = newConfig
 

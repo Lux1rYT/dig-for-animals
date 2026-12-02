@@ -7,8 +7,8 @@
 -- rebirths without seeing the cost (vault: Rebirth and Prestige System End to
 -- End). The numbers come from RebirthMath, the same module the server charges
 -- with. The button needs a second tap to confirm. Since decision Q18 Dig Power
--- is what opens layers, so the panel says a rebirth sends you back to Grass
--- Roots, and the button waits until Rebirth.needsLayer is open.
+-- is what opens biomes, so the panel says a rebirth sends you back to the first
+-- biome, and the button waits until Rebirth.needsBiome is open (S1: it was a layer).
 -- Status: run in Studio (Phase 2; the Q18 lines and the locked needsLayer button on screen 2026-11-26); the unlocked button and a rebirth from it not run.
 
 local Players = game:GetService("Players")
@@ -84,8 +84,8 @@ function RebirthController.Start()
 
 	-- The layer that must be open first (0 = none), and whether it is.
 	local function layerReady(): (boolean, any)
-		local needs = GameConfig.Rebirth.needsLayer or 0
-		return needs <= 0 or attr("OpenLayer", 1) >= needs, GameConfig.Layers[needs]
+		local needs = GameConfig.Rebirth.needsBiome or 0
+		return needs <= 0 or attr("OpenLayer", 1) >= needs, World.rows()[needs]
 	end
 
 	local function refresh()
@@ -112,7 +112,7 @@ function RebirthController.Start()
 			then `<b>Needs</b>   the {needed.name} open   {if ready then `<font color="{KEEP}"><b>DONE</b></font>` else `<font color="{RED}"><b>train at the boulder</b></font>`}`
 			else ""
 		lines[5].Text = `Coins   {Ui.number(coins)}  ->  0   <font color="{RED}"><b>RESETS</b></font>`
-		lines[6].Text = `Dig Power   {Ui.number(attr("DigPower", 0))}  ->  {GameConfig.Dig.startPower}   <font color="{RED}"><b>RESETS: you dig from {GameConfig.Layers[1].name} again</b></font>`
+		lines[6].Text = `Dig Power   {Ui.number(attr("DigPower", 0))}  ->  {GameConfig.Dig.startPower}   <font color="{RED}"><b>RESETS: you dig from {World.rows()[1].name} again</b></font>`
 		lines[7].Text = `Burrow animals   {attr("BurrowCount", 0)}  ->  0   <font color="{RED}"><b>RESETS</b></font>`
 		lines[8].Text = `Snacks   all  ->  none   <font color="{RED}"><b>RESETS</b></font>`
 		keeps.Text = `<font color="{KEEP}"><b>You keep:</b> your shovels and their luck, your lantern and cage, your boulder, your burrow rooms, your animal index and your Personal Record.</font>`
@@ -158,13 +158,13 @@ function RebirthController.Start()
 		refresh()
 	end)
 
-	-- Anyone's rebirth: a light pillar over their shaft, seen by the whole server.
+	-- Anyone's rebirth: a light pillar over their plot, seen by the whole server.
 	Net.On("Rebirth.Fx", function(userId: number, _count: number)
-		for index = 1, GameConfig.Map.plotCount do
+		for index = 1, World.plotCount() do
 			local owner = World.owner(index)
-			local x = World.plotX(index)
-			if owner and owner.UserId == userId and x then
-				Juice.pillar(Vector3.new(x, World.surfaceY + 2, World.shaftZ), Color3.fromRGB(230, 170, 255))
+			local model = World.plotModel(index)
+			if owner and owner.UserId == userId and model then
+				Juice.pillar(model:GetPivot().Position + Vector3.new(0, 2, 0), Color3.fromRGB(230, 170, 255))
 			end
 		end
 	end)

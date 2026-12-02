@@ -109,10 +109,6 @@ return function()
 			expect(rates.SmashStop).to.be.ok()
 			expect(rates.SmashHitBurst).to.equal(nil)
 		end)
-		it("keeps the dig site and the station apart (nobody can stand at both)", function()
-			local M = GameConfig.Map
-			expect(M.shaftSize / 2 + M.smashOffset > GameConfig.Dive.siteRadius + S.siteRadius).to.equal(true)
-		end)
 		it("gives every boulder a look that still counts as being at the station from on top", function()
 			for _, boulder in S.boulders do
 				local look = ArtConfig.Boulders[boulder.id]
@@ -144,12 +140,13 @@ return function()
 			end
 			return out
 		end
-		it("opens Clay Burrows within a minute of smashing on the free boulder", function()
+		-- Max's levels (2026-12-02, a grind game): the first training goal is biome 1's level II, no longer biome 2.
+		it("opens the first level gate within a minute of smashing on the free boulder", function()
 			local rate = SmashMath.perSecond(S.boulders[1].perSmash, 1, S)
-			expect(SmashMath.seconds(0, GameConfig.Layers[2].powerRequired, rate) <= 60).to.equal(true)
+			expect(SmashMath.seconds(0, GameConfig.Biomes[1].levelPower[2], rate) <= 60).to.equal(true)
 		end)
 		it("has a first-life boulder that opens each deeper layer in 1 to 3 minutes", function()
-			local layers = GameConfig.Layers
+			local layers = GameConfig.Biomes
 			for L = 4, #layers do
 				local ok = false
 				for _, boulder in firstLife() do
@@ -164,7 +161,7 @@ return function()
 		it("lets the best first-life boulder reopen every layer from 0 within 5 minutes", function()
 			local list = firstLife()
 			local best = list[#list]
-			local t = SmashMath.seconds(0, GameConfig.Layers[#GameConfig.Layers].powerRequired, SmashMath.perSecond(best.perSmash, 1, S))
+			local t = SmashMath.seconds(0, GameConfig.Biomes[#GameConfig.Biomes].powerRequired, SmashMath.perSecond(best.perSmash, 1, S))
 			expect(t <= 300).to.equal(true)
 		end)
 	end)

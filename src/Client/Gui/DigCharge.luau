@@ -20,9 +20,13 @@
 --   exit       the tube sinks back into its mound
 -- Optional: a soil wipe across the whole screen (wipe()) to hide the camera moving behind the
 -- digger, after the fade in Max's throw video.
--- Every result still starts the dig. The zones, the bonus numbers and the words are samples
--- (Theme.DigZones). For the wiring: the server must not trust the client's result (it knows when
--- the swing started and recomputes the zone from the press time, with a latency allowance).
+-- Every result still starts the dig. Round 16 (2026-12-02, asked by the scripting session): the zone
+-- edges, what each zone gives and the bar's timing are gameplay numbers in GameConfig.DigBar and come
+-- in through start(); Theme keeps only the words and colours (Theme.DigZoneStyles). Max's rule: PERFECT
+-- gives a head start into the target biome (never past its floor), BAD gives nothing; so the number
+-- beside the marker is the head start of the zone under it, and none shows where a zone gives nothing.
+-- The marker's height is a pure function of time (DigCharge.heightAt: always from the bottom, no
+-- random phase), so the server judges the press with the same function and a latency allowance.
 -- Status: draft, run in the UI preview place with a frozen clock; input written but not tried by hand.
 
 local UserInputService = game:GetService("UserInputService")
@@ -35,20 +39,23 @@ local Motion = require(script.Parent.Motion)
 
 local DigCharge = {}
 
-export type Zone = { id: string, word: string, from: number, color: Color3, low: Color3, high: Color3 }
+-- one zone as GameConfig.DigBar.zones has it (the server judges the press with these numbers)
+export type ZoneConfig = { id: string, from: number, headStart: number? }
+-- a zone as drawn: the config's numbers with Theme.DigZoneStyles' words and colours
+export type Zone = { id: string, word: string, from: number, headStart: number, color: Color3, low: Color3, high: Color3 }
 export type Opts = {
-	zones: { Zone }?,
-	min: number?, -- the bonus at the bottom of the bar
-	max: number?, -- and at its top
-	unit: string?, -- " m"
-	caption: string?, -- what the bonus is, shown as it floats up ("HEAD START")
-	swing: number?, -- seconds for the marker's whole swing, bottom to top and back
-	auto: number?, -- seconds before it presses itself (0: never)
+	zones: { ZoneConfig }, -- GameConfig.DigBar.zones, weakest first (the first from 0)
+	swing: number, -- GameConfig.DigBar: seconds for the marker's whole swing, bottom to top and back
+	startDelay: number, -- GameConfig.DigBar: seconds from start() until the marker moves (presses before are ignored)
+	auto: number?, -- GameConfig.DigBar: seconds of swinging before it presses itself (nil or 0: never)
+	heightAt: ((t: number) -> number)?, -- the shared function the server judges with (default DigCharge.heightAt)
+	format: ((headStart: number) -> string)?, -- a head start as text (default "+N m"); 0 or less shows nothing
+	caption: string?, -- what the head start is, shown as it floats up ("HEAD START")
 	input: string?, -- "touch" | "mouse" | "gamepad": the prompt's words (default: the device's)
 	hold: number?, -- seconds the result stays up before the bar sinks
 	shovel: string?, -- round 16: the player's shovel on the marker (an Assets name; a Field Spade when nil)
 }
-export type Result = { zone: Zone, height: number, value: number, text: string }
+export type Result = { zone: Zone, height: number, value: number, text: string, t: number } -- t: seconds the marker had moved
 export type DigCharge = {
 	root: Frame,
 	start: (Opts?) -> (),
@@ -84,6 +91,50 @@ local GEMS = { "decor_gem_green", "decor_clod1", "decor_gem_gold", "decor_clod2"
 
 local function heightAt(swing: number, t: number): number
 	return (1 - math.cos(2 * math.pi * t / swing)) / 2
+end
+
+-- Pure (round 16, for the server too): the marker's height, 0 at the bottom and 1 at the top, t
+-- seconds after it starts moving. It always starts at the bottom, going up; no random phase.
+--   h(t) = (1 - cos(2 pi t / swing)) / 2
+function DigCharge.heightAt(t: number, swing: number): number
+	return heightAt(swing, t)
+end
+
+-- Pure: the zone a height falls in: the one with the highest `from` at or under it (zones weakest first).
+function DigCharge.zoneAt(h: number, zones: { any }): any
+	local pick = zones[1]
+	for _, z in zones do
+		if h >= z.from then
+			pick = z
+		end
+	end
+	return pick
+end
+
+-- Merges GameConfig.DigBar.zones with Theme.DigZoneStyles (an id with no style draws grey).
+local GREY = { word = "", color = Color3.fromRGB(190, 190, 200), low = Color3.fromRGB(150, 150, 160), high = Color3.fromRGB(210, 210, 220) }
+local function merge(configZones: { ZoneConfig }): { Zone }
+	local out: { Zone } = {}
+	for _, c in configZones do
+		local style = (Theme.DigZoneStyles :: any)[c.id] or GREY
+		table.insert(out, {
+			id = c.id,
+			word = if style.word ~= "" then style.word else string.upper(c.id),
+			from = c.from,
+			headStart = c.headStart or 0,
+			color = style.color,
+			low = style.low,
+			high = style.high,
+		})
+	end
+	table.sort(out, function(a, b)
+		return a.from < b.from
+	end)
+	return out
+end
+
+local function defaultFormat(headStart: number): string
+	return `+{math.floor(headStart + 0.5)} m`
 end
 
 local function timeFor(swing: number, h: number): number
@@ -132,7 +183,7 @@ end
 function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local pressed = Instance.new("BindableEvent")
 	local finished = Instance.new("BindableEvent")
-	local zones: { Zone } = Theme.DigZones :: any
+	local zones: { Zone } = merge({ { id = "Bad", from = 0 } })
 	local M = Theme.Motion
 
 	local root = Kit.frame({ Name = "DigBar", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.6, 0.5), Size = UDim2.fromOffset(W, H), Visible = false, Parent = gui })
@@ -143,7 +194,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local clip = Kit.frame({ Name = "Clip", Position = UDim2.fromOffset(0, -40), Size = UDim2.fromOffset(W, CLIP_BOTTOM + 40), ClipsDescendants = true, ZIndex = 2, Parent = shakeFrame })
 	local lift = Kit.frame({ Name = "Lift", Size = UDim2.fromOffset(W, CLIP_BOTTOM + 40), ZIndex = 2, Parent = clip })
 	-- a soft glow behind the top that grows as the marker nears it
-	local topGlow = Kit.image("glow", { Name = "TopGlow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CX, 40 + TUBE_TOP + 20), Size = UDim2.fromOffset(170, 170), ImageColor3 = zones[#zones].color, ImageTransparency = 1, ZIndex = 2, Parent = lift })
+	local topGlow = Kit.image("glow", { Name = "TopGlow", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CX, 40 + TUBE_TOP + 20), Size = UDim2.fromOffset(170, 170), ImageColor3 = (Theme.DigZoneStyles :: any).Perfect.color, ImageTransparency = 1, ZIndex = 2, Parent = lift })
 	local tube = Kit.frame({ Name = "Tube", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(CX, 40 + TUBE_TOP), Size = UDim2.fromOffset(TUBE_W, TUBE_H), BackgroundColor3 = WHITE, ZIndex = 3, Parent = lift })
 	Kit.round(tube)
 	Kit.stroke(tube, 4.5)
@@ -158,10 +209,8 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	for i = 1, 9 do
 		Kit.frame({ Name = "Stratum", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, tOf(i / 10), 0), Size = UDim2.new(1, -12, 0, 2), BackgroundColor3 = INK, BackgroundTransparency = 0.86, ZIndex = 3, Parent = tube })
 	end
+	-- a strong line at every zone edge (made in start(), from the zones it is given)
 	local edges: { Frame } = {}
-	for i = 2, #zones do
-		edges[i] = Kit.frame({ Name = "Edge_" .. zones[i].id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, tOf(zones[i].from), 0), Size = UDim2.new(1, -2, 0, 4), BackgroundColor3 = INK, BackgroundTransparency = 0.12, ZIndex = 4, Parent = tube })
-	end
 	local shine = Kit.frame({ Name = "Shine", Position = UDim2.new(0, 9, 0, 22), Size = UDim2.new(0, 9, 1, -48), BackgroundColor3 = WHITE, BackgroundTransparency = 0.45, ZIndex = 4, Parent = tube })
 	Kit.round(shine)
 	local dot = Kit.frame({ Name = "Glint", Position = UDim2.fromOffset(8, 9), Size = UDim2.fromOffset(10, 8), BackgroundColor3 = WHITE, BackgroundTransparency = 0.2, ZIndex = 4, Parent = tube })
@@ -233,8 +282,13 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local press: () -> Result?
 	local hide: () -> ()
 	local layout: (Device.Profile, { GuiObject }?) -> ()
-	local opts: Opts = {}
-	local swing = M.digSwing
+	local opts: Opts = { zones = {}, swing = 1, startDelay = 0 }
+	local swing = 1
+	local startDelay = 0
+	local hAt: (number) -> number = function(t)
+		return heightAt(swing, t)
+	end
+	local format: (number) -> string = defaultFormat
 	local isCharging = false
 	local startedAt = 0 -- Motion clock when the marker starts moving
 	local heightNow = 0
@@ -244,24 +298,20 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local lastAvoid: { GuiObject }? = nil
 
 	local function zoneAt(h: number): Zone
-		local pick = zones[1]
-		for _, z in zones do
-			if h >= z.from then
-				pick = z
-			end
-		end
-		return pick
+		return DigCharge.zoneAt(h, zones)
 	end
 
-	local function valueOf(h: number): number
-		local lo, hi = opts.min or 1, opts.max or 20
-		return math.floor(lo + (hi - lo) * h + 0.5)
+	-- the head start of the zone under the marker, as text ("" where the zone gives nothing)
+	local function labelOf(z: Zone): string
+		return if z.headStart > 0 then format(z.headStart) else ""
 	end
 
 	local function placeMarker(h: number)
 		heightNow = h
 		markerRow.Position = UDim2.fromOffset(0, 40 + Y_BOTTOM - h * TRAVEL)
-		valueText.Text = `+{valueOf(h)}{opts.unit or " m"}`
+		local label = labelOf(zoneAt(h))
+		valueText.Text = label
+		valueText.Visible = label ~= ""
 	end
 
 	local function listen(on: boolean)
@@ -292,17 +342,25 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	end
 
 	-------------------------------------------------------------------- start
-	local function start(o: Opts?)
-		opts = o or {}
-		zones = (opts.zones or Theme.DigZones) :: any
+	local function start(o: Opts)
+		assert(o and o.zones and #o.zones > 0 and o.swing and o.startDelay, "DigCharge.start: pass zones, swing and startDelay from GameConfig.DigBar")
+		opts = o
+		zones = merge(o.zones)
 		tubeGradient.Color = zoneSequence(zones)
-		for i = 2, #zones do
-			local edge = edges[i]
-			if edge then
-				edge.Position = UDim2.new(0.5, 0, tOf(zones[i].from), 0)
-			end
+		for _, edge in edges do
+			edge:Destroy()
 		end
-		swing = opts.swing or M.digSwing
+		table.clear(edges)
+		for i = 2, #zones do
+			table.insert(edges, Kit.frame({ Name = "Edge_" .. zones[i].id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, tOf(zones[i].from), 0), Size = UDim2.new(1, -2, 0, 4), BackgroundColor3 = INK, BackgroundTransparency = 0.12, ZIndex = 4, Parent = tube }))
+		end
+		swing = o.swing
+		startDelay = o.startDelay
+		local shared = o.heightAt
+		hAt = if shared then shared else function(t: number): number
+			return heightAt(swing, t)
+		end
+		format = o.format or defaultFormat
 		intent += 1
 		local mine = intent
 		root.Visible = true
@@ -349,14 +407,14 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 			end
 			flowerPop.Scale = Motion.ease((t - 0.34) / 0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			promptPop.Scale = Motion.ease((t - 0.26) / 0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-			markerRow.Visible = t >= M.digStartDelay - 0.08
+			markerRow.Visible = t >= startDelay - 0.08
 			return t >= 0.6
 		end, root)
 		if not reduced then
 			Motion.burst(fx, Vector2.new(CX, MOUND_BOTTOM - 44), { count = 9, spread = 90, up = 360, side = 260, size = 26, life = 0.55, puffs = 2, zIndex = 21 })
 		end
 		-- the marker swings from the bottom once the tube stands
-		startedAt = Motion.now() + M.digStartDelay
+		startedAt = Motion.now() + startDelay
 		Motion.run(function()
 			if intent ~= mine or not isCharging then
 				return true
@@ -366,7 +424,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				placeMarker(0)
 				return false
 			end
-			local h = heightAt(swing, t)
+			local h = hAt(t)
 			placeMarker(h)
 			local nearTop = math.clamp((h - 0.72) / 0.22, 0, 1)
 			topGlow.ImageTransparency = 1 - 0.55 * nearTop
@@ -374,7 +432,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				shovel.Rotation = SHOVEL_TURN + 6 * math.sin(t * math.pi * 2 / 0.5)
 				promptPop.Scale = if t > 0.1 then 1 + 0.05 * math.sin(t * math.pi * 2 / 1.1) else promptPop.Scale
 			end
-			local auto = opts.auto or M.digAuto
+			local auto = opts.auto or 0
 			if auto > 0 and t >= auto then
 				press()
 				return true
@@ -397,9 +455,10 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		word.Text = z.word
 		word.TextColor3 = z.color
 		word.Visible = true
-		floater.Text = if opts.caption then `{r.text} {opts.caption}` else r.text
+		-- the head start floats up; a zone that gives nothing floats nothing (Max: BAD gives nothing)
+		floater.Text = if r.text == "" then "" elseif opts.caption then `{r.text} {opts.caption}` else r.text
 		floater.TextColor3 = z.color:Lerp(WHITE, 0.2)
-		floater.Visible = true
+		floater.Visible = r.text ~= ""
 		local markerY = Y_BOTTOM - r.height * TRAVEL + lift.Position.Y.Offset
 		ring.Position = UDim2.fromOffset(CX, markerY)
 		topGlow.ImageTransparency = if z.id == zones[#zones].id then 0.35 else 1
@@ -476,10 +535,11 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 			return nil -- the tube is still rising: too early to count
 		end
 		isCharging = false
-		local h = heightAt(swing, t)
+		local h = hAt(t)
 		placeMarker(h)
-		local value = valueOf(h)
-		local result: Result = { zone = zoneAt(h), height = h, value = value, text = `+{value}{opts.unit or " m"}` }
+		local zone = zoneAt(h)
+		-- the zone's head start (what the server will give, if it agrees with the press time)
+		local result: Result = { zone = zone, height = h, value = zone.headStart, text = labelOf(zone), t = t }
 		showResult(result)
 		pressed:Fire(result)
 		-- the result stays up, then the bar sinks back into its mound
@@ -643,7 +703,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		pressed = pressed,
 		finished = finished,
 		heightAt = function(t: number)
-			return heightAt(swing, t)
+			return hAt(t)
 		end,
 		timeFor = function(h: number)
 			return timeFor(swing, h)

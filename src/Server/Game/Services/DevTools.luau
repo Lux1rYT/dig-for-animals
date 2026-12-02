@@ -11,7 +11,19 @@
 --            Rebirths (set), AwayFor (seconds; then pays offline earnings),
 --            Animals (list of { species, mutation?, size? } banked into the burrow, for art checks),
 --            Earn (adds coins through Currency.Add, so they count as earned: the coins leaderboard),
---            Play (returns the active-time slice { ActiveSeconds, Day, DaySeconds }; changes nothing)
+--            Seen (forgets the biomes this profile has seen revealed, so a reveal can be played again; S1),
+--            Dives (sets the dive count, so a test profile skips the first-dive rule; S1),
+--            FloorLook (a = "V0" | "V1" | "V2" | "V3" | "V4": every client rebuilds its own dig floor in that look; the floor
+--            looks test for Max, GameConfig.FloorLooks; it needs no player),
+--            GroundFill (a = true | false: the ground out to the walls round every client's floor, and the cap under
+--            the world; GameConfig.GroundFill; it needs no player),
+--            DropEnding (a = "A" | "B" | "off": the shovel drop block-out's ending for every dive started from now on,
+--            GameConfig.Drop; it needs no player),
+--            Play (returns the active-time slice { ActiveSeconds, Day, DaySeconds }; changes nothing),
+--            Fill (D1: Bunnies into every free plot spot and backpack place, so the next DIG is refused "BackpackFull"
+--            and SELL WEAKEST can be tried at once),
+--            Snacks (D1: a = snack id, b = how many: added to the player's stack, for the chip at the bar)
+-- D1 (2026-12-02): Gear takes Backpack and Habitat too; Animals fits the plot's spots and the backpack.
 -- Power and Gear check their input (Dig Power opens layers, a bad gear tier
 -- would break the loadout) and republish what depends on them.
 -- Status: run in Studio (Phase 2; Animals added in Phase 3; Gear with valid Lantern tiers 2026-11-26); the bad-input refusals reviewed, not run.
@@ -27,17 +39,51 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Lib = ServerScriptService:WaitForChild("LihFolk") :: any
 local PlayerData = require(Lib.PlayerData)
 local Currency = require(Lib.Currency)
+local Inventory = require(Lib.Inventory)
 local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("GameConfig")) :: any
 
 local DevTools = {}
 
-local GEAR_LADDERS = { Shovel = GameConfig.Shovels, Lantern = GameConfig.Lanterns, Cage = GameConfig.Cages, Boulder = GameConfig.Smash.boulders }
+local GEAR_LADDERS = { Shovel = GameConfig.Shovels, Lantern = GameConfig.Lanterns, Cage = GameConfig.Cages, Boulder = GameConfig.Smash.boulders, Backpack = GameConfig.Backpacks, Habitat = GameConfig.Habitats }
 
-function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> () })
+-- Free places for animals: the plot's spots and the backpack's (D1).
+local function freePlaces(data: any): number
+	local owned = 0
+	for _, unique in data.Inventory.Uniques do
+		if GameConfig.Animals[unique.Item] then
+			owned += 1
+		end
+	end
+	local tier = math.clamp(tonumber(data.Gear.Backpack) or 1, 1, #GameConfig.Backpacks)
+	return math.max(0, data.Burrow.Rooms * GameConfig.Burrow.animalsPerRoom + GameConfig.Backpacks[tier].size - owned)
+end
+
+function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> () })
 	assert(RunService:IsStudio(), "DevTools must never run outside Studio")
 	local fn = Instance.new("BindableFunction")
 	fn.Name = "DevTools"
 	fn.OnInvoke = function(action: string, userId: number?, a: any, b: any): any
+		if action == "FloorLook" then
+			if type(a) ~= "string" or not table.find({ "V0", "V1", "V2", "V3", "V4" }, a) then
+				return "bad look (V0, V1, V2, V3 or V4)"
+			end
+			ReplicatedStorage:SetAttribute("FloorLook", a)
+			return "ok"
+		end
+		if action == "GroundFill" then
+			if type(a) ~= "boolean" then
+				return "pass true or false"
+			end
+			ReplicatedStorage:SetAttribute("GroundFill", a)
+			return "ok"
+		end
+		if action == "DropEnding" then
+			if a ~= "A" and a ~= "B" and a ~= "off" then
+				return "bad ending (A, B or off)"
+			end
+			ReplicatedStorage:SetAttribute("DropEnding", a)
+			return "ok"
+		end
 		local player = if userId then Players:GetPlayerByUserId(userId) else Players:GetPlayers()[1]
 		local profile = player and PlayerData.Get(player)
 		if not player or not profile then
@@ -52,6 +98,15 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 			end
 		elseif action == "Play" then
 			return table.clone(data.Play or {})
+		elseif action == "Seen" then
+			data.Dig.Seen = {}
+			player:SetAttribute("SeenBiomes", "")
+		elseif action == "Dives" then
+			if type(a) ~= "number" or a < 0 or a ~= math.floor(a) then
+				return "bad count"
+			end
+			data.Dig.Dives = a
+			player:SetAttribute("Dives", a)
 		elseif action == "Power" then
 			if type(a) ~= "number" or a ~= a or a < 0 then
 				return "bad power"
@@ -65,6 +120,9 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 			end
 			data.Gear[a] = b
 			player:SetAttribute(`{a}Tier`, b)
+			if a == "Backpack" or a == "Habitat" then
+				hooks.refreshBurrow(player)
+			end
 		elseif action == "Rooms" then
 			data.Burrow.Rooms = a
 		elseif action == "Rebirths" then
@@ -78,13 +136,7 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 			end
 			-- Only what fits. Animals past capacity would be held with no panel to choose from (only the end of a
 			-- dive offers them), and since 2026-11-26 a held animal refuses every dive until it times out.
-			local owned = 0
-			for _, unique in data.Inventory.Uniques do
-				if GameConfig.Animals[unique.Item] then
-					owned += 1
-				end
-			end
-			local free = math.max(0, data.Burrow.Rooms * GameConfig.Burrow.animalsPerRoom - owned)
+			local free = freePlaces(data)
 			local fits = {}
 			for _, row in a do
 				if #fits >= free then
@@ -95,6 +147,20 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 				end
 			end
 			return hooks.deposit(player, fits)
+		elseif action == "Fill" then
+			local list = {}
+			for _ = 1, freePlaces(data) do
+				table.insert(list, { "Bunny" })
+			end
+			return hooks.deposit(player, list)
+		elseif action == "Snacks" then
+			local def = GameConfig.Snacks[a]
+			if not def or a == "None" or type(b) ~= "number" or b < 1 or b ~= math.floor(b) then
+				return "bad snack (an id from GameConfig.Snacks and a whole count)"
+			end
+			if not Inventory.Add(player, a, b) then
+				return "could not add"
+			end
 		else
 			return "unknown action"
 		end

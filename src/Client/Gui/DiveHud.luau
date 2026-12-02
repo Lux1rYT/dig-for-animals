@@ -11,9 +11,9 @@
 --   picker   at the dig spot: "DIG TO" with < > over the open biomes, a note line for the
 --            controller's hints ("Free ride down!", "Lantern back in 12 s", "Next: 2.5K Dig
 --            Power"), and this dig's snack with the luck the dig rolls with (tap: the snack
---            picker). Phones: at the bottom between the move stick and the DIG button, scaled
---            to fit there (under the menu row, the context slot, it reached the stick's spot on
---            every phone; measured); bigger screens: the context slot. Toasts.setLift(
+--            picker). Phones: centred above the big DIG in the bottom centre (round 20; until then
+--            between the move stick and DIG), scaled to fit between the stick and the jump button;
+--            bigger screens: the context slot. Toasts.setLift(
 --            bottomTaken()) keeps toasts above it
 --   dig bar  while digging, in the depth gauge's place (phones: Roblox's top bar row): the
 --            biome, how deep you are, and the lantern's light running out (red under 10 s)
@@ -72,6 +72,7 @@ export type DiveHud = {
 	pullButton: TextButton,
 	skipButton: TextButton,
 	bottomTaken: () -> number, -- px the picker takes at the bottom of a phone (0 when hidden)
+	setHidden: (boolean) -> (), -- round 17: slides away for the biome reveal, and back
 	reserveTop: (number?) -> (), -- round 7: keep the ring under this screen line (the guide's), nil frees it
 	topTaken: () -> number?, -- round 7: the dig bar's lower edge when it stands under the top bar (bigger screens)
 }
@@ -112,9 +113,12 @@ local function navy(parent: Instance, radius: number, z: number): Frame
 end
 
 function DiveHud.new(gui: ScreenGui, topRow: GuiObject?): DiveHud
+	-- round 17: every cluster slides off its nearest edge while the biome reveal plays (Kit.hider)
+	local hider = Kit.hider()
 	local function cluster(name: string, w: number, h: number, anchor: Vector2): (Frame, UIScale)
 		local frame = Kit.frame({ Name = name, Size = UDim2.fromOffset(w, h), AnchorPoint = anchor, ZIndex = 10, Parent = gui })
 		local fit = Kit.new("UIScale", { Name = "Fit", Parent = frame })
+		hider.add(frame)
 		return frame, fit
 	end
 
@@ -343,6 +347,7 @@ function DiveHud.new(gui: ScreenGui, topRow: GuiObject?): DiveHud
 				Assets.Apply(snackOnTarget, "snack_" .. s.snack.id)
 			end
 		end
+		hider.placed()
 	end
 
 	-------------------------------------------------------------------- layout
@@ -367,16 +372,21 @@ function DiveHud.new(gui: ScreenGui, topRow: GuiObject?): DiveHud
 
 		-- picker
 		if phone then
-			-- between the move stick's usual spot and the DIG button (Hud.layout puts it left of
-			-- Roblox's jump button), scaled to the gap; 0.632 is the least that keeps its text
-			-- at 12 px and its buttons at 44 px
+			-- round 20: above the big DIG, which Hud puts in the bottom centre in the hub (where the picker shows),
+			-- centred, as wide as fits between the move stick's usual spot and Roblox's jump button; 0.632 is the
+			-- least that keeps its text at 12 px and its buttons at 44 px
 			local small = math.min(p.viewport.X, p.viewport.Y) <= 500
 			local stickRight = if small then 40 + 110 else 60 + 160
-			local digLeft = area.X - ((if small then 95 else 170) + 16) - 108 * u
-			local left, right = stickRight + 10, digLeft - 10
+			local jumpLeft = area.X - (if small then 95 else 170)
+			local edge = math.floor(10 * math.max(u, 1))
+			-- and left of the HUD's right-hand stack (the stats are 260 units wide at the right edge; MY ANIMALS
+			-- and Odds sit under them), 12 px clear
+			local statsLeft = area.X - edge - 260 * u
+			local left, right = stickRight + 10, math.min(jumpLeft - 10, statsLeft - 12)
 			pickerFit.Scale = math.min(u * 0.92, (right - left) / PICK_W)
+			local digTop = area.Y - (edge + 8 * u) - Theme.Size.digH * u
 			picker.AnchorPoint = Vector2.new(0.5, 1)
-			picker.Position = UDim2.fromOffset((left + right) / 2, area.Y - 8)
+			picker.Position = UDim2.fromOffset((left + right) / 2, digTop - 12)
 		else
 			-- the context slot (SmashHud and CatchCard use it too)
 			pickerFit.Scale = u
@@ -467,11 +477,15 @@ function DiveHud.new(gui: ScreenGui, topRow: GuiObject?): DiveHud
 		if last then
 			set(last)
 		end
+		hider.placed()
 	end
 
 	return {
 		set = set,
 		layout = layout,
+		setHidden = function(on: boolean)
+			hider.set(on)
+		end,
 		prevButton = prev.button,
 		nextButton = nextB.button,
 		snackButton = snack.button,

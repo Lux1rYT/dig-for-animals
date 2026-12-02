@@ -5,8 +5,9 @@
 -- Rebirth (decision Q8): pay the cost in coins; coins, Dig Power, snacks and
 -- burrow animals reset; gear, burrow rooms, the index and the Personal Record
 -- stay. The reward is a permanent coins-per-second multiplier. Since Q18 Dig
--- Power is what opens layers, so a rebirth also closes every layer but Grass
--- Roots; Rebirth.needsLayer asks for the Magma Core to be open first. The
+-- Power is what opens biomes, so a rebirth also closes every biome but the
+-- first; Rebirth.needsBiome asks for that biome to be open first (biome 4 while
+-- four exist, S1 2026-12-02; it was the Magma Core). The
 -- bought boulder is gear and stays, so training back is quick; a running
 -- auto-smash keeps going (SmashService.Refresh republishes its state).
 -- The LihFolk Rebirth module is not used: its multiplier is linear (the
@@ -79,8 +80,9 @@ local function request(player: Player): Net.Result
 	if DiveService.IsDiving(player) or BurrowService.HasHeld(player) then
 		return Net.fail("Busy")
 	end
-	local needs = c.rebirth.needsLayer or 0
-	if needs > 0 and DiveService.OpenLayer(player) < needs then
+	local needs = c.rebirth.needsBiome or 0
+	-- the biome AND its level (Rebirth.needsLevel; Max's three levels per biome, 2026-12-02)
+	if needs > 0 and not DiveService.MeetsLevel(player, needs, c.rebirth.needsLevel or 1) then
 		return Net.fail("NeedsLayer")
 	end
 	if not Currency.CanAfford(player, COINS, cost) then
@@ -106,8 +108,8 @@ end
 function RebirthService.Init(newConfig: Config)
 	assert(cfg == nil, "RebirthService.Init called twice")
 	RebirthMath.validate(newConfig.rebirth, newConfig.ceiling)
-	local needs = newConfig.rebirth.needsLayer or 0
-	assert(type(needs) == "number" and needs == math.floor(needs) and needs >= 0 and needs <= newConfig.layerCount, "RebirthService: Rebirth.needsLayer must be a whole number from 0 to the number of layers")
+	local needs = newConfig.rebirth.needsBiome or 0
+	assert(type(needs) == "number" and needs == math.floor(needs) and needs >= 0 and needs <= newConfig.layerCount, "RebirthService: Rebirth.needsBiome must be a whole number from 0 to the number of biomes")
 	cfg = newConfig
 
 	PlayerData.RegisterSlice("Rebirth", function()

@@ -14,8 +14,17 @@
 --     happens or nothing does.
 --   * Burrow contents are pushed to every client as plain data; clients build
 --     and animate the models themselves.
+--   * The backpack rule (phase D1, Max's backpack; Pure/PlotMath): the plot has rooms x animalsPerRoom spots and the
+--     animals on them earn (x the Habitat's income). The rest wait in the backpack (GameConfig.Backpacks: its size is
+--     the owned tier's), off the plot, earning nothing until put out. profile.Data.Burrow.Pack holds the uids in the
+--     backpack; every other animal is on the plot. A new animal takes a free spot, else the backpack; with both full
+--     DiveService refuses the throw (Room) and the client offers SELL WEAKEST (Weakest, sold through Burrow.Release).
+--     Only plot animals are pushed to the other clients (their models stand on the plot).
 -- Remotes: Burrow.Snapshot(), Burrow.Release(uid), Burrow.ResolveOverflow(heldId, uid?)
+--          My Animals (D1): Burrow.Mine(), Burrow.PutOut(uid), Burrow.TakeIn(uid), Burrow.EquipBest()
 -- Push:    Burrow.Changed(plotIndex, ownerUserId, rooms, list), Burrow.HeldExpired(heldId, coins)
+--          Burrow.MineChanged(state) to the owner only (My Animals' state; see mineState)
+-- D1 (backpack, habitat, My Animals remotes, Weakest, IsNew, RateFor): reviewed, not run.
 -- Status: run in Studio (Phases 1-2; 2026-11-26: a swap and the 45 s held timeout). AddRoom and ResetForRebirth run; HasHeld run only as a refusal path; the "let it go" choice not run.
 -- Held entries' expiresAt and letGoCoins (2026-11-26): run in Studio (the client counted down to the deadline; the let-go price matched the coins paid at the timeout and on "Let go").
 -- payReleased (coins paid on a released profile also count as earned, for the coins leaderboard) and the
@@ -34,6 +43,8 @@ local Lib = ServerScriptService:WaitForChild("LihFolk") :: any
 local Net = require(Shared:WaitForChild("Net"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local IncomeMath = require(GameShared:WaitForChild("Pure"):WaitForChild("IncomeMath"))
+local PlotMath = require(GameShared:WaitForChild("Pure"):WaitForChild("PlotMath"))
+local GearMath = require(GameShared:WaitForChild("Pure"):WaitForChild("GearMath"))
 local PlayerData = require(Lib.PlayerData)
 local Currency = require(Lib.Currency)
 local Inventory = require(Lib.Inventory)
@@ -48,6 +59,9 @@ export type Config = {
 	mutations: { any },
 	sizes: { any },
 	burrow: any, -- GameConfig.Burrow
+	backpacks: { any }, -- GameConfig.Backpacks (D1)
+	habitats: { any }, -- GameConfig.Habitats (D1)
+	rarityOrder: { string },
 	releaseCoinsPerIncome: number,
 	traitIncomeCap: number,
 	ceiling: number, -- GameConfig.Limits.currencyCeiling: the most coins a balance holds
@@ -58,7 +72,8 @@ export type Traits = { M: string, S: string }
 export type Animal = { species: string, rarity: string, paid: boolean, traits: Traits }
 -- A held entry also carries expiresAt (server time, Workspace:GetServerTimeNow(); the client counts down to it) and
 -- letGoCoins (what letting it go pays, the same number payHeld pays).
-export type Banked = { species: string, rarity: string, mutation: string, size: string, uid: string?, heldId: string?, expiresAt: number?, letGoCoins: number?, isNew: boolean }
+-- toPack: it went into the backpack (no plot spot was free).
+export type Banked = { species: string, rarity: string, mutation: string, size: string, uid: string?, heldId: string?, expiresAt: number?, letGoCoins: number?, isNew: boolean, toPack: boolean? }
 
 type Held = { species: string, paid: boolean, traits: Traits }
 
@@ -70,6 +85,8 @@ local held: { [Player]: { [string]: Held } } = {}
 local incomeRate: { [Player]: number } = {}
 local changedPush: Net.Push? = nil
 local heldExpired: Net.Push? = nil
+local minePush: Net.Push? = nil
+local rarityRank: { [string]: number } = {}
 local mutationsById: { [string]: any } = {}
 local sizesById: { [string]: any } = {}
 local PLAIN: Traits = { M = "None", S = "Normal" }
@@ -97,16 +114,82 @@ local function releaseValue(animal: any, traits: any): number
 	return IncomeMath.releaseCoins(incomeOf(animal, traits), config().releaseCoinsPerIncome)
 end
 
+-- The plot's spots.
 local function capacityOf(profile: any): number
 	return profile.Data.Burrow.Rooms * config().burrow.animalsPerRoom
 end
 
+-- The tier owned in a gear ladder, read from the profile (GearService owns the Gear slice and reconciles it; this
+-- reads it without requiring GearService, which requires this module).
+local function tierIn(profile: any, kind: string, ladder: { any }): number
+	local gear = profile.Data.Gear
+	local tier = if type(gear) == "table" then gear[kind] else nil
+	if type(tier) ~= "number" or tier ~= tier then
+		return 1
+	end
+	return math.clamp(math.floor(tier), 1, #ladder)
+end
+
+local function packSizeOf(profile: any): number
+	local c = config()
+	return c.backpacks[tierIn(profile, "Backpack", c.backpacks)].size
+end
+
+local function habitatOf(profile: any): number
+	local c = config()
+	return c.habitats[tierIn(profile, "Habitat", c.habitats)].income
+end
+
+-- The uids in the backpack (made on first use: older saves have none).
+local function packOf(profile: any): { [string]: boolean }
+	local burrow = profile.Data.Burrow
+	if type(burrow.Pack) ~= "table" then
+		burrow.Pack = {}
+	end
+	return burrow.Pack
+end
+
+-- How many animals are on the plot and how many in the backpack.
+local function counts(profile: any): (number, number)
+	local animals = config().animals
+	local pack = packOf(profile)
+	local plot, inPack = 0, 0
+	for uid, unique in profile.Data.Inventory.Uniques do
+		if animals[unique.Item] then
+			if pack[uid] then
+				inPack += 1
+			else
+				plot += 1
+			end
+		end
+	end
+	return plot, inPack
+end
+
+-- Every animal as PlotMath sees it (rate with the habitat: what it earns on the plot).
+local function plotRows(profile: any): { PlotMath.Animal }
+	local animals = config().animals
+	local traits = profile.Data.Burrow.Traits
+	local pack = packOf(profile)
+	local habitat = habitatOf(profile)
+	local out: { PlotMath.Animal } = {}
+	for uid, unique in profile.Data.Inventory.Uniques do
+		local def = animals[unique.Item]
+		if def then
+			table.insert(out, { uid = uid, rate = incomeOf(def, traits[uid]) * habitat, onPlot = not pack[uid], rank = rarityRank[def.rarity] or 0 })
+		end
+	end
+	return out
+end
+
+-- The animals standing on the plot (the backpack's are not drawn), for every client's plot models.
 local function listFor(profile: any): { any }
 	local animals = config().animals
 	local traits = profile.Data.Burrow.Traits
+	local pack = packOf(profile)
 	local out = {}
 	for uid, unique in profile.Data.Inventory.Uniques do
-		if animals[unique.Item] then
+		if animals[unique.Item] and not pack[uid] then
 			local t = traits[uid]
 			table.insert(out, { uid = uid, a = unique.Item, m = if t then t.M else PLAIN.M, s = if t then t.S else PLAIN.S, t = unique.Created })
 		end
@@ -131,17 +214,60 @@ local function countIn(profile: any): number
 	return n
 end
 
+-- Coins a second from the animals on the plot (the backpack's earn nothing), x the Habitat.
 local function rateOf(profile: any): number
 	local animals = config().animals
 	local traits = profile.Data.Burrow.Traits
+	local pack = packOf(profile)
 	local total = 0
 	for uid, unique in profile.Data.Inventory.Uniques do
 		local animal = animals[unique.Item]
-		if animal then
+		if animal and not pack[uid] then
 			total += incomeOf(animal, traits[uid])
 		end
 	end
-	return total
+	return total * habitatOf(profile)
+end
+
+-- My Animals' state (the GUI chat's Gui/MyAnimals State, with plain values: the client turns the mutation id into its
+-- name and colour from GameConfig.Mutations). Everything here is the server's: rates include the Habitat.
+local function mineState(player: Player, profile: any): { [string]: any }
+	local c = config()
+	local traits = profile.Data.Burrow.Traits
+	local pack = packOf(profile)
+	local habitat = habitatOf(profile)
+	local list = {}
+	for uid, unique in profile.Data.Inventory.Uniques do
+		local def = c.animals[unique.Item]
+		if def then
+			local t = cleanTraits(traits[uid])
+			table.insert(list, {
+				uid = uid,
+				id = unique.Item,
+				name = def.name,
+				rarity = def.rarity,
+				mutation = if t.M ~= PLAIN.M then t.M else nil,
+				size = t.S,
+				rate = incomeOf(def, t) * habitat,
+				onPlot = not pack[uid],
+			})
+		end
+	end
+	local spots = capacityOf(profile)
+	local plotUsed, packUsed = counts(profile)
+	local _, better = PlotMath.bestPlan(plotRows(profile), spots)
+	local price = GearMath.roomPrice(profile.Data.Burrow.Rooms, c.burrow)
+	return {
+		animals = list,
+		capacity = spots,
+		plotCount = plotUsed,
+		backpackSize = packSizeOf(profile),
+		backpackCount = packUsed,
+		habitat = habitat,
+		rate = rateOf(profile),
+		spot = if price then { gain = c.burrow.animalsPerRoom, price = price, affordable = Currency.CanAfford(player, COINS, price) } else nil,
+		better = better,
+	}
 end
 
 local function publish(player: Player)
@@ -150,12 +276,19 @@ local function publish(player: Player)
 		return
 	end
 	local list = listFor(profile)
+	local _, packUsed = counts(profile)
 	incomeRate[player] = rateOf(profile)
-	player:SetAttribute("BurrowCount", #list)
-	player:SetAttribute("BurrowCapacity", capacityOf(profile))
+	player:SetAttribute("BurrowCount", #list) -- on the plot
+	player:SetAttribute("BurrowCapacity", capacityOf(profile)) -- the plot's spots
+	player:SetAttribute("PackCount", packUsed)
+	player:SetAttribute("PackSize", packSizeOf(profile))
+	player:SetAttribute("HabitatIncome", habitatOf(profile))
 	local index = PlotService.GetIndex(player)
 	if index and changedPush then
 		changedPush:FireAll(index, player.UserId, profile.Data.Burrow.Rooms, list)
+	end
+	if minePush then
+		minePush:Fire(player, mineState(player, profile))
 	end
 	BurrowService.Changed:Fire(player)
 end
@@ -178,17 +311,82 @@ function BurrowService.RateOfProfile(profile: any): number
 	return rateOf(profile)
 end
 
--- Adds one animal if there is room. Returns its uid, or nil. No push.
-local function add(player: Player, profile: any, animal: Animal): string?
-	local burrow = profile.Data.Burrow
-	if not config().animals[animal.species] or countIn(profile) >= capacityOf(profile) then
+-- Where the next animal would go: "plot", "pack", or nil when both are full (a throw is refused then).
+function BurrowService.Goes(player: Player): string?
+	local profile = PlayerData.Get(player)
+	if not profile then
 		return nil
+	end
+	local plotUsed, packUsed = counts(profile)
+	return PlotMath.place(plotUsed, capacityOf(profile), packUsed, packSizeOf(profile))
+end
+
+-- SELL WEAKEST's pick, named to the player before they tap: the lowest earner (PlotMath.weakest) and what selling it
+-- pays (the Sell stands' price, Burrow.Release). nil without animals.
+function BurrowService.Weakest(player: Player): { [string]: any }?
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return nil
+	end
+	local pick = PlotMath.weakest(plotRows(profile))
+	if not pick then
+		return nil
+	end
+	local unique = profile.Data.Inventory.Uniques[pick.uid]
+	local def = config().animals[unique.Item]
+	local traits = cleanTraits(profile.Data.Burrow.Traits[pick.uid])
+	return {
+		uid = pick.uid,
+		id = unique.Item,
+		name = def.name,
+		rarity = def.rarity,
+		mutation = if traits.M ~= PLAIN.M then traits.M else nil,
+		coins = releaseValue(def, traits),
+		onPlot = pick.onPlot,
+	}
+end
+
+-- True when the player has never had this species (the Index's NEW!).
+function BurrowService.IsNew(player: Player, species: string): boolean
+	local profile = PlayerData.Get(player)
+	return profile ~= nil and profile.Data.Burrow.Index[species] == nil
+end
+
+-- What an animal with these traits earns a second on this player's plot (with the Habitat; boosts apart).
+function BurrowService.RateFor(player: Player, species: string, traits: Traits?): number
+	local def = config().animals[species]
+	local profile = PlayerData.Get(player)
+	if not def then
+		return 0
+	end
+	return incomeOf(def, cleanTraits(traits)) * (if profile then habitatOf(profile) else 1)
+end
+
+-- Publishes again after something outside this module changed the burrow's numbers (a Backpack or Habitat bought).
+function BurrowService.Refresh(player: Player)
+	publish(player)
+end
+
+-- Adds one animal if there is room: a free plot spot, else the backpack. Returns its uid and where it went, or nil.
+-- No push.
+local function add(player: Player, profile: any, animal: Animal): (string?, string?)
+	local burrow = profile.Data.Burrow
+	if not config().animals[animal.species] then
+		return nil, nil
+	end
+	local plotUsed, packUsed = counts(profile)
+	local where = PlotMath.place(plotUsed, capacityOf(profile), packUsed, packSizeOf(profile))
+	if not where then
+		return nil, nil
 	end
 	local ok, _, uids = Inventory.Add(player, animal.species, 1, { paid = animal.paid })
 	if not ok or not uids or not uids[1] then
-		return nil
+		return nil, nil
 	end
 	local uid = uids[1]
+	if where == "pack" then
+		packOf(profile)[uid] = true
+	end
 	burrow.Traits[uid] = cleanTraits(animal.traits)
 	local entry = burrow.Index[animal.species]
 	if not entry then
@@ -196,7 +394,7 @@ local function add(player: Player, profile: any, animal: Animal): string?
 		burrow.Index[animal.species] = entry
 	end
 	entry.N += 1
-	return uid
+	return uid, where
 end
 
 local function payHeld(player: Player, heldId: string): number
@@ -224,8 +422,8 @@ function BurrowService.Deposit(player: Player, haul: { Animal }): { Banked }
 	for _, animal in haul do
 		local traits = cleanTraits(animal.traits)
 		local isNew = burrow.Index[animal.species] == nil
-		local uid = add(player, profile, animal)
-		local entry: Banked = { species = animal.species, rarity = animal.rarity, mutation = traits.M, size = traits.S, uid = uid, heldId = nil, isNew = isNew }
+		local uid, where = add(player, profile, animal)
+		local entry: Banked = { species = animal.species, rarity = animal.rarity, mutation = traits.M, size = traits.S, uid = uid, heldId = nil, isNew = isNew, toPack = where == "pack" }
 		if not uid then
 			local heldId = HttpService:GenerateGUID(false)
 			local mine = held[player]
@@ -274,6 +472,7 @@ function BurrowService.Release(player: Player, uid: string): number?
 		return nil
 	end
 	profile.Data.Burrow.Traits[uid] = nil
+	packOf(profile)[uid] = nil
 	Currency.Add(player, COINS, coins, "release")
 	PlayerData.MarkDirty(profile)
 	publish(player)
@@ -315,6 +514,7 @@ function BurrowService.ResetForRebirth(player: Player)
 		Inventory.RemoveUnique(player, uid)
 		profile.Data.Burrow.Traits[uid] = nil
 	end
+	profile.Data.Burrow.Pack = {}
 	held[player] = nil
 	PlayerData.MarkDirty(profile)
 	publish(player)
@@ -342,10 +542,15 @@ function BurrowService.BankOnRelease(profile: any, haul: { Animal })
 		local def = c.animals[animal.species]
 		if def then
 			local traits = cleanTraits(animal.traits)
-			if countIn(profile) < capacityOf(profile) then
+			local plotUsed, packUsed = counts(profile)
+			local where = PlotMath.place(plotUsed, capacityOf(profile), packUsed, packSizeOf(profile))
+			if where then
 				local uid = HttpService:GenerateGUID(false)
 				profile.Data.Inventory.Uniques[uid] = { Item = animal.species, Paid = animal.paid, Created = os.time(), Level = 1 }
 				burrow.Traits[uid] = traits
+				if where == "pack" then
+					packOf(profile)[uid] = true
+				end
 				local entry = burrow.Index[animal.species]
 				if not entry then
 					entry = { N = 0 }
@@ -397,6 +602,77 @@ local function resolveOverflow(player: Player, heldId: string, uid: string?): Ne
 	return Net.ok({ kept = true, coins = coins, uid = newUid })
 end
 
+-- My Animals (D1). Each one: the profile, the animal is the player's own (an id, looked up on the server), then the
+-- rule; the write follows with no yield. A request for what is already so answers ok without changing anything.
+local function ownedAnimal(player: Player, profile: any, uid: string): boolean
+	local unique = profile.Data.Inventory.Uniques[uid]
+	return unique ~= nil and config().animals[unique.Item] ~= nil and Inventory.GetUnique(player, uid) ~= nil
+end
+
+local function putOut(player: Player, uid: string): Net.Result
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return Net.fail("NotReady")
+	end
+	if not ownedAnimal(player, profile, uid) then
+		return Net.fail("NotOwned")
+	end
+	local pack = packOf(profile)
+	if not pack[uid] then
+		return Net.ok({ uid = uid, onPlot = true, already = true })
+	end
+	local plotUsed = counts(profile)
+	if plotUsed >= capacityOf(profile) then
+		return Net.fail("PlotFull")
+	end
+	pack[uid] = nil
+	PlayerData.MarkDirty(profile)
+	publish(player)
+	return Net.ok({ uid = uid, onPlot = true })
+end
+
+local function takeIn(player: Player, uid: string): Net.Result
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return Net.fail("NotReady")
+	end
+	if not ownedAnimal(player, profile, uid) then
+		return Net.fail("NotOwned")
+	end
+	local pack = packOf(profile)
+	if pack[uid] then
+		return Net.ok({ uid = uid, onPlot = false, already = true })
+	end
+	local _, packUsed = counts(profile)
+	if packUsed >= packSizeOf(profile) then
+		return Net.fail("BackpackFull")
+	end
+	pack[uid] = true
+	PlayerData.MarkDirty(profile)
+	publish(player)
+	return Net.ok({ uid = uid, onPlot = false })
+end
+
+-- The plot keeps its `spots` best earners (PlotMath.bestPlan, the GUI's own rule); the rest go in the backpack.
+local function equipBest(player: Player): Net.Result
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return Net.fail("NotReady")
+	end
+	local rows = plotRows(profile)
+	local best, changes = PlotMath.bestPlan(rows, capacityOf(profile))
+	if changes == 0 then
+		return Net.ok({ changed = 0 }) -- already the best
+	end
+	local pack = packOf(profile)
+	for _, row in rows do
+		pack[row.uid] = if best[row.uid] then nil else true
+	end
+	PlayerData.MarkDirty(profile)
+	publish(player)
+	return Net.ok({ changed = changes })
+end
+
 local function snapshot(): { any }
 	local out = {}
 	for _, player in Players:GetPlayers() do
@@ -430,6 +706,32 @@ local function reconcile(player: Player, profile: any)
 		burrow.Rooms = config().burrow.startRooms
 		changed = true
 	end
+	-- The backpack (D1): only owned animals in it; an older save (every animal on the plot) or a plot over its spots
+	-- keeps the best earners out and puts the rest in the backpack.
+	local pack = packOf(profile)
+	for uid in pack do
+		local unique = uniques[uid]
+		if not unique or not animals[unique.Item] then
+			pack[uid] = nil
+			changed = true
+		end
+	end
+	local plotUsed = counts(profile)
+	if plotUsed > capacityOf(profile) then
+		local onPlot = {}
+		for _, row in plotRows(profile) do
+			if row.onPlot then
+				table.insert(onPlot, row)
+			end
+		end
+		local best = PlotMath.bestPlan(onPlot, capacityOf(profile))
+		for _, row in onPlot do
+			if not best[row.uid] then
+				pack[row.uid] = true
+			end
+		end
+		changed = true
+	end
 	if changed then
 		PlayerData.MarkDirty(profile)
 	end
@@ -452,14 +754,36 @@ function BurrowService.Init(newConfig: Config)
 	mutationsById = IncomeMath.byId(newConfig.mutations)
 	sizesById = IncomeMath.byId(newConfig.sizes)
 	assert(mutationsById[PLAIN.M] and sizesById[PLAIN.S], "BurrowService: Mutations needs 'None' and Sizes needs 'Normal'")
+	GearMath.validateLadder("Backpacks", newConfig.backpacks, "size")
+	GearMath.validateLadder("Habitats", newConfig.habitats, "income")
+	assert(newConfig.habitats[1].income == 1, "BurrowService: the free habitat must earn x1")
+	for _, tier in newConfig.backpacks do
+		assert(tier.size == math.floor(tier.size) and tier.size >= 0, "BurrowService: a backpack's size must be a whole number")
+	end
+	for i, rarity in newConfig.rarityOrder do
+		rarityRank[rarity] = i
+	end
 	cfg = newConfig
 
 	PlayerData.RegisterSlice("Burrow", function()
-		return { Rooms = burrow.startRooms, Traits = {}, Index = {}, LastSeen = 0 }
+		return { Rooms = burrow.startRooms, Traits = {}, Index = {}, LastSeen = 0, Pack = {} }
 	end)
 
 	changedPush = Net.Push("Burrow.Changed")
 	heldExpired = Net.Push("Burrow.HeldExpired")
+	minePush = Net.Push("Burrow.MineChanged")
+	local r = newConfig.rates
+	Net.Handle("Burrow.Mine", {
+		rate = r.BurrowMine,
+		args = {},
+		handler = function(player: Player): Net.Result
+			local profile = PlayerData.Get(player)
+			return if profile then Net.ok(mineState(player, profile)) else Net.fail("NotReady")
+		end,
+	})
+	Net.Handle("Burrow.PutOut", { rate = r.BurrowMove, args = { T.guid }, handler = putOut })
+	Net.Handle("Burrow.TakeIn", { rate = r.BurrowMove, args = { T.guid }, handler = takeIn })
+	Net.Handle("Burrow.EquipBest", { rate = r.BurrowEquipBest, args = {}, handler = equipBest })
 	Net.Handle("Burrow.Snapshot", {
 		rate = newConfig.rates.BurrowSnapshot,
 		args = {},

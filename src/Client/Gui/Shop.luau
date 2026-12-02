@@ -26,6 +26,16 @@
 -- sunburst and wears a rocking NEXT! sticker; the shop opens scrolled to it. Round 1 had
 -- EQUIP buttons and buyable tiers past the next; corrected in round 3.
 -- Purchases stay server-side: this screen only reports which button was pressed.
+-- Round 20 (2026-12-02, Max's reference shot of another game's shop: "make the gui layout match the game"): the tabs
+-- moved out of the body into a column down the panel's right side, drawn as the HUD's menu plates (icon, grass top,
+-- the word under it; the open one bright, the others dimmed); a GIFT button sits in the header left of the close
+-- button (pressed("gift"): the gift flow is a later panel); the gear tabs open on a wide NEXT SHOVEL / NEXT BOULDER
+-- card (the art on a sunburst, the name and rarity, the stat now -> next, a big price button) above the round 16
+-- cards; the wallet keeps a slim strip at the body's top. Items and rules are unchanged.
+-- Then two shops (Max: "make the name 'shovel shop' ... i dont want players to confuse the shovel shop with the robux
+-- shop"): Shop.new(gui, "gear") is the SHOVEL SHOP (SHOVELS and BOULDERS, coins; the HUD's SHOVELS button) and
+-- Shop.new(gui, "robux") the SHOP (BOOSTS and PASSES, Robux, with GIFT: only Robux items can be gifted; the HUD's
+-- SHOP button). Same module, same cards, same rules.
 -- Not wired into the game yet.
 
 local Theme = require(script.Parent.Theme)
@@ -62,7 +72,7 @@ export type Boost = {
 	note: string?, -- restricted, or the free path ("Snack shop: 10M coins each")
 }
 export type State = {
-	tab: string, -- "SHOVELS" | "BOULDERS" | "BOOSTS"
+	tab: string, -- the SHOVEL SHOP: "SHOVELS" | "BOULDERS"; the SHOP: "BOOSTS" | "PASSES" (round 20)
 	coins: number,
 	luck: number,
 	power: number,
@@ -80,7 +90,7 @@ export type Shop = {
 	open: () -> (),
 	close: () -> (),
 	closeButton: TextButton,
-	pressed: BindableEvent, -- fires (kind, id): "buy" | "robux" | "odds"
+	pressed: BindableEvent, -- fires (kind, id): "buy" | "robux" | "odds" | "gift" (round 20; id nil)
 }
 
 local SUFFIXES = { "", "K", "M", "B", "T", "Qa" }
@@ -109,11 +119,19 @@ local function luckText(luck: number): string
 end
 
 local ROBUX = utf8.char(0xE002)
-local TABS = {
-	{ name = "SHOVELS", swatch = "Orange", icon = "shovel_FieldSpade", width = 156 },
-	{ name = "BOULDERS", swatch = "Green", icon = "boulder_Granite", width = 168 },
-	{ name = "BOOSTS", swatch = "Purple", icon = "icon_chest", width = 142 },
+-- round 20: the tabs down the panel's right side, as the HUD's menu plates (plate colours like the HUD's)
+type TabDef = { name: string, icon: string, plate: Color3 }
+local GEAR_TABS: { TabDef } = {
+	{ name = "SHOVELS", icon = "icon_shovel", plate = Color3.fromRGB(120, 220, 90) },
+	{ name = "BOULDERS", icon = "boulder_Granite", plate = Color3.fromRGB(176, 150, 128) },
 }
+local ROBUX_TABS: { TabDef } = {
+	{ name = "BOOSTS", icon = "icon_clover", plate = Color3.fromRGB(120, 220, 90) },
+	{ name = "PASSES", icon = "icon_pass", plate = Color3.fromRGB(190, 120, 255) },
+}
+local TAB_SIZE = 96 -- the plates: 72 px on the smallest phone
+local TAB_W = TAB_SIZE + 22 -- the column beside the panel, with its gap
+local FEATURE_H = 156 -- round 20: the wide NEXT card
 -- how many tiers past the next one still show their art (the rest are silhouettes)
 local TEASE = 3
 -- a gear card: a 212-unit face and a 60-unit button half over its lower edge; shovel cards are 22
@@ -130,28 +148,40 @@ local function clear(container: Instance)
 	end
 end
 
-function Shop.new(gui: ScreenGui): Shop
+-- kind (round 20): "gear" (default) the SHOVEL SHOP, "robux" the SHOP
+function Shop.new(gui: ScreenGui, kind: string?): Shop
+	local robux = kind == "robux"
+	local TABS = if robux then ROBUX_TABS else GEAR_TABS
 	local W = 900
-	-- round 16: the best shovel (Wild Crown) over the title; its render already leans
-	local panel = Kit.panel({ Name = "Shop", Title = "SHOP", Icon = "shovel_WildCrown", IconSize = 120, Width = W, Body = "Dark", Parent = gui })
+	-- round 16: the best shovel (Wild Crown) over the SHOVEL SHOP's title; its render already leans. The SHOP has the
+	-- chest (the HUD's SHOP button)
+	local panel = Kit.panel({ Name = if robux then "RobuxShop" else "Shop", Title = if robux then "SHOP" else "SHOVEL SHOP", Icon = if robux then "icon_chest" else "shovel_WildCrown", IconSize = if robux then 104 else 120, Width = W, Body = "Dark", Parent = gui })
 	if panel.icon then
 		panel.icon.Rotation = 0
 	end
 	local body = panel.body
 	local pressed = Instance.new("BindableEvent")
 
-	-- top strip inside the body: tabs on the left, your coins and the tab's stat on the right
-	-- tabs and every button in the shop are 60 units tall: 44.8 px on the smallest phone
-	-- (panel scale 0.747; the first 46-unit tabs drew 34 px)
-	local strip = Kit.frame({ Name = "Strip", Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 60), ZIndex = 5, Parent = body })
-	local tabRow = Kit.frame({ Name = "Tabs", Size = UDim2.new(0.66, 0, 1, 0), ZIndex = 5, Parent = strip })
-	-- 12 units between tabs: 9 px on the smallest phone (8 drew 6 px; found by round 12's panel gap check)
-	Kit.list(tabRow, true, 12)
-	local tabs: { [string]: Kit.Button } = {}
+	-- top strip inside the body: your coins and the tab's stat (round 20: the tabs moved to the column beside the panel)
+	-- every button in the shop is 60 units tall or more: 44.8 px on the smallest phone (panel scale 0.747)
+	local strip = Kit.frame({ Name = "Strip", Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 44), ZIndex = 5, Parent = body })
+	-- Kit.panel's open/close frame ("Pop"); the root itself if it is ever missing (then the column does not pop)
+	local popFrame: Instance = panel.root:FindFirstChild("Pop") or panel.root
+	-- round 20: the tab column beside the panel's right edge, in the pop frame so it opens and closes with the panel
+	local tabCol = Kit.frame({ Name = "Tabs", Position = UDim2.new(1, 22, 0, 84), Size = UDim2.fromOffset(TAB_SIZE, 0), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 5, Parent = popFrame })
+	-- 26 units between the plates: their labels hang just under them
+	Kit.list(tabCol, false, 26, "center")
+	local tabs: { [string]: Kit.IconButton } = {}
 	for order, def in TABS do
-		tabs[def.name] = Kit.button({ Name = def.name, Swatch = def.swatch, Size = UDim2.fromOffset(def.width, 60), Text = def.name, TextSize = 20, Icon = def.icon, IconSize = 32, Corner = 12, Lip = 6, LayoutOrder = order, ZIndex = 6, Parent = tabRow })
+		tabs[def.name] = Kit.iconButton({ Name = def.name, Icon = def.icon, Label = def.name, Size = TAB_SIZE, LayoutOrder = order, Plate = def.plate, Parent = tabCol })
 	end
-	local wallet = Kit.frame({ Name = "Wallet", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(236, 40), BackgroundColor3 = Color3.fromRGB(18, 20, 40), BackgroundTransparency = 0.25, ZIndex = 5, Parent = strip })
+	-- round 20: GIFT in the header, left of the close button (placed in layout, after the header is)
+	local giftButton = Kit.button({ Name = "Gift", Swatch = "Blue", AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(136, 62), Text = "GIFT", TextSize = 24, Icon = "icon_gift", IconSize = 42, Corner = 12, Lip = 6, ZIndex = 19, Parent = popFrame })
+	giftButton.button.Visible = robux -- only Robux items can be gifted: the SHOVEL SHOP has no GIFT
+	giftButton.button.Activated:Connect(function()
+		pressed:Fire("gift", nil)
+	end)
+	local wallet = Kit.frame({ Name = "Wallet", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 0, 0.5, 0), Size = UDim2.fromOffset(236, 40), BackgroundColor3 = Color3.fromRGB(18, 20, 40), BackgroundTransparency = 0.25, ZIndex = 5, Parent = strip })
 	Kit.round(wallet)
 	Kit.stroke(wallet, 2.5)
 	Kit.padding(wallet, 8, 0, 14, 0)
@@ -164,7 +194,8 @@ function Shop.new(gui: ScreenGui): Shop
 	local statIcon = Kit.image("icon_clover", { Size = UDim2.fromOffset(32, 32), LayoutOrder = 4, ZIndex = 6, Parent = walletRow })
 	local statText = Kit.text({ Text = "x1", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 24, Font = "Body", Color = Color3.fromRGB(150, 245, 110), Stroke = 2, LayoutOrder = 5, ZIndex = 6, Parent = walletRow })
 
-	local list = Kit.scroll({ Name = "List", Position = UDim2.fromOffset(8, 74), Size = UDim2.new(1, -12, 1, -78), ZIndex = 5, Parent = body })
+	-- round 20: under the wallet strip (round 16 kept 11 units under the tabs here: no buttons sit above it now)
+	local list = Kit.scroll({ Name = "List", Position = UDim2.fromOffset(8, 58), Size = UDim2.new(1, -12, 1, -62), ZIndex = 5, Parent = body })
 	Kit.padding(list, 6, 4, 14, 12)
 	Kit.list(list, false, 10, "center")
 
@@ -291,6 +322,99 @@ function Shop.new(gui: ScreenGui): Shop
 		end
 	end
 
+	-- Round 20: the wide NEXT card at the top of a gear tab (the reference shop's featured card): the next one to buy,
+	-- big, in its card colour, with the stat you have now and the one it brings, and a big price button (green, or
+	-- grey with how many coins are missing). Returns false when every tier is owned (then there is no card).
+	local function featureCard(kind: string, items: { Gear }, width: number, coins: number): boolean
+		local g: Gear? = nil
+		local now: Gear? = nil
+		for _, item in items do
+			if item.state == "inuse" then
+				now = item
+			end
+			if g == nil and (item.state == "buy" or item.state == "poor") then
+				g = item
+			end
+		end
+		if g == nil then
+			return false
+		end
+		local nextGear = g :: Gear
+		Kit.section(list, if kind == "boulder" then "NEXT BOULDER" else "NEXT SHOVEL", -2, width)
+		local rarity = if kind == "shovel" then nextGear.rarity else nil
+		local band = Theme.ShovelBands[math.clamp(math.ceil(nextGear.tier / 3), 1, #Theme.ShovelBands)]
+		local top, bottom = band.top, band.bottom
+		if rarity then
+			local rc = Theme.Rarity[rarity] or Theme.Rarity.Common
+			if rarity == "Secret" then
+				top, bottom = Color3.fromRGB(86, 66, 112), Color3.fromRGB(30, 22, 42)
+			else
+				top, bottom = rc:Lerp(WHITE, 0.22), rc:Lerp(Color3.fromRGB(30, 30, 50), 0.32)
+			end
+		elseif kind == "boulder" and nextGear.color then
+			top = nextGear.color:Lerp(WHITE, 0.35)
+			bottom = nextGear.color:Lerp(Color3.fromRGB(30, 30, 50), 0.35)
+		end
+		local h = FEATURE_H
+		local holder = Kit.frame({ Name = "Next", Size = UDim2.fromOffset(width, h), LayoutOrder = -1, ZIndex = 6, Parent = list })
+		Kit.shadow(holder, 5, 16, 0.5)
+		local face = Kit.frame({ Name = "Face", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ClipsDescendants = true, ZIndex = 6, Parent = holder })
+		Kit.corner(face, 16)
+		Kit.stroke(face, 3)
+		Kit.gradient(face, top, bottom, 100)
+		local burst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(96, h / 2), Size = UDim2.fromOffset(360, 360), ImageTransparency = 0.35, ZIndex = 6, Parent = face })
+		table.insert(spinners, Kit.spin(burst, Theme.Motion.sunburstSpeed))
+		local studs = Kit.tile("stud", 26, { Name = "Studs", ImageTransparency = 0.88, ZIndex = 6, Parent = face })
+		Kit.corner(studs, 16)
+		local shine = Kit.frame({ Name = "Shine", Position = UDim2.fromOffset(8, 5), Size = UDim2.new(1, -16, 0, 26), BackgroundColor3 = WHITE, BackgroundTransparency = 0.8, ZIndex = 6, Parent = face })
+		Kit.corner(shine, 10)
+		local art = Kit.image((if kind == "boulder" then "boulder_" else "shovel_") .. nextGear.id, { Name = "Art", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(96, h / 2), Size = UDim2.fromOffset(140, 140), ZIndex = 7, Parent = face })
+		Kit.float(art, 0.3)
+		-- the text between the art and the price
+		-- the price is 224 units wide, narrower on narrow cards (the iPhone 7's card left 160 units for the text)
+		local priceW = math.clamp(math.floor(width * 0.3), 180, 224)
+		local textX = 190
+		local textW = width - textX - priceW - 30
+		local name = Kit.text({ Name = "Name", Text = string.upper(nextGear.name), Position = UDim2.fromOffset(textX, 12), Size = UDim2.fromOffset(textW, 40), TextSize = 34, Font = "Display", Stroke = 3, X = "left", ZIndex = 8, Parent = face })
+		name.TextScaled = true
+		Kit.new("UITextSizeConstraint", { MaxTextSize = 34, MinTextSize = 20, Parent = name })
+		local rc = if rarity == "Secret" then WHITE elseif rarity then (Theme.Rarity[rarity] or Theme.Rarity.Common):Lerp(WHITE, 0.6) else Color3.fromRGB(235, 228, 216)
+		Kit.text({ Name = "Rarity", Text = if rarity then `TIER {nextGear.tier} · {string.upper(rarity)}` else `TIER {nextGear.tier}`, Position = UDim2.fromOffset(textX, 54), Size = UDim2.fromOffset(textW, 24), TextSize = 19, Font = "Body", Color = rc, Stroke = 2.5, X = "left", ZIndex = 8, Parent = face })
+		-- now -> next in one pill: the stat's icon (the clover is luck, the hammer Dig Power, as on the HUD and the grid's
+		-- pills), the value you have (dim), an arrow, the value this brings (bright). Two pills with the words ran into
+		-- the price on phones
+		local statColor = if kind == "boulder" then Color3.fromRGB(255, 200, 110) else Color3.fromRGB(160, 250, 120)
+		local nextValue = string.match(nextGear.stat, "^(%S+)") or nextGear.stat
+		local change = nextValue
+		if now then
+			local nowValue = string.match(now.stat, "^(%S+)") or now.stat
+			change = `<font color="#D6CEC4">{nowValue}</font>  <font color="#FFD648">→</font>  {nextValue}`
+		end
+		local pill = Kit.frame({ Name = "Change", Position = UDim2.fromOffset(textX, 90), Size = UDim2.fromOffset(0, 38), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.35, ZIndex = 8, Parent = face })
+		Kit.round(pill)
+		Kit.padding(pill, 10, 0, 14, 0)
+		Kit.list(pill, true, 6)
+		Kit.image(if kind == "boulder" then "icon_hammer" else "icon_clover", { Size = UDim2.fromOffset(30, 30), LayoutOrder = 1, ZIndex = 9, Parent = pill })
+		Kit.text({ Text = change, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 21, Font = "Body", Color = statColor, Stroke = 2, Rich = true, LayoutOrder = 2, ZIndex = 9, Parent = pill })
+		-- the price: 224 x 84 units (167 x 63 px on the smallest phone), centred on the card's right
+		local canBuy = nextGear.state == "buy"
+		local b = Kit.button({ Name = "Buy", Swatch = if canBuy then "Green" else "Grey", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, if canBuy then 0 else -10), Size = UDim2.fromOffset(priceW, 84), Text = short(nextGear.price), TextSize = 34, Icon = "icon_coin", IconSize = 44, Corner = 14, Lip = 8, ZIndex = 10, Parent = face })
+		if not canBuy then
+			if b.label then
+				b.label.TextColor3 = Color3.fromRGB(255, 205, 200)
+			end
+			Kit.text({ Name = "Need", Text = `NEED {short(nextGear.price - coins)} MORE`, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(1, -14 - priceW / 2, 0.5, 36), Size = UDim2.fromOffset(priceW, 24), TextSize = 18, Font = "Body", Color = Color3.fromRGB(255, 214, 205), Stroke = 2.5, ZIndex = 10, Parent = face })
+		end
+		b.button.Activated:Connect(function()
+			if canBuy then
+				pressed:Fire("buy", nextGear.id)
+			end
+		end)
+		local tag = Kit.tag({ Text = "NEXT!", Swatch = "Yellow", Position = UDim2.new(0, 22, 0, 0), Rotation = -10, TextSize = 18, Height = 28, ZIndex = 12, Parent = holder })
+		Kit.rock(tag, 7, 1.3)
+		return true
+	end
+
 	-- One Robux item. Passes: art, title, text, the price (or OWNED). Boosts: also the luck before and after,
 	-- an example from the roll tables, the time left while active, ODDS for anything that changes the roll,
 	-- MAX LUCK at the cap, and a blocked card for restricted players.
@@ -334,7 +458,8 @@ function Shop.new(gui: ScreenGui): Shop
 			-- the numbers before buying: luck before -> after, an example from the roll tables; or why not
 			local y = 90
 			local function line(name: string, text: string, color: Color3, rows: number?)
-				local n = rows or 1
+				-- round 20: a line that does not fit takes two rows (the panel is narrower beside the tab column)
+				local n = rows or (if Kit.textWidth(text, 18, "Body") > textW - 4 then 2 else 1)
 				Kit.text({ Name = name, Text = text, Position = UDim2.fromOffset(textX, y), Size = UDim2.fromOffset(textW, 24 * n), TextSize = 18, Font = "Body", Color = color, Stroke = 2, X = "left", Y = "top", Wrap = n > 1, ZIndex = 8, Parent = face })
 				y += 24 * n + 2
 			end
@@ -385,7 +510,8 @@ function Shop.new(gui: ScreenGui): Shop
 		end
 	end
 
-	local function gearGrid(kind: string, items: { Gear }, title: string, hint: string, width: number)
+	-- scrollToNext (default true): open on the next card's row; false when the NEXT card above shows it (round 20)
+	local function gearGrid(kind: string, items: { Gear }, title: string, hint: string, width: number, scrollToNext: boolean?)
 		local owned = 0
 		for _, g in items do
 			if g.state == "inuse" or g.state == "owned" then
@@ -413,6 +539,9 @@ function Shop.new(gui: ScreenGui): Shop
 		Kit.text({ Name = "Hint", Text = hint, Size = UDim2.fromOffset(width, 26), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, LayoutOrder = 3, ZIndex = 6, Parent = list })
 		-- open on the row with the next one to buy (CanvasPosition is in screen pixels)
 		local nextId = nextOrder and items[nextOrder].id
+		if scrollToNext == false then
+			return
+		end
 		task.defer(function()
 			local target = nextId and gridFrame:FindFirstChild(nextId)
 			if target and target:IsA("GuiObject") then
@@ -439,19 +568,28 @@ function Shop.new(gui: ScreenGui): Shop
 		statText.Text = if boulderTab then short(s.power) else luckText(s.luck)
 		statText.TextColor3 = if boulderTab then Color3.fromRGB(255, 200, 110) else Color3.fromRGB(150, 245, 110)
 		Assets.Apply(statIcon, if boulderTab then "icon_hammer" else "icon_clover")
+		-- round 20: the open tab's plate bright and a little bigger, the others dimmed
 		for _, def in TABS do
-			local b = tabs[def.name]
+			local t = tabs[def.name]
 			local active = def.name == s.tab
-			b.visual.Size = if active then UDim2.fromScale(1, 1) else UDim2.fromScale(0.94, 0.9)
-			Kit.setSwatch(b, if active then def.swatch else "Dark")
+			local plate = t.visual:FindFirstChild("Plate")
+			if plate and plate:IsA("Frame") then
+				plate.BackgroundColor3 = if active then def.plate else def.plate:Lerp(Color3.fromRGB(44, 32, 26), 0.62)
+			end
+			t.icon.ImageTransparency = if active then 0 else 0.3
+			t.label.TextColor3 = if active then WHITE else Color3.fromRGB(205, 194, 182)
+			t.visual.Size = if active then UDim2.fromScale(1.06, 1.06) else UDim2.fromScale(0.92, 0.92)
 		end
 		local width = innerWidth
 		if s.tab == "SHOVELS" then
-			gearGrid("shovel", s.shovels, "SHOVELS", "Shovels never dig deeper. Each one adds luck for rarer animals.", width)
+			local featured = featureCard("shovel", s.shovels, width, s.coins)
+			gearGrid("shovel", s.shovels, if featured then "ALL SHOVELS" else "SHOVELS", "Shovels never dig deeper. Each one adds luck for rarer animals.", width, not featured)
 		elseif s.tab == "BOULDERS" then
-			gearGrid("boulder", s.boulders, "BOULDERS", "Smash your boulder to train Dig Power. More Dig Power opens deeper biomes.", width)
+			local featured = featureCard("boulder", s.boulders, width, s.coins)
+			gearGrid("boulder", s.boulders, if featured then "ALL BOULDERS" else "BOULDERS", "Smash your boulder to train Dig Power. More Dig Power opens deeper biomes.", width, not featured)
 		else
-			-- one-time boosts one to a row (they carry the luck lines and ODDS); passes two to a row
+			-- the SHOP (round 20): BOOSTS (one time, one to a row: they carry the luck lines and ODDS) or PASSES (forever,
+			-- two to a row on wide lists)
 			local suffix = if s.examples then " (EXAMPLES)" else ""
 			local passes, boosts = {}, {}
 			for _, b in s.boosts do
@@ -470,14 +608,68 @@ function Shop.new(gui: ScreenGui): Shop
 					boostCard(gridFrame, b, cardW, i)
 				end
 			end
-			section("BOOSTS", boosts, 1, BOOST_H, 1)
-			section("PASSES", passes, if width >= 640 then 2 else 1, 150, 3)
-			Kit.text({ Name = "Hint", Text = "Passes are yours forever. Boosts change your odds while they run: tap ODDS to see them.", Size = UDim2.fromOffset(width, 44), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, Wrap = true, LayoutOrder = 5, ZIndex = 6, Parent = list })
+			if s.tab == "PASSES" then
+				-- two passes a row from 700 units (round 20: at 640 the wide phone's narrower list left the VIP text a third line)
+				section("PASSES", passes, if width >= 700 then 2 else 1, 150, 1)
+				Kit.text({ Name = "Hint", Text = "Passes are yours forever.", Size = UDim2.fromOffset(width, 30), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, Wrap = true, LayoutOrder = 5, ZIndex = 6, Parent = list })
+			else
+				section("BOOSTS", boosts, 1, BOOST_H, 1)
+				Kit.text({ Name = "Hint", Text = "Boosts change your odds while they run: tap ODDS to see them.", Size = UDim2.fromOffset(width, 30), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, Wrap = true, LayoutOrder = 5, ZIndex = 6, Parent = list })
+			end
 		end
 	end
 
 	local function layout(p: Device.Profile)
-		Kit.fitPanel(panel, p, gui, W, p.panelHeight)
+		-- round 20: the panel gives the tab column its width (TAB_W) and the pair is centred on the screen
+		local panelW = math.min(W + TAB_W, p.panelWidth) - TAB_W
+		Kit.fitPanel(panel, p, gui, panelW, p.panelHeight)
+		local area = gui.AbsoluteSize
+		local scale = panel.fit.Scale
+		if p.kind ~= "phone" then
+			-- bigger screens: Kit.fitPanel scaled the panel alone; the pair must fit the width too. Mouse screens keep
+			-- the HUD up (dimmed) behind panels: there the tabs stay 170 px in from the edges, clear of the HUD's right
+			-- column (Odds, the gift, MY ANIMALS); the first desktop capture had SHOVELS over ODDS
+			local room = if p.touch then area.X * 0.94 else area.X - 2 * 170
+			-- the floor: Device's panel scale on touch screens; on mouse screens 1 (text stays 17 px or more), since
+			-- Device's desktop scale is larger than the room by the HUD allows
+			local floor = if p.touch then p.panel else math.min(p.panel, 1)
+			scale = math.max(math.min(scale, room / (panelW + TAB_W)), floor)
+			panel.fit.Scale = scale
+		end
+		local h = panel.root.Size.Y.Offset
+		panel.root.Position = UDim2.new(0.5, -TAB_W * scale / 2, 0.5, 0)
+		-- the header and the decor again, with the gap left of the pair (the panel sits TAB_W/2 left of centre)
+		local topGap = (area.Y - h * scale) / 2
+		local leftGap = (area.X - (panelW + TAB_W) * scale) / 2
+		local compact = topGap < 90 and leftGap < 175
+		Kit.panelCompact(panel, compact, panelW, leftGap, scale)
+		if panel.decor then
+			Kit.layoutDecor(panel, { compact = compact, top = topGap / scale, side = leftGap / scale, width = panelW, height = h })
+		end
+		-- GIFT 12 units left of the close button (62 units, centred on its point)
+		local close = panel.close.button
+		giftButton.button.Position = close.Position - UDim2.fromOffset(31 + 12, 0)
+		-- decor standing where GIFT now is (the lantern hangs by the close button) steps aside
+		local giftRight = close.Position.X.Offset + panelW * close.Position.X.Scale - 43
+		local giftLeft = giftRight - 136
+		local d = panel.decor
+		if d then
+			-- the shovel in its dirt pile stands by the panel's bottom-left corner here (the tabs have the right side)
+			d.pile.AnchorPoint = Vector2.new(1, 1)
+			d.pile.Position = UDim2.new(0, -4, 1, 6)
+			local pieces: { GuiObject } = { d.lantern, d.flower, d.mushroom }
+			for _, tuft in d.tufts do
+				table.insert(pieces, tuft.image)
+			end
+			for _, piece in pieces do
+				local x = piece.Position.X.Offset + piece.Position.X.Scale * panelW
+				local w = piece.Size.X.Offset
+				local left = x - piece.AnchorPoint.X * w
+				if robux and piece.Visible and left < giftRight + 6 and left + w > giftLeft - 6 then
+					piece.Visible = false
+				end
+			end
+		end
 		phoneLayout = p.kind == "phone"
 		local width = panel.root.Size.X.Offset
 		-- body width minus the list's padding and scrollbar

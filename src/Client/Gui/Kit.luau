@@ -465,6 +465,151 @@ function Kit.float(image: GuiObject, phase: number?)
 	end)
 end
 
+-- Round 17: slides HUD clusters off their nearest screen edge and back (the biome reveal hides the HUD;
+-- the game scripting plan, section 2.5). add(frame) the frames; placed() after every layout (a frame the
+-- layout moved gets its new home; one it left alone keeps its home); set(hidden) animates: out in 0.22 s
+-- Quad In, back in 0.3 s Back Out. Reduced Motion: at once.
+export type Hider = { add: (GuiObject) -> (), placed: () -> (), set: (boolean) -> (), hidden: () -> boolean }
+
+function Kit.hider(): Hider
+	local frames: { GuiObject } = {}
+	local homes: { [GuiObject]: UDim2 } = {}
+	local applied: { [GuiObject]: UDim2 } = {}
+	local away: { [GuiObject]: Vector2 } = {}
+	local progress = 0
+	local isHidden = false
+	local intent = 0
+	local function apply()
+		for _, f in frames do
+			local home = homes[f]
+			if home then
+				local a = away[f] or Vector2.zero
+				f.Position = home + UDim2.fromOffset(a.X * progress, a.Y * progress)
+				applied[f] = f.Position
+			end
+		end
+	end
+	-- which way each frame leaves: up from the top 40 %, down from the bottom 40 %, else to its side
+	local function measure()
+		for _, f in frames do
+			local collector = f:FindFirstAncestorWhichIsA("LayerCollector")
+			local screen: Vector2 = if collector then (collector :: any).AbsoluteSize else Vector2.new(1000, 600)
+			local size = f.AbsoluteSize
+			local centre = f.AbsolutePosition + size / 2
+			if centre.Y < screen.Y * 0.4 then
+				away[f] = Vector2.new(0, -(centre.Y + size.Y / 2 + 24))
+			elseif centre.Y > screen.Y * 0.6 then
+				away[f] = Vector2.new(0, screen.Y - centre.Y + size.Y / 2 + 24)
+			elseif centre.X < screen.X / 2 then
+				away[f] = Vector2.new(-(centre.X + size.X / 2 + 24), 0)
+			else
+				away[f] = Vector2.new(screen.X - centre.X + size.X / 2 + 24, 0)
+			end
+		end
+	end
+	return {
+		add = function(f: GuiObject)
+			table.insert(frames, f)
+			homes[f] = f.Position
+		end,
+		placed = function()
+			for _, f in frames do
+				if applied[f] == nil or f.Position ~= applied[f] then
+					homes[f] = f.Position
+				end
+			end
+			apply()
+		end,
+		set = function(hidden: boolean)
+			if hidden == isHidden then
+				return
+			end
+			isHidden = hidden
+			intent += 1
+			local mine = intent
+			if hidden and progress == 0 then
+				measure()
+			end
+			if Motion.reduced() then
+				progress = if hidden then 1 else 0
+				apply()
+				return
+			end
+			local p0 = progress
+			Motion.run(function(t)
+				if intent ~= mine then
+					return true
+				end
+				if hidden then
+					local a = math.clamp(t / 0.22, 0, 1)
+					progress = p0 + (1 - p0) * Motion.ease(a, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+					apply()
+					return a >= 1
+				end
+				local a = math.clamp(t / 0.3, 0, 1)
+				progress = p0 * (1 - Motion.ease(a, Enum.EasingStyle.Back, Enum.EasingDirection.Out))
+				apply()
+				return a >= 1
+			end)
+		end,
+		hidden = function()
+			return isHidden
+		end,
+	}
+end
+
+-- Round 18 (Max: "the grass cuts off at the top because its straight and not curved like the buttons"): grass on
+-- the top of a rounded shape. The green band is a frame with the shape's own corner radius whose lower part is
+-- see-through, so its top follows the corners exactly; blades grow only along the flat top (between the corners),
+-- and drips may hang under the band there. radius: the target's corner radius (units); band: the band's height;
+-- fringe: the blades' height (0 = none); drips: their height (0 = none). Never takes input.
+export type GrassOpts = { radius: number, band: number, z: number?, fringe: number?, drips: number? }
+export type Grass = { band: Frame, fringe: ImageLabel?, drips: ImageLabel? }
+
+local GRASS_LIT = Color3.fromRGB(150, 224, 88)
+local GRASS_MID = Color3.fromRGB(98, 184, 58)
+local GRASS_DARK = Color3.fromRGB(58, 136, 44)
+
+function Kit.grassTop(target: GuiObject, o: GrassOpts): Grass
+	local r, b = o.radius, o.band
+	local z = o.z or target.ZIndex
+	local h = math.max(2 * r, b + r) + 2
+	local f = b / h
+	local band = Kit.frame({ Name = "GrassBand", Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = WHITE, ZIndex = z, Parent = target })
+	Kit.corner(band, r)
+	Kit.new("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, GRASS_LIT),
+			ColorSequenceKeypoint.new(f * 0.24, GRASS_MID),
+			ColorSequenceKeypoint.new(f * 0.66, GRASS_MID),
+			ColorSequenceKeypoint.new(f * 0.68, GRASS_DARK),
+			ColorSequenceKeypoint.new(f * 0.84, GRASS_DARK),
+			ColorSequenceKeypoint.new(f * 0.86, INK),
+			ColorSequenceKeypoint.new(1, INK),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(f, 0),
+			NumberSequenceKeypoint.new(math.min(f + 0.002, 0.999), 1),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Parent = band,
+	})
+	local out: Grass = { band = band }
+	local fh = o.fringe or 0
+	if fh > 0 then
+		-- the blades' tile is 128 x 40 px; they stand on the edge (their bottom 1 unit inside the band)
+		out.fringe = Kit.tile("grass_blades", 0, { Name = "GrassBlades", TileSize = UDim2.fromOffset(fh * 3.2, fh), Position = UDim2.new(0, r, 0, -fh + 1), Size = UDim2.new(1, -2 * r, 0, fh), ZIndex = z + 1, Parent = target })
+	end
+	local dh = o.drips or 0
+	if dh > 0 then
+		-- the drips' tile is 128 x 32 px; it hangs over the band's ink line, so the drips join the band
+		out.drips = Kit.tile("grass_drips", 0, { Name = "GrassDrips", TileSize = UDim2.fromOffset(dh * 4, dh), Position = UDim2.new(0, r, 0, b * 0.84), Size = UDim2.new(1, -2 * r, 0, dh), ZIndex = z + 1, Parent = target })
+	end
+	return out
+end
+
 -- A shine that sweeps across a featured button now and then (Theme.Motion.shineEvery).
 function Kit.shine(b: any)
 	local face = b.face :: Frame
@@ -706,7 +851,8 @@ function Kit.iconButton(o: { Name: string, Icon: string, Label: string, Size: nu
 	local studs = Kit.tile("stud", 18, { Name = "Studs", ImageTransparency = 0.4, ZIndex = 1, Parent = plate })
 	Kit.corner(studs, math.floor(o.Size * 0.24))
 	-- round 14: a grass cap on the plate (the panels' grass edge, small), blades just over its top
-	Kit.tile("turf", 0, { Name = "Turf", TileSize = UDim2.fromOffset(o.Size * 0.56, o.Size * 0.16), Position = UDim2.new(0, -2, 0, -o.Size * 0.07), Size = UDim2.new(1, 4, 0, o.Size * 0.24), ZIndex = 1, Parent = plate })
+	-- round 18: grass that follows the plate's rounded top (a straight strip ran past the corners)
+	Kit.grassTop(plate, { radius = math.floor(o.Size * 0.24), band = math.floor(o.Size * 0.15), z = 1, fringe = math.floor(o.Size * 0.13) })
 	local icon = Kit.image(o.Icon, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.4), Size = UDim2.fromScale(0.86, 0.86), ZIndex = 2, Parent = visual })
 	local label = Kit.text({ Name = "Label", Text = o.Label, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 4), Size = UDim2.new(1.3, 0, 0, math.floor(o.Size * 0.28)), TextSize = math.floor(o.Size * 0.235), Font = "Display", Stroke = 3, ZIndex = 3, Parent = visual })
 	Kit.pressable(button, visual)
@@ -753,6 +899,13 @@ function Kit.iconBurst(visual: GuiObject, iconName: string, size: number)
 end
 
 -- A notification badge at a GUI's top-right corner: a red "!" or a count.
+-- Round 18 (Max: "align so the exclamation mark and numbers are inside and in the middle of the red little
+-- circle"): Roblox centres Luckiest Guy text by its line box, which puts the glyphs 0.145 of the text size above the
+-- middle (its ascent 1440 and descent 608 of 2048; measured in Studio at size 100: "!" 15 px high, "2" 16 px). The
+-- text now fills the badge, centred, nudged down by that much; the badge is a circle for one character and a pill
+-- just wide enough for more (it used AutomaticSize, which left a narrow "!" against the circle's left padding).
+Kit.DisplayLift = 0.145
+
 function Kit.badge(parent: GuiObject, text: string, swatchName: string?, size: number?): Frame
 	local h = size or 26
 	local swatch = Theme.Swatch[swatchName or "Red"] or Theme.Swatch.Red
@@ -761,7 +914,6 @@ function Kit.badge(parent: GuiObject, text: string, swatchName: string?, size: n
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(1, -h * 0.25, 0, h * 0.25),
 		Size = UDim2.fromOffset(h, h),
-		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundColor3 = WHITE,
 		ZIndex = 8,
 		Parent = parent,
@@ -769,8 +921,14 @@ function Kit.badge(parent: GuiObject, text: string, swatchName: string?, size: n
 	Kit.round(badge)
 	Kit.stroke(badge, 2.5)
 	Kit.gradient(badge, swatch.top, swatch.bottom)
-	Kit.padding(badge, math.floor(h * 0.26), 0, math.floor(h * 0.26), 0)
-	Kit.text({ Text = text, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = math.floor(h * 0.72), Font = "Display", Stroke = 2, ZIndex = 9, Parent = badge })
+	local textSize = math.floor(h * 0.72)
+	local label = Kit.text({ Text = text, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, math.floor(textSize * Kit.DisplayLift + 0.5)), Size = UDim2.fromScale(1, 1), TextSize = textSize, Font = "Display", Stroke = 2, ZIndex = 9, Parent = badge })
+	local function fit()
+		local w = Kit.textWidth(label.Text, textSize, "Display")
+		badge.Size = UDim2.fromOffset(math.max(h, math.ceil(w + h * 0.56)), h)
+	end
+	fit()
+	label:GetPropertyChangedSignal("Text"):Connect(fit)
 	return badge
 end
 
@@ -900,6 +1058,8 @@ export type Decor = {
 	pile: Frame,
 	openedAt: number,
 	peekName: string?,
+	-- round 20 (the advent calendar): this panel's own peeking animals, in place of the shared list (Kit.setPeekers)
+	peekOnly: { string }?,
 }
 
 export type Panel = {
@@ -1088,7 +1248,8 @@ local function animateDecor(root: Frame, d: Decor)
 			-- a little hop half way (it looks round)
 			local hop = if cycle > 1.1 and cycle < 1.4 then 5 * Motion.hump((cycle - 1.1) / 0.3) else 0
 			d.peekImage.Position = UDim2.fromOffset(0, (1 - up) * 80 - hop)
-			local name = peekers[(math.floor(t / M.peekEvery) % #peekers) + 1]
+			local list = d.peekOnly or peekers
+			local name = list[(math.floor(t / M.peekEvery) % #list) + 1]
 			if d.peekName ~= name then
 				Assets.Apply(d.peekImage, name)
 				d.peekName = name
@@ -1145,8 +1306,10 @@ function Kit.panel(o: { Name: string, Title: string, Icon: string?, IconSize: nu
 		local paper = Kit.tile("paper", 256, { Name = "Paper", ZIndex = 3, Parent = body })
 		Kit.corner(paper, 16)
 	end
-	-- the grass edge (over the ground's top edge, under the sign)
-	local turf = Kit.tile("turf", 0, { Name = "Turf", TileSize = UDim2.fromOffset(103, 30), Position = UDim2.fromOffset(8, -14), Size = UDim2.new(1, -16, 0, 30), ZIndex = 4, Parent = popFrame })
+	-- the grass edge (round 18: a band that follows the ground's rounded corners, blades and drips along its flat
+	-- top; a straight strip ran past the corners). Under the sign.
+	local grass = Kit.grassTop(crate, { radius = 24, band = 13, z = 4, fringe = 14, drips = 11 })
+	local turf = grass.fringe :: ImageLabel
 	-- the title on a wooden sign
 	local sign, title = Kit.sign({ Name = "TitleSign", Text = o.Title, Height = 56, TextSize = 44, Position = UDim2.fromOffset(if o.Icon then 96 else 18, -6), Rotation = -1, ZIndex = 6, Parent = popFrame })
 	title.Name = "Title"
@@ -1217,9 +1380,12 @@ export type DecorRoom = { compact: boolean, top: number, side: number, width: nu
 function Kit.layoutDecor(panel: Panel, room: DecorRoom)
 	local d = panel.decor
 	local W = room.width
-	local lift = math.clamp(room.top - 2, 4, 14)
-	panel.turf.Position = UDim2.fromOffset(8, -lift)
-	local grassTop = -lift + 9 -- where the blades start in the strip
+	-- the blades stand on the ground's top edge; shorter when the screen leaves little room above the panel
+	local fh = math.clamp(room.top + 2, 6, 14)
+	panel.turf.Size = UDim2.new(1, -48, 0, fh)
+	panel.turf.Position = UDim2.new(0, 24, 0, -fh + 1)
+	panel.turf.TileSize = UDim2.fromOffset(fh * 3.2, fh)
+	local grassTop = 0 -- the ground's top edge: tufts and the lantern stand on it
 	local tuftSize = math.clamp(room.top + 24, 28, 42)
 	local sign = panel.sign
 	local signW = sign.Size.X.Offset

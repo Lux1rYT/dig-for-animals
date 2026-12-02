@@ -1,30 +1,34 @@
 --!strict
--- Dig for Animals: DiveController (client, greybox)
+-- Dig for Animals: DiveController (client)
 -- Install: StarterPlayerScripts/Client/Controllers/DiveController (ModuleScript)
 --
--- The dive on the client. It sends intent and shows the server's answer; it
--- decides nothing.
---   Idle --press at the dig site--> Diving --lantern / full cage / rope--> Ascending --> Idle
---   * One input for everything: the big button, left mouse, E, or gamepad X/R2.
---     HOLD to dig (one message per swing at the design rate; the server's
---     rate limit is the real cap). When the server stops the digger at a den
---     (the Gate attribute), the same button coaxes: press to start the ring,
---     press again when the ring reaches the snack.
---   * The ring is drawn here and the tap time is reported to the server, which
---     judges it. A miss is not the end: the den can be coaxed again.
---   * The dive camera looks at the shaft from in front of the cliff, side-on,
---     so the coloured layers and the dens below are in view while digging.
---   * Decision Q18: the layer picker offers the layers Dig Power has opened
---     (the OpenLayer attribute, worked out by the server). A dive into a deeper
---     layer starts with a free winch ride down (state Riding); the dive ends
---     at the floor of the deepest open layer with "Too hard! Train ...".
---     Hints point new players at the boulder until a few layers are open.
---   * At your own boulder: hold for Smash.holdToStartSeconds to start
---     auto-smash (SmashController; the server smashes); one press of the
---     button, E, X or R2 stops it, and a click in the world never does.
---     Digging stays hold-to-repeat (Q15).
--- Status: run in Studio (Phases 1-3; on screen 2026-11-26 with real keys and clicks: the picker's default target and closed-layer note, the ride, dens, the coax ring, catches and misses, every dive end including Limit, the recharge countdown, boulder hold and stop, and the train hint via a local OpenLayer fake). Not seen: "<" and a dive into a shallower layer, the first-dive picker rule, the "Dive into" hint after real training, a real KEEP GOING press, death mid-dive, touch and gamepad.
--- Fixes of 2026-11-26, run in Studio that evening (desktop): one dive banner ("Diving to Hidden Lake  -  using your Carrot"), the refusal prompt held 2.0 s through income ticks ("Catch your breath first." after a lantern-out end, and the Held refusal), the exit camera angle (12.6, 6.6, -8.4 from the character, seen), the coax "now" cue (logged switching at the window's start; its look not captured), the dive-end count ("Burrow full! 3 animals did not fit"). Not seen: touch, phones.
+-- The dive on the client. It sends intent and shows the server's answer; it decides nothing.
+--   Idle --DIG in the pit--> Charging (the dig bar) --press--> Riding --> (Reveal) --> Diving
+--        --lantern / full cage / rope--> Ascending --> Idle
+--   * The new world (S1 of the game scripting plan, 2026-12-02): one shared pit. A dive starts with the character in
+--     the pit on the resting floor (the server checks it too). Your own floor (FloorController) carries you down to
+--     the chosen biome and back up ("your floor is the lift", Max), and sinks as you dig. The camera stays the
+--     player's own camera: the old side-on shaft camera is gone.
+--   * The dig bar (round 15; Max: PERFECT gives a head start, BAD nothing, every result starts the dig): after
+--     Dive.Start the bar (Gui/DigCharge) charges; the press goes to the server as Dive.Strike with the time it was
+--     made, and the server judges it with the same curve (Pure/DigBarMath, GameConfig.DigBar).
+--   * One input for everything: the big button, left mouse, E, or gamepad X/R2. HOLD to dig (one message per swing
+--     at the design rate; the server's rate limit is the real cap). When the server stops the digger at a den (the
+--     Gate attribute), a den opens in the floor at your feet and the same button coaxes: press to start the ring,
+--     press again when the ring reaches the snack. A miss is not the end: the den can be coaxed again.
+--   * The biome reveal: the server sends Dive.Reveal the first time your floor enters a biome; it plays once the ride
+--     down has arrived (RevealController, the world chat's shot). Later entries show the biome's name as a banner.
+--   * Decision Q18: the picker offers the biomes Dig Power has opened (OpenLayer); the dive ends at the floor of the
+--     deepest open biome with "Too hard! Train ...". Hints point new players at training until a few are open.
+--   * At your own boulder (S2 brings it back in the new world): hold to start auto-smash, one press stops it.
+-- The greybox HUD pieces here (picker, lantern bar, ring) are S1's stopgap; S3 moves them onto the approved GUI.
+--   * The shovel drop (a block-out, 2026-12-02; GameConfig.Drop): with a drop ending on, the strike's reply carries
+--     `drop` and DropController plays the throw and the fall instead of the ride (state Dropping). Ending A ends the
+--     dive with the tap that keeps the animal (Drop.Done); ending B lands you on your floor down there and the dig goes
+--     on as in step 1. The bar reads THROW instead of HEAD START.
+-- Status: the dive's client rules ran in Studio on the old map (2026-11-26). The S1 rewrite ran in Studio on
+-- 2026-12-02 (play solo, keyboard E and a click on Pull up): the dig bar, rides, a den in the floor and its coax,
+-- reveals, the end after a death. Not run: touch, gamepad, the picker's arrows, Skip, the dig bar's time-out.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,52 +42,61 @@ local Net = require(Shared:WaitForChild("Net"))
 local Feedback = require(Shared:WaitForChild("Feedback"))
 local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
 local CoaxMath = require(GameShared:WaitForChild("Pure"):WaitForChild("CoaxMath"))
+local DigBarMath = require(GameShared:WaitForChild("Pure"):WaitForChild("DigBarMath"))
+local LevelMath = require(GameShared:WaitForChild("Pure"):WaitForChild("LevelMath"))
+local PitGeometry = require(GameShared:WaitForChild("PitGeometry"))
 local Ui = require(script.Parent.Ui)
 local World = require(script.Parent.World)
 local HudController = require(script.Parent.HudController)
-local ShaftController = require(script.Parent.ShaftController)
 local BurrowController = require(script.Parent.BurrowController)
 local SmashController = require(script.Parent.SmashController)
+local FloorController = require(script.Parent.FloorController)
+local RevealController = require(script.Parent.RevealController)
+local DropController = require(script.Parent.DropController)
 local Juice = require(script.Parent.Juice)
 local Sfx = require(script.Parent.Sfx)
 local AnimalModels = require(script.Parent.AnimalModels)
 local ArtConfig = require(GameShared:WaitForChild("ArtConfig")) :: any
 local ShovelController = require(script.Parent.ShovelController)
+local ThrowStandIns = require(script.Parent.ThrowStandIns)
+local Gui = script.Parent.Parent:WaitForChild("Gui")
+local DigCharge = require(Gui:WaitForChild("DigCharge"))
+local Device = require(Gui:WaitForChild("Device"))
 
 local SWING = 1 / GameConfig.Dig.swingsPerSecond
-local CAM = ArtConfig.Camera
 local H = ArtConfig.Hints
+local P = GameConfig.Pit
 local MESSAGES: { [string]: string } = {
-	TooFar = "Stand on your dig site to start a dive.",
+	TooFar = "Jump into the pit to dig.",
 	Busy = "Catch your breath first.",
 	NotHere = "Dig down to the den first.",
 	CageFull = "Your cage is full.",
-	Held = "Choose which animal to keep first.", -- the server refuses a dive while the burrow-full panel waits
+	Held = "Choose which animal to keep first.", -- the server refuses a dive while the plot-full panel waits
+	BackpackFull = "Backpack full! Sell an animal or put some out.", -- D1: the stand-in offers SELL WEAKEST
 }
 local END_TEXT: { [string]: string } = {
 	Lantern = "The lantern is out - up you go!",
 	CageFull = "Cage full - up you go!",
 	Surface = "Up you go!",
 	Floor = "You reached the bottom of the world!",
-	-- Limit: "Too hard! Train at your boulder to open <next layer>." (built in onEnded)
+	-- Limit: "Too hard! Train at your boulder to open <next biome>." (built in onEnded)
 }
 
 type Ring = { index: number, startedAt: number, durationMs: number, windowMs: number, lateMs: number, done: boolean }
+type DenInfo = { depth: number, rarity: string }
 
 local DiveController = {}
 
 local player = Players.LocalPlayer
-local zoomMin, zoomMax = player.CameraMinZoomDistance, player.CameraMaxZoomDistance
-local zoomPending = false
-local state = "Idle" -- Idle | Starting | Diving | Ring | Ascending
+local state = "Idle" -- Idle | Starting | Charging | Riding | Dropping | Reveal | Diving | Ring | Ascending
 local charging: number? = nil -- os.clock() when a hold to start auto-smash began at the boulder
 local halo: Frame -- grows behind the action button while charging
 local haloScale: UIScale
 local actionMain: TextLabel -- the button's big word at the boulder (SMASH / STOP / KEEP GOING)
 local actionSub: TextLabel -- its small line (HOLD E / AUTO)
 local diveSeconds = GameConfig.Lanterns[1].seconds -- this dive's lantern, from the server
-local chosenTarget: number? = nil -- nil = follow the deepest open layer
-local hint: string? = nil -- "train" (go to the boulder) or "dive" (a layer just opened); nil = none
+local chosenTarget: number? = nil -- nil = follow the deepest open biome
+local hint: string? = nil -- "train" (go to the boulder) or "dive" (a biome just opened); nil = none
 local flashText: string? = nil -- the picker's "train to N Dig Power" note
 local flashUntil = 0
 local promptNote: string? = nil -- a refusal shown on the prompt line for a while (refresh() must not wipe it)
@@ -94,10 +107,17 @@ local held = false
 local ring: Ring? = nil
 local retryAt = 0
 local lastSwing = 0
-local cameraOn = false
-local shakeUntil = 0
-local shakeAmount = 0.3 -- studs; a power strike shakes harder
-local rng = Random.new()
+local dens: { [number]: DenInfo } = {}
+local pendingReveals: { number } = {}
+local bar: any = nil -- the dig bar (Gui/DigCharge)
+local barPressed: BindableEvent = Instance.new("BindableEvent") -- (seconds the marker had moved, or nil)
+local pressedReal = 0 -- os.clock() of the dig bar's press (the shovel drop's "tap to reveal" measure)
+local digReal = 0 -- os.clock() of the DIG press that started this dive (the drop's "bar" beat)
+local LV = GameConfig.Levels -- three levels per biome (Max, 2026-12-02)
+local levelBest = 0 -- the record depth when this dive started: reaching a level deeper than it gets a small cue
+local cuedLevel = 0 -- biome x 10 + level the floor was last in (0 = not yet looked at)
+local struck: any = nil -- the server's own strike of a shovel drop (its time-out): Dive.Struck
+local dropEnded: any = nil -- ending A's Dive.Ended, kept until the show is over (the animal still rides back up)
 
 -- UI (created in Start)
 local actionButton: TextButton
@@ -126,35 +146,41 @@ local function rootPart(): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
-local function ownX(): number?
-	return World.plotX(attr("Plot", 0))
-end
-
-local function nearDigSite(): boolean
-	local root, x = rootPart(), ownX()
-	if not root or not x then
+-- The same zone the server checks for a dive's start: in the pit, on or just above the resting floor.
+local function inPit(): boolean
+	local root = rootPart()
+	if not root then
 		return false
 	end
-	return (root.Position - Vector3.new(x, World.surfaceY, World.shaftZ)).Magnitude <= GameConfig.Dive.siteRadius
+	local rest = World.restY()
+	local y = root.Position.Y
+	return y >= rest - P.startBelow and y <= rest + P.startHeight and PitGeometry.inside(World.pit(), root.Position, P.edgeMargin)
+end
+
+local function rows(): { any }
+	return World.rows()
+end
+
+local function metres(studs: number): string
+	return string.format("%.1f m", studs * GameConfig.Depth.metresPerStud)
 end
 
 ---------------------------------------------------------------------------
 -- Prompts and button labels
 ---------------------------------------------------------------------------
 
--- The look's colour for a layer: the cliff's own shade, so the HUD wears the colour of the ground you are in.
+-- The HUD wears the colour of the ground you are in: the biome's dig colour from the world.
 local function layerColour(layer: any): Color3
-	local style = ArtConfig.Layers[layer.id]
-	return Ui.rgb(if style then style.shades[1] else layer.color)
+	return Ui.rgb(layer.color)
 end
 
--- The deepest layer the player's Dig Power has opened (the server works it out; Q18).
+-- The deepest biome the player's Dig Power has opened (the server works it out; Q18).
 local function openLayer(): number
 	return attr("OpenLayer", 1)
 end
 
 local function maxTarget(): number
-	return openLayer()
+	return math.min(openLayer(), #rows())
 end
 
 local function target(): number
@@ -164,9 +190,9 @@ local function target(): number
 	return math.clamp(chosenTarget or maxTarget(), 1, maxTarget())
 end
 
--- The next layer to open, or nil when every layer is open.
+-- The next biome to open, or nil when every biome is open.
 local function nextLayer(): any?
-	local layer = GameConfig.Layers[openLayer() + 1]
+	local layer = rows()[openLayer() + 1]
 	return if layer and layer.powerRequired then layer else nil
 end
 
@@ -181,6 +207,18 @@ local function inputKind(): string
 	return "keyboard"
 end
 
+-- Dens of this dive still ahead of the digger in the deepest open biome (for the "hard rock below" hint).
+local function densLeft(): number
+	local depth = attr("Depth", 0)
+	local count = 0
+	for _, den in dens do
+		if den.depth > depth + 1e-6 then
+			count += 1
+		end
+	end
+	return count
+end
+
 local function refresh()
 	local animals = attr("Animals", 0)
 	local gate = attr("Gate", 0)
@@ -191,6 +229,7 @@ local function refresh()
 	local atStation = state == "Idle" and (smash ~= "Off" or SmashController.IsNear())
 	local upcoming = nextLayer()
 	local stationColour = Color3.fromRGB(150, 120, 200)
+	local here = inPit()
 	if state == "Idle" and atStation then
 		label = ""
 		local kind = inputKind()
@@ -208,16 +247,18 @@ local function refresh()
 	elseif state == "Idle" then
 		label = "DIG"
 		local recharge = attr("DiveReadyAt", 0) - Workspace:GetServerTimeNow()
-		if recharge > H.rechargeFrom and nearDigSite() then -- longer than the normal cooldown: the rope was pulled early
+		if recharge > H.rechargeFrom and here then -- longer than the normal cooldown: the rope was pulled early
 			text = `Lantern recharging: {math.ceil(recharge)} s`
-		elseif hint == "dive" then
-			text = `Dive into {GameConfig.Layers[openLayer()].name}!`
+		elseif hint == "dive" and rows()[openLayer()] then
+			text = `Dig down to {rows()[openLayer()].name}!`
 		elseif hint == "train" and upcoming then
 			text = `Train at the boulder to open {upcoming.name}`
 		elseif animals < 3 then
-			text = if nearDigSite() then "Hold to dig" else "Go to your dig site"
+			text = if here then "Tap DIG!" else "Jump into the pit to dig"
 		end
-	elseif state == "Riding" then
+	elseif state == "Charging" then
+		label = "TAP!"
+	elseif state == "Riding" or state == "Reveal" or state == "Starting" or state == "Dropping" then
 		label = "..."
 	elseif state == "Diving" then
 		if gate > 0 then
@@ -227,8 +268,8 @@ local function refresh()
 			end
 		else
 			label = "DIG"
-			-- The last stretch of the deepest open layer: nothing left to catch, and the floor ends the dive.
-			if upcoming and attr("Layer", 1) == openLayer() and ShaftController.DensLeft() == 0 then
+			-- The last stretch of the deepest open biome: nothing left to catch, and the floor ends the dive.
+			if upcoming and attr("Layer", 1) == openLayer() and densLeft() == 0 then
 				text = "Hard rock below! Train to dig deeper"
 			end
 		end
@@ -244,20 +285,23 @@ local function refresh()
 	end
 	HudController.SetPrompt(text)
 	actionButton.Text = label
+	actionButton.Visible = state ~= "Dropping"
 	actionMain.Visible = atStation
 	actionSub.Visible = atStation
-	actionButton.BackgroundColor3 = if state == "Ring" then Color3.fromRGB(80, 190, 110)
+	actionButton.BackgroundColor3 = if state == "Ring" or state == "Charging" then Color3.fromRGB(80, 190, 110)
 		elseif state == "Diving" and gate > 0 then Color3.fromRGB(90, 130, 220)
 		elseif atStation then stationColour
-		elseif state == "Idle" and not nearDigSite() then Color3.fromRGB(110, 110, 120)
+		elseif state == "Idle" and not here then Color3.fromRGB(110, 110, 120)
 		else Color3.fromRGB(240, 150, 40)
-	local layer = GameConfig.Layers[target()]
-	targetFrame.Visible = state == "Idle" and not atStation and attr("Dives", 0) > 0
-	targetLabel.Text = if flashText and os.clock() < flashUntil then flashText else `Dive to: {layer.name}`
-	targetFrame.BackgroundColor3 = layerColour(layer) -- the picker wears the colour of the layer it points at
+	local layer = rows()[target()]
+	targetFrame.Visible = state == "Idle" and not atStation and attr("Dives", 0) > 0 and layer ~= nil
+	if layer then
+		targetLabel.Text = if flashText and os.clock() < flashUntil then flashText else `Dig to: {layer.name}`
+		targetFrame.BackgroundColor3 = layerColour(layer) -- the picker wears the colour of the biome it points at
+	end
 	skipButton.Visible = state == "Diving" and gate > 0
 	surfaceButton.Visible = state == "Diving" or state == "Ring"
-	diveFrame.Visible = state ~= "Idle" and state ~= "Starting"
+	diveFrame.Visible = state == "Diving" or state == "Ring" or state == "Riding" or state == "Reveal"
 	SmashController.SetHint(state == "Idle" and hint == "train" and smash == "Off")
 	HudController.SetDigBarVisible(state == "Idle" and attr("DataReady", false) == true)
 end
@@ -280,126 +324,33 @@ local function showPromptNote(text: string, seconds: number)
 end
 
 ---------------------------------------------------------------------------
--- Camera and character
+-- Dens and reveals
 ---------------------------------------------------------------------------
 
--- The dive camera sits far out in front of the cliff; without this the normal
--- camera would keep that distance as its zoom.
-local function resetZoom()
-	player.CameraMinZoomDistance = CAM.restoreZoom
-	player.CameraMaxZoomDistance = CAM.restoreZoom
-	task.delay(0.15, function()
-		player.CameraMaxZoomDistance = zoomMax
-		player.CameraMinZoomDistance = zoomMin
-	end)
+local function addDens(list: { any })
+	for _, den in list do
+		dens[den.i] = { depth = den.d, rarity = den.r }
+	end
 end
 
-local function setCamera(on: boolean)
-	local camera = Workspace.CurrentCamera
-	if not camera or cameraOn == on then
-		return
-	end
-	cameraOn = on
-	if on then
-		camera.CameraType = Enum.CameraType.Scriptable
-	else
-		-- Give the normal camera a clear angle to start from. It keeps the current direction, which would be the
-		-- dive camera's: that put it inside the winch frame, behind the post (ArtConfig.Camera.exitFrom).
-		local root = rootPart()
-		if root then
-			local from = CAM.exitFrom
-			camera.CFrame = CFrame.lookAt(root.Position + Vector3.new(from[1], from[2], from[3]), root.Position)
+local function rarityColour(rarity: string): Color3
+	local def = GameConfig.Rarities[rarity]
+	return if def then Ui.rgb(def.color) else Color3.new(1, 1, 1)
+end
+
+-- Plays the reveals the server has sent, one after another (state Reveal: no digging meanwhile).
+local function playReveals()
+	while #pendingReveals > 0 and (state == "Diving" or state == "Riding" or state == "Reveal") do
+		local index = table.remove(pendingReveals, 1) :: number
+		setState("Reveal")
+		held = false -- the held dig button must not keep swinging under the shot
+		if not RevealController.Play(index, FloorController.OwnFloor()) then
+			HudController.Banner(RevealController.Name(index), Color3.new(1, 1, 1), 2.5)
+			task.wait(GameConfig.Reveal.seconds)
 		end
-		camera.CameraType = Enum.CameraType.Custom
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if humanoid then
-			camera.CameraSubject = humanoid
+		if state == "Reveal" then
+			setState("Diving")
 		end
-		resetZoom()
-		-- A dive that ended because the character died: the camera moves to
-		-- the new character later, so pull it in again then.
-		zoomPending = humanoid == nil or humanoid.Health <= 0
-	end
-end
-
-local function updateCamera()
-	local camera = Workspace.CurrentCamera
-	local root, x = rootPart(), ownX()
-	if not cameraOn or not camera or not root or not x then
-		return
-	end
-	local y = root.Position.Y
-	local shake = Vector3.zero
-	if os.clock() < shakeUntil then
-		shake = Vector3.new(rng:NextNumber(-shakeAmount, shakeAmount), rng:NextNumber(-shakeAmount, shakeAmount), 0)
-	end
-	local goal = CFrame.lookAt(Vector3.new(x, y + 4, CAM.diveZ) + shake, Vector3.new(x, y - 6, World.shaftZ))
-	camera.CFrame = camera.CFrame:Lerp(goal, 0.2)
-	camera.Focus = CFrame.new(root.Position) -- a scripted camera must set its own focus
-end
-
-local function enterShaft()
-	local character, x = player.Character, ownX()
-	if character and x then
-		local at = Vector3.new(x, World.surfaceY + 3, World.shaftZ)
-		character:PivotTo(CFrame.lookAt(at, at + Vector3.new(0, 0, -1)))
-	end
-end
-
--- The free winch ride down to the chosen layer (decision Q18). The server has
--- already put the dive at startDepth; ShaftController snaps the dirt there as
--- soon as the Depth attribute arrives, so the character is lowered through an
--- open shaft. Cosmetic: the server ignores swings until the ride is over.
-local function rideDown(startDepth: number, seconds: number)
-	local waitUntil = os.clock() + ArtConfig.Shaft.rideWaitSeconds
-	while attr("Depth", 0) + 0.01 < startDepth and os.clock() < waitUntil do
-		RunService.RenderStepped:Wait()
-	end
-	RunService.RenderStepped:Wait() -- one frame for the dirt to snap
-	local character, root, x = player.Character, rootPart(), ownX()
-	if not character or not root or not x then
-		return
-	end
-	local fromY = root.Position.Y
-	local toY = World.y(startDepth) + 3
-	local started = os.clock()
-	while character.Parent do
-		local alpha = math.clamp((os.clock() - started) / math.max(seconds, 0.05), 0, 1)
-		local eased = alpha * alpha * (3 - 2 * alpha) -- smoothstep
-		local at = Vector3.new(x, fromY + (toY - fromY) * eased, World.shaftZ)
-		character:PivotTo(CFrame.lookAt(at, at + Vector3.new(0, 0, -1)))
-		root.AssemblyLinearVelocity = Vector3.zero
-		if alpha >= 1 then
-			break
-		end
-		RunService.RenderStepped:Wait()
-	end
-end
-
--- The winch ride: lift the character up the shaft, then set it down beside
--- the dig site. Cosmetic; the haul is already banked on the server.
-local function ascend(seconds: number)
-	local character, root, x = player.Character, rootPart(), ownX()
-	if not character or not root or not x then
-		return
-	end
-	local fromY = root.Position.Y
-	local toY = World.surfaceY + 4
-	local started = os.clock()
-	while os.clock() - started < seconds and character.Parent do
-		local alpha = math.clamp((os.clock() - started) / seconds, 0, 1)
-		local eased = 1 - (1 - alpha) * (1 - alpha)
-		local at = Vector3.new(x, fromY + (toY - fromY) * eased, World.shaftZ)
-		character:PivotTo(CFrame.lookAt(at, at + Vector3.new(0, 0, -1)))
-		root.AssemblyLinearVelocity = Vector3.zero
-		RunService.RenderStepped:Wait()
-	end
-	if character.Parent then
-		-- Set down beside the dig site facing the plateau and the boulder (+z), with the camera behind (setCamera).
-		local out = Vector3.new(x, World.surfaceY + 3, World.shaftSize + 5)
-		character:PivotTo(CFrame.lookAt(out, out + Vector3.new(0, 0, 1)))
-		root.AssemblyLinearVelocity = Vector3.zero
 	end
 end
 
@@ -407,7 +358,108 @@ end
 -- Dive
 ---------------------------------------------------------------------------
 
+-- The wind-up: no walking or jumping while the dig bar charges (the server also checks the pit again at the strike,
+-- and the ride goes straight down from where the character stands). Returns a function that puts them back.
+local function lockMoves(): () -> ()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return function() end
+	end
+	local walk, jumpPower, jumpHeight = humanoid.WalkSpeed, humanoid.JumpPower, humanoid.JumpHeight
+	humanoid.WalkSpeed, humanoid.JumpPower, humanoid.JumpHeight = 0, 0, 0
+	return function()
+		if humanoid.Parent then
+			humanoid.WalkSpeed, humanoid.JumpPower, humanoid.JumpHeight = walk, jumpPower, jumpHeight
+		end
+	end
+end
+
+-- Waits for the dig bar's press (or for the server's time-out, which strikes for us: Charging goes false).
+local function waitForPress(): (boolean, number?)
+	local pressedAt: number? = nil
+	local done = false
+	local connection = barPressed.Event:Connect(function(seconds: number?)
+		pressedAt = seconds
+		pressedReal = os.clock()
+		done = true
+	end)
+	local deadline = os.clock() + GameConfig.DigBar.timeoutSeconds + 2
+	while not done and os.clock() < deadline do
+		if attr("Charging", false) ~= true then
+			break -- the server struck without us (its time-out)
+		end
+		RunService.Heartbeat:Wait()
+	end
+	connection:Disconnect()
+	return done, pressedAt
+end
+
+local onEnded: (result: { [string]: any }) -> () -- below; runDrop passes ending A's end on to it
+
+-- The shovel drop (GameConfig.Drop): the show instead of the ride. Ending A: the tap that keeps the animal ends the
+-- dive (Drop.Done; the server banks it and sends Dive.Ended). Ending B: you land on your floor down there and the dig
+-- goes on as in step 1.
+local function runDrop(data: any)
+	setState("Dropping")
+	held = false
+	dropEnded = nil
+	FloorController.Finish() -- the show draws its own crusts and landing; your floor comes back down there (B)
+	Sfx.music(false)
+	local unlock = lockMoves()
+	local ending = data.drop.ending
+	local keptSent = false
+	local played = DropController.Play(data, {
+		tappedAt = if pressedReal > 0 then pressedReal else nil,
+		digAt = digReal,
+		look = if ending == "B" then GameConfig.Drop.floorLook else FloorController.Look(), -- ending B digs on the ground
+		arrive = function()
+			FloorController.SetLookOverride(GameConfig.Drop.floorLook)
+			FloorController.Begin()
+			FloorController.Ride(data.startDepth or data.drop.depth, 0)
+		end,
+		-- A: the animal starts its ride back up: the server banks it and ends the dive now, so the next throw is
+		-- ready by the time it lands beside you
+		kept = function()
+			keptSent = true
+			task.spawn(Net.Request, "Drop.Done")
+		end,
+	})
+	unlock()
+	if ending == "A" then
+		if not keptSent and state == "Dropping" then
+			Net.Request("Drop.Done")
+		end
+		local result = dropEnded
+		dropEnded = nil
+		if state == "Dropping" then
+			setState("Idle")
+		end
+		if result then
+			onEnded(result)
+		end
+		return
+	end
+	if state ~= "Dropping" then
+		return -- the dive ended meanwhile (Dive.Ended took over)
+	end
+	if not played then
+		return
+	end
+	Net.Request("Drop.Done") -- a skipped show lands early: the swings and the lantern start now
+	diveSeconds = data.seconds or diveSeconds
+	addDens(data.dens or {})
+	hint = nil
+	lastSwing = 0
+	FloorController.Follow()
+	setState("Diving")
+	playReveals()
+end
+
 local function startDive()
+	digReal = os.clock()
+	levelBest = attr("RecordDepth", 0)
+	cuedLevel = 0
 	setState("Starting")
 	local result = Net.Request("Dive.Start", target())
 	if not result.ok then
@@ -417,41 +469,123 @@ local function startDive()
 			-- After pulling the rope early, the next dive waits for the rest of that lantern (no free re-rolls).
 			text = `Your lantern is recharging: {math.ceil(left)} s`
 		end
+		if result.code == "BackpackFull" then
+			ThrowStandIns.BackpackFull(result.data) -- names the weakest animal on its SELL button (D1)
+		end
 		showPromptNote(text, H.refusalSeconds)
 		task.wait(H.refusalSeconds)
 		setState("Idle")
 		return
 	end
-	diveSeconds = result.data.seconds or diveSeconds
-	Sfx.music(false)
-	ShaftController.ClearDens()
-	ShaftController.AddDens(result.data.dens)
-	-- One banner for the destination and the snack: two calls in one frame drew only the second (bug 13).
-	local parts: { string } = {}
-	if result.data.target and result.data.target > 1 then
-		table.insert(parts, `Diving to {GameConfig.Layers[result.data.target].name}`)
+	table.clear(dens)
+	table.clear(pendingReveals)
+	struck = nil
+	pressedReal = 0
+	FloorController.Begin()
+	-- The dig bar: the server's numbers, and the same curve the server judges with.
+	local B = result.data.bar
+	setState("Charging")
+	if result.data.drop == "A" or result.data.drop == "B" then
+		DropController.Windup(true) -- the camera in front of you, the shovel big in your hand
 	end
-	if result.data.snack and result.data.snack ~= "None" then
-		local snack = GameConfig.Snacks[result.data.snack]
-		table.insert(parts, `{if #parts > 0 then "using" else "Using"} your {snack and snack.name or result.data.snack}`)
+	bar.start({
+		zones = B.zones,
+		swing = B.swing,
+		startDelay = B.startDelay,
+		auto = B.auto,
+		heightAt = function(t: number): number
+			return DigBarMath.heightAt(B.swing, t)
+		end,
+		format = function(studs: number): string
+			return `+{math.max(1, math.floor(studs * GameConfig.Depth.metresPerStud + 0.5))} m`
+		end,
+		caption = if result.data.drop == "A" or result.data.drop == "B" then "THROW" else "HEAD START",
+	})
+	local unlock = lockMoves()
+	ThrowStandIns.Chip(result.data.drop == "A") -- D1: snacks are armed at the bar, for one throw
+	local pressed, seconds = waitForPress()
+	ThrowStandIns.Chip(false)
+	unlock()
+	if state ~= "Charging" then
+		DropController.Windup(false)
+		return -- the dive ended meanwhile (rope, reset)
+	end
+	local strike = if pressed then Net.Request("Dive.Strike", seconds) else nil
+	local data: any = nil
+	if strike and strike.ok then
+		data = strike.data
+	elseif attr("Charging", false) ~= true and attr("Diving", false) == true and (result.data.drop == "A" or result.data.drop == "B") then
+		-- The server's time-out struck a shovel drop: its reply comes as Dive.Struck (wait a moment for it).
+		local waitUntil = os.clock() + 2
+		while not struck and os.clock() < waitUntil do
+			task.wait(0.05)
+		end
+		data = struck
+		if not data then
+			Net.Request("Dive.Surface")
+			bar.hide()
+			DropController.Windup(false)
+			FloorController.Finish()
+			setState("Idle")
+			return
+		end
+	elseif attr("Charging", false) ~= true and attr("Diving", false) == true then
+		-- The server's time-out struck as BAD, or our own strike lost that race: its dens come by Dive.Dens, and the
+		-- ride and the lantern are read from what the server published (S1 review).
+		local depth = attr("Depth", 0)
+		local index = attr("Layer", 1)
+		local left = attr("DiveEndsAt", 0) - Workspace:GetServerTimeNow()
+		data = {
+			startDepth = depth,
+			rideSeconds = if index > 1 then GameConfig.Dive.rideSeconds elseif depth > 0 then GameConfig.Dive.headStartRideSeconds else 0,
+			dens = {},
+			seconds = if left > 0 then left else diveSeconds,
+			target = index,
+		}
+	else
+		if strike and strike.code == "TooFar" then
+			showPromptNote(MESSAGES.TooFar, H.refusalSeconds) -- left the pit while the bar charged
+		end
+		Net.Request("Dive.Surface") -- the strike failed: drop the dive
+		bar.hide()
+		DropController.Windup(false)
+		FloorController.Finish()
+		setState("Idle")
+		return
+	end
+	if data.drop then
+		runDrop(data)
+		return
+	end
+	diveSeconds = data.seconds or diveSeconds
+	addDens(data.dens or {})
+	Sfx.music(false)
+	-- One banner for the destination and the snack.
+	local parts: { string } = {}
+	if data.target and data.target > 1 and rows()[data.target] then
+		table.insert(parts, `Digging to {rows()[data.target].name}`)
+	end
+	if data.snack and data.snack ~= "None" then
+		local snack = GameConfig.Snacks[data.snack]
+		table.insert(parts, `{if #parts > 0 then "using" else "Using"} your {snack and snack.name or data.snack}`)
 	end
 	if #parts > 0 then
-		local snackOnly = #parts == 1 and not (result.data.target and result.data.target > 1)
-		HudController.Banner(table.concat(parts, "  -  "), if snackOnly then Color3.fromRGB(255, 200, 150) else Color3.new(1, 1, 1), H.diveBannerSeconds)
+		HudController.Banner(table.concat(parts, "  -  "), Color3.new(1, 1, 1), H.diveBannerSeconds)
 	end
 	hint = nil
-	enterShaft()
-	setCamera(true)
 	lastSwing = 0
-	local ride = result.data.rideSeconds or 0
-	if ride > 0 and result.data.startDepth then
+	local ride = data.rideSeconds or 0
+	if ride > 0 then
 		setState("Riding")
-		rideDown(result.data.startDepth, ride)
+		FloorController.Ride(data.startDepth or 0, ride)
 		if state ~= "Riding" then
 			return -- the dive ended during the ride (rope, reset)
 		end
+	else
+		FloorController.Follow()
 	end
 	setState("Diving")
+	playReveals()
 end
 
 local function hideRing()
@@ -495,24 +629,26 @@ local function tapRing()
 		local result = Net.Request("Den.Tap", current.index, tapMs)
 		hideRing()
 		if result.ok and result.data.success then
-			local at = ShaftController.RemoveDen(current.index)
+			dens[current.index] = nil
+			local at = FloorController.RemoveDen(current.index)
 			Sfx.play("Catch")
-			local rarity = GameConfig.Rarities[result.data.animal.rarity]
+			local caught = result.data.animal
 			if at then
-				Juice.sparkle(at, if rarity then Ui.rgb(rarity.color) else Color3.new(1, 1, 1), 14)
+				Juice.sparkle(at, rarityColour(caught.rarity), 14)
 				-- The animal itself pops out of the den, facing the camera, then goes into the cage.
-				local caught = result.data.animal
 				local model = AnimalModels.make(caught.species, caught.mutation, caught.size)
 				if model then
 					local longest = math.max(model.Size.X, model.Size.Y, model.Size.Z)
-					if longest > ArtConfig.Animals.popMax then -- a showpiece would not fit in the shaft at full size
+					if longest > ArtConfig.Animals.popMax then -- a showpiece is shown smaller as it comes out
 						model.Size *= ArtConfig.Animals.popMax / longest
 					end
-					local front = Vector3.new(at.X, at.Y - 1.5, World.shaftZ - World.shaftSize / 2 + 1)
-					Juice.popOut(model, front, AnimalModels.facing(Vector3.new(0, 0, -1)), rootPart(), ArtConfig.Animals.popSeconds)
+					local camera = Workspace.CurrentCamera
+					local toCamera = if camera then (camera.CFrame.Position - at) * Vector3.new(1, 0, 1) else Vector3.new(0, 0, -1)
+					local facing = if toCamera.Magnitude > 1e-3 then toCamera.Unit else Vector3.new(0, 0, -1)
+					Juice.popOut(model, at, AnimalModels.facing(facing), rootPart(), ArtConfig.Animals.popSeconds)
 				end
 			end
-			HudController.Reveal(result.data.animal, `In the cage: {result.data.carried} / {result.data.capacity}`)
+			HudController.Reveal(caught, `In the cage: {result.data.carried} / {result.data.capacity}`)
 		elseif result.ok then
 			retryAt = os.clock() + (result.data.retryMs or GameConfig.Coax.retryMs) / 1000
 			HudController.Banner("It ducked back in - try again!", Color3.fromRGB(255, 200, 120), 1.2)
@@ -526,7 +662,7 @@ end
 
 -- source: "button" (the round button), "mouse" (a click in the world) or "key" (E, gamepad X / R2).
 local function onPress(source: string)
-	if not attr("DataReady", false) or state == "Riding" then
+	if not attr("DataReady", false) or state == "Riding" or state == "Reveal" or state == "Starting" or state == "Dropping" then
 		return
 	end
 	if state == "Idle" then
@@ -540,11 +676,13 @@ local function onPress(source: string)
 			SmashController.RequestStart() -- KEEP GOING
 		elseif SmashController.IsNear() then
 			charging = os.clock() -- hold for Smash.holdToStartSeconds to start (frame() finishes it)
-		elseif nearDigSite() then
+		elseif inPit() then
 			task.spawn(startDive)
 		else
 			refresh()
 		end
+	elseif state == "Charging" then
+		bar.press() -- the bar's own pressed event tells the server (a press before the marker moves is ignored)
 	elseif state == "Diving" then
 		local gate = attr("Gate", 0)
 		if gate > 0 then
@@ -570,47 +708,68 @@ local function setHeld(value: boolean, source: string)
 	end
 end
 
-local function onEnded(result: { [string]: any })
+onEnded = function(result: { [string]: any })
+	if result.reason == "Drop" and state == "Dropping" then
+		dropEnded = result -- the show finishes first (the animal rides back up to you); runDrop passes it on
+		return
+	end
 	promptNote = nil -- a refusal from the dive must not outlive it
 	local text = END_TEXT[result.reason] or "Up you go!"
+	local dropped = result.reason == "Drop" -- the shovel drop's ending A: you never left the rim
 	if result.reason == "Limit" then
-		-- The floor of the deepest open layer: only training opens the next one (Q18).
-		local locked = GameConfig.Layers[(result.open or openLayer()) + 1]
-		text = if locked then `Too hard! Train at your boulder to open {locked.name}.` else "Too hard! Train at your boulder."
+		-- The floor of the deepest open biome: only training opens the next one (Q18).
+		local locked = rows()[(result.open or openLayer()) + 1]
+		-- the server names the next level to open (Max's levels: "Crystal Falls II")
+		local nextName = result.next or (locked and locked.name)
+		text = if nextName then `Too hard! Train at your boulder to open {nextName}.` else "Too hard! Train at your boulder."
 		Sfx.play("Refused")
 	end
-	Sfx.play("Winch")
+	if not dropped then
+		Sfx.play("Winch")
+	end
 	hideRing()
+	table.clear(pendingReveals)
 	setState("Ascending")
-	HudController.Banner(text, Color3.new(1, 1, 1), 1.6)
+	if not dropped then
+		HudController.Banner(text, Color3.new(1, 1, 1), 1.6)
+	end
 	task.spawn(function()
-		ascend(math.max((result.ascendSeconds or GameConfig.Dive.ascendSeconds) - 0.3, 0.5))
-		setCamera(false)
-		ShaftController.ClearDens()
+		FloorController.ClearDens()
+		if not dropped then
+			FloorController.Ride(0, math.max((result.ascendSeconds or GameConfig.Dive.ascendSeconds) - 0.3, 0.5), "hold")
+		end
+		table.clear(dens)
 		local haul = result.haul or {}
 		local upcoming = nextLayer()
-		-- Entries with a heldId did not fit (the burrow-full panel offers them next), so they are not counted as banked.
-		local banked, waiting = 0, 0
+		-- Entries with a heldId did not fit (the plot-full panel offers them next), so they are not counted as banked.
+		local banked, waiting, packed = 0, 0, 0
 		for _, entry in haul do
 			if entry.heldId then
 				waiting += 1
 			else
 				banked += 1
+				if entry.toPack then
+					packed += 1 -- D1: no plot spot was free, so it waits in the backpack
+				end
 			end
 		end
 		local function animals(n: number): string
 			return `{n} {if n == 1 then "animal" else "animals"}`
 		end
 		if waiting > 0 then
-			local text = if banked > 0 then `{animals(banked)} for your burrow - {waiting} did not fit` else `Burrow full! {animals(waiting)} did not fit`
-			HudController.Banner(text, Color3.fromRGB(255, 220, 140), 2.5)
+			local line = if banked > 0 then `{animals(banked)} for your plot - {waiting} did not fit` else `Plot full! {animals(waiting)} did not fit`
+			HudController.Banner(line, Color3.fromRGB(255, 220, 140), 2.5)
+		elseif banked > 0 and packed == banked then
+			HudController.Banner(`{animals(packed)} to your backpack (plot full)`, Color3.fromRGB(255, 220, 140), 2.5)
+		elseif banked > 0 and packed > 0 then
+			HudController.Banner(`{animals(banked - packed)} for your plot, {packed} to your backpack`, Color3.fromRGB(150, 235, 150), 2.5)
 		elseif banked > 0 then
-			HudController.Banner(`{animals(banked)} for your burrow!`, Color3.fromRGB(150, 235, 150), 2.5)
+			HudController.Banner(`{animals(banked)} for your plot!`, Color3.fromRGB(150, 235, 150), 2.5)
 		elseif upcoming then
 			local more = math.max(0, upcoming.powerRequired - attr("DigPower", 0))
 			HudController.Banner(`Train {Ui.number(more)} more Dig Power to open {upcoming.name}`, Color3.fromRGB(200, 200, 255), 2)
 		else
-			HudController.Banner(`Reached {string.format("%.1f", result.depth or 0)} m`, Color3.new(1, 1, 1), 2)
+			HudController.Banner(`Reached {metres(result.depth or 0)}`, Color3.new(1, 1, 1), 2)
 		end
 		BurrowController.OfferHeld(haul)
 		hint = if openLayer() < GameConfig.Onboarding.trainHintsUntilLayer then "train" else nil
@@ -637,15 +796,6 @@ local function frame()
 		Net.Send("Dig.Swing")
 		ShovelController.Swing()
 		Sfx.play("Dig")
-		if ArtConfig.DigFx.swingShake and now > shakeUntil then -- a normal swing never cuts a power strike's shake short
-			shakeAmount = 0.3
-			shakeUntil = now + 0.07
-		end
-		local root = rootPart()
-		local layer = GameConfig.Layers[attr("Layer", 1)]
-		if ArtConfig.DigFx.debris and root and layer then
-			ShaftController.Burst(root.Position - Vector3.new(0, 3, 0), Ui.rgb(layer.color))
-		end
 	end
 
 	local current = ring
@@ -654,8 +804,7 @@ local function frame()
 		local scale = CoaxMath.ringScale(elapsedMs, current)
 		ringCircle.Size = UDim2.fromScale(scale, scale)
 		local close = math.abs(elapsedMs - current.durationMs) <= current.windowMs
-		-- Inside the window the whole ring changes (stroke colour and thickness, fill) and the snack brightens:
-		-- a faint fill tint alone was too weak a cue (seen 2026-11-26).
+		-- Inside the window the whole ring changes (stroke colour and thickness, fill) and the snack brightens.
 		local look = if close then ringLooks.now else ringLooks.ring
 		ringCircle.BackgroundColor3 = look.color
 		ringCircle.BackgroundTransparency = look.fill
@@ -684,10 +833,28 @@ local function frame()
 		halo.Visible = false
 	end
 
+	-- A level reached for the first time gets a small cue (the biome's own first entry gets the world's reveal).
+	if state == "Diving" and LV.cue then
+		local depth = attr("Depth", 0)
+		local index = attr("Layer", 1)
+		local row = rows()[index]
+		if row then
+			local level = LevelMath.at(row, depth, LV.count)
+			local key = index * 10 + level
+			if key > cuedLevel then
+				local from = LevelMath.bounds(row, LV.count)[level].from
+				if cuedLevel > 0 and level > 1 and from >= levelBest - 1e-6 then
+					HudController.Banner(`{row.name} {LevelMath.roman(level)}!`, layerColour(row):Lerp(Color3.new(1, 1, 1), 0.5), 1.4)
+				end
+				cuedLevel = key
+			end
+		end
+	end
+
 	if diveFrame.Visible then
 		local depth = attr("Depth", 0)
-		local layer = GameConfig.Layers[attr("Layer", 1)]
-		depthLabel.Text = `{string.format("%.1f", depth)} m   {if layer then layer.name else ""}`
+		local layer = rows()[attr("Layer", 1)]
+		depthLabel.Text = `{metres(depth)}   {if layer then `{layer.name} {LevelMath.roman(LevelMath.at(layer, depth, LV.count))}` else ""}`
 		cageLabel.Text = `Cage  {attr("Carried", 0)} / {attr("CageSize", 0)}`
 		if layer then
 			diveFrame.BackgroundColor3 = layerColour(layer)
@@ -698,18 +865,30 @@ local function frame()
 		lanternFill.Size = UDim2.fromScale(left / total, 1)
 		lanternFill.BackgroundColor3 = if left < 6 then Color3.fromRGB(240, 90, 70) else Color3.fromRGB(255, 205, 90)
 	end
-
-	updateCamera()
 end
 
 function DiveController.Start()
 	local gui = Ui.screen("Dive", 2)
 
-	-- The local player's power strike landed: shake harder, flash in the shovel's colour, play the heavy hit.
+	-- The dig bar (the approved GUI's DigCharge, round 15/16) in a gui of its own.
+	local barGui = Instance.new("ScreenGui")
+	barGui.Name = "DigBar"
+	barGui.ResetOnSpawn = false
+	barGui.DisplayOrder = 6
+	barGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	barGui.Parent = player:WaitForChild("PlayerGui")
+	bar = DigCharge.new(barGui)
+	Device.Watch(function()
+		bar.layout(Device.Profile(barGui))
+	end, { barGui })
+	bar.pressed.Event:Connect(function(result: any)
+		barPressed:Fire(if type(result) == "table" then result.t else nil)
+	end)
+
+	-- The local player's power strike landed: flash in the shovel's colour and play the heavy hit (no camera shake:
+	-- the dive camera is the player's own now).
 	ShovelController.OnPower = if not ArtConfig.DigFx.powerStrikes then nil else function(colour: Color3)
 		local K = ArtConfig.Strikes
-		shakeAmount = K.shake.studs
-		shakeUntil = os.clock() + K.shake.seconds
 		Sfx.play(K.sound)
 		Juice.flash(colour, K.flash)
 	end
@@ -741,7 +920,7 @@ function DiveController.Start()
 	actionMain = Ui.label({ Position = UDim2.fromScale(0.08, 0.16), Size = UDim2.fromScale(0.84, 0.46), Visible = false }, actionButton)
 	actionSub = Ui.label({ Position = UDim2.fromScale(0.18, 0.62), Size = UDim2.fromScale(0.64, 0.2), Visible = false, TextColor3 = Color3.fromRGB(240, 240, 255) }, actionButton)
 	skipButton = Ui.button({ Name = "Skip", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(0.97, 0.78), Size = UDim2.fromScale(0.12, 0.06), Text = "Skip den", BackgroundColor3 = Color3.fromRGB(120, 132, 168), Visible = false }, gui)
-	-- Target layer: two arrows and the layer name above the action button.
+	-- Target biome: two arrows and the biome's name above the action button.
 	targetFrame = Ui.make("Frame", { Name = "Target", AnchorPoint = Vector2.new(1, 1), Position = UDim2.fromScale(0.97, 0.43), Size = UDim2.fromScale(0.26, 0.06), BackgroundColor3 = Color3.fromRGB(20, 30, 45), BackgroundTransparency = 0, Visible = false, Active = true }, gui)
 	Ui.corner(targetFrame, 0.3)
 	Ui.outline(targetFrame, 3)
@@ -758,7 +937,7 @@ function DiveController.Start()
 	right.Activated:Connect(function()
 		local upcoming = nextLayer()
 		if target() >= maxTarget() and upcoming then
-			-- The next layer is still closed: say what opens it (Q18).
+			-- The next biome is still closed: say what opens it (Q18).
 			flashText = `{upcoming.name}: train to {Ui.number(upcoming.powerRequired)} Dig Power`
 			flashUntil = os.clock() + ArtConfig.Hints.flashSeconds
 			Sfx.play("Refused")
@@ -771,7 +950,7 @@ function DiveController.Start()
 	local lastOpen = player:GetAttribute("OpenLayer")
 	player:GetAttributeChangedSignal("OpenLayer"):Connect(function()
 		local open = player:GetAttribute("OpenLayer")
-		chosenTarget = nil -- a new deepest layer (or a rebirth): follow it
+		chosenTarget = nil -- a new deepest biome (or a rebirth): follow it
 		if type(lastOpen) == "number" and type(open) == "number" and open > lastOpen then
 			hint = "dive"
 		end
@@ -779,7 +958,7 @@ function DiveController.Start()
 		refresh()
 	end)
 
-	surfaceButton = Ui.button({ Name = "Surface", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(0.97, 0.34), Size = UDim2.fromScale(0.12, 0.06), Text = "Pull rope", BackgroundColor3 = Color3.fromRGB(236, 170, 80), Visible = false }, gui)
+	surfaceButton = Ui.button({ Name = "Surface", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromScale(0.97, 0.34), Size = UDim2.fromScale(0.12, 0.06), Text = "Pull up", BackgroundColor3 = Color3.fromRGB(236, 170, 80), Visible = false }, gui)
 
 	diveFrame = Ui.make("Frame", { Name = "DiveHud", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.015), Size = UDim2.fromScale(0.36, 0.085), BackgroundColor3 = Color3.fromRGB(20, 30, 45), BackgroundTransparency = 0, Visible = false }, gui)
 	Ui.corner(diveFrame, 0.2)
@@ -841,7 +1020,8 @@ function DiveController.Start()
 		local gate = attr("Gate", 0)
 		if state == "Diving" and gate > 0 then
 			Net.Send("Den.Skip", gate)
-			ShaftController.RemoveDen(gate)
+			dens[gate] = nil
+			FloorController.RemoveDen(gate)
 		end
 	end)
 	surfaceButton.Activated:Connect(function()
@@ -850,30 +1030,43 @@ function DiveController.Start()
 		end
 	end)
 
-	Net.On("Dive.Dens", function(list: { any })
-		ShaftController.AddDens(list)
+	Net.On("Dive.Dens", addDens)
+	Net.On("Dive.Struck", function(data: any)
+		struck = data
 	end)
-	Net.On("Dive.Ended", onEnded)
-	player.CharacterAdded:Connect(function(character: Model)
-		if zoomPending then
-			zoomPending = false
-			character:WaitForChild("HumanoidRootPart", 10)
-			task.wait(0.3) -- after the camera has moved to the new character
-			if not cameraOn then
-				resetZoom()
-			end
+	Net.On("Dive.Ended", function(result: { [string]: any })
+		if state == "Charging" then
+			bar.hide()
+		end
+		onEnded(result)
+	end)
+	Net.On("Dive.Reveal", function(index: number)
+		table.insert(pendingReveals, index)
+		if state == "Diving" then
+			task.spawn(playReveals)
 		end
 	end)
 
 	player:GetAttributeChangedSignal("Gate"):Connect(function()
-		if attr("Gate", 0) > 0 and state == "Diving" then
+		local gate = attr("Gate", 0)
+		if gate > 0 and (state == "Diving" or state == "Reveal") then
 			Sfx.play("DenStop")
+			local den = dens[gate]
+			FloorController.ShowDen(gate, rarityColour(if den then den.rarity else "Common"))
 		end
 		refresh()
 	end)
 	player:GetAttributeChangedSignal("Animals"):Connect(refresh)
 	player:GetAttributeChangedSignal("Dives"):Connect(refresh)
 	player:GetAttributeChangedSignal("DataReady"):Connect(refresh)
+	-- Leaving the dive another way (death, the server dropping a dig bar): back to idle.
+	player:GetAttributeChangedSignal("Diving"):Connect(function()
+		if attr("Diving", false) ~= true and (state == "Charging" or state == "Starting") then
+			bar.hide()
+			DropController.Windup(false)
+			setState("Idle")
+		end
+	end)
 	-- The boulder controls follow the server's smash state, the boulder, coins and the input kind.
 	for _, name in { "SmashState", "BoulderTier", "Coins" } do
 		player:GetAttributeChangedSignal(name):Connect(refresh)
@@ -883,23 +1076,13 @@ function DiveController.Start()
 	end)
 	player:GetAttributeChangedSignal("Layer"):Connect(function()
 		local index = attr("Layer", 1)
-		local layer = GameConfig.Layers[index]
-		if layer and index > 1 and (state == "Diving" or state == "Ring") then
-			-- Breaking into a new layer: its name and a rumble. The flash, shake and burst only play while the dig
-			-- effects are switched on (ArtConfig.DigFx.layerBreakFx).
-			local colour = Ui.rgb(layer.color)
-			HudController.Banner(layer.name, colour:Lerp(Color3.new(1, 1, 1), 0.4), 2)
+		local layer = rows()[index]
+		local seen = string.split(tostring(attr("SeenBiomes", "")), ",")
+		-- Entering a biome seen before: its name and a rumble (a first entry gets the reveal instead).
+		if layer and index > 1 and table.find(seen, tostring(index)) and (state == "Diving" or state == "Ring") then
+			HudController.Banner(layer.name, layerColour(layer):Lerp(Color3.new(1, 1, 1), 0.4), 2)
 			Sfx.play("LayerBreak")
 			Sfx.play("LayerRumble")
-			if ArtConfig.DigFx.layerBreakFx then
-				Juice.flash(colour:Lerp(Color3.new(1, 1, 1), 0.5), 0.5)
-				shakeAmount = 0.3
-				shakeUntil = os.clock() + 0.35
-				local root = rootPart()
-				if root then
-					Juice.sparkle(root.Position - Vector3.new(0, 3, 0), colour, 16)
-				end
-			end
 		end
 	end)
 
@@ -909,7 +1092,7 @@ function DiveController.Start()
 		local now = os.clock()
 		if state == "Idle" and now >= nextRefresh then
 			nextRefresh = now + 0.2
-			refresh() -- "near the dig site" changes as the player walks
+			refresh() -- "in the pit" changes as the player walks
 		end
 	end)
 	refresh()
