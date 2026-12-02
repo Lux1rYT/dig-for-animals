@@ -45,6 +45,7 @@ export type Reading = {
 	tier: string?, -- the rarest tier this biome can give ("Epic")
 	focus: Vector2?, -- the shovel's viewport point (nil: no depth line)
 	recordY: number?, -- the record depth's viewport y (nil: off screen, behind, or passed)
+	boost: string?, -- round 23: a running luck boost's tag under the luck card ("LUCKY HOUR x2"); the luck includes it
 }
 export type Card = {
 	name: string,
@@ -186,6 +187,12 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	Kit.stroke(ribbon, 2.5)
 	local ribbonGradient = Kit.gradient(ribbon, WHITE, WHITE)
 	local tierText = Kit.text({ Name = "Text", Text = "", Position = UDim2.fromOffset(0, 3), TextSize = 20, Font = "Display", Stroke = 2.5, ZIndex = 5, Parent = ribbon })
+	-- round 23: Lucky Hour's tag hangs under the card while it runs (gold, dark text; Body, so "x2" keeps its small x)
+	local boostTag = Kit.frame({ Name = "Boost", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 2), Size = UDim2.fromOffset(160, 30), BackgroundColor3 = WHITE, Visible = false, ZIndex = 6, Parent = luckPopFrame })
+	Kit.round(boostTag)
+	Kit.stroke(boostTag, 2.5)
+	Kit.gradient(boostTag, Theme.Swatch.Yellow.top, Theme.Swatch.Yellow.bottom)
+	local boostText = Kit.text({ Name = "Text", Text = "", TextSize = 18, Font = "Body", Color = Color3.fromRGB(120, 50, 20), Stroke = 0, ZIndex = 7, Parent = boostTag })
 
 	-------------------------------------------------------------------- ladder: the biomes' layers
 	local ladder, ladderFit = cluster("Ladder", LADDER_W, 300, Vector2.new(1, 0))
@@ -510,6 +517,13 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 			local share = if i < level then 1 elseif i == level then math.clamp(r.through, 0, 1) else 0
 			s.fill.Size = UDim2.fromScale(share, 1)
 			s.fill.Visible = share > 0.02
+		end
+		-- round 23: a running boost's tag
+		local boostLabel = r.boost
+		boostTag.Visible = boostLabel ~= nil
+		if boostLabel and boostText.Text ~= boostLabel then
+			boostText.Text = boostLabel
+			boostTag.Size = UDim2.fromOffset(math.ceil(Kit.textWidth(boostLabel, 18, "Body")) + 28, 30)
 		end
 		-- the luck: a small bump each time the number grows (at most every 0.12 s)
 		local lt = luckText(r.luck)

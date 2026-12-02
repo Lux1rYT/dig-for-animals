@@ -84,8 +84,8 @@ export type SnackSlot = {
 	luck: number, -- GameConfig.Snacks[id].luck
 }
 export type RainbowSnack = {
-	id: string, -- the Robux rainbow snack Max picks ("RainbowCake" in the preview; never "Rainbow": that is the
-	-- mutation's and its sky event's id)
+	id: string, -- the Robux rainbow snack: "RainbowCake" (Max's pick; never "Rainbow": that is the mutation's and its
+	-- sky event's id)
 	icon: string, -- "snack_RainbowCake"
 	count: number, -- owned; 0 shows its Robux price
 	luck: number, -- 100

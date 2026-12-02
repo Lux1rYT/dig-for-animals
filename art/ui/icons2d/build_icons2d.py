@@ -799,8 +799,8 @@ def rainbow_stops(order=RAINBOW_BANDS):
 
 
 # Round 22c (Max, through the master chat: "remove the 'rainbow' carrot but keep the carrot. There should be another
-# rainbow snack that gives 100x luck and max digging on the digging bar"): three candidates for the Robux snack, not
-# carrots, for Max to pick from. Hand-drawn like the other snacks (cel(): one crisp shadow and light from the top left).
+# rainbow snack that gives 100x luck and max digging on the digging bar"): Max picked the Rainbow Cake from three
+# candidates (cake, apple, mushroom; the other two are gone). Hand-drawn like the other snacks (cel()).
 
 def snack_RainbowCake():
     """A slice of rainbow layer cake: the cut side in six uneven layers, cream frosting dripping over the cut edge, a
@@ -826,37 +826,6 @@ def snack_RainbowCake():
            + f'<ellipse cx="304" cy="158" rx="9" ry="6" transform="rotate(-30 304 158)" fill="{WHITE}" opacity="0.95"/>')
     sil = f'<path d="{poly(side)}"/><path d="{poly(top)}"/><path d="{poly(back)}"/>{cherry}<path d="M 324 140 Q 330 96 366 76" stroke="black" stroke-width="20"/>'
     return svg(grad + sd + td + bd + dd + cd, sil, art)
-
-
-def snack_RainbowApple():
-    """A rainbow apple: the apple's two-lobed body in diagonal rainbow bands, a brown stem, one leaf, a crisp glint."""
-    body = ("M 256 146 Q 300 112 352 120 Q 440 140 442 254 Q 444 362 362 424 Q 318 456 256 432 "
-            "Q 194 456 150 424 Q 68 362 70 254 Q 72 140 160 120 Q 212 112 256 146 Z")
-    grad = f'<linearGradient id="appleBands" gradientUnits="userSpaceOnUse" x1="120" y1="120" x2="400" y2="440">{rainbow_stops()}</linearGradient>'
-    ad, aa = cel(f'<path d="{body}"/>', "url(#appleBands)", *RAINBOW_SHADE, s=26, l=14)
-    leaf = "M 0 0 Q 46 -44 110 -14 Q 56 30 0 0 Z"
-    ld, la = cel(f'<path d="{leaf}"/>', *GREEN_LEAF, s=10, l=6, angle=-28)
-    stem = '<path d="M 258 150 Q 256 104 280 72" fill="none" stroke="#6B4423" stroke-width="16" stroke-linecap="round"/>'
-    art = (aa + stem + f'<g transform="translate(276 102) rotate(-28)">{la}<path d="M 6 -2 L 96 -14" stroke="#3B8F33" stroke-width="5" stroke-linecap="round"/></g>'
-           + hl("M 134 236 Q 140 186 176 160", 14, 0.95))
-    sil = f'<path d="{body}"/><path d="M 258 150 Q 256 104 280 72" stroke="black" stroke-width="30"/><path d="{leaf}" transform="translate(276 102) rotate(-28)"/>'
-    return svg(grad + ad + ld, sil, art)
-
-
-def snack_RainbowShroom():
-    """A rainbow mushroom: a dome cap in rainbow arcs (red outside, violet in the middle), white spots of different sizes,
-    a cream stalk under the dark gills. It grows underground, where the game digs."""
-    cap = "M 84 268 Q 86 118 256 98 Q 426 118 428 268 Q 380 300 256 302 Q 132 300 84 268 Z"
-    stalk = "M 196 286 Q 186 370 170 428 Q 256 456 342 428 Q 326 370 316 286 Z"
-    grad = f'<radialGradient id="shroomArcs" gradientUnits="userSpaceOnUse" cx="256" cy="300" r="214">{rainbow_stops([("#A35BE8", 0.0), ("#3F8CF0", 0.30), ("#5FD04A", 0.46), ("#FFD83A", 0.60), ("#FF9A2E", 0.74), ("#F04848", 0.86)])}</radialGradient>'
-    sd, sa = cel(f'<path d="{stalk}"/>', "#FFF1DA", "#E3CCAA", "#FFFFFF", s=14, l=8)
-    cd, ca = cel(f'<path d="{cap}"/>', "url(#shroomArcs)", *RAINBOW_SHADE, s=24, l=14)
-    gills = '<path d="M 120 280 Q 256 318 392 280 Q 330 300 256 302 Q 182 300 120 280 Z" fill="#7A4E3A"/>'
-    spots = [(168, 196, 26, 20, -12), (262, 150, 20, 15, 8), (344, 206, 30, 22, 18), (226, 238, 15, 11, -4), (372, 152, 12, 9, 0)]
-    spot_art = "".join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" transform="rotate({r} {x} {y})" fill="#FFFDF6" stroke="{INK}" stroke-width="6"/>' for x, y, rx, ry, r in spots)
-    art = sa + ca + gills + spot_art + f'<path d="{cap}" fill="none" stroke="{INK}" stroke-width="{LINE}" stroke-linejoin="round"/>'
-    sil = f'<path d="{cap}"/><path d="{stalk}"/>'
-    return svg(grad + sd + cd, sil, art)
 
 
 def snack_Berries():
@@ -1153,8 +1122,6 @@ ICONS = {
     "icon_clover": icon_clover,
     "snack_Carrot": snack_Carrot,
     "snack_RainbowCake": snack_RainbowCake,
-    "snack_RainbowApple": snack_RainbowApple,
-    "snack_RainbowShroom": snack_RainbowShroom,
     "snack_Berries": snack_Berries,
     "snack_GoldenTruffle": snack_GoldenTruffle,
     "snack_CrystalCandy": snack_CrystalCandy,
@@ -1192,8 +1159,6 @@ PLATES = {
     "icon_clover": (66, 47, 37),
     "snack_Carrot": (66, 47, 37),
     "snack_RainbowCake": (66, 47, 37),
-    "snack_RainbowApple": (66, 47, 37),
-    "snack_RainbowShroom": (66, 47, 37),
     "snack_Berries": (66, 47, 37),
     "snack_GoldenTruffle": (66, 47, 37),
     "snack_CrystalCandy": (66, 47, 37),

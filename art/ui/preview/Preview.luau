@@ -353,16 +353,21 @@ function Preview.sample(): { [string]: any }
 	end
 	-- round 22c (Max: "Lift the cap", then "remove the 'rainbow' carrot but keep the carrot. There should be another
 	-- rainbow snack that gives 100x luck and max digging on the digging bar"): the rainbow snack's throw ignores the x32
-	-- cap, so its luck is the real x100. The Rainbow Cake stands in until Max picks (cake, apple or mushroom)
+	-- cap, so its luck is the real x100. Max picked the Rainbow Cake (from cake, apple and mushroom)
 	local RAINBOW_LUCK = 100
 	local pRainbow = rankedOdds(tiers2, LUCK * RAINBOW_LUCK)
 	local boostedLuck = math.min(LUCK * 2, LUCK_CAP)
 	local pBoosted = rankedOdds(tiers2, boostedLuck)
 	local boosts = {
-		{ id = "Luck15", kind = "boost", title = "x2 LUCK", text = "Double luck on every dig for 15 minutes. Just for you.", robux = 49, icon = "icon_clover", swatch = "Green", tag = "15 MIN", odds = true, effect = `Your luck {x(LUCK)}, with it {x(boostedLuck)}`, example = `Diamond Rhino {odds(p2, "DiamondRhino")}, with it {oneIn(pBoosted.DiamondRhino)}` },
+		-- round 23: Lucky Hour (Max: "Yes, both"; the game-code chat's data: LuckyHour.Preview gives the before and after,
+		-- "Golden Hamster 1 in 100 -> 1 in 50" in its example; the price is Roblox's, 0 until the product exists)
+		{ id = "LuckyHour", kind = "boost", title = "LUCKY HOUR", text = "x2 luck on every throw for 15 minutes of play.", robux = 49, icon = "icon_clover", swatch = "Green", tag = "15 MIN", odds = true, effect = `Your luck {x(LUCK)}, with it {x(boostedLuck)}`, example = "Golden Hamster 1 in 100, with it 1 in 50" },
 		-- round 22c: the Robux snack Max asked for (it replaces the Robux Golden Truffles: coins snacks are never sold for
 		-- Robux, decision Q6). Its luck lines are real: the cap is lifted for its throw
-		{ id = "RainbowCake", kind = "boost", title = "RAINBOW CAKE", text = "One throw: x100 luck, past the cap, and a PERFECT dig.", robux = 49, icon = "snack_RainbowCake", swatch = "Purple", tag = "1 THROW", odds = true, effect = `Your luck {x(LUCK)}, on its throw {x(LUCK * RAINBOW_LUCK)}`, example = `Diamond Rhino {odds(p2, "DiamondRhino")}, on its throw {oneIn(pRainbow.DiamondRhino)}` },
+		{ id = "RainbowCake", kind = "boost", title = "RAINBOW CAKE", text = "One throw: x100 luck, past the cap, and a PERFECT dig.", robux = 49, icon = "snack_RainbowCake", swatch = "Purple", tag = "1 THROW", odds = true, effect = `Your luck {x(LUCK)}, on its throw {x(LUCK * RAINBOW_LUCK)}`, example = "Diamond Rhino 1 in 16, on its throw 1 in 2.5" },
+		-- ^ the real strings come from the game-code chat's function (the same as the roll). Its rule shares luck across the
+		-- rare tiers and keeps the plain tier at 15% or more: for a typical player the rarest tier goes 6.4% to 40.6%,
+		-- about 3 to 6 times, not 100 (the master chat, 2026-12-02); the sample shows numbers of that size
 		{ id = "AutoDig", title = "AUTO-DIG", text = "Digs down for you. You still coax the animals.", robux = 199, icon = "shovel_FieldSpade", swatch = "Blue" },
 		{ id = "Coins2x", title = "x2 COINS", text = "Every animal on your plot earns double.", robux = 249, icon = "icon_coin", swatch = "Orange" },
 		{ id = "BigCage", title = "BIGGER CAGE", text = "Carry 2 more animals on every dig.", robux = 149, icon = "icon_cage", swatch = "Purple" },
@@ -380,10 +385,24 @@ function Preview.sample(): { [string]: any }
 		return out
 	end
 	local boostsActive = variant(function(b)
-		if b.id == "Luck15" then
+		if b.id == "LuckyHour" then
+			-- one runs: buying again adds 15:00, the luck stays x2 (never more than one x2 at once)
 			b.state, b.left = "active", "12:34"
-			b.effect = `Your luck {x(boostedLuck)} now ({x(LUCK)} without it)`
-			b.example = `Diamond Rhino {oneIn(pBoosted.DiamondRhino)} now`
+			b.effect = `Your luck {x(boostedLuck)} now. Another adds 15:00.`
+			b.example = "Golden Hamster 1 in 50 now"
+		end
+	end)
+	-- round 23: the bank of Lucky Hour time is full (grey FULL), and no Roblox price yet (NOT ON SALE)
+	local boostsFull = variant(function(b)
+		if b.id == "LuckyHour" then
+			b.state, b.left = "full", "58:10"
+			b.effect = "You have all the Lucky Hour time you can bank."
+			b.example = nil
+		end
+	end)
+	local boostsSoon = variant(function(b)
+		if b.id == "LuckyHour" then
+			b.state, b.robux = "soon", nil
 		end
 	end)
 	local boostsMax = variant(function(b)
@@ -396,9 +415,15 @@ function Preview.sample(): { [string]: any }
 	local boostsRestricted = variant(function(b)
 		if b.odds then
 			b.state = "restricted"
-			b.note = if b.id == "RainbowCake" then "Not for sale on your account." else "Luck boosts are not available on your account."
+			b.note = if b.id == "RainbowCake" then "Not for sale on your account. Free: one every 1,000 throws." else "Luck boosts are not available on your account."
 		end
 	end)
+	-- round 23: Lucky Hour's card is hidden on a restricted account (the game-code chat); its free line stays
+	for i = #boostsRestricted, 1, -1 do
+		if boostsRestricted[i].id == "LuckyHour" then
+			table.remove(boostsRestricted, i)
+		end
+	end
 	-- odds panel rows for the two open sample biomes
 	local function oddsRows(biome: any, p: { [string]: number }): { any }
 		local rows = {}
@@ -541,9 +566,11 @@ function Preview.sample(): { [string]: any }
 		plotFull = { incoming = incoming, secondsLeft = 38, queue = 2, own = fullPlot },
 		hud = { coins = coins, income = 24, luck = LUCK, power = 1480, biome = 2, gateFrom = 500, gateNext = 2500, found = found, total = total, shovelAlert = true, shopNew = true, dailyReady = true, questsReady = 2, betterAnimals = 2 },
 		journal = { biomes = biomes, biome = 1, selected = "Fox", found = found, total = total, mutations = mutations },
-		shop = { tab = "SHOVELS", coins = coins, luck = LUCK, power = 1480, shovels = shovels, boulders = boulders, boosts = boosts, examples = true },
-		shopLate = { tab = "SHOVELS", coins = 250_000_000, luck = 6.5, power = 1480, shovels = lateShovels, boulders = boulders, boosts = boosts, examples = true },
+		shop = { tab = "SHOVELS", coins = coins, luck = LUCK, power = 1480, shovels = shovels, boulders = boulders, boosts = boosts, examples = true, boostsNote = "Free Lucky Hour: 15 minutes every 200 throws. Next in 37 throws." },
+		shopLate = { tab = "SHOVELS", coins = 250_000_000, luck = 6.5, power = 1480, shovels = lateShovels, boulders = boulders, boosts = boosts, examples = true, boostsNote = "Free Lucky Hour: 15 minutes every 200 throws. Next in 37 throws." },
 		boostsActive = boostsActive,
+		boostsFull = boostsFull,
+		boostsSoon = boostsSoon,
 		boostsMax = boostsMax,
 		boostsRestricted = boostsRestricted,
 		snacks = { snacks = snacks, picked = "Carrot", coins = coins, shovelLuck = LUCK, cap = 32 }, -- GameConfig.Luck.cap (32 since 2026-12-02)
@@ -1026,7 +1053,8 @@ function Preview.show(which: string): string
 	-- block-out's fall camera); the HUD hidden as the drop hides it; Roblox's controls (ghosts) stay, as in the drop
 	-- round 22: drop_catch_pack, the card of an animal that goes to the backpack (TO BACKPACK), with NEW! too
 	-- round 22c: drop_rainbow, a rainbow snack throw (the cap lifted): luck x1,518 on the card, the catch a Secret
-	local dropStates = { drop_fall = true, drop_deep = true, drop_record = true, drop_catch = true, drop_catch_typing = true, drop_catch_pack = true, drop_rainbow = true }
+	-- round 23: drop_lucky, a throw under Lucky Hour (the tag under the luck card; the luck already doubled)
+	local dropStates = { drop_fall = true, drop_deep = true, drop_record = true, drop_catch = true, drop_catch_typing = true, drop_catch_pack = true, drop_rainbow = true, drop_lucky = true }
 	if dropStates[which] then
 		local Motion = d.mods.Motion
 		local Theme = d.mods.Theme
@@ -1040,7 +1068,7 @@ function Preview.show(which: string): string
 		end
 		d.panelOpen = false
 		ghost(d.guis.ghost, d.kind, false)
-		local depth = if which == "drop_fall" then 44.9 elseif which == "drop_deep" then 124.1 else 136.8
+		local depth = if which == "drop_fall" or which == "drop_lucky" then 44.9 elseif which == "drop_deep" then 124.1 else 136.8
 		local stopped = which == "drop_catch" or which == "drop_catch_typing" or which == "drop_catch_pack" or which == "drop_rainbow"
 		local function worldY(m: number): number
 			return DROP_REST_Y - m / 0.28
@@ -1063,8 +1091,8 @@ function Preview.show(which: string): string
 		local p = cam:WorldToViewportPoint(Vector3.new(0, y, 0))
 		local r = cam:WorldToViewportPoint(Vector3.new(0, worldY(DROP_RECORD), 0))
 		local recordY = if depth < DROP_RECORD and r.Z > 0 and r.Y >= 0 and r.Y <= cam.ViewportSize.Y then r.Y else nil
-		local luck = if which == "drop_fall" then 3.16 elseif which == "drop_deep" then 6.98 elseif which == "drop_rainbow" then 1518.4 else 7.59
-		hud.update({ depth = depth, biome = b, level = level, through = through, luck = luck, tier = if which == "drop_rainbow" then "Secret" else DROP_TIERS[b], focus = Vector2.new(p.X, p.Y), recordY = recordY })
+		local luck = if which == "drop_fall" then 3.16 elseif which == "drop_deep" then 6.98 elseif which == "drop_rainbow" then 1518.4 elseif which == "drop_lucky" then 6.32 else 7.59
+		hud.update({ depth = depth, biome = b, level = level, through = through, luck = luck, tier = if which == "drop_rainbow" then "Secret" else DROP_TIERS[b], focus = Vector2.new(p.X, p.Y), recordY = recordY, boost = if which == "drop_lucky" then "LUCKY HOUR x2" else nil })
 		hud.setSkip(not stopped)
 		if which == "drop_record" then
 			hud.newRecord()
@@ -1155,7 +1183,8 @@ function Preview.show(which: string): string
 	-- round 9: announcements over the depth gauge
 	local announceStates = { announce_find = true, announce_secret = true, announce_break = true, announce_rush = true }
 	local digging = digStates[which] == true and which ~= "digspot" and which ~= "digspot_rush" and which ~= "digspot_rush_other"
-	local revealState = which == "reveal" or which == "reveal_unlock" or which == "reveal_chest"
+	-- round 23: reveal_lucky, the free Lucky Hour every 200 throws (its clover flies to the HUD's luck chip)
+	local revealState = which == "reveal" or which == "reveal_unlock" or which == "reveal_chest" or which == "reveal_lucky"
 	-- round 15: walking up to the pit and the dig bar
 	-- round 22: the snack chip's states charge like dig_charge (dig_snack: a snack to use; armed; none left)
 	-- round 22b: dig_snack_arming (the snack mid-flight to the shovel), dig_snack_throw (an armed throw: the burst and the luck)
@@ -1178,6 +1207,7 @@ function Preview.show(which: string): string
 		local h = table.clone(d.data.hud)
 		h.luck = h.luck * 2
 		h.luckBoost = "12:34"
+		h.luckBoostTag = "x2" -- round 23: Lucky Hour
 		d.hud.set(h)
 	else
 		d.hud.set(d.data.hud)
@@ -1233,7 +1263,7 @@ function Preview.show(which: string): string
 				return { id = id, icon = "snack_" .. id, count = count, luck = LUCKS[id] }
 			end
 			local function rainbow(count: number, restricted: boolean?): any
-				-- the rainbow snack (the Rainbow Cake until Max picks; never "Rainbow": the mutation's and its sky event's id)
+				-- the rainbow snack: the Rainbow Cake, Max's pick (never "Rainbow": the mutation's and its sky event's id)
 				return { id = "RainbowCake", icon = "snack_RainbowCake", count = count, luck = 100, price = 49, restricted = restricted, maxBar = true }
 			end
 			local three = { sn("Carrot", 5), sn("Berries", 3), sn("Fish", 4) }
@@ -1397,7 +1427,8 @@ function Preview.show(which: string): string
 	d.guis.hud.Enabled = not (panel and touch)
 	d.guis.hudTop.Enabled = d.guis.hud.Enabled
 	-- round 22c: boosts_rainbow, the SHOP opened from the snack bar's BUY, on the rainbow snack's card
-	local boostTab = which == "boosts" or which == "boosts_active" or which == "boosts_max" or which == "boosts_restricted" or which == "boosts_rainbow"
+	-- round 23: boosts_full (Lucky Hour's bank full) and boosts_soon (no Roblox price yet)
+	local boostTab = which == "boosts" or which == "boosts_active" or which == "boosts_max" or which == "boosts_restricted" or which == "boosts_rainbow" or which == "boosts_full" or which == "boosts_soon"
 	-- round 20: two shops: the SHOVEL SHOP (shovels, boulders) and the Robux SHOP (boosts, and "passes")
 	local robuxTab = boostTab or which == "passes"
 	d.guis.shop.Enabled = which == "shop" or which == "shop_late" or which == "boulders"
@@ -1441,6 +1472,8 @@ function Preview.show(which: string): string
 		local shopState = table.clone(if which == "shop_late" then d.data.shopLate else d.data.shop)
 		shopState.tab = if which == "passes" then "PASSES" elseif boostTab then "BOOSTS" elseif which == "boulders" then "BOULDERS" else "SHOVELS"
 		shopState.boosts = if which == "boosts_active" then d.data.boostsActive
+			elseif which == "boosts_full" then d.data.boostsFull
+			elseif which == "boosts_soon" then d.data.boostsSoon
 			elseif which == "boosts_max" then d.data.boostsMax
 			elseif which == "boosts_restricted" then d.data.boostsRestricted
 			else d.data.shop.boosts
@@ -1522,6 +1555,20 @@ function Preview.revealSample(which: string): { [string]: any }
 					Motion.bump(hud.targets.coins.value, 1.08)
 				end,
 			},
+		}
+	end
+	if which == "reveal_lucky" then
+		-- round 23: the free Lucky Hour every 200 throws (GameConfig.LuckyHour.freeEveryThrows); after TAP TO CONTINUE the
+		-- clover flies to the HUD's luck chip, which turns gold with the time left
+		local d = G.GuiDraft
+		return {
+			headline = "FREE LUCKY HOUR!",
+			name = "x2 LUCK FOR 15:00",
+			icon = "icon_clover",
+			note = "Every 200 throws. It counts down while you play.",
+			color = Color3.fromRGB(120, 230, 90),
+			gems = true,
+			collect = { target = d.hud.targets.luck.icon, image = "icon_clover", count = 1 },
 		}
 	end
 	if which == "reveal_unlock" then

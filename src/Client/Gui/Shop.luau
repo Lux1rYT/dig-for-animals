@@ -64,7 +64,8 @@ export type Boost = {
 	icon: string,
 	swatch: string,
 	tag: string?, -- a fact, never a claim ("15 MIN", not "BEST DEAL")
-	state: string?, -- "buy" | "owned" (passes) | "active" | "max" | "restricted" (boosts)
+	state: string?, -- "buy" | "owned" (passes) | "active" | "max" | "restricted" (boosts); round 23: "full" (a time
+	-- bank is full: grey FULL) and "soon" (no Roblox price yet: grey NOT ON SALE)
 	odds: boolean?, -- changes the den roll: an ODDS button, and the luck lines below
 	effect: string?, -- "Your luck: x1.25 -> x2.5" (computed, capped)
 	example: string?, -- "Diamond Rhino: 1 in 150 -> 1 in 75" (from the roll tables)
@@ -81,6 +82,8 @@ export type State = {
 	boosts: { Boost },
 	examples: boolean?, -- the preview: headings say the items and prices are examples
 	focus: string?, -- round 22c: an item's id to open on (the snack bar's BUY opens the rainbow snack's card)
+	boostsNote: string?, -- round 23: a gold line under the boosts (the free path: "Free Lucky Hour: 15 minutes every 200
+	-- throws. Next in 37."); it stays when a restricted account sees no paid cards
 }
 
 export type Shop = {
@@ -485,10 +488,18 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		local text = if st == "owned" then "OWNED"
 			elseif st == "max" then "MAX LUCK"
 			elseif st == "restricted" then "NOT HERE"
+			elseif st == "full" then "FULL"
+			elseif st == "soon" then "NOT ON SALE"
 			elseif b.robux then `{ROBUX} {b.robux}`
 			else "BUY"
 		local icon = if st == "owned" then "icon_check" elseif st == "restricted" then "icon_lock" else nil
-		local button = Kit.button({ Name = "Buy", Swatch = swatchName, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(colW, 60), Position = UDim2.new(1, -10, 0, buttonY), Text = text, TextSize = if #text > 7 then 21 else 26, Font = if live and b.robux then "Body" else "Display", Icon = icon, IconSize = 28, Corner = 10, Lip = 6, ZIndex = 9, Parent = face })
+		-- round 23: the words fit the button ("NOT ON SALE"), never under 18 units
+		local buttonFont = if live and b.robux then "Body" else "Display"
+		local buttonSize = if #text > 7 then 21 else 26
+		while buttonSize > 18 and Kit.textWidth(text, buttonSize, buttonFont) + (if icon then 34 else 0) > colW - 22 do
+			buttonSize -= 1
+		end
+		local button = Kit.button({ Name = "Buy", Swatch = swatchName, AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(colW, 60), Position = UDim2.new(1, -10, 0, buttonY), Text = text, TextSize = buttonSize, Font = buttonFont, Icon = icon, IconSize = 28, Corner = 10, Lip = 6, ZIndex = 9, Parent = face })
 		button.button.Activated:Connect(function()
 			-- only a live price sells; OWNED, MAX LUCK and blocked cards do nothing (the server checks again)
 			if live then
@@ -626,6 +637,11 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 				Kit.text({ Name = "Hint", Text = "Passes are yours forever.", Size = UDim2.fromOffset(width, 30), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, Wrap = true, LayoutOrder = 5, ZIndex = 6, Parent = list })
 			else
 				section("BOOSTS", boosts, 1, BOOST_H, 1)
+				local note = s.boostsNote
+				if note then
+					local rows = if Kit.textWidth(note, 18, "Body") > width - 8 then 2 else 1
+					Kit.text({ Name = "Free", Text = note, Size = UDim2.fromOffset(width, 24 * rows + 6), TextSize = 18, Font = "Body", Color = Theme.Color.Coin, Stroke = 2, Wrap = rows > 1, LayoutOrder = 4, ZIndex = 6, Parent = list })
+				end
 				Kit.text({ Name = "Hint", Text = "Boosts change your odds while they run: tap ODDS to see them.", Size = UDim2.fromOffset(width, 30), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, Wrap = true, LayoutOrder = 5, ZIndex = 6, Parent = list })
 			end
 		end

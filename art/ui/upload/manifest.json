@@ -58,7 +58,7 @@
   },
   "atlas_icons": {
    "file": "dfa_ui_atlas_icons.png",
-   "images": 45,
+   "images": 43,
    "size": [
     1024,
     768
@@ -1741,32 +1741,18 @@
    "x": 2,
    "y": 642
   },
-  "snack_RainbowApple": {
+  "snack_RainbowCake": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 130,
    "y": 642
   },
-  "snack_RainbowCake": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
-   "x": 258,
-   "y": 642
-  },
-  "snack_RainbowShroom": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
-   "x": 386,
-   "y": 642
-  },
   "snack_Steak": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 514,
+   "x": 258,
    "y": 642
   },
   "soil": {
