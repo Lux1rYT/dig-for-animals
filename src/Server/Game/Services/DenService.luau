@@ -18,7 +18,12 @@
 --     contributed. That flag travels with the animal (Inventory Paid) for the
 --     paid-trading gate.
 --   * Odds are disclosed for every snack, paid or not.
+--   * Sky events (D2, Max approved 2026-12-02): while one runs (Shared/Sky, the same moment on every server) its
+--     mutation's weight is x SkyEvents.boost in the mutation table (one table per event, built at start). The roll and
+--     the odds panel read the event running at that moment, so the odds shown are the odds rolled; the roll reports
+--     the event it used (the drop's luck card shows it).
 -- Remotes: Den.GetOdds(snackId), Den.Preview()
+-- D2 (the event tables, Roll's event, GetDisplayOdds' event): reviewed, not run.
 -- Status: run in Studio (2026-11-26, from a client): shovel luck, the ranked rule, Den.GetOdds and Den.Preview; snack luck too (the Odds panel's Carrot tab at x1.21, one Carrot dive). The x8 cap never reached.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,6 +39,8 @@ local Odds = require(Shared:WaitForChild("Odds"))
 local DenTables = require(Pure:WaitForChild("DenTables"))
 local DigMath = require(Pure:WaitForChild("DigMath"))
 local GearMath = require(Pure:WaitForChild("GearMath"))
+local SkyEvents = require(Pure:WaitForChild("SkyEvents"))
+local Sky = require(GameShared:WaitForChild("Sky"))
 local PlayerData = require(Lib.PlayerData)
 local Policy = require(Lib.Policy)
 local EggHatch = require(Lib.EggHatch)
@@ -52,11 +59,14 @@ export type Config = {
 	maxLuck: number,
 	luck: any, -- GameConfig.Luck
 	levels: any?, -- GameConfig.Levels (holdRarestToLastLevel)
+	sky: any, -- GameConfig.Sky (D2)
+	skyEvents: any, -- GameConfig.SkyEvents (D2)
 	shovels: { any }, -- GameConfig.Shovels (for the preview's next tier)
 	rates: any, -- GameConfig.Guards.rates
 }
 
-export type Roll = { species: string, rarity: string, paid: boolean, mutation: string, size: string, p: number }
+-- event: the sky event the mutation was rolled under (nil: none running)
+export type Roll = { species: string, rarity: string, paid: boolean, mutation: string, size: string, p: number, event: { [string]: any }? }
 
 local DenService = {}
 
@@ -64,6 +74,7 @@ local cfg: Config? = nil
 local tables: DenTables.Tables = {}
 local heldTables: DenTables.Tables = {} -- each biome without its rarest tier (Levels.holdRarestToLastLevel)
 local mutationTiers: { Odds.Tier } = {}
+local eventTiers: { [string]: { Odds.Tier } } = {} -- the mutation table while each sky event runs (D2)
 local sizeTiers: { Odds.Tier } = {}
 local deepest = 1
 local rng = Random.new()
@@ -96,6 +107,22 @@ local function traitFinals(tiers: { Odds.Tier }, luck: number): { Odds.Final }
 	return DenTables.finals(tiers, luck, config().luck)
 end
 
+-- The mutation table at this moment, and the sky event behind it (nil: none running).
+local function mutationsNow(): ({ Odds.Tier }, SkyEvents.Running?)
+	local ev = Sky.eventAt()
+	if ev and eventTiers[ev.id] then
+		return eventTiers[ev.id], ev
+	end
+	return mutationTiers, nil
+end
+
+local function eventInfo(ev: SkyEvents.Running?): { [string]: any }?
+	if not ev then
+		return nil
+	end
+	return { id = ev.id, name = ev.name, mutation = ev.mutation, boost = ev.boost, endsAt = ev.endsAt }
+end
+
 -- A paid snack is a paid random item: refused for restricted players, server-side.
 function DenService.CanUseSnack(player: Player, snackId: string): (boolean, string?)
 	local snack = config().snacks[snackId]
@@ -126,13 +153,15 @@ end
 function DenService.Roll(player: Player, layerId: string, snackId: string, biomeLuck: number?, lastLevel: boolean?): Roll
 	local finals, luck, paidLuck = computeFinals(player, layerId, snackId, biomeLuck, lastLevel)
 	local pick = Odds.Pick(finals, rng)
+	local mutations, ev = mutationsNow()
 	return {
 		species = pick.id,
 		rarity = pick.tier,
 		paid = config().snacks[snackId].paid == true or paidLuck,
-		mutation = Odds.Pick(traitFinals(mutationTiers, luck), rng).id,
+		mutation = Odds.Pick(traitFinals(mutations, luck), rng).id,
 		size = Odds.Pick(traitFinals(sizeTiers, luck), rng).id,
 		p = pick.p,
+		event = eventInfo(ev),
 	}
 end
 
@@ -146,6 +175,7 @@ function DenService.GetDisplayOdds(player: Player, snackId: string): { [string]:
 	end
 	local allowed = DenService.CanUseSnack(player, snackId)
 	local luck, paidLuck = luckFor(player, snackId)
+	local mutations, ev = mutationsNow()
 	local baseLuck = EggHatch.GetEffectiveLuck(player) -- without the snack
 	local snackLuck = snack.luck or 1
 	local layers = {}
@@ -172,8 +202,10 @@ function DenService.GetDisplayOdds(player: Player, snackId: string): { [string]:
 		maxLuck = c.maxLuck,
 		paidLuckActive = paidLuck,
 		layers = layers,
-		-- Every den also rolls these two tables; each sums to 100% on its own.
-		mutations = Odds.Shown(traitFinals(mutationTiers, luck)),
+		-- Every den also rolls these two tables; each sums to 100% on its own. While a sky event runs, the mutation table
+		-- is that event's (its mutation boosted) until `event.endsAt`.
+		mutations = Odds.Shown(traitFinals(mutations, luck)),
+		event = eventInfo(ev),
 		sizes = Odds.Shown(traitFinals(sizeTiers, luck)),
 		disclaimer = Odds.Disclaimer,
 	}
@@ -229,6 +261,10 @@ function DenService.Init(newConfig: Config)
 	heldTables = DenTables.build(withoutRarest, newConfig.rarities, newConfig.rarityOrder, newConfig.animals)
 	assert(next(tables) ~= nil, "DenService: at least one layer needs tiers")
 	mutationTiers = DenTables.traits("Mutations", newConfig.mutations)
+	SkyEvents.validate(newConfig.sky, newConfig.skyEvents, newConfig.mutations)
+	for _, ev in newConfig.skyEvents.events do
+		eventTiers[ev.id] = DenTables.traits(`Mutations ({ev.name})`, SkyEvents.boosted(newConfig.mutations, ev.mutation, newConfig.skyEvents.boost))
+	end
 	sizeTiers = DenTables.traits("Sizes", newConfig.sizes)
 	deepest = DigMath.deepestPlayable(newConfig.layers)
 	for id, snack in newConfig.snacks do

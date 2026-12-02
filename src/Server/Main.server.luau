@@ -71,6 +71,8 @@ DenService.Init({
 	luck = GameConfig.Luck,
 	levels = GameConfig.Levels,
 	shovels = GameConfig.Shovels,
+	sky = GameConfig.Sky,
+	skyEvents = GameConfig.SkyEvents,
 	rates = Guards.rates,
 })
 BurrowService.Init({

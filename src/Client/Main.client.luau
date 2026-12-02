@@ -25,6 +25,7 @@ local RevealController = require(Controllers:WaitForChild("RevealController"))
 local DropController = require(Controllers:WaitForChild("DropController"))
 local AmbienceController = require(Controllers:WaitForChild("AmbienceController"))
 local ThrowStandIns = require(Controllers:WaitForChild("ThrowStandIns"))
+local SkyStandIn = require(Controllers:WaitForChild("SkyStandIn"))
 local DiveController = require(Controllers:WaitForChild("DiveController"))
 
 -- The world is the world chat's (Workspace.World); the server reads it and publishes the pit and its biomes
@@ -51,4 +52,5 @@ HubController.Start()
 LeaderboardController.Start()
 ShovelController.Start()
 ThrowStandIns.Start() -- D1's plain stand-ins (the snack chip, backpack full, MY ANIMALS)
+SkyStandIn.Start() -- D2: the sky clock's watcher, the greybox event banner and the stand-in daylight
 DiveController.Start()

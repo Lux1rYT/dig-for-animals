@@ -20,6 +20,8 @@
 --   * 30 levels: the world's 4 biomes (WorldInfo.rows: run it in the dev place, in Play) and GameConfig.FutureBiomes
 --     (5-10, placeholders below biome 4's band). Training at the boulder as v1: when the next level's gate is at most
 --     `horizon` seconds of smashing away, or when a paid-for rebirth waits on Rebirth.needsBiome's level needsLevel.
+--   * Sky events (D2): every run starts at a random moment of the sky's clock; a throw's mutation is rolled under the
+--     event running then (Pure/SkyEvents, the server's own tables), like the server's DenService.
 --   * Shopping as v1, with the D1 ladders: the cheapest of the next shovel, habitat, backpack, plot spot and boulder
 --     (boulders weighted by boulderBias), while it costs under 40% of the next rebirth. Snacks are not counted as buys.
 -- Run in PLAY mode on the server (Edit mode keeps old module copies):
@@ -40,6 +42,7 @@ local SmashMath = require(Game.Pure.SmashMath)
 local LevelMath = require(Game.Pure.LevelMath)
 local DropMath = require(Game.Pure.DropMath)
 local PlotMath = require(Game.Pure.PlotMath)
+local SkyEvents = require(Game.Pure.SkyEvents)
 local WorldInfo = require(Game:WaitForChild("WorldInfo"))
 
 local EconomySimV2 = {}
@@ -119,6 +122,10 @@ do
 	end
 end
 local mutationTiers = DenTables.traits("Mutations", C.Mutations)
+local eventTiers: { [string]: { Odds.Tier } } = {}
+for _, ev in C.SkyEvents.events do
+	eventTiers[ev.id] = DenTables.traits(ev.id, SkyEvents.boosted(C.Mutations, ev.mutation, C.SkyEvents.boost))
+end
 local sizeTiers = DenTables.traits("Sizes", C.Sizes)
 local mutationsById = IncomeMath.byId(C.Mutations)
 local sizesById = IncomeMath.byId(C.Sizes)
@@ -168,12 +175,14 @@ local function nextGate(power: number): number?
 	return need
 end
 
-local function roll(rng: Random, row: any, luck: number): any
+local function roll(rng: Random, row: any, luck: number, skyT: number): any
 	local pick = Odds.Pick(finalsFor(row.id, tables[row.id], luck), rng)
-	local traits = { M = Odds.Pick(finalsFor("M", mutationTiers, luck), rng).id, S = Odds.Pick(finalsFor("S", sizeTiers, luck), rng).id }
+	local ev = SkyEvents.eventAt(C.Sky, C.SkyEvents, skyT)
+	local mTiers = if ev then eventTiers[ev.id] else mutationTiers
+	local traits = { M = Odds.Pick(finalsFor(if ev then "M" .. ev.id else "M", mTiers, luck), rng).id, S = Odds.Pick(finalsFor("S", sizeTiers, luck), rng).id }
 	local def = C.Animals[pick.id]
 	local income = IncomeMath.income({ income = def.income * (row.incomeScale or 1) }, traits, mutationsById, sizesById, C.Economy.traitIncomeCap)
-	return { id = pick.id, rarity = pick.tier, income = income, rank = rarityRank[pick.tier] or 0 }
+	return { id = pick.id, rarity = pick.tier, income = income, rank = rarityRank[pick.tier] or 0, mutated = traits.M ~= "None", boosted = ev ~= nil and traits.M == ev.mutation }
 end
 
 local function habitat(s: any): number
@@ -369,11 +378,16 @@ local function throw(s: any, bot: Bot, rng: Random, lastIncome: number, cycle: n
 	local skipped = rng:NextNumber() < bot.skip
 	local base = GearMath.shovelLuck(C.Shovels, s.shovel) * (C.Snacks[snack].luck or 1)
 	local luck = math.clamp(base * DropMath.luckAt(D, rows, depth, LV), 1, C.Luck.cap)
-	local animal = roll(rng, rows[target], luck)
+	local animal = roll(rng, rows[target], luck, s.skyStart + s.t)
 	local tap = bot.react + bot.bar
 	local shows = (if skipped then D.skipAfter else line.total) + D.revealDelay
 	advance(s, tap + shows)
 	s.throws += 1
+	if s.rebirths == 0 then
+		s.mutated += if animal.mutated then 1 else 0
+		s.boostedHits += if animal.boosted then 1 else 0
+		s.lifeThrows += 1
+	end
 	s.firstAnimal = s.firstAnimal or s.t
 	if not s.firstUncommon and animal.rank >= 2 then
 		s.firstUncommon = s.t
@@ -399,6 +413,7 @@ function EconomySimV2.run(bot: Bot, minutes: number, seed: number): (any, { any 
 		levelAt = { [1] = 0 } :: { [number]: number }, smashT = 0, rebirthAt = {}, sessions = {},
 		firstAnimal = nil :: number?, firstUncommon = nil :: number?, checkpoints = {}, gateAt = nil :: number?,
 		sells = 0, equips = 0, toPack = 0, throws30 = 0,
+		skyStart = C.Sky.epoch + 1200 * 30 + rng:NextInteger(0, 1199), mutated = 0, boostedHits = 0, lifeThrows = 0,
 	}
 	local log = {}
 	local horizon = minutes * 60
@@ -472,6 +487,7 @@ end
 
 function EconomySimV2.summarise(bot: Bot, runs: number, minutes: number): ({ string }, { [string]: any })
 	local firstAnimal, firstUncommon, gates, gaps, buys30, throws30, sells, toPack, share = {}, {}, {}, {}, {}, {}, {}, {}, {}
+	local mutatedShare, boostedShare = {}, {}
 	local levelOpens: { [number]: { number } } = {}
 	local levelNever: { [number]: number } = {}
 	for L = 2, LEVELS_TOTAL do
@@ -523,6 +539,8 @@ function EconomySimV2.summarise(bot: Bot, runs: number, minutes: number): ({ str
 		table.insert(throws30, s.throws30)
 		table.insert(sells, s.sells)
 		table.insert(toPack, s.toPack)
+		table.insert(mutatedShare, s.mutated / math.max(s.lifeThrows, 1))
+		table.insert(boostedShare, s.boostedHits / math.max(s.lifeThrows, 1))
 		local firstLife = s.rebirthAt[1] or s.t
 		local smashed = 0
 		for _, session in s.sessions do
@@ -575,6 +593,14 @@ function EconomySimV2.summarise(bot: Bot, runs: number, minutes: number): ({ str
 		meanShare += x
 	end
 	table.insert(lines, string.format("smashing share of the first life: %d%%", math.floor(meanShare / math.max(#share, 1) * 100 + 0.5)))
+	local function mean(list: { number }): number
+		local total = 0
+		for _, x in list do
+			total += x
+		end
+		return total / math.max(#list, 1)
+	end
+	table.insert(lines, string.format("first life: throws with a mutation %.1f%%; with the running sky event's own mutation %.1f%%", mean(mutatedShare) * 100, mean(boostedShare) * 100))
 	for _, m in CHECKPOINTS do
 		if incomes[m] then
 			table.insert(lines, string.format("at %3d min: income/s %7s / %7s / %7s   levels open p50 %d of %d", m, short(percentile(incomes[m], 0.1) or 0), short(percentile(incomes[m], 0.5) or 0), short(percentile(incomes[m], 0.9) or 0), percentile(levelsAt[m], 0.5) or 0, LEVELS_TOTAL))

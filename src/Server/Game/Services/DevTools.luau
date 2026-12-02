@@ -22,7 +22,11 @@
 --            Play (returns the active-time slice { ActiveSeconds, Day, DaySeconds }; changes nothing),
 --            Fill (D1: Bunnies into every free plot spot and backpack place, so the next DIG is refused "BackpackFull"
 --            and SELL WEAKEST can be tried at once),
---            Snacks (D1: a = snack id, b = how many: added to the player's stack, for the chip at the bar)
+--            Snacks (D1: a = snack id, b = how many: added to the player's stack, for the chip at the bar),
+--            SkyOffset (D2: a = seconds added to the sky's clock for every server and client in this Studio test; nil
+--            clears it), SkyEvent (D2: a = an event id from GameConfig.SkyEvents: jumps the clock to 2 s after its next
+--            start), SkyPhase (D2: a = "Dawn" | "Day" | "Dusk" | "Night": jumps to 2 s after that phase's next start).
+--            These three need no player.
 -- D1 (2026-12-02): Gear takes Backpack and Habitat too; Animals fits the plot's spots and the backpack.
 -- Power and Gear check their input (Dig Power opens layers, a bad gear tier
 -- would break the loadout) and republish what depends on them.
@@ -40,6 +44,9 @@ local Lib = ServerScriptService:WaitForChild("LihFolk") :: any
 local PlayerData = require(Lib.PlayerData)
 local Currency = require(Lib.Currency)
 local Inventory = require(Lib.Inventory)
+local Workspace = game:GetService("Workspace")
+local SkyClock = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("SkyClock"))
+local SkyEvents = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("SkyEvents"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("GameConfig")) :: any
 
 local DevTools = {}
@@ -75,6 +82,42 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 				return "pass true or false"
 			end
 			ReplicatedStorage:SetAttribute("GroundFill", a)
+			return "ok"
+		end
+		if action == "SkyOffset" or action == "SkyEvent" or action == "SkyPhase" then
+			local S, E = GameConfig.Sky, GameConfig.SkyEvents
+			local real = Workspace:GetServerTimeNow()
+			local current = ReplicatedStorage:GetAttribute("SkyOffset")
+			local now = real + (if type(current) == "number" then current else 0)
+			local target: number? = nil
+			if action == "SkyOffset" then
+				if a ~= nil and (type(a) ~= "number" or a ~= a) then
+					return "pass seconds, or nothing to clear"
+				end
+				ReplicatedStorage:SetAttribute("SkyOffset", a)
+				return "ok"
+			elseif action == "SkyEvent" then
+				target = SkyEvents.find(S, E, now, a, 400)
+				if not target then
+					return "no such event in the next 400 days (an id from GameConfig.SkyEvents)"
+				end
+			else
+				local m = SkyClock.at(S, now)
+				local from = 0
+				for _, p in S.phases do
+					if p.id == a then
+						target = m.dayStart + from
+						if target <= now then
+							target += SkyClock.length(S)
+						end
+					end
+					from += p.seconds
+				end
+				if not target then
+					return "bad phase (Dawn, Day, Dusk or Night)"
+				end
+			end
+			ReplicatedStorage:SetAttribute("SkyOffset", (target :: number) + 2 - real)
 			return "ok"
 		end
 		if action == "DropEnding" then

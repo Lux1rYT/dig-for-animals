@@ -515,13 +515,70 @@ GameConfig.Drop = {
 ---------------------------------------------------------------------------
 
 GameConfig.Mutations = {
-	{ id = "None", name = "", weight = 88, income = 1, lucky = false },
+	-- D2 (Max, 2026-12-02: "Also add more mutations like lava, toxic and etc."; Electric, Shadow and Cosmic approved the
+	-- same day, "Yes, add all three"): five new rows, PLACEHOLDER chances and incomes for Max to tune. Today's six keep
+	-- theirs; the plain outcome went from 88 to 85.1. Listed by income. Each one's sky event (GameConfig.SkyEvents)
+	-- multiplies its chance while it runs.
+	{ id = "None", name = "", weight = 85.1, income = 1, lucky = false },
 	{ id = "Muddy", name = "Muddy", weight = 5, income = 1.5, lucky = false, color = { 110, 80, 50 } },
 	{ id = "Frozen", name = "Frozen", weight = 3, income = 2, lucky = false, color = { 170, 220, 255 } },
 	{ id = "Golden", name = "Golden", weight = 2, income = 3, lucky = false, color = { 255, 200, 40 } },
+	{ id = "Lava", name = "Lava", weight = 1, income = 3.5, lucky = false, color = { 255, 90, 30 } },
+	{ id = "Toxic", name = "Toxic", weight = 1, income = 3.5, lucky = false, color = { 130, 230, 40 } },
 	{ id = "Neon", name = "Neon", weight = 1.2, income = 4, lucky = false, color = { 60, 255, 140 } },
+	{ id = "Electric", name = "Electric", weight = 0.5, income = 5, lucky = false, color = { 255, 230, 60 } },
 	{ id = "Diamond", name = "Diamond", weight = 0.6, income = 6, lucky = false, color = { 190, 240, 255 } },
+	{ id = "Shadow", name = "Shadow", weight = 0.3, income = 7, lucky = false, color = { 70, 50, 100 } },
 	{ id = "Rainbow", name = "Rainbow", weight = 0.2, income = 10, lucky = false, color = { 255, 90, 200 } },
+	{ id = "Cosmic", name = "Cosmic", weight = 0.1, income = 15, lucky = false, color = { 150, 90, 255 } },
+}
+
+---------------------------------------------------------------------------
+-- D2, the sky (Max approved, 2026-12-02: "Yes, all four"). One clock for every server, from the server time
+-- (Workspace:GetServerTimeNow(), UTC everywhere): nothing is sent, every server and client works out the same phase
+-- and the same sky event from the same moment (Shared/Sky, Pure/SkyClock, Pure/SkyEvents). PLACEHOLDERS to tune.
+--   Sky.epoch          when day 0 began (2026-12-01 00:00 UTC); a day starts with dawn
+--   Sky.phases         in order, seconds each (dawn 2, day 12, dusk 2, night 4 minutes: a 20-minute day) and the
+--                      Lighting.ClockTime the phase runs across (night runs 19 to 29, i.e. to 5 the next morning)
+--   Sky.standInLight   true: a client stand-in turns Lighting.ClockTime with the clock until the world chat's sky
+--                      presets take over (they own how the sky looks)
+---------------------------------------------------------------------------
+GameConfig.Sky = {
+	epoch = 1796083200,
+	phases = {
+		{ id = "Dawn", seconds = 120, clock = { 5, 7 } },
+		{ id = "Day", seconds = 720, clock = { 7, 17 } },
+		{ id = "Dusk", seconds = 120, clock = { 17, 19 } },
+		{ id = "Night", seconds = 240, clock = { 19, 29 } },
+	},
+	standInLight = true,
+}
+
+-- Sky events: two a day, the same on every server. Each slot starts `at` seconds into the day and lasts `seconds`; its
+-- event is picked by weight from the events allowed in that slot's phase (`when`: "Day", "Night" or "Any"), from a
+-- seeded Random for that slot's number, never the same event as the slot before. While it runs, its mutation's weight
+-- is multiplied by `boost` and the table is normalised again (the plain outcome shrinks a little). The roll, the Odds
+-- panel and the drop's luck card all read the event running at that moment. No paid way to start one.
+GameConfig.SkyEvents = {
+	boost = 4,
+	seed = 20261202,
+	slots = {
+		{ at = 420, seconds = 180, when = "Day" }, -- 7:00 to 10:00 into the day (the day runs 2:00 to 14:00)
+		{ at = 990, seconds = 180, when = "Night" }, -- 16:30 to 19:30 (the night runs 16:00 to 20:00)
+	},
+	events = {
+		{ id = "MudRain", name = "Mud Rain", mutation = "Muddy", when = "Any", weight = 1 },
+		{ id = "Blizzard", name = "Blizzard", mutation = "Frozen", when = "Any", weight = 1 },
+		{ id = "GoldenHour", name = "Golden Hour", mutation = "Golden", when = "Day", weight = 1 },
+		{ id = "LavaMoon", name = "Lava Moon", mutation = "Lava", when = "Night", weight = 1 },
+		{ id = "ToxicFog", name = "Toxic Fog", mutation = "Toxic", when = "Any", weight = 1 },
+		{ id = "Aurora", name = "Aurora", mutation = "Neon", when = "Night", weight = 1 },
+		{ id = "Thunderstorm", name = "Thunderstorm", mutation = "Electric", when = "Any", weight = 1 },
+		{ id = "Starlight", name = "Starlight", mutation = "Diamond", when = "Night", weight = 1 },
+		{ id = "Eclipse", name = "Eclipse", mutation = "Shadow", when = "Day", weight = 1 },
+		{ id = "RainbowSky", name = "Rainbow Sky", mutation = "Rainbow", when = "Day", weight = 1 },
+		{ id = "MeteorShower", name = "Meteor Shower", mutation = "Cosmic", when = "Night", weight = 1 },
+	},
 }
 
 GameConfig.Sizes = {

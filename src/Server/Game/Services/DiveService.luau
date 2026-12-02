@@ -575,6 +575,7 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 				income = BurrowService.RateFor(player, roll.species, traits),
 				goes = BurrowService.Goes(player) or "pack",
 			},
+			event = roll.event, -- D2: the sky event its mutation was rolled under ({ id, name, mutation, boost, endsAt }) or nil
 		},
 	})
 end
