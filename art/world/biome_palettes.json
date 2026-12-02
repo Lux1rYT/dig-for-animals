@@ -109,35 +109,27 @@
   "motif": "cyan glow lines along edges every two tiles, amber lit windows"
  },
  {
-  "name": "Giant's Garden",
-  "cliff": "#6BC25A",
+  "name": "Sudsy Springs",
+  "cliff": "#86E3B8",
   "tile": "soft",
-  "cap": "#B2EC64",
-  "accent": "#9B4FC8",
-  "glow": "#C8F03C",
+  "cap": "#F4FAF7",
+  "accent": "#8F45D8",
+  "glow": "#E6FFF5",
   "backdrop": [
-   "#DFF7FF",
-   "#BEEBD2",
-   "#8ED6A0",
-   "#5DB57A",
-   "#3E8E62"
+   "#FAFFFC",
+   "#E3F8EF",
+   "#C2EDDC",
+   "#97DCC4",
+   "#6CC6AB"
   ],
-  "glow_neon": {
-   "scale": 0.5,
-   "rendered": "#93D400"
-  },
   "dig": {
-   "base": "#6D594A",
-   "ore": "#F2DC1A",
-   "ore_neon": {
-    "scale": 1.0,
-    "rendered": "#FFFE01"
-   }
+   "base": "#6A8A80",
+   "ore": "#8F45D8"
   }
  },
  {
   "name": "Ember Core",
-  "cliff": "#4A3436",
+  "cliff": "#5E4648",
   "tile": "strong",
   "cap": "#7A5446",
   "accent": "#FF4A1F",
@@ -164,30 +156,22 @@
   "motif": "glowing stepped cracks in the walls"
  },
  {
-  "name": "Jelly Sea",
-  "cliff": "#3FC6D8",
+  "name": "Upside Outback",
+  "cliff": "#EEA67C",
   "tile": "soft",
-  "cap": "#C8F8EE",
-  "accent": "#4CDB3E",
-  "glow": "#5B3DFF",
+  "cap": "#F8E3C4",
+  "accent": "#22B33A",
+  "glow": "#FFF6DC",
   "backdrop": [
-   "#E6FFFA",
-   "#A6F0EA",
-   "#6FD8E0",
-   "#3FB0D0",
-   "#2A7FB8"
+   "#F9E3C6",
+   "#CDEBFA",
+   "#9AD8F7",
+   "#68BFF0",
+   "#3D9DE0"
   ],
-  "glow_neon": {
-   "scale": 0.8,
-   "rendered": "#3601FF"
-  },
   "dig": {
-   "base": "#D9D0B5",
-   "ore": "#2E7FD6",
-   "ore_neon": {
-    "scale": 0.8,
-    "rendered": "#009EFF"
-   }
+   "base": "#8E6A55",
+   "ore": "#22B33A"
   }
  },
  {
@@ -195,8 +179,8 @@
   "cliff": "#3F4C8F",
   "tile": "strong",
   "cap": "#D6DAEC",
-  "accent": "#FFD84A",
-  "glow": "#FFC233",
+  "accent": "#00F5E4",
+  "glow": "#33E8FF",
   "backdrop": [
    "#070A1C",
    "#0B1030",
@@ -204,44 +188,28 @@
    "#1F2A6E",
    "#33408F"
   ],
-  "glow_neon": {
-   "scale": 0.58,
-   "rendered": "#FFB900"
-  },
   "dig": {
    "base": "#31374C",
-   "ore": "#FFD84A",
-   "ore_neon": {
-    "scale": 0.65,
-    "rendered": "#FEF200"
-   }
+   "ore": "#00F5E4"
   }
  },
  {
-  "name": "Nebula Nest",
-  "cliff": "#E8CBA2",
+  "name": "Cheddar Moon",
+  "cliff": "#FFCF3F",
   "tile": "soft",
-  "cap": "#FFFFFF",
-  "accent": "#3FC8FF",
-  "glow": "#3FC8FF",
+  "cap": "#FFF0B3",
+  "accent": "#3FA9FF",
+  "glow": "#E8F0FF",
   "backdrop": [
-   "#FFF4E0",
-   "#FFE3C4",
-   "#FFD0A8",
-   "#F6B58C",
-   "#E59A82"
+   "#3E4686",
+   "#46509A",
+   "#5260A6",
+   "#6474B4",
+   "#7E8CC4"
   ],
-  "glow_neon": {
-   "scale": 0.5,
-   "rendered": "#009CEE"
-  },
   "dig": {
-   "base": "#887059",
-   "ore": "#3FC8FF",
-   "ore_neon": {
-    "scale": 0.5,
-    "rendered": "#019CEE"
-   }
+   "base": "#8F7A4A",
+   "ore": "#3FA9FF"
   }
  },
  {

@@ -1,0 +1,2007 @@
+{
+ "version": "v003",
+ "intro": {
+  "date": "2026-11-27",
+  "notes": [
+   "**Max's decisions at CP1 (2026-11-30).** The pit is round, radius 64. Biome height is 128 studs. Each player digs on an own floor across the whole pit. The launch set takes the panel's three swaps: Sudsy Springs for Giant's Garden (biome 5), Upside Outback for Jelly Sea (biome 7) and Cheddar Moon for Nebula Nest (biome 9). Lead landmarks of about 100 studs stand. Their full entries are in v003 (2026-12-02), so sections 1 to 3 now show the launch set. They are checked for colour (section 3, in the model) and for names (web, `research/name_check_v003.json`), but not yet against the reference frames. Biomes 1 to 4, the first to be built, do not change.",
+   "**v002, after the CP1 council.** The order, every palette, the lead landmarks, several names and the cross-sections changed. v001 is kept in `versions/`. What changed and why is in `WORLD_DESIGN.md`, section 14.",
+   "**Reference frames still missing.** Images 3 to 5 of the brief (the reference game's hub and its 21 zones) were never in `art/refs/world/`. So no biome, landmark or name here has been compared with that game. The brief says to stop when an image is missing, and the council's Skeptic agreed: **please do not approve biome names or themes until the frames are checked.** Sizes, the order logic and the style can be decided without them.",
+   "**Heights** assume a band height of 128 studs (120 open, 8 for the trim band). Max chose 128 on 2026-11-30 (with 192 every height would be multiplied by 1.5). Cliffs stand only on the rings 64, 96, 128 and 160 studs from the pit centre, where our tile fits the 24 sides exactly and closes round the ring by itself (measured at 64 and 160).",
+   "**First sight rule (measured).** A digging player sees only what is above their floor. When they enter a band, they see the biome above, the trim band, the top of this biome's backdrop, its lead landmark's top, and anything hanging within about 20 studs of the ceiling (88% of the hanging stand-ins were in view; slabs floating 30 or more studs below the ceiling were not seen at all). So every biome must have: a ceiling treatment, things hanging within 20 studs of it, and a lead landmark that reaches it.",
+   "**One lead landmark per biome.** It is about 96 to 108 studs tall at band height 128 and reaches up to just under the ceiling, at least 1.5 times the next tallest landmark (full-height flow features such as Crystal Falls' pillars, waterfalls or kelp are thin connectors and are not counted); the other three landmarks are 40 to 64 studs. This goes beyond the brief's 30 to 80 studs on purpose (worldbuilding skill: the hero is at least 1.5 times anything else). With band height 192 the lead would be about 160 studs.",
+   "**The checker is modelled, not hand-picked.** Each wall has one colour; our tile darkens every other square by 15% (soft tile, bright walls; 11.5% before the rendered check) or 26% (strong tile, mid and dark walls). The second shade in each palette is computed from that, and every wall passes a minimum step. The strong tile on dark walls was checked in Studio (screenshot `WCP1_swatch_dark_biomes_close_v001.jpg`); all ten real palettes are shown in Studio in `WCP1_palette_walls_left_v4.jpg` and `WCP1_palette_walls_right_v4.jpg`.",
+   "**Names.** The brief's names were working titles. Where I kept one, an alternative is given. New this time: Neon Grid is close to a well-known film look, so I propose **Glow Circuit**; the ores Rainbow Quartz and Star Chip became Glimmer Shard and Comet Nugget, the animals Tea Panda and Jelly Cub became Origami Chick and Jam Hippo, and the Forge Spire landmark was removed, all because they were close to existing characters or items.",
+   "**Where a lead landmark can stand (checked).** A band has 120 studs of open height, so a lead of about 100 studs must start within about 16 studs of the band's bottom: on the lowest terrace, the sea bed, a low island, or hanging from the ceiling (Ember Core's crucible). Five leads in the first v002 draft stood on terraces too high for that; they were moved.",
+   "**Animal spots are spread over the height (second council).** The brief asks for 8 to 12 animal spots per biome on lower terraces and in alcoves. Spots only on the lowest terrace are below a digger's eye line for most of the band, so each biome puts about four on its lowest terrace (seen close up at the end of the band) and four to eight in alcoves of its main wall at three heights (or on islands at several heights in Star Side and Void Isles), so at any depth some are just above eye level.",
+   "**Lead landmarks differ in silhouette class (second council: six of ten were towers).** Canopy, hanging chandelier, stepped mound, stacked rings, round cluster, hanging bowl, hanging wheel, tower, diagonal, spiral: only Star Side's rocket is a tower. Three hang from the ceiling (Crystal Falls, Ember Core, Upside Outback), which also makes them the first thing a digger sees. The two neighbours among them differ in kind: a bowl hanging on chains, and a windmill growing down out of the ground overhead.",
+   "**Name check (web searches, 2026-11-27).** Two agents checked 63 place and item names and all 50 animals against existing games, films, shows and brands. Everything rated high or medium was renamed or changed: the ores Void Shard, Blue Pearl, Sky Drop and Sun Seed; the landmarks Coral Castle and Lollipop Grove, and the Prism Spire (a flow feature now falls through the Glimmer Crown instead); the biome Sugar Stacks (a slot-machine title); 17 animals; and Cinder Newt kept its name with a new look (ember freckles). Several of the 17 animals matched pets in the Roblox animal game Catch And Tame, a genre neighbour worth watching. A second pass (one agent, web searches, 2026-11-27) checked the 31 replacement names: 27 were clear and four were still too close to something, so they were renamed again: Crystal Chandelier (an item in Terraria) is now the Glimmer Crown, Square Pops (lollipop products) the Checker Lollies, Broken Stair (one letter from Brokenstar, a villain in the Warriors cat books, and an idiom) the Tumbledown Steps, and Mood Jelly (a Bliss product line) the Huetide Jelly. I searched each new name once and found nothing. The records are `research/name_check_v001.json` (first pass) and `research/name_recheck_v001.json` (second pass).",
+   "**Reference image 12 (2026-11-29).** Max's picture of the world as a layered block shows these ten biomes, by these names and in this order, with a square pit. It does not show the panel's three swaps (section 4). The colours on its strata follow this bible's chain. `screens/cp1/WCP1_strata_look_full.jpg` is the same view built in Studio from this bible's colours and the world's real sizes. Nothing in this bible changes with the pit's shape except where a profile says \"ring\": on a square pit a ring is a square band at the same distance from the pit wall."
+  ],
+  "order_reasons": [
+   "**Brightness alternates at every border:** bright, dark, bright, dark, bright, dark, bright, dark, bright, dark. The smallest brightness step between neighbours is 0.34 in Oklab lightness (Upside Outback to Star Side).",
+   "**No three warm or three cool biomes in a row.** The first council found cool runs at 4-5-6 and 8-9-10 in v001; they are gone. One cool pair remains (Glow Circuit and Sudsy Springs; the v003 swaps removed the second): strict warm and cool alternation is not possible with these themes, so brightness alternates instead, which the vault allows \"where the theme allows\".",
+   "**The story is kept and made literal:** you dig down past a bathhouse warmed by the lava below (Sudsy Springs) to Ember Core (the planet's core), come out of the far side's ground, which hangs upside down over a sky (Upside Outback), fall out through that sky into open space (Star Side), land in a hollow moon of cheese (Cheddar Moon), and reach the end (Void Isles).",
+   "**Glow Circuit (the brief's Neon Grid) moved up one place** (fourth instead of fifth) so a bright biome (Sudsy Springs) sits between it and Ember Core; **Upside Outback** sits between the core and space as the far side's land, which removes the weak dark-to-dark border Ember Core to Star Side that two seats flagged.",
+   "**Shape language changes at every border:** horizontal tiers, tall facets, vertical stacks, a grid, soft round tubs and foam, jagged steps, land hanging upside down over cloud, floating rocks, a solid holey wall and a slope, scattered flat islands.",
+   "**The main wall stands at a different depth in neighbours** (rings 128, 160, 96, 128, 160, 96, 128, floating, 128, floating), so neighbouring cross-sections never match."
+  ],
+  "method": [
+   "The seven biomes the brief chose were written from its descriptions and the five mood images (mood, palette and shape language only; no compositions, characters or creatures were taken from them).",
+   "New biome ideas: four designers with different lenses wrote ten ideas each (40), a curator merged them, and three blind judges scored every idea, plus my four candidates for the open places, on six criteria. The backlog ranking in section 4 is theirs; their picks for all three open places differ from mine, and section 4 says how.",
+   "Colours were picked in a colour picker and checked with `palette_check.py` v3 (ten rules, each with its source), then checked on rendered pixels under the hub's lighting preset (`research/render_check_v001.md`): the rules measured there pass after the changes; six relational rules (accent distances, one near-duplicate wall pair) fail on rendered colours although they pass in the model, and are left for the next palette pass.",
+   "Animal ideas are original names and one-liners. None is taken on purpose from a game, film or the mood images; the name check found 18 too close to existing work: 17 were renamed and Cinder Newt kept its name with a new look (ember freckles); the second pass renamed one more (Mood Jelly).",
+   "Nothing here is built as art. Profiles and landmark sizes are plans.",
+   "v003 (2026-12-02): the three swapped-in entries. Their palettes were chosen first and together, because the colour rules are relational (a duck-yellow accent for Sudsy Springs was tried and failed two rules). One agent per biome then drafted the entry from the panel's backlog item and cautions. A web name check covered every new name (`research/name_check_v003.json`), and an adversarial critic read all three entries (`research/phase3/swap_entries_critique_v001.md`: no blockers, 14 majors, 17 minors); every finding was applied or decided, and the decisions are listed at the end of that file."
+  ],
+  "palette_report": "",
+  "palette_notes": [
+   "**Calmer dig floors (2026-12-01, Max's CP2 decision 2).** The CP2 council found the floor, half of every level view, the most saturated surface in Blossom Valley and near-black in Crystal Falls. Every dig base keeps its hue; its Oklab chroma is at most half the old value and at most 0.6 of its wall's; bright floors sit at least 0.15 under their wall on screen, dark floors are lifted as far as the 0.10 floor-to-wall rule allows. The floor pattern is the same overlay at 2-stud squares. The note below describes the floors before this change. The swapped-in biomes 5, 7 and 9 (v003) follow the same rule: chroma at most 0.6 of the wall's, and 0.23 to 0.28 under their walls in the model.",
+   "**Checked on rendered pixels (2026-11-27, `research/render_check_v001.md`).** The colour rules above are a model. Sampled from Studio captures under the hub lighting, for the per-biome rules (checker, floor, ore, cap) the model held for the five dark biomes but not for the five bright ones. Before the changes, 11 rendered failures: the soft tile's checker at 0.049 to 0.058 on all five bright walls (rule 0.06), so the soft tile went from 11.5 % to 15 %; the floors of Blossom Valley, Wafer Cliffs and Nebula Nest only 0.05 to 0.07 from their walls (rule 0.10), because a floor's top face catches more light than a wall; the ores of Jelly Sea (0.18) and Nebula Nest (0.19, wide view) under 0.20; and Nebula Nest's white cap only +0.02 above its near-white wall (rule +0.05). The three floors are now darker and earthier: a first fix made them more saturated and loud; the darker ones measured better for Blossom Valley and Wafer Cliffs and slightly worse for Nebula Nest (0.13 against 0.14), all above 0.10. Nebula Nest's wall is now `#E8CBA2` (cap +0.066) and Blossom Valley's cap `#B2F088` (+0.068; it had fallen under the line only after the stronger tile). Neon brightens and saturates: the strongest channels rise about 1.4 to 1.9 times and clip, and at lower scales the weakest falls to zero; eight of the ten glows rendered as plain yellow, cyan or magenta, six of them more than 15 degrees off their intended hue. Every glow and ore is now a Neon part colour (the colour times a measured scale, 0.5 to 1.0) whose rendered hue stays within 14 degrees (glows, close view) or 15 degrees (ores) of the intended one, in Oklch hue; the glow rules are checked on the measured render (`glow_neon.rendered`). After the changes the rules measured on rendered pixels pass (checker step, floor, ore, cap, glow hue, glows alike, no magenta glow), with small margins (0.008 to 0.09; caps measured in the wide view only), under one lighting preset and one wall orientation. The Neon part colours printed in each palette table are the colour times the scale, rounded to hex; `BiomePalette.luau` exports them exactly. Six relational rules fail on rendered colours although they pass in the model: the accents of Blossom Valley and Ember Core (0.08 apart, rule 0.10), Crystal Falls' accent against Blossom Valley's wall (0.09, rule 0.10), the accents of Jelly Sea and Star Side (0.18, rule 0.20), Nebula Nest's accent against Star Side's cap (0.13, rule 0.15) and its own wall (0.19, rule 0.20), and the walls of Star Side and Void Isles (hue gap 24, rule 25). Three involve the biomes the panel would swap, and the swaps (v003) replace those colours; the other three are for the next palette pass. The palettes of 5, 7 and 9 and Star Side's new accent and glow are checked in the model only; each gets a rendered check when it is built. Two near-misses that no rule tests stay on that check's list: Star Side's aqua accent is 0.07 from Sudsy Springs' mint wall (three places apart), and Upside Outback's sandstone is 0.09 from Wafer Cliffs' wall (four places apart).",
+   "**Ember Core's wall lifted (v003, 2026-12-02).** The CP3b spec's light model, checked by its critic, found the old wall `#4A3436` rendering at about Oklab L 0.32, with the dig floor only 0.089 from it (rule 0.10); Glow Circuit's wall had to be lifted after its council for the same reason. The wall is now `#5E4648` (L 0.42, still the dark key): the floor sits 0.17 from it and every chain rule still passes in the model. Not yet checked on rendered pixels."
+  ],
+  "panel_notes": [
+   "**How the panel ran (2026-11-27).** Four designers with different lenses wrote 40 ideas. A curator merged look-alikes (23 kept) and dropped two that were Blossom Valley in another colour. Three blind judges (Player, Art Director, Skeptic) scored the 23, plus my four candidates for the open places, on six criteria of 0 to 10: reads in a second, uses the full height, contrast with its neighbours, originality, animals, and cost to build. A score is the sum of the six medians, out of 60. The table leaves out my launch ten; their scores are below.",
+   "**The panel disagrees with three of my launch picks.** For each open place, the panel's top score beat my candidate. Place A is biome 5, the bright break between Glow Circuit and Ember Core: **Sudsy Springs 49** against Giant's Garden 39. Place B is biome 7, just past the core: **Upside Outback 49** against Jelly Sea 39. Place C is biome 9, between Star Side and Void Isles: **Cheddar Moon 47** against Pillow Clouds 37 and my Nebula Nest 34. For B and C all three judges named the same idea as their own pick. For A they split: the Art Director picked Sudsy Springs, the Player Advocate Stompy Jungle (39) and the Skeptic Capy Swamp (44). My candidates lost most on originality (Giant's Garden 3, Jelly Sea 2) and Nebula Nest on reading in a second (3).",
+   "**Swapped: Max's decision of 2026-11-30.** All three swaps keep the story: a bathhouse warmed by the lava below, the far side's land hanging upside down just past the core, and a moon made of cheese on the way out through space. Their main wall colours also keep the chain's rules: bright and dark still alternate at every border, and no three biomes in a row are warm or cool (checked with `palette_check.py`'s brightness and temperature functions on the panel's colours). Accents, glows, floors and full entries are written in v003 (2026-12-02). Star Side's accent and glow changed from yellow and amber to aqua, so no yellow sits next to Cheddar Moon's yellow wall. The panel's cautions go with them. Sudsy Springs should lead with mint, so it does not echo Wafer Cliffs' cream, and its see-through water and bubbles must stay cheap on phones. Upside Outback's hanging land must be one solid mass fixed to the wall, so it does not look like Star Side's floating rocks. Cheddar Moon needs round holes (square holes on yellow read as a sponge) and no crackers or knife (the cheese moon with crackers is the joke of *A Grand Day Out*, a Wallace & Gromit film).",
+   "**Look-alike warnings from the judges** (their judgement, not web-checked; backlog names have not been through the name check). Launch set: Giant's Garden reads as Roblox's Grow a Garden, *Grounded* (Xbox) and *Honey, I Shrunk the Kids* (all three judges); Jelly Sea's drifting jellyfish recall SpongeBob's Jellyfish Fields (two judges, low); Nebula Nest's baby stars must not look like *Super Mario Galaxy*'s Lumas (two judges, low). Top picks: Sudsy Springs must never have a toilet or anything like one (Skibidi Toilet, Toilet Tower Defense); Upside Outback must never be called \"the Upside Down\" (*Stranger Things*); Cheddar Moon drops the crackers and knife and keeps its holes round. Backlog, highest risk first: Sticky Hive (Bee Swarm Simulator, high), Safari Steps (*The Lion King*), Balloon Belt (red balloons in a dark hole, *IT*), Stompy Jungle (*The Land Before Time*'s dinosaur names, *Jurassic Park*), Hardhat Heights (*Bob the Builder*), Toybox Jumble (*Toy Story*, Poppy Playtime), Planet Squelch (*Slime Rancher*), Button Bluffs (*Kirby's Epic Yarn*, *LittleBigPlanet*), Pendulum Palace (*Super Mario 64*'s Tick Tock Clock), Purr Peaks (*Neko Atsume*), Apple Core (never a bitten apple with a leaf), and low risks for Checker Chasm, Capy Swamp and Panda Poles."
+  ],
+  "status": "**Biomes 1 to 4 are built (Phase 2 and CP3a, 2026-11-30 to 2026-12-02); biomes 1 and 2 carry an \"As built\" note where the build differs from the plan.** Max took the CP1 decisions on 2026-11-30 (first note below). v003 (2026-12-02) writes the full entries of the three swapped-in biomes (5 Sudsy Springs, 7 Upside Outback, 9 Cheddar Moon), gives Star Side an aqua accent and glow, lifts Ember Core's wall, and rewrites the lines of Star Side and Void Isles that still described the old neighbours. All names are working names until the reference frames arrive (Max, 2026-11-30 and CP2)."
+ },
+ "biomes": [
+  {
+   "name": "Blossom Valley",
+   "brief_title": "Blossom Valley (kept; alternative: Petal Steps)",
+   "fantasy": "A sunny garden valley of blush-stone terraces where every tree is in bloom and lanterns hang in the air.",
+   "position_note": "The first biome under the surface, so every new player sees it. The friendliest and the only pink one.",
+   "shape_language": "Horizontal tiers: wide, low, layered. Stacked roofs, long terraces, long bridges; the lead tree's crowns are rounded blocky clumps.",
+   "first_sight": "Pink blossom crowns spread under the ceiling with strings of paper lanterns hanging from them; the top crown of the Great Blossom Tree and the pagoda's roof tips across the pit.",
+   "palette": {
+    "cliff": "#E6A9B6",
+    "tile": "soft",
+    "cap": "#B0DE96",
+    "accent": "#F2286E",
+    "glow": "#FFC65A",
+    "backdrop": [
+     "#FFF1CF",
+     "#FFE0B0",
+     "#FBC3A8",
+     "#E7A0B4",
+     "#B584B8"
+    ],
+    "glow_neon": {
+     "scale": 0.5,
+     "rendered": "#E68F00"
+    }
+   },
+   "dig_blocks": {
+    "base": "#796266",
+    "ore": "#7EE0B0",
+    "ore_name": "Petal Jade",
+    "ore_look": "a dusty mauve block with square mint gems set in a flower shape",
+    "ore_neon": {
+     "scale": 0.65,
+     "rendered": "#44FEBF"
+    }
+   },
+   "profile": {
+    "main_ring": "128",
+    "levels": [
+     {
+      "name": "Lower terrace",
+      "floor": "+8",
+      "span": "64 – 96",
+      "use": "turquoise ponds, footbridges, stone lanterns, animal spots"
+     },
+     {
+      "name": "Middle terrace",
+      "floor": "+36",
+      "span": "96 – 128",
+      "use": "blossom orchard, tea tables, banner poles"
+     },
+     {
+      "name": "Back wall",
+      "floor": "+36 to +88",
+      "span": "at 128",
+      "use": "52 studs of blush-stone cliff: three waterfalls, carved stairs, vine curtains, round windows; animal alcoves at three heights"
+     },
+     {
+      "name": "Balcony",
+      "floor": "+88",
+      "span": "128 – 160",
+      "use": "three landmarks; the lead tree rises from the lower terrace through the gap between the terraces"
+     }
+    ],
+    "note": "The classic amphitheatre the other biomes depart from."
+   },
+   "lead": {
+    "name": "Great Blossom Tree",
+    "size": "108",
+    "class": "canopy",
+    "look": "a short thick trunk from the lower terrace and five rounded blocky clumps of pink blossom: a wide low clump, a mid clump, two side lobes and a deep stepped dome that rises just under the ceiling"
+   },
+   "heroes": [
+    {
+     "name": "Lantern Pagoda",
+     "size": "60",
+     "look": "five stacked square roofs, each smaller than the one below, a lantern at every corner"
+    },
+    {
+     "name": "Moon Bridge Gate",
+     "size": "50",
+     "look": "a stepped arch bridge between two rock towers, with a round moon window under it"
+    },
+    {
+     "name": "Waterwheel House",
+     "size": "45",
+     "look": "a small mill with a slow blocky wheel under the west waterfall"
+    }
+   ],
+   "prop_kit": [
+    "small blossom tree",
+    "stone lantern",
+    "arched footbridge",
+    "pond slab with lily pads",
+    "bamboo fence piece",
+    "tea table with cushions",
+    "banner pole",
+    "mossy boulder stack",
+    "paper lantern string",
+    "stepping stones"
+   ],
+   "flow_features": [
+    "three waterfalls from the balcony lip to the ponds",
+    "one curtain of flowering vines the full height of the back wall"
+   ],
+   "floating": [
+    "paper lanterns on strings within 20 studs of the ceiling",
+    "slow swirls of flat pink petals",
+    "two or three small cloud blocks"
+   ],
+   "ceiling": "Clustered by place: one big lantern in each place's own shape, blossom puffs and paper lanterns, all paler than the lead; warm sky panels between them.",
+   "backdrop": "Cream to peach to mauve bands with stepped mountain silhouettes and two far pagoda outlines.",
+   "ambience": {
+    "recipe": "Golden hour",
+    "notes": "Tuned by eye on the built biome (2026-11-30): no global shadows (the shells cast none, so the hub's shadows would fall through the pit), the sun straight overhead, a high warm ambient light (232, 214, 208) that carries the walls, golden haze."
+   },
+   "particles": [
+    "falling petals",
+    "lantern sparkle near the landmarks"
+   ],
+   "animals": [
+    {
+     "name": "Petal Koi",
+     "line": "a pond fish with blossom-shaped scales that hops from pool to pool"
+    },
+    {
+     "name": "Origami Chick",
+     "line": "a chick that looks folded from pink paper and unfolds when it flaps"
+    },
+    {
+     "name": "Bonsai Fawn",
+     "line": "a fawn with two tiny bonsai pines for antlers"
+    },
+    {
+     "name": "Paperglow Moth",
+     "line": "a round moth with a glowing paper belly"
+    },
+    {
+     "name": "Terrace Turtle",
+     "line": "a turtle with a tiny terraced rock garden and a stone lantern on its shell"
+    }
+   ],
+   "not_this": [
+    "no realistic curved roofs or thin detail",
+    "no dragons, warriors or temple guardians",
+    "no dark shrine mood"
+   ],
+   "differs": "Ours is a wall of terraces seen from below, with a blossom ceiling and a lead tree that reaches it; the landmark set and the animals are our own.",
+   "built": "The three landmarks stand on the middle terrace (Lantern Pagoda at 55 degrees, Moon Bridge Gate at 125, Waterwheel House at 290), not on the balcony: the balcony has 32 studs under the ceiling and they are 35 to 56 tall. The balcony carries blossom trees, bamboo fences and lanterns in front of the backdrop. The Great Blossom Tree stands at 190 degrees, 86 studs out, its crowns kept 66 studs or more from the pit's axis. Waterfalls at 90, 235 and 290 degrees; the waterwheel does not turn (no scripts). Kit: 13 models (three sizes of blossom tree, stone lantern, footbridge, pond, bamboo fence, tea table, banner pole, boulder stack, stepping stones, flower patch, cloud). After the CP2 picture review: the ceiling has our soft tile and is a step darker than the walls; a configured 14 blossom crowns (was 20; 10 are placed, the keep-out zones skip the rest) with clear sky round the lead tree's top, and no branch bars between them; no ceiling lantern hangs more than 14 studs, so they all clear the top dig floor (one lantern of the lead tree hangs on a 16-stud string); the Moon Bridge Gate's rail posts are dark red, not the accent pink. After the council: the landing's underside carries the tile and a glowing edge. 1,865 parts, 2,304 instances, 5 point lights (4 on landmarks, 1 at the landing), 16 particle emitters (final build). Phase 3 (2026-12-01, Max's decisions on the CP2 fixes): the lower terrace drops from +12 to +8 for the close view; the cap is the calmer #B0DE96 so the lead is the lightest mass; the lead tree's flat crowns become rounded clumps; places, ceiling and first sight as in research/phase3/fix_b01_b02_spec_v002.md."
+  },
+  {
+   "name": "Crystal Falls",
+   "brief_title": "Crystal Falls (kept; alternative: Prism Falls)",
+   "fantasy": "A cool, dark cavern forest where giant pastel crystals grow from floor to ceiling and the water glows.",
+   "position_note": "The first dark biome. After the blush valley the drop in brightness and the switch to teal make the border obvious.",
+   "shape_language": "Tall, thin and faceted: free-standing pillars, shards, long falls. Mysterious, never scary.",
+   "first_sight": "The body of the Glimmer Crown and glowing crystal clusters hanging from a dark leaf ceiling, and the tips of four crystal pillars.",
+   "palette": {
+    "cliff": "#1C5A55",
+    "tile": "strong",
+    "cap": "#2FA88E",
+    "accent": "#C9A6FF",
+    "glow": "#4CF0B8",
+    "backdrop": [
+     "#B9A8EC",
+     "#6E93B4",
+     "#2C7480",
+     "#18525E",
+     "#0E3640"
+    ],
+    "glow_neon": {
+     "scale": 0.65,
+     "rendered": "#00FFD1"
+    }
+   },
+   "dig_blocks": {
+    "base": "#293836",
+    "ore": "#C9A6FF",
+    "ore_name": "Glimmer Shard",
+    "ore_look": "a dark teal block with a lilac crystal corner that glows faintly",
+    "ore_neon": {
+     "scale": 0.65,
+     "rendered": "#E6A7FF"
+    }
+   },
+   "profile": {
+    "main_ring": "160",
+    "levels": [
+     {
+      "name": "Wide lower terrace",
+      "floor": "+8",
+      "span": "64 – 128",
+      "use": "glowing pools, a flower meadow, crystal clusters, animal spots"
+     },
+     {
+      "name": "Pillars",
+      "floor": "+8 to the ceiling",
+      "span": "at 96 to 140",
+      "use": "four free-standing crystal pillars, 112 studs tall"
+     },
+     {
+      "name": "Upper shelf",
+      "floor": "+64",
+      "span": "128 – 160",
+      "use": "the crystal forest and three landmarks"
+     },
+     {
+      "name": "Back wall",
+      "floor": "+64 to the ceiling",
+      "span": "at 160",
+      "use": "56 studs of dark teal rock with crystal veins and three glowing waterfalls; animal alcoves at three heights"
+     }
+    ],
+    "note": "The deepest cavern in the world: the main wall is at the far ring, so the free-standing pillars stand in open air and are in view from the first second to the last."
+   },
+   "lead": {
+    "name": "Glimmer Crown",
+    "size": "96",
+    "class": "hanging",
+    "look": "a giant upside-down crown of crystal blocks hanging from the ceiling on three chains; its body is 40 studs across and its crystal strands hang 96 studs down, ending just above the lower terrace"
+   },
+   "heroes": [
+    {
+     "name": "Twin Falls Arch",
+     "size": "50",
+     "look": "a rock arch with a waterfall on each side and a pool under it"
+    },
+    {
+     "name": "Geode Hall",
+     "size": "45",
+     "look": "a giant cracked geode, dark outside, lilac crystals inside"
+    },
+    {
+     "name": "Crystal Organ",
+     "size": "60",
+     "look": "a row of crystal pipes of stepped heights that light up one after another"
+    }
+   ],
+   "prop_kit": [
+    "crystal cluster, small",
+    "crystal cluster, large",
+    "teal fern",
+    "glow-flower patch",
+    "lily pad",
+    "crystal lantern",
+    "hanging crystal",
+    "pond rim stones",
+    "reed perch",
+    "stepping crystal"
+   ],
+   "flow_features": [
+    "four full-height crystal pillars",
+    "three glowing waterfalls down the back wall",
+    "one beam of light falling through the Glimmer Crown's strands"
+   ],
+   "floating": [
+    "glowing dragonflies on slow loops",
+    "small crystal shards turning within 20 studs of the ceiling",
+    "sparkle motes over the pools"
+   ],
+   "ceiling": "Dark teal leaf slabs with clusters of glowing crystals hanging 10 to 20 studs down.",
+   "backdrop": "Lilac at the top to deep teal at the bottom, with far crystal silhouettes and a thin glowing waterline.",
+   "ambience": {
+    "recipe": "Crystal cave",
+    "notes": "Tuned by eye on the built biome (2026-11-30): no global shadows, the sun straight overhead, a high and nearly neutral ambient light (150, 168, 188) so the pastel crystals keep their colours; the walls stay dark by their own colour; glow comes from Neon water and crystals."
+   },
+   "particles": [
+    "sparkles over water",
+    "slow drifting motes"
+   ],
+   "animals": [
+    {
+     "name": "Prism Dragonfly",
+     "line": "a dragonfly whose wings are four thin crystal slabs"
+    },
+    {
+     "name": "Geode Snail",
+     "line": "plain grey shell outside, sparkling crystals inside"
+    },
+    {
+     "name": "Glimmer Newt",
+     "line": "a newt with a glowing stripe that likes waterfalls"
+    },
+    {
+     "name": "Quartz Hedgehog",
+     "line": "a hedgehog with pastel crystal spikes"
+    },
+    {
+     "name": "Chime Bat",
+     "line": "a small bat whose ears ring like glass"
+    }
+   ],
+   "not_this": [
+    "no pink-dominant walls (pink is Blossom Valley's)",
+    "no smooth organic crystal shapes",
+    "no gloom: it must stay readable on a phone"
+   ],
+   "differs": "Ours is dark teal with free-standing full-height pillars and a hanging-crystal ceiling; the reference game's crystal zone was not seen.",
+   "built": "The Crystal Organ (about 64 studs, 67 with its glowing tip) stands on the lower terrace against the wall on ring 128 at 330 degrees: the shelf has 56 studs under the ceiling. Twin Falls Arch (255 degrees) and Geode Hall (90) stand on the shelf. The far wall is rock with our tile for its lower 36 studs and two haze bands above (the five backdrop bands, top first), with spire silhouettes on the haze. Two waterfalls at 45 and 195 degrees; the third runs under the Twin Falls Arch and over the shelf's lip in two falls. The Glimmer Crown hangs at 165 degrees, 104 studs out, over a glowing pool; a see-through shaft of light runs through its strands. Pillars at 30, 112, 214 and 287 degrees, 106 to 112 studs out, in four thicknesses (0.85 to 1.12 of the base). The organ does not light up pipe by pipe and the dragonflies hang still (no scripts). Kit: 11 models (two crystal clusters, teal fern, glow-flower patch, pool with lily pads and rim stones, crystal lantern, reed perch, stepping crystals, two teal trees, dragonfly); hanging crystals are built by the ceiling pass. After the CP2 picture review: no near-black colours (rock, trunks, alcove recesses and the trim lightened) except the nameplate plates (10, 34, 40), which still render black; the ceiling has our strong tile; the falls use a dimmer Neon so they keep a shape, and start under a light rock lip with foam; the Glimmer Crown hangs on thick pale chains with glowing links, has diamond jewels and four spires on its band; the wall crystals grow from rock sockets. After the council: the landing's underside carries the tile and a glowing edge. 2,465 parts, 3,006 instances, 5 point lights (4 on landmarks, 1 at the landing), 19 particle emitters (final build)."
+  },
+  {
+   "name": "Wafer Cliffs",
+   "brief_title": "Candy (renamed twice: 'Sugar Stacks' is the title of a slot-machine game)",
+   "fantasy": "A bakery canyon: a tall wall of stacked wafer and cake layers, icing dripping off every ledge, chocolate running down.",
+   "position_note": "Bright again after the dark crystals; cream and caramel with candy-blue sweets, not pink.",
+   "shape_language": "Vertical stacks: tall narrow towers of layers, candy-cane pillars, stacked macaroon columns. Round-cornered and silly.",
+   "first_sight": "The three candle flames of the Layer Cake Tower, a sponge ceiling with icing pours in clusters, and the crooks of tall candy canes hooking the ceiling.",
+   "palette": {
+    "cliff": "#F3CC8E",
+    "tile": "soft",
+    "cap": "#F3E6D4",
+    "accent": "#2F7BFF",
+    "glow": "#9A5CFF",
+    "backdrop": [
+     "#FFF8E8",
+     "#FFEBC8",
+     "#FFD9A8",
+     "#F5BE8A",
+     "#D99A6A"
+    ],
+    "glow_neon": {
+     "scale": 0.65,
+     "rendered": "#9D0CFF"
+    }
+   },
+   "dig_blocks": {
+    "base": "#916F59",
+    "ore": "#2F7BFF",
+    "ore_name": "Cobalt Candy",
+    "ore_look": "a caramel block with a square of blue rock candy pressed into it",
+    "ore_neon": {
+     "scale": 0.8,
+     "rendered": "#0194FE"
+    }
+   },
+   "profile": {
+    "main_ring": "96",
+    "levels": [
+     {
+      "name": "Lower terrace",
+      "floor": "+8",
+      "span": "64 – 96",
+      "use": "gumdrop garden, a chocolate stream, animal spots"
+     },
+     {
+      "name": "Cake wall",
+      "floor": "+8 to +72",
+      "span": "at 96",
+      "use": "64 studs of stacked wafer and cake layers close to the pit, with icing drips at every layer, biscuit doors and three chocolate falls; animal alcoves at three heights"
+     },
+     {
+      "name": "High plateau",
+      "floor": "+72",
+      "span": "96 – 160",
+      "use": "the landmarks, like decorations on top of a cake"
+     }
+    ],
+    "note": "The tallest, closest wall in the world: a layer cake seen from the inside. The uneven lip of every layer is dripping icing, so the style rule and the theme are the same thing. Changed 2026-12-01 with Max's OK: the plateau at +72 (48 studs under the ceiling) so its landmarks fit."
+   },
+   "lead": {
+    "name": "Layer Cake Tower",
+    "size": "110",
+    "class": "stepped mound",
+    "look": "five cake tiers rising from the lower terrace in front of the cake wall, white and candy blue in turn, a 24-stud top tier with three tall candles whose flames sit just under the ceiling: a stepped mound, not a tower"
+   },
+   "heroes": [
+    {
+     "name": "Sweet Dispenser",
+     "size": "44",
+     "look": "a giant blocky sweet machine with an open cage full of blue and cream blocks"
+    },
+    {
+     "name": "Chocolate Fountain",
+     "size": "44",
+     "look": "three stacked trays with chocolate falling from one to the next and over the cake wall"
+    },
+    {
+     "name": "Checker Lollies",
+     "size": "44",
+     "look": "three giant checkered lollipops on striped sticks"
+    }
+   ],
+   "prop_kit": [
+    "gumdrop, small",
+    "gumdrop, large",
+    "lollipop tree",
+    "candy-cane post",
+    "wafer fence",
+    "sprinkle patch",
+    "cookie stepping stone",
+    "macaroon stack",
+    "rock-candy cluster",
+    "cupcake"
+   ],
+   "flow_features": [
+    "three chocolate falls down the cake wall into basins",
+    "four standing candy canes the full height of the band, their crooks hooking the ceiling",
+    "icing pours from the ceiling"
+   ],
+   "floating": [
+    "cotton-candy cloud blocks within 20 studs of the ceiling",
+    "wrapped sweets on little balloons",
+    "drifting sprinkles"
+   ],
+   "ceiling": "A sponge ceiling with five icing pours in clusters, sprinkles, and the crooks of the standing candy canes.",
+   "backdrop": "Caramel bands at the top to cream at the foot, with far cake and biscuit silhouettes.",
+   "ambience": {
+    "recipe": "Bright cartoon",
+    "notes": "Warm and soft, a little more bloom on the icing."
+   },
+   "particles": [
+    "falling sprinkles",
+    "sugar sparkle on the icing"
+   ],
+   "animals": [
+    {
+     "name": "Jam Hippo",
+     "line": "a tiny hippo that wallows in a jar of jam and leaves sticky footprints"
+    },
+    {
+     "name": "Mallow Sheep",
+     "line": "a sheep made of marshmallows that squashes flat when it sits"
+    },
+    {
+     "name": "Cookie Crab",
+     "line": "a crab with a biscuit for a shell and chocolate-chip eyes"
+    },
+    {
+     "name": "Sprinkle Hamster",
+     "line": "a hamster with cheeks full of sprinkles that it leaves everywhere"
+    },
+    {
+     "name": "Toffee Toad",
+     "line": "a sticky golden toad that stretches when it jumps"
+    }
+   ],
+   "not_this": [
+    "no pink-dominant cliffs",
+    "no branded sweets or mascots",
+    "no glossy realistic food"
+   ],
+   "differs": "Ours is one tall layer-cake wall close to the pit with a dripping icing ceiling, in cream, caramel and candy blue; the reference game's candy zone was not seen."
+  },
+  {
+   "name": "Glow Circuit",
+   "brief_title": "Neon Grid (renamed: the brief's name and look are close to a well-known film)",
+   "fantasy": "A buried toy machine city of chunky dark blocks, with lit windows, screens and humming lights.",
+   "position_note": "The darkest solid biome so far; after the cake wall the border is as hard as a light switch.",
+   "shape_language": "Rectilinear but toy-like: stacked cubes with rounded-corner screens, dishes, antennas, rings. Glow lines run only along edges, every two tiles, never a grid over every surface.",
+   "first_sight": "A circuit-board ceiling with glowing traces and hanging cable bundles, the top ring of the Ring Reactor hanging from it, drones hovering within 20 studs of the ceiling.",
+   "palette": {
+    "cliff": "#22366A",
+    "tile": "strong",
+    "cap": "#9FB8D8",
+    "accent": "#FFA022",
+    "glow": "#29E6FF",
+    "backdrop": [
+     "#0A1022",
+     "#0F1A38",
+     "#152650",
+     "#1C3470",
+     "#2A4C9A"
+    ],
+    "glow_neon": {
+     "scale": 0.5,
+     "rendered": "#00CBEB"
+    }
+   },
+   "motif": "cyan glow lines along edges every two tiles, amber lit windows",
+   "dig_blocks": {
+    "base": "#1D2434",
+    "ore": "#29E6FF",
+    "ore_name": "Chip Ore",
+    "ore_look": "a dark block with a glowing cyan line across it",
+    "ore_neon": {
+     "scale": 1.0,
+     "rendered": "#01FFFF"
+    }
+   },
+   "profile": {
+    "main_ring": "128",
+    "levels": [
+     {
+      "name": "Street",
+      "floor": "+4",
+      "span": "64 – 96",
+      "use": "light strips in the floor, vending cubes, cable pylons, animal spots"
+     },
+     {
+      "name": "Rooftops",
+      "floor": "+52",
+      "span": "96 – 128",
+      "use": "vents, small screens, parked drones"
+     },
+     {
+      "name": "Skyline deck",
+      "floor": "+100",
+      "span": "128 – 160",
+      "use": "antenna tops and the upper halves of the towers"
+     }
+    ],
+    "note": "Three even steps of 48, like city blocks. Towers start on the street and pass through all three levels."
+   },
+   "lead": {
+    "name": "Ring Reactor",
+    "size": "108",
+    "class": "stacked rings",
+    "look": "three giant glowing square rings stacked one above another round a short core block, from the street to the ceiling; the top ring hangs from the ceiling on cables, and you can see through all three"
+   },
+   "heroes": [
+    {
+     "name": "Signal Stack",
+     "size": "60",
+     "look": "stacked server cubes with blinking amber windows and a dish on top"
+    },
+    {
+     "name": "Screen Gate",
+     "size": "50",
+     "look": "a huge arch whose face is a screen of big glowing squares showing a slow pattern"
+    },
+    {
+     "name": "Drone Dock",
+     "size": "55",
+     "look": "a tower of landing shelves with drones leaving and coming back"
+    }
+   ],
+   "prop_kit": [
+    "light post",
+    "cable pylon",
+    "vent block",
+    "rounded screen sign",
+    "battery cube",
+    "antenna",
+    "pipe run",
+    "hover pad",
+    "crate stack",
+    "satellite dish"
+   ],
+   "flow_features": [
+    "four light strips that run down the walls from ceiling to street",
+    "one fall of glowing squares down the north wall",
+    "two light columns beside the elevator rail"
+   ],
+   "floating": [
+    "hovering drones (a body and four slabs)",
+    "glowing square rings",
+    "slowly turning cubes"
+   ],
+   "ceiling": "Dark panels with glowing cyan traces like a circuit board, and bundles of cables hanging 10 to 20 studs down.",
+   "backdrop": "Near-black to navy bands with a far city silhouette and rows of tiny amber windows.",
+   "ambience": {
+    "recipe": "Neon city",
+    "notes": "Ambient kept above the recipe's level so the dark blocks never crush to black on a phone."
+   },
+   "particles": [
+    "rising light squares",
+    "drone blink lights"
+   ],
+   "animals": [
+    {
+     "name": "Blinktail Fox",
+     "line": "a dark fox whose tail is a row of blinking squares"
+    },
+    {
+     "name": "Byte Beetle",
+     "line": "a beetle with a tiny screen on its back that shows its mood"
+    },
+    {
+     "name": "Glowline Gecko",
+     "line": "a gecko with glowing lines that sticks to any wall"
+    },
+    {
+     "name": "Lamp Owl",
+     "line": "an owl whose eyes are two warm amber lamps"
+    },
+    {
+     "name": "Cable Ferret",
+     "line": "a long ferret that hides in bundles of wires"
+    }
+   ],
+   "not_this": [
+    "no characters in glowing suits, no vehicles or logos from the mood image",
+    "no glowing grid over every surface",
+    "no pure black: walls stay dark navy",
+    "no glow on more than about a sixth of any object"
+   ],
+   "differs": "Ours is a toy-like machine city with towers through three levels and a circuit ceiling; glow only on edges; the reference game's neon zone was not seen."
+  },
+  {
+   "name": "Sudsy Springs",
+   "brief_title": "new (the panel's swap for Giant's Garden)",
+   "fantasy": "A giant's mint-tiled bathhouse kept warm by the lava below: warm pools, shower heads overhead, giant bottles and a bubble bath that has foamed all the way up to the ceiling.",
+   "position_note": "The bright, round, steamy break between the dark, square machine city above and the dark, jagged core below. From Glow Circuit the border goes from grid and dark to round and bright. Toward Ember Core, warm pipes, steam and a glow deep in the Great Plug's drain hint at the lava that heats the water.",
+   "shape_language": "Soft and round: tubs, bottles, foam balls, bubbles, domes, arches and curved pipes, made from balls, cylinders and rounded blocks. The terraces stay flat and the checker stays on the walls and ceiling, but nothing big is a box. Glow Circuit above is square blocks on a grid; Ember Core below is jagged steps and spikes.",
+   "first_sight": "A mint tiled ceiling with round skylights glowing white and shower heads on thin curved pipes, sprinkling droplets, with foam puffs growing from the tiles. Four pieces mark the directions: in the south the white crown of the Overflowing Tub's foam, with its violet bath bomb, 4 studs under the ceiling; in the east the biggest shower head, in deep teal; in the west a violet towel on a heated rail; in the north a giant bath thermometer beside the landing. Steam rises past the player.",
+   "palette": {
+    "cliff": "#86E3B8",
+    "tile": "soft",
+    "cap": "#F4FAF7",
+    "accent": "#8F45D8",
+    "glow": "#E6FFF5",
+    "backdrop": [
+     "#FAFFFC",
+     "#E3F8EF",
+     "#C2EDDC",
+     "#97DCC4",
+     "#6CC6AB"
+    ]
+   },
+   "dig_blocks": {
+    "base": "#6A8A80",
+    "ore": "#8F45D8",
+    "ore_name": "Fizz Gem",
+    "ore_look": "a grey-green block with one round violet gem in the middle, dotted with tiny white bubbles"
+   },
+   "profile": {
+    "main_ring": "160",
+    "levels": [
+     {
+      "name": "Pool deck",
+      "floor": "+8",
+      "span": "64 – 128",
+      "use": "calm tiles in deck mint (#C2EDDC, the palette's middle backdrop band) with a white lip at the pit edge, so the white foam stays the lightest mass; round warm pools of solid mint water with glowing white middles and half-sunk bubble domes; bath stools, wash buckets and rolled towels; the Overflowing Tub in the south, the Great Plug and its drain in the east; four animal spots by the pools"
+     },
+     {
+      "name": "Soap steps",
+      "floor": "+8 to +32",
+      "span": "at 128",
+      "use": "24 studs of giant soap bars with rounded edges, white and pale lilac (#E5D6F9, a secondary colour from the accent's hue), with foam puffs along their tops; the tap's stream and the violet soap fall spill down them"
+     },
+     {
+      "name": "Bath shelf",
+      "floor": "+32",
+      "span": "128 – 160",
+      "use": "a long shelf like the edge of a giant bath, its top in deck mint like the pool deck: the Bottle Huddle, the round pool under the Big Tap, rolled towels and round soap dishes"
+     },
+     {
+      "name": "Tile wall",
+      "floor": "+32 to the ceiling",
+      "span": "at 160",
+      "use": "the backdrop ring: 88 studs of mint tile shaped as an arcade of tall round-topped arches, whose heads (+100 to +116) are painted with the far halls; two warm pipes curve up it, the Big Tap juts out in the south-west and the heated towel rail in the west; three story groups on round-edged ledges at +56 to +88, each one big piece, two middle and a few small: the Bottle Racks (west), the Towel Shelf (north-west) and the Soap Dish Ledge (north-east); six round porthole alcoves for animals at three heights (+48, +72, +96), away from the groups"
+     }
+    ],
+    "note": "A wide, open hall: the main wall stands at the far ring and is also the backdrop, so the tub, the bottles and the tap stand free in the steam and are seen whole. Floors stay flat and calm, and everything standing on them is round. Nothing floats, and nothing stands over the landing at the north. Compass pieces from the top floor: S the lead's white crown and violet bath bomb; E the biggest shower head (24 studs across, deep teal, at about ring 116); W a violet towel, about 28 studs wide, on a heated rail held out from the tile wall so it hangs at about ring 150 (+96 to +118); N a giant bath thermometer on a white plaque, hung beside the landing."
+   },
+   "lead": {
+    "name": "Overflowing Tub",
+    "size": "108",
+    "look": "a giant violet bathtub with a white rolled rim on four round feet, 56 studs long and 24 wide, standing on the pool deck in the south (180 degrees) with its long side to the pit and its middle on ring 110 (98 to 122). A lumpy heap of foam balls, 12 to 40 studs across, bulges up out of it in round lobes (about 60 studs wide over the tub and 36 at the crown, never in even tiers). The foam is white (the cap colour), with lilac (#D0AAFC, a secondary colour from the accent's hue) only in the shaded undersides of the lobes, so the heap is the lightest mass in the hall. It leans back over the soap steps to a white crown 4 studs under the ceiling, where a violet bath bomb sits half sunk, fizzing; foam spills over the rim onto the deck. From the bottom floor's raised look it fills the middle of the frame from the deck to just under the ceiling, against plain mint ceiling: no foam, shower heads or skylights from 150 to 210 degrees",
+    "class": "round cluster"
+   },
+   "heroes": [
+    {
+     "name": "Bottle Huddle",
+     "size": "60",
+     "look": "five giant bath bottles, 36 to 60 studs tall, huddled on the bath shelf in the south-east: round shoulders, dome and pump caps, white, lilac and violet, with round mint labels and no words; one has tipped over the shelf's edge and pours a slow violet soap fall down the soap steps"
+    },
+    {
+     "name": "Big Tap",
+     "size": "44",
+     "look": "a giant white tap jutting out of the tile wall high in the south-west, its two round handles (one mint, one violet) about 14 studs under the ceiling; its curved spout pours a solid pale-mint stream about 30 studs down into a round warm pool on the bath shelf"
+    },
+    {
+     "name": "Great Plug",
+     "size": "40",
+     "look": "a giant violet rubber plug pulled out of a huge round drain in the east of the pool deck, leaning on its rim against the soap steps, its white ball chain trailing over the deck; steam rises through the drain's grate of round holes, and a warm glow shows deep below it (the lava under the bathhouse)"
+    }
+   ],
+   "prop_kit": [
+    "rolled towel",
+    "soap bar with rounded edges",
+    "violet bath bomb",
+    "shampoo bottle with a dome cap",
+    "pump bottle",
+    "half-sunk bubble dome",
+    "round warm pool with a foam edge",
+    "round bath stool",
+    "wash bucket",
+    "curved steam pipe",
+    "bottle rack on a round-edged ledge",
+    "round soap dish"
+   ],
+   "flow_features": [
+    "the Big Tap's solid pale-mint stream, from its spout into the shelf pool, then over the soap steps to the deck",
+    "a steam plume from the Great Plug's drain, from the deck to the ceiling",
+    "two warm pipes, white with mint joints, curving from the deck up the tile wall to the ceiling and puffing steam at each bend",
+    "the tipped bottle's slow violet soap fall down the soap steps"
+   ],
+   "floating": [
+    "five to seven shower heads, hanging from the ceiling on curved pipes 1 to 2 studs thick and sprinkling droplets, none within 20 degrees of the landing or from 150 to 210 degrees: white ones 10 to 16 studs across, and the east compass head, 24 across at about ring 116, tilted toward the pit, in deep teal (#3F9278, a secondary colour from the wall's hue) with glowing white holes",
+    "foam puffs that grow from the ceiling tiles or a shower pipe, touching it, none from 150 to 210 degrees: clusters of white balls, some with a violet bath bomb fizzing in them",
+    "the north compass piece, a giant bath thermometer hung on two short cords beside the landing (about ring 130, 11 degrees east of north, +98 to +118, clear of the rail, the deck and the name plates): a white plaque with a round top, about 28 studs wide and 20 tall, with a fat lilac tube lying across it, mint tick marks and a violet bulb that glows",
+    "nothing floats loose: big bubbles are half-sunk domes on the pools, and rising bubbles are particles only"
+   ],
+   "ceiling": "Mint tiles in the wall colour, with the wall's soft checker, and round skylights glowing white in the glow colour. The shower heads, the foam puffs and the thermometer hang from it. From 150 to 210 degrees it stays plain mint tile, so the lead's white crown stands out against it.",
+   "backdrop": "The ring-160 tile wall is the backdrop ring: the heads of its arches (+100 to +116) are painted with far bathhouse halls in the five backdrop bands, steamy white at the top to deep mint at the bottom, with round dome outlines.",
+   "ambience": {
+    "recipe": "Bright cartoon",
+    "notes": "Tuned into a steam bath: a thin mint-white haze (kept thin, so the far wall stays mint and never washes to white or cream), a cool white ambient, and one warm light deep in the Great Plug's drain as the only warm note. Steam is particles, not fog. At most eight lights, shadows off, all on the lead and the heroes; the skylights and the pools' middles glow as lit parts."
+   },
+   "particles": [
+    "small rising bubbles (particles only, never loose parts)",
+    "steam puffs from the pools, the pipes and the drain",
+    "droplets under the shower heads",
+    "violet fizz round the bath bombs"
+   ],
+   "animals": [
+    {
+     "name": "Sauna Penguin",
+     "line": "a penguin wrapped in a towel who came all the way from the ice for the hot pools and refuses to go home"
+    },
+    {
+     "name": "Cucumber Sloth",
+     "line": "a sloth lying back with two cucumber slices over its eyes, far too relaxed to move"
+    },
+    {
+     "name": "Lather Bear",
+     "line": "a big bear covered head to toe in bath foam, like a walking cloud, who strolls between the pools as if it owns the place"
+    },
+    {
+     "name": "Shower Walrus",
+     "line": "a walrus in a shower cap that sings very loudly in the steam"
+    },
+    {
+     "name": "Suds Otter",
+     "line": "an otter that floats on its back and scrubs its belly with a tiny soap bar"
+    }
+   ],
+   "not_this": [
+    "no toilet or anything that could read as one: no bowl with a seat or lid, no tank, no pull chain from the ceiling, no swirl at the drain, no plungers",
+    "no rubber ducks or baby bath toys: this is a giant's steamy spa, not a toddler's bath time",
+    "no cream walls: the walls and ceiling lead with mint, and white stays on lips, trim and foam",
+    "no big boxes or grids: every landmark is round, and the checker stays flat on the walls and ceiling",
+    "nothing floats loose and nothing moves: foam grows from the ceiling or a pipe, bubbles are half-sunk domes or particles",
+    "no see-through water: water and bubbles are solid or particles, with at most three see-through parts in any view",
+    "no lava colours except the small warm glow deep in the drain",
+    "no words, brands or logos on the bottles",
+    "no grime or gross jokes: everything is clean and shiny"
+   ],
+   "differs": "Ours is a giant's steamy bathhouse warmed by the lava below, led by a tub whose foam reaches the ceiling; no bath or water zone of the reference game was seen."
+  },
+  {
+   "name": "Ember Core",
+   "brief_title": "Lava Wasteland",
+   "fantasy": "The middle of the planet: black rock, a ring of lava, and a giant crucible hanging from the ceiling, pouring.",
+   "position_note": "The planet's core and the story's turning point. The only biome that should feel a little dangerous, never scary.",
+   "shape_language": "Sharp, stepped and top-heavy, but friendly: jagged tops, overhangs, short stout spires with warm windows. Still right-angled blocks.",
+   "first_sight": "The Great Crucible hanging from a cracked rock ceiling on four chains, glowing fissures round it, embers rising past the player.",
+   "palette": {
+    "cliff": "#5E4648",
+    "tile": "strong",
+    "cap": "#7A5446",
+    "accent": "#FF4A1F",
+    "glow": "#FF5A0A",
+    "backdrop": [
+     "#3A1512",
+     "#6E2414",
+     "#A8401A",
+     "#D9641E",
+     "#F29A3A"
+    ],
+    "glow_neon": {
+     "scale": 1.0,
+     "rendered": "#FF6D00"
+    }
+   },
+   "motif": "glowing stepped cracks in the walls",
+   "dig_blocks": {
+    "base": "#261F20",
+    "ore": "#FF4A1F",
+    "ore_name": "Ember Stone",
+    "ore_look": "a black block with a glowing crack through it",
+    "ore_neon": {
+     "scale": 1.0,
+     "rendered": "#FF3300"
+    }
+   },
+   "profile": {
+    "main_ring": "96",
+    "levels": [
+     {
+      "name": "Crust",
+      "floor": "+12",
+      "span": "64 – 96",
+      "use": "cooled plates, ember vents, animal spots"
+     },
+     {
+      "name": "Black wall",
+      "floor": "+12 to +60",
+      "span": "at 96",
+      "use": "48 studs of black rock close to the pit, with glowing cracks and three lava falls; animal alcoves at three heights"
+     },
+     {
+      "name": "Lava ring",
+      "floor": "+60",
+      "span": "96 – 128",
+      "use": "a ring of slow lava with stepping slabs and a broken bridge"
+     },
+     {
+      "name": "Spire field",
+      "floor": "+76",
+      "span": "128 – 160",
+      "use": "short stout spires, 24 to 40 studs, with warm lit windows"
+     }
+    ],
+    "note": "A close, low wall with the lava ring above it, lit from below; the crucible hangs over the pit side of the lava ring."
+   },
+   "lead": {
+    "name": "Great Crucible",
+    "size": "100",
+    "look": "a giant stepped iron bowl, about 30 studs across, hanging from the ceiling on four chains with its rim 8 studs under the ceiling; its lava fall pours over the pit side of the lava ring and down the black wall onto the crust (+12), about 80 studs of glow from top to bottom",
+    "class": "hanging bowl"
+   },
+   "heroes": [
+    {
+     "name": "Lavafall Dam",
+     "size": "50",
+     "look": "a cracked dam wall with lava pouring from three spouts"
+    },
+    {
+     "name": "Ember Bridge",
+     "size": "60",
+     "look": "a broken stone bridge over the lava ring, held up by chains"
+    },
+    {
+     "name": "Obsidian Crown",
+     "size": "45",
+     "look": "a ring of stepped black spikes round a lava pool"
+    }
+   ],
+   "prop_kit": [
+    "stout lantern spire",
+    "basalt column stack",
+    "ember vent",
+    "cracked slab",
+    "chain post",
+    "lava pool slab",
+    "ash pile",
+    "caged lantern",
+    "smoke stack",
+    "glowing crack block"
+   ],
+   "flow_features": [
+    "the crucible's lava fall, from the bowl down the black wall to the crust",
+    "three lava falls down the black wall",
+    "two heavy chains from the ceiling to the crust"
+   ],
+   "floating": [
+    "rising embers",
+    "rock chunks with glowing undersides within 20 studs of the ceiling",
+    "flat dark ash clouds"
+   ],
+   "ceiling": "A rock lid split by glowing orange fissures, with blocky stalactites hanging 8 to 20 studs down and the crucible's chains.",
+   "backdrop": "Dark smoke at the top to a bright orange glow at the bottom, with far stout spires in silhouette.",
+   "ambience": {
+    "recipe": "Lava",
+    "notes": "Light comes from below; ambient stays high enough to read the black rock."
+   },
+   "particles": [
+    "rising embers",
+    "heat shimmer near the falls",
+    "slow smoke"
+   ],
+   "animals": [
+    {
+     "name": "Cinder Newt",
+     "line": "a small newt with glowing ember freckles along its back"
+    },
+    {
+     "name": "Crust Tortoise",
+     "line": "a tortoise with a shell of cooled crust plates and glowing gaps"
+    },
+    {
+     "name": "Ash Bat",
+     "line": "a grey bat that leaves a little puff of soot when it lands"
+    },
+    {
+     "name": "Coal Mole",
+     "line": "a mole with a headlamp that hoards glowing stones"
+    },
+    {
+     "name": "Ladle Crab",
+     "line": "a crab that carries a ladle of lava on its back and never spills it"
+    }
+   ],
+   "not_this": [
+    "no skulls, bones or horror",
+    "no single tall dark tower",
+    "no red-on-red: rock stays black, lava carries the colour",
+    "no smooth flowing meshes"
+   ],
+   "differs": "Ours is the planet's core with a lava ring and a hanging crucible as the lead; the reference game's volcano zone was not seen."
+  },
+  {
+   "name": "Upside Outback",
+   "brief_title": "new (the panel's swap for Jelly Sea)",
+   "fantasy": "The far side of the world, upside down: sunny gum-tree bushland hangs from the ceiling, and the terraces below it are white clouds in a bright blue sky.",
+   "position_note": "7 of 10, just past the core. You dug through the middle of the planet and came out of the far side's ground, so everything here is upside down, and the sky below you is the way out into space (Star Side). Bright, warm daylight between the dark core and the dark of space.",
+   "shape_language": "Turned over and calm: one solid, flat-bottomed land mass overhead whose every feature points down (trees, fence posts, roofs, the windmill), over soft stepped banks of cloud. Long flat lines (the land's face, the cloud tops, the horizon) crossed by things hanging straight down, and four square notches in the hanging cliff where the sky shows through. Still square blocks: clouds are stacked puffy blocks, never smooth. After Ember Core's jagged spires that point up, here everything points down; before Star Side's pieces floating in belts, here the land is one unbroken mass and nothing floats.",
+   "first_sight": "The far side's ground right overhead: mid sand and red-earth tracks with clumps of gum trees, fence posts and a drum mailbox, all hanging with their tops pointing down. To the south the Topsy Windmill's cream tower grows down out of it beside its stock tank, and through four notches in the hanging cliff the warm horizon and bright blue sky show below.",
+   "palette": {
+    "cliff": "#EEA67C",
+    "tile": "soft",
+    "cap": "#F8E3C4",
+    "accent": "#22B33A",
+    "glow": "#FFF6DC",
+    "backdrop": [
+     "#F9E3C6",
+     "#CDEBFA",
+     "#9AD8F7",
+     "#68BFF0",
+     "#3D9DE0"
+    ]
+   },
+   "dig_blocks": {
+    "base": "#8E6A55",
+    "ore": "#22B33A",
+    "ore_name": "Gumleaf Opal",
+    "ore_look": "a red-earth block with a vivid green opal seam that flashes like sun through gum leaves"
+   },
+   "profile": {
+    "main_ring": "128",
+    "levels": [
+     {
+      "name": "Cloud bank",
+      "floor": "+8",
+      "span": "64 – 96",
+      "use": "the lowest terrace, untiled, in a cloud white (#F8FDFF, a secondary colour): flat-topped cloud blocks with stepped puffy edges, puffy blocks over its face at the pit edge too (so no sandstone or checker shows), small cloud puffs resting on it, four animal spots"
+     },
+     {
+      "name": "Cloud sea",
+      "floor": "+2",
+      "span": "96 – 160",
+      "use": "a lower sea of untiled cloud tops in the same cloud white, reaching out to the sky, so the deep blue shows above it from every depth; two sun shafts rise through gaps in it"
+     },
+     {
+      "name": "Near bushland",
+      "floor": "+120 (the ceiling, facing down)",
+      "span": "64 – 128",
+      "use": "the far side's ground right overhead, a step darker than the cap (mid sand and red earth, L 0.70 to 0.75): at most eight gum clumps, the windmill and its stock tank, the homestead, the Bottle Tree, the ute and the windsock, all pointing down. Kept clear: 165 to 195 degrees inside ring 128 (round the windmill), 345 to 15 degrees inside ring 90 (the landing) and the notch sectors"
+     },
+     {
+      "name": "Hanging cliff",
+      "floor": "+60 to +120",
+      "span": "at 128",
+      "use": "the main wall: 60 studs of sunlit sandstone hanging from the ceiling, with a pale sand band along its lower edge and grass tufts, a fence and small gums pointing down from it; animal alcoves at +68, +84 and +100, two at each height, between the notches"
+     },
+     {
+      "name": "Far plain",
+      "floor": "+60 (facing down)",
+      "span": "128 – 160",
+      "use": "the far side's open plain, upside down and solid back to the outer wall, with a hanging treeline and fence against the sky under the cliff"
+     },
+     {
+      "name": "Sky notches",
+      "floor": "+112 (the land's edge there)",
+      "span": "128 – 160",
+      "use": "four notches, each one side of the ring wide (about 34 studs at ring 128, 42 at ring 160), at about 45, 140, 220 and 315 degrees, clear of the landing and the compass pieces. They cut the cliff and the far plain up to +112 with sky behind, so the top floor sees the horizon and blue through them (about +92 to +112 at ring 160). The Homestead and the Bottle Tree hang in front of two of them, so the reveal shows both against sky"
+     }
+    ],
+    "note": "The world turned over: land on top, sky below. The land is one solid mass from the pit's edge to the outer wall; the notches cut only its lower part, so nothing overhead can read as a floating rock. For the land, the floor column gives the height of its downward face. From the pit the upper half of the view is land and the lower half is sky; the windmill's wheel hangs still where they meet."
+   },
+   "lead": {
+    "name": "Topsy Windmill",
+    "size": "104",
+    "look": "A giant outback windmill hanging upside down on the south side of the pit. Its tower grows down out of the ground overhead at ring 94, in a clear patch (no gums from 165 to 195 degrees inside ring 128): four chunky cream legs (the cap colour), 24 studs apart at the ground and 6 apart at the head, with three levels of cross braces, a ladder, and a railed platform just above the head (where a normal windmill has it below). Under the head hangs a still 56-stud wheel of 18 vivid green blades with white tips round a white hub at +44. The wheel spans +16 to +72 and is centred near ring 92; its lowest blade is 8 studs above the cloud bank and its nearest blade at about ring 70. The head is turned about 55 degrees toward the east, so the green tail vane (a 27-stud boom and an 18 by 14 vane, reaching about ring 125) shows beside the wheel on the right of the reveal frame; budgies perch along it. The stock tank (the S compass piece) sits on the ground beside the tower's root. From the bottom floor's raised look the windmill fills the middle of the frame from 2 to 46 degrees up: the wheel's upper third is against the sandstone cliff, the rest against the sky's light and mid blues, and the cream tower leads the eye up into the ground overhead. Solid legs and an upright wheel: no chains, no bowl, nothing turns. Value exception, kept on purpose: the green wheel (Oklab L 0.67) is the frame's one dark shape. It is 0.12 darker than the cliff (0.785), 0.10 to 0.18 darker than the sky behind its lower part (0.77 to 0.85), 0.08 darker than the far plain behind its hub (0.75) and 0.26 darker than the cream legs (0.925); against the cliff's darker tile square (0.696) it reads by hue. Cream blades (0.973) would merge with the cream legs, the clouds (0.99) and the horizon band (0.926), so the dark silhouette is the stronger read, and nothing else in the frame is darker.",
+    "class": "hanging wheel"
+   },
+   "heroes": [
+    {
+     "name": "Hanging Mesa",
+     "size": "64",
+     "look": "The W compass piece, at about 270 degrees: a flat-topped hill turned over. A straight-sided block about 40 studs wide hangs 64 studs from the ceiling in front of the hanging cliff (rings 96 to 124). A 4-stud shadow gap separates its back from the cliff, so it reads as a hill and not a bump in the wall; it is joined to the ceiling all along its top. Its sides are red earth from the dig colour's family (#A6694B, L 0.58, 0.21 darker than the cliff) with vertical runnels, never level stripes (those are Wafer Cliffs' layers). Its bottom face is the pale sand rim (the cap colour), with small white-trunked gums pointing down and one warm-white Neon lamp on a short post."
+    },
+    {
+     "name": "Bottle Tree",
+     "size": "56",
+     "look": "At about 220 degrees, ring 110, in front of a sky notch, so it stands against sky at the right edge of the reveal frame (36 degrees right of centre). It grows down from the ceiling: a fat pale grey trunk shaped like a bottle (#D3C9BD, L 0.84), with stepped bulges, narrowing to a short neck and a round crown of light green leaves (#66CB79, L 0.76) that points at the clouds, its bottom at +64. Budgies perch in it. Its greens stay lighter than the wheel's, so the wheel is still the frame's one dark shape."
+    },
+    {
+     "name": "Roof-Down Homestead",
+     "size": "50",
+     "look": "At about 140 degrees, ring 110, in front of a sky notch, so it stands against sky at the left edge of the reveal frame (36 degrees left of centre). It hangs from the ceiling: an outback farmhouse whose short stumps go up into the ground, with white walls, a wide veranda all round with its posts pointing down, green window frames and a green veranda rail with budgies on it, a faded red-earth corrugated roof (#C59174, L 0.70) and a chimney pointing at the clouds, its bottom at +70. A small rainwater tank hangs beside it with its cone roof down, and warm lamps glow under the veranda. The red roof against the pale horizon (0.926) makes the upside-down read."
+    }
+   ],
+   "prop_kit": [
+    "gum clump: three gums with white trunks, two or three branches showing and wide, irregular crowns of three or four stepped pale-sage blocks (#A1B99B), saltbush at their roots; at most eight clumps",
+    "fence run with posts pointing down",
+    "drum mailbox on a post",
+    "rainwater tank, cone roof down",
+    "big upside-down ute (the E compass piece, no brand)",
+    "windsock mast (the N compass piece)",
+    "red-earth track slab",
+    "saltbush and dry grass tuft",
+    "sandstone boulder pile",
+    "row of perched budgies",
+    "cloud puff (three sizes), resting on cloud or a gum crown"
+   ],
+   "flow_features": [
+    "the windmill's pipe running across the ground overhead to its stock tank and on to the homestead's rainwater tank",
+    "two warm sun shafts slanting up from the sun below through gaps in the cloud sea (the only see-through parts)",
+    "a red-earth track winding across the ground overhead from the ute past the homestead to the windmill, with a fence along it"
+   ],
+   "floating": [
+    "nothing floats loose: budgies perch in rows on the windmill's vane, the fences, the Bottle Tree and the veranda rail",
+    "cloud puffs rest on the cloud bank or snag on a gum crown (a few within 20 studs of the ceiling), never alone in the air",
+    "gum leaves drifting up toward the land are particles, not parts"
+   ],
+   "ceiling": "The far side's ground, upside down. It is a step darker than the cap, so it never becomes the brightest field: mid sand (#C4A988, L 0.75) with red-earth tracks (#C59174, L 0.70), saltbush and dry grass. Gums hang 12 to 24 studs down in at most eight clumps of three, with white trunks, two or three branches showing and wide, irregular pale-sage crowns: never a thin stalk under a round ball. No gums from 165 to 195 degrees inside ring 128, in front of the notches, or anywhere from 345 to 15 degrees inside ring 90 (the landing, the rail and the north plates). Fence runs point their posts down, and a drum mailbox hangs by the track. The four compass pieces sit in the top-floor strip, each with one warm-white Neon accent. S: the windmill's stock tank, a closed corrugated drum 28 across and 16 deep in silver grey (#D5DBE3, L 0.89) with a green band, on the ground on the east side of the tower's root, tagged with the cream tower root so the two read together. E: a big upside-down ute, 30 long and 14 deep, in the accent green with a white stripe, its wheels on the ground overhead and Neon headlights. N: a stout white mast hanging 18 studs from the ground beside the landing (about 10 degrees, ring 100), with a fat white windsock with green rings held out to the east and a Neon lamp at its tip. W: the Hanging Mesa. It is all one piece with the hanging cliff and the far plain.",
+   "backdrop": "Sky only, no far land: five bands from the top down. The warm pale horizon (about +100 to +120) shows through the notches, right under the land's edge there; then pale blue (+76 to +100), light blue (+44 to +76) and mid blue (+16 to +44), which fill the sky under the main land and sit behind the windmill's wheel; the deepest blue is only in the bottom 16 studs. Flat white cloud banks. A warm-white sun with a soft ring sits low in the deepest blue to the south-west, so it comes into the reveal's pan beside the windmill without lighting it from behind.",
+   "ambience": {
+    "recipe": "Sun below (new)",
+    "notes": "Bright cartoon turned over. The warmest light falls on faces that point down, so the ground overhead reads as sunlit and never as a dark cave roof, while its own colour keeps it a step darker than the cap. Cloud tops get a cooler, softer light; no global shadows; a thin pale-blue haze so the far sky fades while the land stays crisp. Glow comes from Neon (the sun, the compass pieces' lamps, the veranda lamps); real lights: the landing's and two under the veranda. Nothing moves: no scripts in the biome, only particles."
+   },
+   "particles": [
+    "gum leaves drifting up toward the land (they fall the far side's way)",
+    "soft cloud wisps at the cloud bank's edge",
+    "a slow glitter round the sun below"
+   ],
+   "animals": [
+    {
+     "name": "Dizzy Wombat",
+     "line": "a round wombat that dug all the way through from our side and is still a bit dizzy"
+    },
+    {
+     "name": "Flip Koala",
+     "line": "a koala that naps hanging from an upside-down gum and thinks everyone else is the wrong way up"
+    },
+    {
+     "name": "Stilt Emu",
+     "line": "a long-legged emu that cannot fly but strides across the clouds anyway, very proudly"
+    },
+    {
+     "name": "Loop Budgie",
+     "line": "a bright green budgie that flies loops and always lands the wrong way up"
+    },
+    {
+     "name": "Brolly Lizard",
+     "line": "a frilled lizard that opens its frill like an umbrella and floats gently down onto the clouds"
+    }
+   ],
+   "not_this": [
+    "never call it, or anything in it, 'the Upside Down' (a TV show's name)",
+    "no loose floating land, rocks, birds or clouds: the land is one solid mass and everything else perches or rests (Star Side's floating rocks are just below)",
+    "no chains, bowls or pouring from the ceiling (Ember Core's crucible hangs just above)",
+    "nothing moves and nothing falls from the land: the wheel is still, birds perch, and there are no waterfalls, so nothing looks the right way up",
+    "no flags, brand logos or mascots, no famous film or TV characters, no boxing kangaroo",
+    "no real sacred or famous places (no Uluru) and no Aboriginal art patterns or cultural objects as decoration",
+    "no orange-red sand: the ground is mid sand and red-brown earth, so it never echoes Ember Core's lava",
+    "no checker on the clouds (a white tiled look is Sudsy Springs')",
+    "no sky blue on any part (it is Cheddar Moon's accent): blue stays in the backdrop"
+   ],
+   "differs": "Ours is the far side of our own planet, reached by digging through the core: its land hangs overhead as one solid mass, the floor is cloud, and the lead is an upside-down windmill. The reference game's zones were not seen."
+  },
+  {
+   "name": "Star Side",
+   "brief_title": "Space",
+   "fantasy": "You have fallen out through the bottom of the far side's sky into open space. The undersides of its clouds are your ceiling, with an aqua glow at their edge; below them, asteroids, a ring station and a rocket hang in open space.",
+   "position_note": "Black space after Upside Outback's bright sky. The first biome with no cliffs.",
+   "shape_language": "Clean and floating: boxes, dishes, rings, in three staggered belts; emptiness only in the backdrop.",
+   "first_sight": "The bottom of the far side's sky as the ceiling (the undersides of white cloud banks thinning to an aqua glow at their edge), the nose of the Launch Rocket and satellites hanging just under it.",
+   "palette": {
+    "cliff": "#3F4C8F",
+    "tile": "strong",
+    "cap": "#D6DAEC",
+    "accent": "#00F5E4",
+    "glow": "#33E8FF",
+    "backdrop": [
+     "#070A1C",
+     "#0B1030",
+     "#131A4A",
+     "#1F2A6E",
+     "#33408F"
+    ]
+   },
+   "key_note": "dark (black sky, dark blue rock)",
+   "dig_blocks": {
+    "base": "#31374C",
+    "ore": "#00F5E4",
+    "ore_name": "Comet Nugget",
+    "ore_look": "a dark rock block with a small aqua ice lump inside"
+   },
+   "profile": {
+    "main_ring": "floating",
+    "levels": [
+     {
+      "name": "Near belt",
+      "floor": "+10 to +30",
+      "span": "66 – 100",
+      "use": "small asteroids near the pit with craters, flags and animal spots, with more on islands higher up"
+     },
+     {
+      "name": "Ring Station",
+      "floor": "+60",
+      "span": "120 – 150",
+      "use": "a ring of modules circling the whole gallery like a broken necklace, the solid thing at every depth"
+     },
+     {
+      "name": "High belt",
+      "floor": "+90 to +110",
+      "span": "110 – 160",
+      "use": "satellites, dishes and comet trails"
+     }
+    ],
+    "note": "No terraces and no cliffs. Three belts at staggered heights plus the Ring Station give something to look at from every depth. The nearest rocks still keep outside the dig cylinder."
+   },
+   "lead": {
+    "name": "Launch Rocket",
+    "size": "104",
+    "look": "a chunky rocket with a pointed nose and big flared fins (so it never reads as a stepped skyscraper) on a gantry rising from the biggest asteroid, which floats low (about +10), its nose just under the ceiling, engine glowing",
+    "class": "tower (the only one)"
+   },
+   "heroes": [
+    {
+     "name": "Asteroid Base",
+     "size": "60",
+     "look": "stepped cube domes and an antenna on a big asteroid, joined by tubes"
+    },
+    {
+     "name": "Wheel Station",
+     "size": "55",
+     "look": "a square wheel of modules with solar panels, standing still"
+    },
+    {
+     "name": "Dish Field",
+     "size": "40",
+     "look": "five dishes of stepped sizes on one asteroid, all pointing at the pit"
+    }
+   ],
+   "prop_kit": [
+    "asteroid, small",
+    "asteroid, medium",
+    "crater slab",
+    "satellite",
+    "solar panel",
+    "flag",
+    "dish",
+    "cargo pod",
+    "moon buggy",
+    "ice chunk"
+   ],
+   "flow_features": [
+    "a tether cable the full height of the band with lights along it",
+    "two diagonal comet trails",
+    "the rocket's engine glow as a light column"
+   ],
+   "floating": [
+    "everything: small debris, tools, a lost boot",
+    "satellites within 20 studs of the ceiling",
+    "twinkling star blocks"
+   ],
+   "ceiling": "The bottom of the far side's sky seen from below: the undersides of white cloud banks, thinning to an aqua glow at their edge, with dark space beyond them.",
+   "backdrop": "Near-black navy with star specks, one teal-violet nebula band and a ringed planet half behind it.",
+   "ambience": {
+    "recipe": "Readable night",
+    "notes": "Clear air with almost no haze, so far objects stay sharp; ambient high enough to read the blue rock."
+   },
+   "particles": [
+    "slow star twinkle",
+    "dust behind the comets"
+   ],
+   "animals": [
+    {
+     "name": "Crater Bunny",
+     "line": "a rabbit that jumps too far in the low gravity"
+    },
+    {
+     "name": "Orbit Owl",
+     "line": "an owl that circles the same spot and never lands"
+    },
+    {
+     "name": "Asteroid Armadillo",
+     "line": "it rolls up and looks exactly like a rock"
+    },
+    {
+     "name": "Rocket Hamster",
+     "line": "a hamster whose wheel is a little thruster"
+    },
+    {
+     "name": "Comet Kitten",
+     "line": "a white kitten with a long sparkling tail"
+    }
+   ],
+   "not_this": [
+    "no aliens with guns, no real space brands or flags",
+    "no purple-pink sky (that is Void Isles)",
+    "no clutter in the backdrop"
+   ],
+   "differs": "It is open space under the far side's sky, with the sky's cloud banks as the ceiling and a ring station round the pit. The reference game was not seen."
+  },
+  {
+   "name": "Cheddar Moon",
+   "brief_title": "new (the panel's swap for Nebula Nest)",
+   "fantasy": "Out of the planet and across open space, the dig breaks into the last solid ground before the Void: a hollow moon made of cheese. You dig down one of its giant holes, where sunny yellow cliffs are full of smaller round holes with a mouse house in each, long stretchy strings of melted cheese hang from the holey crust, and deep blue space shows through the moon's broken side.",
+   "position_note": "9 of 10, and the last solid ground before the Void. The one solid, sunny biome between two dark floating ones: Star Side above is open space with floating rocks, Void Isles below is small dark islands in a sea of stars, and here you are inside a hollow cheese moon whose wall stands round the pit on ring 128 (neither neighbour has a wall).",
+   "shape_language": "Solid, heavy and holey, set on a slant: thick flat-faced cheese blocks and one giant wedge, all standing on the ground and full of round holes in three sizes, with long diagonals (the wedge's slope, stretched strings). Star Side above is floating boxes, dishes and rings; Void Isles below is scattered flat islands and obelisks; here everything stands on solid ground. Still right-angled blocks: only the holes are round.",
+   "first_sight": "The moon's holey crust seen from inside as the ceiling, its big round holes showing deep blue space and the small white sun, strings of melted cheese sagging between them with blue mouse lanterns, and four tops round the strip: the Great Wedge's cream top block (S), the Cheese Crane's jib (N), a rind-brown stack of mouse houses (E) and a moonglow lantern post (W).",
+   "palette": {
+    "cliff": "#FFCF3F",
+    "tile": "soft",
+    "cap": "#FFF0B3",
+    "accent": "#3FA9FF",
+    "glow": "#E8F0FF",
+    "backdrop": [
+     "#3E4686",
+     "#46509A",
+     "#5260A6",
+     "#6474B4",
+     "#7E8CC4"
+    ]
+   },
+   "dig_blocks": {
+    "base": "#8F7A4A",
+    "ore": "#3FA9FF",
+    "ore_name": "Sky Vein",
+    "ore_look": "a dusty brown block of old rind with thin branching veins of sky blue running through it, like the blue in blue cheese"
+   },
+   "profile": {
+    "main_ring": "128",
+    "levels": [
+     {
+      "name": "Hole floor",
+      "floor": "+8",
+      "span": "64 – 128",
+      "use": "the floor of the giant hole: cream with shallow round dimples, a small mouse colony of holey cheese blocks (east and west, never in front of the wedge), four animal spots; the Great Wedge stands here on the south side"
+     },
+     {
+      "name": "Hole wall",
+      "floor": "+8 to +64",
+      "span": "at 128",
+      "use": "56 studs of yellow cheese cliff full of round holes in three sizes (the biggest dark ones between 150 and 210 degrees, behind the wedge's lower slope), a mouse house in every big one, with blue rope ladders, antenna masts and small rope winches; three animal alcoves (+20, +36, +52)"
+     },
+     {
+      "name": "Colony ledge",
+      "floor": "+64",
+      "span": "128 – 160",
+      "use": "a ledge inside the hole with deep blue space beyond it, through the moon's broken side: cream with round dimples; on it the Cheese Crane (N, about 12 degrees, beside the landing), a rind-brown stack of mouse houses (E), the Big Stretch (about 140 degrees), the Hole Hotel (about 220) and a tall moonglow lantern post (W)"
+     }
+    ],
+    "note": "Inside a giant hole in a hollow moon: a bright cheese wall close round the pit, a ledge on top, and beyond the ledge the moon's broken side open to deep blue space. The yellow carries the brightness and the cream wedge is the lightest mass. Holes are always round, made two cheap ways in two darker, warmer shades computed from the wall colour. A face hole is two flat Cylinder parts on the wall: a disc of darker cheese with a smaller disc of deep shadow set high inside it, so a lit crescent shows at the bottom (2 parts; 8, 14 or 24 studs across). A deep hole, for alcoves and mouse houses, is a square gap in the wall blocks with a 45-degree wedge in each corner (an octagon) and a dark disc at the back (5 parts). All the holes come to about 300 parts. Animal spots, 11 in all: four on the hole floor, three wall alcoves (+20, +36, +52), two flats in the Hole Hotel (+76, +92), one on the Cheese Crane's stand (+80) and one in a deep hole in the Big Stretch's ceiling lump (+104)."
+   },
+   "lead": {
+    "name": "Great Wedge",
+    "size": "106",
+    "look": "a giant wedge of cheese on the hole floor (+8) on the south side, its face square to the pit (rings 100 to 110) and its back on about ring 118, with the floor in front of it kept clear. Its tall end, at about 188 degrees, ends in a flat-topped block about 26 wide from +96 to +114 (6 studs under the ceiling). From that block the slope runs down east at about 55 degrees to its foot at about 141 degrees, all inside ring 128: one smooth face (wedge parts, never steps). The triangle face is the cap cream, the lightest mass in the biome, with a band of darker golden rind along the slope and up the tall end; the wall's biggest dark holes sit behind its lower slope. Big round holes in its face hold mouse houses with sky-blue doors and lit windows, and a sky-blue lantern hangs from the top block. lead.angle about 172 (the wedge's middle): the pan climbs the slope from east to west, and the top block is the S compass piece.",
+    "class": "diagonal"
+   },
+   "heroes": [
+    {
+     "name": "Big Stretch",
+     "size": "56",
+     "look": "on the ledge at about 140 degrees, where the ceiling sags into a lump and stretches down to a cheese mound on the ledge: a bundle of melted cheese strings joins them, thin in the middle like an hourglass, with mice climbing it. A deep hole in the lump holds an animal spot (+104). It stands in the left of the reveal frame."
+    },
+    {
+     "name": "Hole Hotel",
+     "size": "44",
+     "look": "on the ledge at about 220 degrees, a chunky stack of two holey cheese blocks, the top one set on a slant; every hole is a mouse flat with a blue door and a lit window, with antenna masts and small rope winches, and two flats are animal spots (+76, +92). It comes into the right of the reveal frame as the pan ends."
+    },
+    {
+     "name": "Cheese Crane",
+     "size": "52",
+     "look": "on the ledge at about 12 degrees, just east of the landing (never in front of the rail notch or the deck): a sky-blue crane on a stepped cream stand, its jib reaching east and lifting a holey cheese block on a rope, with an animal spot on its stand (+80). Its jib and block are the N compass piece."
+    }
+   ],
+   "prop_kit": [
+    "holey cheese block (small and large)",
+    "round hole, face or deep (flat discs, corner wedges)",
+    "mouse house front (blue door, lit round window)",
+    "blue rope ladder",
+    "antenna mast",
+    "blue space helmets on hooks",
+    "small rope winch",
+    "moonglow lantern (blue frame, white Neon)",
+    "cheese string (two or three sagging pieces)",
+    "dimple (two flat discs)",
+    "mouse figure (sitting, waving or climbing)"
+   ],
+   "flow_features": [
+    "four long strings of melted cheese from holes in the ceiling down to the hole floor, at about 50, 110, 250 and 310 degrees (never between 140 and 220), sagging a little, with mice climbing them",
+    "the Big Stretch's bundle of strings from the ledge up to the ceiling",
+    "one pale shaft of sunlight from the sun hole onto the Great Wedge (the only see-through part)"
+   ],
+   "floating": [
+    "short cheese strings sagging between the ceiling's holes, 8 to 20 studs down",
+    "blue mouse lanterns hanging on those strings within 20 studs of the ceiling",
+    "cheese crumbs drifting slowly up in the low gravity (particles)"
+   ],
+   "ceiling": "The moon's crust seen from inside: yellow cheese with big round holes, so many that almost half of it is sky. Each hole is a deep blue disc with stars, in the backdrop's top band or lighter, never near-black. The biggest sits right behind the Great Wedge's top block (about ring 128) and holds the small white sun off to one side. Short strings of melted cheese sag between the holes 8 to 20 studs down with blue mouse lanterns on them, and at about 140 degrees the crust sags into the Big Stretch's lump.",
+   "backdrop": "Space seen through the moon's broken side: deep blue at the top to a soft periwinkle at the bottom (the Void's light from below), lifted well off black, with star specks and one small far cheese moon. No planet and no nebula (those are Star Side's).",
+   "ambience": {
+    "recipe": "Moon day (new)",
+    "notes": "A new recipe made from Bright cartoon: the same high ambient light, so the yellow walls carry the brightness, but a cool white top light (the small sun overhead, seen through the crust), almost no haze so the deep blue sky stays deep and the far wall stays sharp, a little more contrast, and bloom only on the Neon sun and lanterns. It keeps the underground rule (no global shadows, the sun straight overhead). It differs from Readable night (Star Side) by its bright walls, and from Bright cartoon by its blue sky, cool light and clear air. Glow comes from Neon (the sun, lantern panes and mouse-house windows), with about six real lights."
+   },
+   "particles": [
+    "cheese crumbs drifting slowly up",
+    "puffs of moon dust where the mice hop",
+    "a slow twinkle of stars in the ceiling's holes"
+   ],
+   "animals": [
+    {
+     "name": "Moon Mouse",
+     "line": "a grey-lilac mouse in an open round space helmet who never lets go of its wedge of cheese"
+    },
+    {
+     "name": "Swiss Moo",
+     "line": "a stocky little cow whose spots are round holes; the mice say the whole moon began as her milk"
+    },
+    {
+     "name": "Stretch Pup",
+     "line": "a dachshund puppy that stretches like melted cheese when it yawns"
+    },
+    {
+     "name": "Dust Chinchilla",
+     "line": "a round grey chinchilla that rolls in moon dust and comes out sparkling"
+    },
+    {
+     "name": "Lookout Puffin",
+     "line": "a puffin that nests in a round hole in the wall and keeps watch from it, its orange beak poking out"
+    }
+   ],
+   "not_this": [
+    "no crackers, no knife, no grater or other kitchen tools, and no robot on the moon (a cheese moon with crackers is the joke of A Grand Day Out, a Wallace and Gromit film)",
+    "no famous cartoon mice (no Jerry, Mickey, Speedy and the like): plain original mice, never yellow, with no gloves or shorts, and no arched mouse holes in a skirting board",
+    "no telescope (Moon Mouse, a 2024 picture book, has a mouse watching Earth through one from the moon)",
+    "no mousetraps, cages or chain-reaction machines (the board game Mouse Trap), and no washing lines or socks (they read young)",
+    "no square holes (on yellow they read as a sponge), no red spots (pizza) and no near-black sky",
+    "no cake layers or icing drips (Wafer Cliffs), no rings, dishes or rockets (Star Side), no floating islands (Void Isles)"
+   ],
+   "differs": "Ours is the inside of a hollow cheese moon between space and the Void, with a giant cream wedge as the lead and a mouse colony in its holes. The reference game was not seen."
+  },
+  {
+   "name": "Void Isles",
+   "brief_title": "Void Isles (kept; alternative: Hush Isles)",
+   "fantasy": "The end of the dig: small dark islands floating in a purple sea of stars, with tall silent obelisks and a tower far away.",
+   "position_note": "The last biome. Under it is only the sealed floor with the locked hatch.",
+   "shape_language": "Scattered and flat-topped: low floating islands with wide gaps of starry sky between them, short obelisks, slabs and a broken stair. Only the far backdrop tower is tall.",
+   "first_sight": "The cheese moon's underside above, dusty rind with round holes glowing warm yellow, the top of the Tumbledown Steps stopping in mid-air, islands and drifting cubes hanging at every height.",
+   "palette": {
+    "cliff": "#4E2E7C",
+    "tile": "strong",
+    "cap": "#7656B8",
+    "accent": "#D93CFF",
+    "glow": "#C64CFF",
+    "backdrop": [
+     "#0F0A24",
+     "#2A1250",
+     "#5A1E7C",
+     "#7A2E96",
+     "#A04AA8"
+    ],
+    "glow_neon": {
+     "scale": 0.5,
+     "rendered": "#9C00F2"
+    }
+   },
+   "motif": "glowing violet-magenta specks on walls and obelisks",
+   "dig_blocks": {
+    "base": "#342B44",
+    "ore": "#D93CFF",
+    "ore_name": "Dusk Fleck",
+    "ore_look": "a dark purple block with magenta specks that pulse slowly",
+    "ore_neon": {
+     "scale": 0.5,
+     "rendered": "#BC01F2"
+    }
+   },
+   "profile": {
+    "main_ring": "floating",
+    "levels": [
+     {
+      "name": "Near islands",
+      "floor": "+8 to +40",
+      "span": "66 – 92",
+      "use": "small islands close to the pit with amethyst clusters and animal spots, with more on islands higher up"
+     },
+     {
+      "name": "Middle islands",
+      "floor": "+30 to +80",
+      "span": "100 – 128",
+      "use": "larger islands with obelisks and the broken stair"
+     },
+     {
+      "name": "Far islands",
+      "floor": "+60 to +110",
+      "span": "135 – 160",
+      "use": "the tallest obelisks and the far edge of the broken stair"
+     }
+    ],
+    "note": "No solid wall anywhere. Islands overlap in height so there is something at every depth; the gaps show the starry backdrop."
+   },
+   "lead": {
+    "name": "Tumbledown Steps",
+    "size": "104",
+    "class": "spiral",
+    "look": "a spiral of floating slabs climbing from a low island (about +8) to just under the ceiling, where it stops in mid-air"
+   },
+   "heroes": [
+    {
+     "name": "Obelisk Row",
+     "size": "64",
+     "look": "three obelisks of rising height on one island, each with a block floating above its tip, specks glowing"
+    },
+    {
+     "name": "Amethyst Heart",
+     "size": "50",
+     "look": "a giant floating crystal cluster with shards circling it"
+    },
+    {
+     "name": "Root Arch",
+     "size": "45",
+     "look": "two islands joined by a hanging arch of roots"
+    }
+   ],
+   "prop_kit": [
+    "island chunk, small",
+    "island chunk, medium",
+    "short obelisk",
+    "amethyst cluster",
+    "violet grass tuft",
+    "floating slab",
+    "dark arch",
+    "magenta lantern",
+    "hanging root block",
+    "trail of floating pebbles"
+   ],
+   "flow_features": [
+    "three pillars of violet light from island cores down into the void",
+    "two falls of slow star dust",
+    "hanging chains of root blocks"
+   ],
+   "floating": [
+    "everything",
+    "drifting cubes",
+    "dust motes within 20 studs of the ceiling"
+   ],
+   "ceiling": "The cheese moon's underside seen from below: dusty rind with round holes glowing warm yellow, thinning into a starfield at the edge.",
+   "backdrop": "Near-black at the top through purple to a violet glow at the bottom, with star specks and one far tower silhouette (the brief's far tower lives here, not as a landmark).",
+   "ambience": {
+    "recipe": "Void",
+    "notes": "Lifted from the recipe's brightness so islands and players always read; heavy haze fades the far islands."
+   },
+   "particles": [
+    "slow star dust",
+    "specks that pulse on the obelisks"
+   ],
+   "animals": [
+    {
+     "name": "Drift Manta",
+     "line": "a small manta that swims through the air between islands"
+    },
+    {
+     "name": "Star Moth",
+     "line": "a moth with wings like a piece of night sky"
+    },
+    {
+     "name": "Amethyst Tortoise",
+     "line": "a tortoise with a crystal cluster for a shell"
+    },
+    {
+     "name": "Starlit Kitten",
+     "line": "a black kitten whose eyes are two stars"
+    },
+    {
+     "name": "Echo Owl",
+     "line": "an owl that answers a second after you speak"
+    }
+   ],
+   "not_this": [
+    "no tall dark humanoid creatures (the mood image has some; they are not ours to use)",
+    "no horror",
+    "no solid cliffs"
+   ],
+   "differs": "Ours is the bottom of a dug world, lit from above by the cheese moon's glowing holes, with a broken stair and a far tower. The reference game was not seen."
+  }
+ ],
+ "backlog": [
+  {
+   "name": "Sudsy Springs",
+   "score": 49,
+   "look": "A giant white-tiled bathhouse kept warm by the lava below: shower heads in the ceiling, mint tiles, foam clouds, soap-block steps, bottle towers and rising bubbles.",
+   "colours": [
+    "#F4FAF7",
+    "#86E3B8"
+   ],
+   "landmarks": [
+    "Overflowing Tub",
+    "Bottle Skyline",
+    "Great Plug"
+   ],
+   "note": "Brightest A break, with a spa heated by the lava below, but the tile walls repeat Glow Circuit's grid and bath time feels young. (also covers: Bubble Tub, Simmer Springs)",
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "name": "Upside Outback",
+   "score": 49,
+   "look": "The far side of the world, upside down: sunny gum-tree bushland hangs from the ceiling, and the terraces below it are white clouds in a bright blue sky.",
+   "colours": [
+    "#6EC6F5",
+    "#F2C14E"
+   ],
+   "landmarks": [
+    "Hanging Mesa",
+    "Windmill Pump",
+    "Bottle Tree"
+   ],
+   "note": "'Dig through to Australia' made real: the far side's land hangs overhead, which is exactly what you'd see coming out the other side. (also covers: Dangle Town, Topsy Town)",
+   "slots": [
+    "B",
+    "B",
+    "B"
+   ]
+  },
+  {
+   "name": "Cheddar Moon",
+   "score": 47,
+   "look": "A moon made of cheese: bright yellow walls full of big holes, a mouse house in every hole, and long stretchy strings of melted cheese.",
+   "colours": [
+    "#FFCF3F",
+    "#FFF0B3"
+   ],
+   "landmarks": [
+    "The Great Wedge",
+    "Grater Tower",
+    "The Mouse Wheel"
+   ],
+   "note": "The file has two versions, scored here as one. Kids shout 'cheese!' in a second and solid sunny cliffs break the two dark floating biomes; drop the crackers. (also covers: Cheddar Crater)",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Ribbit Deep",
+   "score": 45,
+   "look": "The bottom of a sunny garden pond seen from below: giant lily pads float on the ceiling, their stems trail down the whole wall, and everything is washed in bright green light.",
+   "colours": [
+    "#4FB848",
+    "#F7F3B5"
+   ],
+   "landmarks": [
+    "Sunk Rowboat",
+    "Stone Frog",
+    "Great Lily"
+   ],
+   "note": "Best look-up view in the pool, but frog, koi and newt won't make a kid shout. (also covers: Duckfoot Deep, Wobble Reef)",
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "name": "Capy Swamp",
+   "score": 44,
+   "look": "A steamy green swamp of warm pools: capybaras soaking with oranges on their heads, frogs on giant lily pads, crooked stilt huts and curtains of hanging moss.",
+   "colours": [
+    "#2E9455",
+    "#7ED67A"
+   ],
+   "landmarks": [
+    "The Big Soak",
+    "The Stuck Steamer",
+    "Stilt Town"
+   ],
+   "note": "Best animal trio in the pool, but a misty mid-green swamp is a stock zone and stands out too little between two dark biomes.",
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "name": "Frosty Fridge",
+   "score": 44,
+   "look": "Inside a giant fridge: white shelves for terraces, milk cartons and jam jars as tall as towers, frost and icicles at the top, and penguins who think it is the South Pole.",
+   "colours": [
+    "#EAF4FA",
+    "#7CCBF2"
+   ],
+   "landmarks": [
+    "Milk Tower",
+    "Ice-Cube Fort",
+    "The Egg Rack"
+   ],
+   "note": "The jump from lava to fridge is funny, but it doesn't tell the far-side story and its shelves are flat, not overhead.",
+   "slots": [
+    "B",
+    "B",
+    "backlog only"
+   ]
+  },
+  {
+   "name": "Hardhat Heights",
+   "score": 44,
+   "look": "The unfinished bottom of the world: a floodlit building site where yellow cranes still place the cliff blocks, with scaffolding up every wall and small islands hanging on hooks, ready to be lowered into the Void.",
+   "colours": [
+    "#CFC8B8",
+    "#FFC61A"
+   ],
+   "landmarks": [
+    "Long Jib",
+    "Big Scoop",
+    "Mixer Tower"
+   ],
+   "note": "Builders lowering islands into the Void is a great link, but scaffolding can read as 'unfinished game' and the lattice needs many parts.",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Flock Block",
+   "score": 43,
+   "look": "A city for birds: ivy-green cliffs covered in stacked birdhouses with yellow roofs, woven nests hanging from a ceiling of branches, rope perches, ladders, and flocks circling in the air.",
+   "colours": [
+    "#2F9E57",
+    "#FFD23F"
+   ],
+   "landmarks": [
+    "Birdhouse Stack",
+    "Great Nest",
+    "Seed Silo"
+   ],
+   "note": "Charming and very vertical, but a bird 'city' of stacked boxes follows a machine city too closely.",
+   "slots": [
+    "A",
+    "backlog only",
+    "backlog only"
+   ]
+  },
+  {
+   "name": "Purr Peaks",
+   "score": 43,
+   "look": "A sunny attic the size of a canyon: giant carpeted cat trees, rope scratching posts and cardboard boxes, with cat toys dangling from the rafters.",
+   "colours": [
+    "#F3E6CE",
+    "#E3AE2B"
+   ],
+   "landmarks": [
+    "The Great Cat Tree",
+    "Box Castle",
+    "Runaway Yarn"
+   ],
+   "note": "Cats on cat trees read instantly, but three kinds of cat are really one animal and nothing links an attic to space.",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Drumroll Hall",
+   "score": 42,
+   "look": "A golden concert hall of giant instruments: organ pipes the full height of the band, piano-key ledges, harp strings and hanging bells.",
+   "colours": [
+    "#E3A72B",
+    "#FFF6DF"
+   ],
+   "landmarks": [
+    "Grand Organ",
+    "Drum Stack",
+    "Great Bell"
+   ],
+   "note": "Golden and vertical, but organ pipes mean nothing to a 10-year-old and music has no place in the space story. (also covers: Treble Cliffs)",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Panda Poles",
+   "score": 42,
+   "look": "A forest of giant bamboo: jade-green poles as tall as the whole band, pale green ledges, rope bridges, basket huts on stilts and hanging wind chimes.",
+   "colours": [
+    "#2FA85A",
+    "#C4E86A"
+   ],
+   "landmarks": [
+    "Pan-Pipe Stair",
+    "Lookout Basket",
+    "Tip-Tap Fountain"
+   ],
+   "note": "Pandas sell it, but rows of upright poles look like bars right after Glow Circuit's grid.",
+   "slots": [
+    "A",
+    "backlog only",
+    "A"
+   ]
+  },
+  {
+   "name": "Pencil Peaks",
+   "score": 41,
+   "look": "A giant school desk: cliffs of stacked paper and notebooks, colour pencils standing as pillars, rulers down the walls, and paint dripping from the ceiling.",
+   "colours": [
+    "#FBF5E0",
+    "#FFC233"
+   ],
+   "landmarks": [
+    "Pencil Row",
+    "Compass Tower",
+    "Sharpener Mill"
+   ],
+   "note": "Reads fast and builds cheap, but it is school, and the animals are mostly paper.",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Button Bluffs",
+   "score": 41,
+   "look": "A giant sewing basket: patchwork-quilt cliffs in felt green with cream lace caps, silver needle spires, thread-spool towers, and ribbons hanging from a quilted lid.",
+   "colours": [
+    "#2E9B63",
+    "#FFF1CF"
+   ],
+   "landmarks": [
+    "Great Scissors",
+    "Spool Stack",
+    "Stitching Machine"
+   ],
+   "note": "Soft and suits the checker tile, but sewing isn't a 10-year-old's world and the felt-and-zipper look belongs to LittleBigPlanet.",
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "name": "Beanstalk Basement",
+   "score": 40,
+   "look": "The underside of the park's garden: leafy green hedge cliffs, giant beanstalks, and a ceiling of roots with carrots and radishes hanging down like stalactites.",
+   "colours": [
+    "#2FA24A",
+    "#B5E63A"
+   ],
+   "landmarks": [
+    "King Carrot",
+    "Tipped Watering Can",
+    "Sunflower Lookout"
+   ],
+   "note": "Great ceiling of hanging vegetables, but 'under the lawn' belongs near the top, not above the core. (also covers: Carrot Cellar, Turnip Tunnels, Broccoli Bluffs)",
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "name": "Pendulum Palace",
+   "score": 40,
+   "look": "The inside of a giant golden clock: brass gear walls, ivory dials, pendulums swinging from the ceiling and weights on long chains.",
+   "colours": [
+    "#E3B32D",
+    "#FFF4D6"
+   ],
+   "landmarks": [
+    "Grand Pendulum",
+    "Moon Dial",
+    "Hourglass Tower"
+   ],
+   "note": "'Space, then time' is neat and a swinging pendulum grabs the eye, but clock levels are well-worn and the ruby glow drifts pink.",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Stompy Jungle",
+   "score": 39,
+   "look": "A sunny fern jungle with giant dinosaur skeletons half dug out of the walls, nests of speckled eggs and baby dinos stomping about.",
+   "colours": [
+    "#5DBB3F",
+    "#F3EED6"
+   ],
+   "landmarks": [
+    "The Long-Neck",
+    "Frill Gate",
+    "The Big Nest"
+   ],
+   "note": "The one theme that is digging itself: fossils in the cliff, baby dinos to chase and a far volcano hinting at the core.",
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "name": "Planet Squelch",
+   "score": 39,
+   "look": "A squelchy alien planet made of yellow-green slime: dripping goo ledges, bubbling goo pools, plants with googly eyes and flying saucers parked under a bright sky.",
+   "colours": [
+    "#9BE22D",
+    "#E9FF57"
+   ],
+   "landmarks": [
+    "The Crashed Saucer",
+    "Peeper Plant",
+    "Burp Hill"
+   ],
+   "note": "Huge kid appeal and fits the story after space, but lime is only borderline warm (it risks three cool biomes in a row) and the goo pets lean on Slime Rancher.",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Checker Chasm",
+   "score": 37,
+   "look": "A black-and-white world of giant game pieces: chess towers, toppling dominoes, floating dice and piano-key ledges, with no colour at all (the one planned break from the bright palette).",
+   "colours": [
+    "#F0EFEA",
+    "#1E1E24"
+   ],
+   "landmarks": [
+    "Rook Keep",
+    "Knight's Head",
+    "Domino Curl"
+   ],
+   "note": "Clever, but a biome with no colour looks broken on a phone, its black merges with the dark neighbours, and checker is already the house style.",
+   "slots": [
+    "backlog only",
+    "backlog only",
+    "backlog only"
+   ]
+  },
+  {
+   "name": "Safari Steps",
+   "score": 37,
+   "look": "Golden grass terraces under a huge low sun: flat-topped trees, one tree as fat as a house, tall termite towers and a watering hole, with spotty and stripy animals everywhere.",
+   "colours": [
+    "#D2693A",
+    "#F4C94F"
+   ],
+   "landmarks": [
+    "The Belly Tree",
+    "Termite Towers",
+    "Balloon Dock"
+   ],
+   "note": "Lovable animals, but it is a stock flat savanna with Lion King echoes, and its orange sits right on Ember Core's lava.",
+   "slots": [
+    "backlog only",
+    "C",
+    "backlog only"
+   ]
+  },
+  {
+   "name": "Pillow Clouds",
+   "score": 37,
+   "look": "A bedtime world: banks of cream cloud, toys the size of buildings and a giant moon lamp in a warm peach sky.",
+   "colours": [
+    "#FFF1DC",
+    "#FFB37A"
+   ],
+   "landmarks": [
+    "Moon Lamp",
+    "Pillow Fort",
+    "Music Box"
+   ],
+   "note": "Solid and warm, but bedtime toys feel babyish to 10-14s and the peach and cream drift toward Blossom Valley's pink.",
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "name": "Sticky Hive",
+   "score": 36,
+   "look": "Inside a giant beehive: golden wax walls made of honeycomb cells, some glowing full of honey, with brown-and-yellow striped bee doors everywhere.",
+   "colours": [
+    "#F0A31C",
+    "#5C3A1E"
+   ],
+   "landmarks": [
+    "Crown Comb",
+    "Bee Control Tower",
+    "Pollen Mill"
+   ],
+   "note": "Instant read, but kids will call it Bee Swarm Simulator, and hex cells fight the right-angle block style. (also covers: Marching Mound)",
+   "slots": [
+    "backlog only",
+    "backlog only",
+    "backlog only"
+   ]
+  },
+  {
+   "name": "Apple Core",
+   "score": 36,
+   "look": "The pit is the hole in a giant cored apple: cream-white fruit walls, glossy red peel on every ledge, dark seeds, worm tunnels and long curls of peel.",
+   "colours": [
+    "#F6EFCF",
+    "#D62B38"
+   ],
+   "landmarks": [
+    "The Big Bite",
+    "Seed Houses",
+    "Wiggle Bridge"
+   ],
+   "note": "Fun pun with an apple core above the real core, but the red peel breaks slot A's no-red rule and the cream walls echo Sugar Stacks (now Wafer Cliffs).",
+   "slots": [
+    "backlog only",
+    "A",
+    "backlog only"
+   ]
+  },
+  {
+   "name": "Balloon Belt",
+   "score": 35,
+   "look": "Where every lost balloon ends up: walls of packed red balloons, hundreds of white strings hanging down, and balloon animals bobbing in a bright party sky.",
+   "colours": [
+    "#E5333F",
+    "#FFF4E6"
+   ],
+   "landmarks": [
+    "Giraffe Twist",
+    "Party Arch",
+    "Pump Tower"
+   ],
+   "note": "Lovely 'where lost balloons go' idea with the best overhead content, but balloon animals aren't real animals and it floats like both of slot C's neighbours. (also covers: Stripey Fair)",
+   "slots": [
+    "C",
+    "backlog only",
+    "backlog only"
+   ]
+  },
+  {
+   "name": "Toybox Jumble",
+   "score": 30,
+   "look": "You have fallen into a giant toy box: cliffs of wooden alphabet blocks, a teddy as big as a house, a marble run down the wall and glow-in-the-dark stars on the ceiling.",
+   "colours": [
+    "#F2D398",
+    "#2F86F6"
+   ],
+   "landmarks": [
+    "Giant Teddy",
+    "Ring Tower",
+    "The Wind-up Train"
+   ],
+   "note": "Reads instantly but feels babyish to 10-14s, its animals are toys, and its dark starry ceiling repeats Star Side.",
+   "slots": [
+    "backlog only",
+    "backlog only",
+    "backlog only"
+   ]
+  }
+ ]
+}

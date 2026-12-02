@@ -1019,7 +1019,25 @@ Config.Shared = {
 	-- The next biome's marker (SharedBuild): a glowing panel in the notch behind the ties, over the last 12 studs of every
 	-- built band, in a Neon colour of the biome below it. neon[i] = { the palette's Neon part colour, scale } for biome i,
 	-- each on a starred row of the Neon chart; no entry, no marker (biomes 5, 7 and 9 have placeholder palettes).
-	nextMarker = { size = Vector3.new(8, 12, 0.4), out = 5.75, neon = { [2] = { "glowPart", 0.75 }, [3] = { "orePart", 1 }, [4] = { "glowPart", 1 } } },
+	-- out: 5.75 until 2026-12-02; 5.8 puts the marker in the plane of the notch's back panel (notchDepth - thickness / 2).
+	nextMarker = { size = Vector3.new(8, 12, 0.4), out = 5.8, neon = { [2] = { "glowPart", 0.75 }, [3] = { "orePart", 1 }, [4] = { "glowPart", 1 } } },
+	-- The notch's back (Max, 2026-12-02, "Yes, go ahead" on the world fixes): a solid panel at the back of the notch over
+	-- each built band, in that band's wall colour with its tile, CanQuery on (the game's ground rays stop on it), behind
+	-- the rail. It leaves the next-biome marker's 12 studs to the marker (the same plane) and stays open over the
+	-- landing's deck and door, so riders can step off the cage.
+	notchBack = { thickness = 0.4 },
+	-- The pit's floor under the deepest built band (the same decision): a solid disc across the pit and the galleries, its
+	-- top at that band's bottom, styled as the next biome's crust, not yet broken: the hub's dirt with our tile, and
+	-- glowing cracks in the next biome's glow (none under the last biome). It moves down with BuiltBiomes. Phase 4 makes
+	-- it the sealed floor with the locked hatch. Checks.digCylinder lets it through (attribute PitFloor).
+	bottomCap = {
+		thickness = 8, -- as deep as a transition band
+		radius = 170, -- covers the slab's outer ring (apothem PIT_RADIUS + GALLERY_DEPTH + slabReach = 168, corners 169.4)
+		crack = { width = 1.2, height = 0.35, rise = 0.05 }, -- rise: the cracks stand this far proud of the top (no shared plane)
+		-- each crack: { angle, inner, bend, outer, turn }: from `inner` studs out along `angle` to `bend`, then on to `outer`
+		-- turned by `turn` degrees; all inside the pit, where the falling camera sees them
+		cracks = { { 15, 6, 24, 44, 14 }, { 80, 8, 26, 40, -12 }, { 140, 6, 22, 46, 10 }, { 205, 10, 28, 42, -16 }, { 260, 6, 20, 38, 12 }, { 320, 8, 26, 48, -10 } },
+	},
 	landingColors = { deck = Color3.fromRGB(172, 122, 78), trim = Color3.fromRGB(128, 84, 52), post = Color3.fromRGB(84, 90, 102), rail = Color3.fromRGB(250, 246, 235),
 		stop = Color3.fromRGB(148, 118, 30), vendor = Color3.fromRGB(196, 150, 96) },
 }

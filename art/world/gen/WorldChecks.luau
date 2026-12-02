@@ -19,7 +19,8 @@
 --   budget         the toolkit's budgetReport(root, "mobile") per area
 --   markers        every tag of WORLD_BRIEF section 12 counted per plot, per stall and per biome
 -- The numbers in PARAMS are test settings, not world dimensions.
--- Status: run in Studio 2026-11-30 (Phase 2).
+-- Status: run in Studio 2026-11-30 (Phase 2). Self-test 1b (a pit-floor part above the pit's floor, 2026-12-02):
+-- run in Studio 2026-12-02 (FOUND; 8 of 8).
 
 local CollectionService = game:GetService("CollectionService")
 
@@ -409,6 +410,12 @@ function WorldChecks.selfTest(cfg: any): { string }
 	local p1 = part(surface, Vector3.new(4, 4, 4), CFrame.new(cfg.ORIGIN + Vector3.new(cfg.PIT_RADIUS - 6, -cfg.DIG_START_DEPTH - 6, 0)), true)
 	verdict("a part in the dig cylinder", (Checks.digCylinder(surface, cfg)) == 1)
 	p1:Destroy()
+	-- 1b. a part marked PitFloor that stands above the deepest built band's bottom: the pit-floor exception must not
+	-- hide it (2026-12-02, the bottom cap)
+	local p1b = part(surface, Vector3.new(4, 4, 4), CFrame.new(cfg.ORIGIN + Vector3.new(0, Checks.pitFloorTop(cfg) - cfg.ORIGIN.Y + 6, 0)), true)
+	p1b:SetAttribute("PitFloor", true)
+	verdict("a pit-floor part above the pit's floor", (Checks.digCylinder(surface, cfg)) == 1)
+	p1b:Destroy()
 	-- 2. an unanchored part (far out and resting on nothing; it is destroyed at once)
 	local p2 = part(surface, Vector3.new(2, 2, 2), CFrame.new(cfg.ORIGIN + Vector3.new(0, 400, 0)), false)
 	verdict("an unanchored part", (Checks.unanchored(surface)) == 1)

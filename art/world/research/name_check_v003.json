@@ -1,0 +1,262 @@
+{
+ "about": "Raw output of the third name check (2026-12-02, one agent, web searches): the three new biomes Sudsy Springs, Upside Outback and Cheddar Moon with their landmarks, ores and animals (33 names), three look checks, and a check against the animals already in the game (src/Shared/GameConfig.luau and art/animals_stud/animals/). 'flags' holds every medium or high; 'clear' lists the names rated low. Added keys: 'near_misses' (the closest finds for some low names), 'looks' (the three look checks) and 'own_files' (clashes with the game's own animals). An alternative marked 'searched' had one web search that found no notable use. A second item, 'check:v003b' (same day, same format, no look checks), covers six replacement names from the revised entries.",
+ "checks": [
+  {
+   "seat": "check:v003",
+   "result": {
+    "checked": 33,
+    "flags": [
+     {
+      "name": "Moon Mouse",
+      "kind": "animal (Cheddar Moon)",
+      "risk": "medium",
+      "evidence": "Exact title of a 2024 picture book from Hachette's Orchard Books, 'Moon Mouse' by Corrinne Averiss and Lorna Hill, about a mouse who lives on the moon and watches Earth through a telescope (https://www.hachette.co.uk/titles/corrinne-averiss/moon-mouse/9781408365199). Our 'Mouse Telescope' landmark next to a 'Moon Mouse' repeats the book's main picture. In Roblox, the animal-collecting game Catch And Tame has a Secret pet called 'Space Mouse' (https://www.game.guide/space-mouse-catch-and-tame; its look is not described). A small free Steam game, 'Moon Mice: The Game' (2026), has lunar mice (https://store.steampowered.com/app/4561190). No Roblox pet with the exact name found. In our own files, MoonMouse.py already uses this name for the same idea (fine).",
+      "alternative": "Crater Mouse (searched: no game, toy, book or brand found)"
+     },
+     {
+      "name": "Holey Cow",
+      "kind": "animal (Cheddar Moon)",
+      "risk": "medium",
+      "evidence": "The pun is already a title more than once. 'Holey Cow!' is a 2005 Briarpatch card game in which players count the holes in cow cards (https://www.sahmreviews.com/2019/02/thrift-treasure-holey-cow.html, https://bgdf.com/forum/archive/archive-commercial-games/game-reviews/review-holey-cow). Parker Brothers sold a children's game called 'Holey Cow' in 1970 (https://www.bonanza.com/items/like/1752312613). 'Holey Cow' is also a Swiss-style cheese from Central Coast Creamery (https://igourmet.com/products/holey-cow-swissstyle-cheese-by-central-coast-creamery). A cow on a cheese moon also recalls Minecraft's April Fools 2023 'Moon cow', which spawned on cheese blocks on the Moon and wore a glass helmet (https://minecraft.wiki/w/Moon_cow), so keep ours helmet-free. No Roblox use found.",
+      "alternative": "Swiss Moo (searched: no game, toy or brand found; the nearest is a Swiss wooden toy cow called 'Lake Moo')"
+     }
+    ],
+    "clear": [
+     "Sudsy Springs",
+     "Upside Outback",
+     "Cheddar Moon",
+     "Overflowing Tub",
+     "Bottle Huddle",
+     "Big Tap",
+     "Great Plug",
+     "Topsy Windmill",
+     "Hanging Mesa",
+     "Bottle Tree",
+     "Roof-Down Homestead",
+     "Great Wedge",
+     "Big Stretch",
+     "Hole Hotel",
+     "Mouse Telescope",
+     "Fizz Gem",
+     "Gumleaf Opal",
+     "Rind Gem",
+     "Soakybara",
+     "Cucumber Sloth",
+     "Scrubhog",
+     "Shower Walrus",
+     "Suds Otter",
+     "Dizzy Wombat",
+     "Flip Koala",
+     "Cloud Joey",
+     "Loop Budgie",
+     "Brolly Lizard",
+     "Stretch Pup",
+     "Dust Chinchilla",
+     "Rim Gecko"
+    ],
+    "near_misses": [
+     {
+      "name": "Cheddar Moon",
+      "note": "No exact use. Nearest: the small Steam game 'Cheese Moon' (2025, rabbits on a cheese moon, 38 reviews: https://store.steampowered.com/app/2887690) and Moon Cheese's cheddar snack (https://www.wholefoodsmarket.com/grocery/product/moon-cheese-moon-cheese-100-natural-cheese-snack-cheddar-2-oz-pack-of-1-b00kd7s80y)."
+     },
+     {
+      "name": "Sudsy Springs",
+      "note": "No use found. 'Sudsy' alone is a small itch.io cleaning platformer (https://bbbrassil.itch.io/sudsy)."
+     },
+     {
+      "name": "Upside Outback",
+      "note": "No use found. Nearest: the Australian children's TV show 'The Upside Down Show' (https://thetvdb.com/series/the-upside-down-show/episodes/436334)."
+     },
+     {
+      "name": "Mouse Telescope",
+      "note": "Nothing found on its own, but next to 'Moon Mouse' it repeats the 2024 picture book's main picture (see the Moon Mouse flag). Fine once the mouse is renamed."
+     },
+     {
+      "name": "Hole Hotel",
+      "note": "No use found. GTA IV's 'Hotel on Luddite East' is nicknamed 'the HOLE' (https://www.grandtheftwiki.com/The_Hotel_on_Luddite_East); not a match."
+     },
+     {
+      "name": "Bottle Tree",
+      "note": "A real Australian tree. Hytale has a 'Bottletree' wood (https://zap-hosting.com/en/tools/hytale/items/Wood_Bottletree_Trunk); no landmark use found."
+     },
+     {
+      "name": "Fizz Gem",
+      "note": "No use found. Nearest: the toy 'Compound Kings Fizzle Gem Jar' (https://colorlandtoys.com/products/compound-kings-fizzle-gem-jar-asstd-111484)."
+     },
+     {
+      "name": "Soakybara",
+      "note": "No use found. 'Soaky' was a Colgate-Palmolive bubble-bath brand that peaked in the 1960s (https://Www.Wikipedia.org/wiki/Soaky). Catch And Tame has Cloud, Gummy, Tempura and Radioactive Capybaras, but no bath one (https://www.game.guide/catch-and-tame-value-list)."
+     },
+     {
+      "name": "Shower Walrus",
+      "note": "No use found. Nearest: Manhattan Toy's baby bath toy 'Walter Walrus Scrub-a-Dubbie' (https://www.manhattantoy.com/products/walter-walrus-scrub-a-dubbie)."
+     },
+     {
+      "name": "Flip Koala",
+      "note": "No use found. Nearest: Wild Republic's weighted plush 'Flipkins Koala', made for flipping (https://shop.nma.gov.au/products/flipkins-koala-5)."
+     },
+     {
+      "name": "Cloud Joey",
+      "note": "No use found. Catch And Tame names many 'Cloud' animals (Cloud Lion, Cloud Bunny, Cloud Capybara, Cloud Griffin) and has a 'Lunar Kangaroo', but no Cloud Joey (https://www.game.guide/catch-and-tame-value-list)."
+     },
+     {
+      "name": "Brolly Lizard",
+      "note": "No use found; every result was the real frilled lizard. Catch And Tame has 'Radiant Frill Lizard' and 'Greatsword Frilled Lizard' (https://www.game.guide/catch-and-tame-value-list), which are different names."
+     },
+     {
+      "name": "Dizzy Wombat",
+      "note": "No use found. 'Dizzy' is Codemasters' egg hero (https://en.wikipedia.com/wiki/Dizzy_(video_game)), not a wombat."
+     },
+     {
+      "name": "Stretch Pup",
+      "note": "Only generic stretchy dog toys, such as Keycraft's 'Stretchy Pug' (https://www.staples.com/keycraft-stretchy-pug-multicolor-nv550/product_24557689)."
+     },
+     {
+      "name": "Dust Chinchilla",
+      "note": "Descriptive: chinchillas bathe in dust, and 'chinchilla dust' is a pet-shop product (https://www.petmd.com/exotic/care/how-give-your-chinchilla-dust-bath)."
+     }
+    ],
+    "looks": [
+     {
+      "look": "Sudsy Springs: a giant bathhouse with an overflowing foam tub",
+      "risk": "low",
+      "evidence": "No well-known game level found with this look. Nearest in games: Super Monkey Ball 2's world 'Bubbly Washing Machine', a giant washing machine in soap foam (https://bananapedia.wiki.gg/wiki/Bubbly_Washing_Machine), and small itch.io bath games (https://vivpixelstudios.itch.io/bubble-bath). The best-known giant bathhouse is the one in Spirited Away (https://en.wikipedia.org/wiki/Spirited_Away), which also has an overflowing tub of duck spirits (https://soranews24.com/2022/07/07/soak-your-feet-at-the-spirited-away-foot-bath-in-tokyo-for-a-limited-time/amp/). From knowledge, that is a red-and-wood Japanese bathhouse, not white tiles and foam.",
+      "advice": "Keep it a modern tiled bathroom: no Japanese bathhouse front and no tub of duck-like spirits. From knowledge (not searched): leave toilets out, since a toilet in a Roblox game now reads as Skibidi Toilet."
+     },
+     {
+      "look": "Upside Outback: an upside-down outback with land hanging overhead and a hanging windmill",
+      "risk": "low",
+      "evidence": "Upside-down Australia is a common internet joke, not anyone's design (https://knowyourmeme.com/memes/upside-down-australia). Land hanging overhead is the look of the film Upside Down (2012), whose two worlds face each other, but it has no outback (https://www.tvtropes.org/pmwiki/pmwiki.php/Film/UpsideDown). The only dig-to-Australia game found is a small Ludum Dare 57 entry, 'Trip to Australia' (https://ludum-dare.foon.uk/games/57/410957). No Roblox digging game with an upside-down Australia found.",
+      "advice": "None needed. The name already avoids 'Upside Down' (Stranger Things)."
+     },
+     {
+      "look": "Cheddar Moon: a cheese moon with round holes and mouse houses",
+      "risk": "low",
+      "evidence": "The cheese moon is an old folk joke used everywhere (https://www.tvtropes.org/pmwiki/pmwiki.php/Main/CheesyMoon). A Grand Day Out (1989) is the best-known one: Wallace and Gromit fly a home-made rocket to a cheese moon, picnic on it and meet a coin-operated robot; it has no mouse houses (https://en.wikipedia.org/wiki/A_Grand_Day_Out). Cheese Escape on Roblox (about 1.46 billion visits) is a cheese maze with a giant rat, not a moon (https://www.rolimons.com/game/5777099015). Moon Cheese is a snack brand, a name and not a look (https://naturamarket.ca/brands/moon-cheese.html). Minecraft's April Fools 2023 snapshot had a Moon of cheese blocks with Moon cows (https://minecraft.wiki/Java_Edition_23w13a_or_b). Small games: Steam's 'Cheese Moon' (2025, https://store.steampowered.com/app/2887690) and Nitrome's 'Cheese Dreams', where space mice steal the moon (https://www.mobygames.com/game/cheese-dreams). Nothing found with mouse houses in round holes.",
+      "advice": "Keep away from the Wallace and Gromit details (the home-made rocket, the picnic with crackers, the coin-operated robot), Minecraft's glass-helmet Moon cow and Cheese Escape's maze and giant rat. The 'Moon Mouse' plus 'Mouse Telescope' pair is the one real echo (see the Moon Mouse flag)."
+     }
+    ],
+    "own_files": [
+     {
+      "name": "Moon Mouse",
+      "existing": "art/animals_stud/animals/MoonMouse.py: title 'Moon Mouse', note 'Fits Cheddar Moon' (a mouse in a space helmet hugging a wedge of moon cheese).",
+      "verdict": "Same animal idea, so the duplicate is fine. If the name changes (see flags), change this file's title too."
+     },
+     {
+      "name": "Cloud Joey",
+      "existing": "art/animals_stud/animals/Kangaroo.py: note 'Fits Upside Outback' (a kangaroo with a joey looking out of its pouch). Kangaroo is not on the new Upside Outback list.",
+      "verdict": "Not the same name or idea, but they overlap: the biome would show two joeys. Either use the Kangaroo as the Cloud Joey's parent without the pouch joey, or keep the Kangaroo out of Upside Outback."
+     },
+     {
+      "name": "Soakybara",
+      "existing": "art/animals_stud/animals/Capybara.py: no biome note (a capybara with an orange balanced on its head, which from knowledge is the hot-spring bath-capybara meme). No capybara in GameConfig.",
+      "verdict": "Same species and partly the same idea. Fine if Soakybara is built from Capybara.py as one animal; otherwise give the orange to only one of them."
+     },
+     {
+      "name": "Scrubhog",
+      "existing": "Hedgehog in src/Shared/GameConfig.luau (biome 1 placeholder, Rare) and art/animals_stud/animals/Hedgehog.py.",
+      "verdict": "Same species, different idea (a plain hedgehog and a scrub-brush hedgehog). Fine, but the roster would have two hedgehogs."
+     },
+     {
+      "name": "Cucumber Sloth",
+      "existing": "art/animals_stud/animals/Sloth.py: a plain sloth hugging a branch, no biome note, not in GameConfig.",
+      "verdict": "Same species, different idea. Fine."
+     },
+     {
+      "name": "Stretch Pup",
+      "existing": "art/animals_stud/animals/VoidPup.py: 'A puppy made of deep space'.",
+      "verdict": "Different idea; only the word 'Pup' repeats. Fine."
+     },
+     {
+      "name": "Loop Budgie",
+      "existing": "art/animals_stud/animals/Parrot.py: a red, yellow and blue parrot.",
+      "verdict": "A budgie is a small parrot, but the idea is different. Fine."
+     },
+     {
+      "name": "Brolly Lizard, Rim Gecko",
+      "existing": "Quartz Lizard in src/Shared/GameConfig.luau (old layer 5).",
+      "verdict": "Different ideas. Fine."
+     },
+     {
+      "name": "Shower Walrus, Suds Otter, Dizzy Wombat, Flip Koala, Holey Cow, Dust Chinchilla",
+      "existing": "None in GameConfig.luau or the animals folder.",
+      "verdict": "No clash."
+     }
+    ]
+   }
+  },
+  {
+   "seat": "check:v003b",
+   "result": {
+    "checked": 6,
+    "flags": [
+     {
+      "name": "Bathrobe Bear",
+      "kind": "animal (Sudsy Springs)",
+      "risk": "high",
+      "evidence": "Both the name and the look belong to known children's brands. The plush brand Jellycat sells 'Bartholomew Bear Bathrobe', a teddy bear in a removable hooded bathrobe, which Selfridges lists as 'Jellycat Bartholomew Bathrobe Bear' (https://www.jellycat.com/bartholomew-bear-bathrobe-barm2br/, https://www.selfridges.com/CA/en/product/jellycat-bartholomew-bathrobe-bear-soft-toy-26cm_R04273719/). 'Bear in a Bathrobe' is also a 2024 picture book by Maddie Frost from Penguin Random House's Viking Books for Young Readers, about a bear who stays in his bathrobe all winter (https://www.penguinrandomhouse.com/books/704335/bear-in-a-bathrobe-by-maddie-frost/). No Roblox use found.",
+      "alternative": "Lather Bear: a bear wearing a coat of soap foam instead of a bathrobe (searched: no exact use; only bear-named soaps such as Lush's 'Snow Bear')"
+     },
+     {
+      "name": "Peek Puffin",
+      "kind": "animal (Cheddar Moon)",
+      "risk": "medium",
+      "evidence": "Near-exact title of a children's lift-the-flap board book, 'Peekaboo Puffin' by Rachel McGaw, Lewis Wilson and Karen MacAllister (SmitKit), in which a puffin hides in Scottish scenes for children to find (https://www.lomondbooks.com/Peekaboo-Puffin-Mar-28530, https://www.toppingbooks.co.uk/books/rachel-mcgaw-and-lewis-wilson/peekaboo-puffin/9781036930943/). It is a small regional book, but it has the same peeking-puffin idea. No game or Roblox use found.",
+      "alternative": "Lookout Puffin (searched: the words appear only as 'Puffin Lookout', a real puffin viewing spot in Iceland)"
+     }
+    ],
+    "clear": [
+     "Sauna Penguin",
+     "Stilt Emu",
+     "Cheese Crane",
+     "Sky Vein"
+    ],
+    "near_misses": [
+     {
+      "name": "Sauna Penguin",
+      "note": "No use found. Nearest: 'Sweaty Penguins', a private sauna business in Tasmania (https://discovertasmania.com.au/things-to-do/health-and-wellness/sweaty-penguins-private-barrel-sauna)."
+     },
+     {
+      "name": "Stilt Emu",
+      "note": "No use found. 'Stilt' is also the name of a real wading bird (https://wikipedia.com/wiki/Stilt)."
+     },
+     {
+      "name": "Cheese Crane",
+      "note": "No use found. The only hit is a Philadelphia cheese vending booth built from a Crane-brand vending machine (https://technical.ly/civic-news/cheese-dispsensary-philadelphia-perrystead-dairy-tech.md)."
+     },
+     {
+      "name": "Sky Vein",
+      "note": "No use found. Nearest: 'Sky Silver Ore' in the Minecraft mod Veins of Three Realms (https://www.modpackindex.com/mod/213749/veins-of-three-realms)."
+     }
+    ],
+    "own_files": [
+     {
+      "name": "Sauna Penguin",
+      "existing": "art/animals_stud/animals/Penguin.py: a navy-and-white penguin with an orange beak and feet and a red scarf; no biome note, not in GameConfig.",
+      "verdict": "Same species, different idea (a scarf penguin and a hot-pool penguin). Fine, or build the Sauna Penguin from it."
+     },
+     {
+      "name": "Bathrobe Bear",
+      "existing": "Cave Bear and Magma Bear in src/Shared/GameConfig.luau (CaveBear.py, MagmaBear.py); also Panda.py.",
+      "verdict": "Different ideas. Fine, but it would be the roster's third bear."
+     },
+     {
+      "name": "Peek Puffin",
+      "existing": "No puffin. Penguin.py has the same colour plan: dark back, white front, orange beak and feet.",
+      "verdict": "Not a clash, but in studs a puffin can read as a penguin, and Sauna Penguin adds a second penguin. Give the puffin its big striped beak and white face patch."
+     },
+     {
+      "name": "Stilt Emu",
+      "existing": "No emu. Flamingo.py is the other long-legged bird.",
+      "verdict": "Different species and idea. Fine."
+     },
+     {
+      "name": "Cheese Crane",
+      "existing": "No crane bird in GameConfig or the animals folder.",
+      "verdict": "No clash; the landmark is a machine, not the bird."
+     }
+    ]
+   }
+  }
+ ]
+}

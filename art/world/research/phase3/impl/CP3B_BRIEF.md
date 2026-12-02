@@ -1,0 +1,221 @@
+# CP3b brief: spec, then build, one biome (5 Sudsy Springs or 6 Ember Core), 2026-12-02
+
+## v2, Shovel Drop (2026-12-02, later): this section wins over everything below it
+
+**Max picked the game's core loop: Shovel Drop.**
+- The player throws the shovel from the rim. The camera falls with it down the pit's axis past every open biome and
+  its three levels. The shovel stops on the axis inside the deepest open level, an animal bursts out, and the climb
+  back up passes every biome again.
+- The hand dig is retired. A player no longer stands on a floor in the band, so the standing views below (the reveal's
+  hold frame, the top-floor compass strip) are no longer the design views.
+- Max also decided that every biome has three levels. Biome 5 is built alone, as the sample for his review; biomes
+  6-10 wait for it.
+
+**The levels** (the game-code chat's contract): thirds of the whole 128-stud band.
+- In band-relative studs above the band's bottom, the level lines are at **+85.333** (level I/II) and **+42.667**
+  (level II/III). Level I's top is the band's top (+128), but its open part starts under the 8-stud trim, at the
+  ceiling (+120).
+- **The stop depths:** the shovel stops inside the deepest open level, between 10 studs under the level's top (under
+  the ceiling for level I) and 1 stud above its bottom line:
+  - level I: +110 down to +86.3;
+  - level II: +75.3 down to +43.7;
+  - level III: +32.7 down to +1.
+
+**The views that matter now** (`src/Client/Controllers/DropController.luau`, read only; numbers in `GameConfig.Drop`;
+axis (0, y, 0); north = -Z, south = +Z = angle 180):
+1. **The fall:**
+   - Field of view 70, no roll. The camera is 10 studs above the shovel: on the axis inside the crusts (client-drawn,
+     at each band's top, with a 9-stud shaft); in open air it eases 14 studs north of the axis (back to the axis over
+     26 studs before the next crust).
+   - It looks at a point 4 under the shovel and 0.3 x the offset south, pitch at most 84 degrees down. So it faces
+     south and down: from the code (`fallPose`), at the full 14-stud offset the look is atan(14 / 18.2), about 38
+     degrees down (the chat's summary said 70; the code wins). On the axis it clamps at 84 degrees, almost straight
+     down.
+   - A biome passed on the way deeper takes 0.5-0.8 s (about 180-240 studs a second). The biome it stops in takes up
+     to 3 s, slowing to 35%.
+   - The same rule runs in reverse on the climb back up.
+   - What reads: colour at a glance, the tops of big forms (the lead's crown seen from above), terrace rings as level
+     marks, the south wall's lower section ahead. Fine clutter strobes at that speed.
+2. **The stop pose (one per level):**
+   - The animal comes out 3.2 studs north of the shovel, facing north. The camera stands max(12, 2.4 x size) studs
+     north of the animal, 4 + 0.3 x size above the floor, and looks south at the animal's middle, slightly down.
+   - Behind the animal is the south wall and the lead at that depth, about +-50 studs of height round the stop depth.
+     The two heroes at about 140 and 220 sit near the frame's edges.
+   - **The client's ground fill:** at the stop depth the game draws dirt from the pit's edge out to the first wall or
+     object it meets (GroundFill). Everything below that plane, inside its reach, is hidden: the player's ground is
+     dirt, not a terrace, except when the stop is near a level line.
+   - The DropHud covers the top band of the screen and its right fifth.
+3. **Every stop depth must have something worth seeing behind the animal.** The lead and the south wall need detail
+   along their whole height, in three sections, one per level, not just a crown. Each level needs its own focal point
+   at the player's height.
+
+**Terraces on the level lines (Max's yes):**
+- Terrace floors at +0 (at the pit's edge), +42.667 and +85.333 exactly. A stop near a line then meets a terrace
+  flush, and from every stop in a lower level the upper terraces read as ledges, the level marks.
+- Off the 2-stud grid by 0.667 is fine for these heights only.
+- Things standing on lower terraces meet the dirt plane of a stop above them: design them to look right where the
+  dirt cuts them (a heap emerging from the ground reads; a thin pole cut mid-height does not).
+
+**What this replaces below:**
+- Design rules 1 (the reveal frame) and 2 (the compass pieces) are replaced by the views above. Keep `lead.angle` 180.
+- The spec's "compass pieces" and "reveal frame" sections become:
+  - "the fall view" (what reads at 0.5-3 s from 10 above the shovel, facing south and down);
+  - "the stop poses" (one per level: what stands behind the animal at the shallowest, middle and deepest stop of each
+    level);
+  - "level marks".
+- Add "streaming": big pieces that must arrive whole, and anything that would pop in on a fast fall.
+- Everything else below stands: palette ownership, value ladder, hanging, budgets, hard rules, file ownership,
+  compile-only.
+
+**The world fixes already in** (2026-12-02):
+- the notch's back panel (`SharedBuild.notchBack`);
+- the bottom cap (`SharedBuild.bottomCap`), which moves under biome 5 when `BuiltBiomes` becomes 5.
+
+**Captures:** the world session captures the sample from these poses (fall frames at several depths, a stop in each
+level), not from the CP3a shot list.
+
+Read this whole brief first. Then read `IMPL_BRIEF.md`, `FIX2_BRIEF.md` and `FIX3_BRIEF.md` in this folder: their
+rules hold where this brief does not change them (file ownership, `--!strict`, seeded randomness, no magic numbers,
+compile check, short report). Where they differ, this brief wins.
+
+## What you do, in two stages
+
+1. **Stage 1, now: the spec.** Write `research/phase3/b0N_<name>_spec_v001.md`. Then stop and report. An adversarial
+   critic reads it next.
+2. **Stage 2, when the world session messages you:** revise the spec to v002 from the critique, then write the code
+   (`gen/Biome0N.luau`, `gen/ConfigB0N.luau`, snippets) and compile it. Keep your context between the stages.
+
+## Where things are
+
+- Repo `D:\roblox obs\dig-for-animals\art\world`. Generators in `gen\` (the source of truth). The world plan for
+  this work is `PHASE3_5TO10_PLAN.md`; read its "Lessons from CP3a" section.
+- **Your biome's bible entry:** `BIOME_BIBLE.md`, section 2 (Ember Core is final there; Sudsy Springs comes in your
+  prompt as a draft file until the bible is rebuilt).
+- **Patterns, current after fix round 3** (read the code, it wins over any older note): `gen/Biome03.luau` +
+  `gen/ConfigB03.luau` (a bright biome), `gen/Biome04.luau` + `gen/ConfigB04.luau` (a dark biome), plus
+  `BiomeBuild.luau`, `SharedBuild.luau`, `Kit.luau`, `BandTests.luau`, `BiomeAmbience.luau`, `WorldConfig.luau`
+  (the `Config.Shared`, `Config.Tile` and `BuiltBiomes` lines, and how `ConfigB03` is required).
+- **Format examples:** `research/phase3/b03_wafer_cliffs_spec_v002.md` and `b04_glow_circuit_spec_v002.md` (their
+  section lists are a good skeleton; they are longer than you need), and their critiques beside them (what a critic
+  catches).
+- **Older maps** (some facts are out of date: the code wins): scratchpad
+  `C:\Users\Bruh\AppData\Local\Temp\claude\75e86c5ecf393e74\4a21aa32-ca9e-4c5c-baa6-4e51e08fd4f9\scratchpad\map_framework.md`.
+- Work files of your own (Python models and the like) go in the scratch folder your prompt names.
+
+## Decisions in effect
+
+- Max, CP1: the round pit (radius 64), 128-stud bands, one dig floor per player across the pit, the three swaps
+  (5 Sudsy Springs, 7 Upside Outback, 9 Cheddar Moon).
+- Max, CP2:
+  - calmer, finer dig floors (done in the palette: do not touch);
+  - generated parts now, Blender meshes later as they arrive (Max uploads meshes, so use none);
+  - working names;
+  - streaming 320 / 1024;
+  - SlopLab owns assets: no new asset ids.
+- Max, CP3a: the reveal camera (`research/phase3/reveal_spec_v001.md`), then biomes 5-10.
+
+## Design rules from CP3a (these are where the score was lost; meet them in the spec, not in a fix round)
+
+1. **The reveal's hold frame is the biome's first real view.** The camera holds on the bottom floor near the pit
+   axis, about 12 studs behind and 3 above a 4.5-stud head, looking toward `B0N.lead.angle` (180 = south unless you
+   choose otherwise) and lifted about 35 degrees, with a 70-degree vertical field of view, then pans 12 degrees
+   either side. The player's own floor above is hidden in the shot. Design that frame:
+   - the lead fills it from near the bottom to the ceiling;
+   - the two neighbouring heroes sit at its edges, or one in each pan end;
+   - nothing big blocks the lead at the pit side.
+
+   In the spec, add a section "The reveal frame" that says what is in it, left to right, with the angles.
+2. **Compass pieces** (FIX3 brief, Rule 1, geometry and tags exactly as written there): four, N/E/S/W, in the
+   top-floor strip, each at least 14 studs high and 24 wide inside the strip, with a different silhouette and colour
+   each. S is the lead's top or a part of it. Plan them from the start; give a table with ring, size inside the
+   strip and colour.
+3. **Mid-wall story groups** (FIX3 Rule 2): no big bare tile fields on the middle and upper walls. Use odd-numbered
+   groups (one big, two middle, a few small), on ledges or wall-mounted, never floating.
+4. **Palette ownership:**
+   - Use only your biome's own palette roles plus secondary colours derived from them, which go in config `colors`
+     with a comment.
+   - Use at most two accent colours besides the wall family. Primary-colour clutter cost Wafer Cliffs a point.
+   - Never use another biome's accent, and never pink (hue 330-25, Oklab chroma 0.08 or more).
+   - No near-black part colours (luminance under 0.07) except the palette's own wall and floor roles.
+5. **Value ladder:** the lead is the lightest (bright biome) or brightest-glowing (dark biome) mass, then the
+   heroes, then the walls. Floors stay calm. "Calm is not pale."
+   - A dark biome needs lifted darks and lit edges, so the walls never read as one flat field.
+   - Phones below quality 4 have no shadows: value and colour carry the look.
+6. **Hanging things** hang visibly, on a cord, chain or stalk 1-2 studs thick, and carry `LF_AllowFloat`.
+   - Nothing floats loose unless the bible says the biome floats.
+   - Lanterns have a lantern silhouette (body, cap, base), not a spike.
+7. **Budgets:**
+   - under 10,000 instances per biome (CP3a built 2,649-3,478);
+   - at most 12 PointLights, all with shadows off and all on heroes;
+   - particles at most 40 emitters, client-cheap;
+   - few see-through parts in any one view;
+   - no scripts in the biome: particles only, nothing moves.
+8. **Hard rules (unchanged):**
+   - nothing inside radius 64 below the surface;
+   - chunky blocks on a 2- or 4-stud grid;
+   - decor has CanCollide, CanTouch and CanQuery off;
+   - collision only where players stand;
+   - 8-12 `AnimalSpot`s;
+   - the framework's markers, plates and landing;
+   - `build(cfg)` returns `(root, markers)` like the other biomes.
+
+## Bands
+
+Each biome is 128 studs tall. The CP3a contract gives the DigVolume tops and bottoms:
+- B05 Sudsy Springs: -528 to -656;
+- B06 Ember Core: -656 to -784.
+
+Get the exact layout numbers (`L.ceiling` and so on) from the framework code, not from this line.
+
+## The spec's sections (keep it to about 40-80 KB)
+
+- decisions on one screen;
+- the band, the floors and what each floor sees (computed);
+- shape language and the contrast with both neighbours;
+- the places and the angle plan, a table of what stands at which angle and ring;
+- colours: the palette, the value ladder, secondary colours with their Oklab checks, Neon colours;
+- the lead, then each hero;
+- flow features;
+- walls, alcoves and animal spots;
+- the ceiling;
+- floating and hanging;
+- the compass pieces (table);
+- mid-wall story groups;
+- the kit and story groups;
+- the backdrop;
+- particles; lights;
+- the ambience preset;
+- the reveal frame;
+- the budget estimate by category, computed;
+- config: the keys and structure, with representative values. The full file comes in stage 2.
+- the generator: its outline and sketches of the hard parts;
+- checks and acceptance (`BandTests.views` targets, the compass measure, overlaps, budget);
+- open questions for the world session or Max.
+
+Plain English, short sentences, no em dashes in what you write.
+
+## File ownership (strict: other sessions edit files in the same folders)
+
+- **Stage 1:** your spec file only, plus your scratch folder.
+- **Stage 2:**
+  - `gen/Biome0N.luau` and `gen/ConfigB0N.luau` (new files);
+  - snippets in `research/phase3/impl/` named `b0N_*.luau` (ambience preset, and anything outside your files as
+    exact old and new text).
+- Never edit `WorldConfig.luau`, `BiomeBuild.luau`, `BiomeAmbience.luau`, `BiomePalette.luau` (generated),
+  `Shots.luau`, `ShotList.luau`, `Dev.luau`, `_load.luau`, `HubBuild.luau`, `Art.luau`, `Kit.luau`, or any file of
+  another biome. The world session splices snippets in.
+
+## Studio (compile only, in stage 2)
+
+- The studio id changed after an update: `ba26da4e-c5fc-4497-8174-b524cf008d83`, Edit. The file server
+  `http://127.0.0.1:34999/` serves `gen\`.
+- Compile with `loadstring` as `IMPL_BRIEF.md` shows, and put HttpEnabled back as it was.
+- Never build, change, save or play the place. Never touch the other open Studio window (the published game).
+- Status line: `-- Status: reviewed, not run (2026-12-02): CP3b.`
+
+## Report (your final message, short)
+
+- **Stage 1:** the spec's path and size; the lead and the reveal frame in two lines; the compass pieces; the budget
+  estimate; your open questions.
+- **Stage 2:** the files written; the deviations from the spec and why; new config keys; snippets, and what the world
+  session must splice.

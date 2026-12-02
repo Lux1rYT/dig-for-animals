@@ -141,6 +141,39 @@ Each of these is an art fix of a day or less. None of them moves the weight-3 cr
 **Either way, one small art change I recommend:** one name plate per biome where the player arrives, and per-direction
 banners instead of four identical plates. It is a shared change in `BiomeBuild`.
 
+## 7b. After Max's decision: the reveal (2026-12-02)
+
+**The reveal works.** Max chose the reveal camera.
+- **The shot:** the camera dives under the player's own floor to the bottom floor's raised look at the lead, pans with
+  the biome's name, and returns: 3.9 s, once per biome, skippable, with no roll and a still cut under reduced motion.
+- **Code:** `gen/BiomeReveal*.luau`, spec and test log `research/phase3/reveal_spec_v001.md`.
+- **Review and tests:**
+  - An adversarial review found seven majors, all fixed.
+  - The play tests passed: the full shot, the cut path, a Space skip that does not jump, and a death mid-shot.
+  - A first-run bug, a stale camera after a teleport, is fixed.
+- **Frames:** `screens/reveal_v001/`.
+
+**The re-score** (12 seats, `research/phase3/cp3a_council_v003.md`):
+
+| | Blossom Valley | Crystal Falls | Wafer Cliffs | Glow Circuit |
+|---|---|---|---|---|
+| With the reveal | 5.8 | 7.1 | 6.3 | 7.1 |
+| Round 3 | 5.8 | 6.7 | 5.8 | 7.1 |
+
+- **What moved:** every seat calls the reveal the strongest view of its biome.
+- **What did not:** W1 and W2 stay at 1, because the seats judged the top-floor view as the one the player keeps.
+- **My error:** that judgement rests partly on my evidence sheet, which called the top-floor views "what they see while
+  they dig on". With "your floor is the lift", the floor descends through the band. What players see most while
+  digging is the dig camera, which the game-scripting session is designing now (S1).
+- **The real gap:** the view while digging. More art in the strip will not move it.
+
+**Recommended next:**
+- stop iterating the strip;
+- keep the reveal;
+- re-score the dig view at several depths once S1's dig camera exists;
+- meanwhile build biomes 5-10 with the pipeline that is now proven, and add the small shared fixes the seats keep
+  naming: per-direction banners instead of identical plates, value steps.
+
 ## 8. Other things for Max
 
 1. **Tiles:** upload `tile_overlay_v002.png` and `tile_overlay_strong_v002.png` under SlopLab, and send the asset ids

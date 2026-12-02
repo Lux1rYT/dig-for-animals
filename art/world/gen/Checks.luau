@@ -4,7 +4,8 @@
 --   Checks.digVolume(root, cfg)    the same for any pit: the cylinder of a round pit, the square prism of a square one
 --   Checks.unanchored(root)        parts that are not anchored (must be 0)
 -- Anything with the attribute TestOnly, and anything under a folder named _Test, is left out.
--- Status: run in Studio 2026-11-27 on the CP1 greyboxes; digVolume's square branch 2026-11-29.
+-- Status: run in Studio 2026-11-27 on the CP1 greyboxes; digVolume's square branch 2026-11-29. The pit-floor
+-- exception: run in Studio 2026-12-02 (every check passes with the bottom cap; self-test 1b found).
 
 local Checks = {}
 
@@ -113,15 +114,39 @@ function Checks.footprint(p: BasePart, axis: Vector3): (number, number, number)
 	return distanceToPolygon(hull(flat), q), lo, hi
 end
 
--- Parts that reach inside the dig cylinder below the dig floor's start level.
+-- The pit's floor under the deepest built band (SharedBuild's bottom cap, Max 2026-12-02) may span the pit: a part is
+-- let through when it, or a parent up to `root`, carries the attribute PitFloor and its top is no higher than the
+-- deepest built band's bottom (the last DigVolume's bottom) plus PIT_FLOOR_TOLERANCE. Anything higher still counts.
+local PIT_FLOOR_TOLERANCE = 0.1 -- studs: the cap's glowing cracks stand 0.05 proud of its top, so their faces never share a plane
+
+function Checks.pitFloorTop(cfg: any): number
+	return cfg.ORIGIN.Y - cfg.SURFACE_THICKNESS - cfg.BuiltBiomes * cfg.BIOME_HEIGHT
+end
+
+local function pitFloor(inst: Instance, root: Instance, hi: number, cfg: any): boolean
+	if hi > Checks.pitFloorTop(cfg) + PIT_FLOOR_TOLERANCE then
+		return false
+	end
+	local node: Instance? = inst
+	while node and node ~= root do
+		if node:GetAttribute("PitFloor") == true then
+			return true
+		end
+		node = node.Parent
+	end
+	return false
+end
+
+-- Parts that reach inside the dig cylinder below the dig floor's start level (the pit's floor under the deepest
+-- built band excepted, see pitFloor).
 function Checks.digCylinder(root: Instance, cfg: any): (number, { string })
 	local axis = cfg.ORIGIN
 	local limit = cfg.ORIGIN.Y - cfg.DIG_START_DEPTH
 	local count, list = 0, {}
 	for _, d in root:GetDescendants() do
 		if d:IsA("BasePart") and not skipped(d, root) then
-			local near, lo = Checks.footprint(d, axis)
-			if near < cfg.PIT_RADIUS - 0.01 and lo < limit - 0.01 then
+			local near, lo, hi = Checks.footprint(d, axis)
+			if near < cfg.PIT_RADIUS - 0.01 and lo < limit - 0.01 and not pitFloor(d, root, hi, cfg) then
 				count += 1
 				if #list < 10 then
 					table.insert(list, string.format("%s (%.2f studs from the axis, needs %.2f)", d:GetFullName(), near, cfg.PIT_RADIUS))

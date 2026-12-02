@@ -112,6 +112,18 @@ Minors fixed:
 **Not tested:** reduced motion (a user setting that scripts cannot set), the touch Skip button, gamepads, chat typing,
 real phones, and streaming after a deep teleport on a real device.
 
+## Contract with the game-scripting session (2026-12-02)
+
+The scripting session (S1) copied the world place to `build/DigForAnimalsDev-World.rbxl`, with its checksum equal to
+the 10:24 save. It calls `ReplicatedStorage.WorldReveal.BiomeRevealPlayer` directly, with a server-confirmed trigger,
+and reads `ReplicatedStorage.WorldAmbience` through its own controller. Both preview LocalScripts are disabled in its
+copy. Kept stable from here, or announced to that session before a change:
+- `BiomeRevealPlayer.play(entry, params, ownFloor) -> boolean` and `BiomeRevealPlayer.busy() -> boolean`;
+- the `Entry` and `Params` fields (the module's exported types);
+- the data module `BiomeRevealData` (`{ params, biomes }`) as `BiomeReveal.install` writes it.
+
+The world's export into another place at S5 must carry both folders, `WorldReveal` and `WorldAmbience`.
+
 ## For the game (scripting handoff)
 
 - The dig controller triggers the reveal when the player's dig depth first crosses a biome's ceiling, with a

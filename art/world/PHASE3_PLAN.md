@@ -192,6 +192,17 @@ Started 2026-12-01 after Max's CP2 decisions (`CP2_REPORT.md`, top). Owner: the 
   - Next: install it in the world place (after the prop kit session's hub rebuild), play-test it, capture its frames,
     and re-score with the reveal as the first view.
   - One plate per biome with per-direction banners stays a proposal for Max.
+- **The reveal (2026-12-02), built and tested:**
+  - Review: seven majors fixed.
+  - Play tests passed: full shot, cut path, skip, death.
+  - Frames in `screens/reveal_v001/`; the banner was moved above the heroes after the first frames.
+- **Re-score with the reveal** (`research/phase3/cp3a_council_v003.md`): 5.8 / 7.1 / 6.3 / 7.1.
+  - The reveal is the strongest view of every biome, by all 12 seats.
+  - W1 and W2 stay at 1 because the seats judged the top-floor view as the persistent one. Evidence v003 overstated
+    that: the floor descends while digging, and the dig camera (scripting S1) decides the real view.
+  - Recommended: stop iterating the strip; re-score the dig view once S1's camera exists; go on with biomes 5-10 and
+    the shared per-direction banners.
+  - The world place is saved with the reveal installed: all checks pass, self-test 7/7, 13,946 parts.
 
 ## Not in this plan (for Max or the stands session)
 

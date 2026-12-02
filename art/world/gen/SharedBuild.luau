@@ -5,15 +5,98 @@
 -- On the rail, over the last studs of every built band, a glowing panel in a Neon colour of the biome below it: the
 -- next-biome marker (fix_b01_b02_spec_v002.md, P4; CP2 council: nothing said what lies deeper).
 -- Each biome brings its own landing ledge, nameplates, pit boundary panels and dig volume (BiomeBuild.luau).
--- Everything here stays inside the notch or behind the pit wall's line: nothing is inside the dig cylinder.
+-- Everything here stays inside the notch or behind the pit wall's line: nothing is inside the dig cylinder, except the
+-- pit's floor under the deepest built band (below).
 -- Every stud and colour comes from WorldConfig.Shared, and the markers' colours from BiomePalette (generated).
--- Status: run in Studio 2026-12-01 (Phase 3 fix round: built, every world check passes, 0 prop overlaps).
+-- 2026-12-02 (Max: "Yes, go ahead" on the world fixes, through the master chat), two more, each also callable alone
+-- so the game-code chat can build them into its dev place:
+--   Shared.notchBack(cfg)  a solid panel at the back of the notch over every built band, in the band's wall colour with
+--                          its tile, CanQuery on, open over the landing's deck and door;
+--   Shared.bottomCap(cfg)  the pit's floor under the deepest built band: a 24-sided-safe disc across the pit and the
+--                          galleries, the next biome's crust, not yet broken (attribute PitFloor, tag BottomCap).
+-- Status: run in Studio 2026-12-01 (Phase 3 fix round: built, every world check passes, 0 prop overlaps). The notch's
+-- back and the bottom cap: run in Studio 2026-12-02 (built; every world check passes; the self-test finds 8 of 8).
 
 local Kit = require(script.Parent.Kit)
 local Art = require(script.Parent.Art)
+local Layout = require(script.Parent.Layout)
 local Palette = require(script.Parent.BiomePalette) :: any
 
 local Shared = {}
+
+-- The notch's back, one folder: per built band a low piece (from the band's bottom, or the top of its next-biome
+-- marker, up to the landing deck's underside) and a high piece (from the top of the landing's door to the ceiling).
+-- Above the ceiling the slab is solid behind the notch, and between the deck and the door top it stays open.
+function Shared.notchBack(cfg: any): Folder
+	local Sh = cfg.Shared
+	local NB, NM = Sh.notchBack, Sh.nextMarker
+	assert(NB, "WorldConfig.Shared.notchBack is missing")
+	local R = cfg.PIT_RADIUS
+	local out = R + Sh.notchDepth - NB.thickness / 2
+	local folder = Kit.folder(nil, "NotchBack")
+	for i = 1, cfg.BuiltBiomes do
+		local band = Layout.band(cfg, i)
+		local p = Palette[i]
+		assert(p, `BiomePalette has no biome {i}`)
+		local deckTop = band.ceiling - Sh.landingBelowCeiling
+		local low = band.bottom + (if NM.neon[i + 1] and Palette[i + 1] then NM.size.Y else 0)
+		local pieces = {
+			{ "Low", low, deckTop - Sh.landingThickness },
+			{ "High", deckTop + Sh.landingDoor, band.ceiling },
+		}
+		for _, piece in pieces do
+			local name, y0, y1 = piece[1], piece[2], piece[3]
+			assert(y1 > y0, `notch back {i} {name}: {y0} to {y1}`)
+			local part = Kit.box(folder, `NotchBack{i}{name}`, Vector3.new(Sh.notchWidth, y1 - y0, NB.thickness), Kit.frame(cfg, 0, out, (y0 + y1) / 2), { color = p.cliff, query = true })
+			Art.tile(cfg, part, "Back", p.tile == "strong") -- the face toward the pit (Kit.frame: -Z points away from it)
+			part:SetAttribute("Band", i)
+			Art.tag(part, "NotchBack")
+		end
+	end
+	return folder
+end
+
+-- The pit's floor under the deepest built band. Its top is that band's bottom, so the band's dig volume ends on it.
+function Shared.bottomCap(cfg: any): Model
+	local BC, H = cfg.Shared.bottomCap, cfg.Hub
+	assert(BC, "WorldConfig.Shared.bottomCap is missing")
+	local top = -cfg.SURFACE_THICKNESS - cfg.BuiltBiomes * cfg.BIOME_HEIGHT
+	local nextIndex = cfg.BuiltBiomes + 1
+	local model = Instance.new("Model")
+	model.Name = "BottomCap"
+	model:SetAttribute("PitFloor", true)
+	model:SetAttribute("Top", top)
+	model:SetAttribute("Bottom", top - BC.thickness)
+	-- the darker dirt with the dig floor's fine squares: with the wall's 4-stud squares and the light dirt it read as a
+	-- waffle in the first capture (2026-12-02)
+	local crust = Kit.cylinder(model, cfg, "Crust", BC.radius, top, BC.thickness, { color = H.colors.dirtDark, collide = true })
+	local period = cfg.Tile.digSquare * 2
+	Art.tile(cfg, crust, "Right", true, period, nil, nil, period) -- Kit.cylinder lays the part on its side: +X ("Right") points up
+	Art.tag(crust, "LF_Ground")
+	local nextBiome = Palette[nextIndex]
+	if nextBiome then
+		model:SetAttribute("NextBiome", nextIndex)
+		local K = BC.crack
+		local y = cfg.ORIGIN.Y + top + K.rise - K.height / 2 -- a world height: the segments are placed with CFrame.lookAt
+		local function segment(name: string, a: Vector3, b: Vector3)
+			local mid = (a + b) / 2
+			local length = (b - a).Magnitude
+			local cf = CFrame.lookAt(Vector3.new(mid.X, y, mid.Z), Vector3.new(b.X, y, b.Z))
+			Kit.box(model, name, Vector3.new(K.width, K.height, length + K.width), cf, { color = nextBiome.glowPart, material = Enum.Material.Neon })
+		end
+		for n, c in BC.cracks do
+			local angle, inner, bend, outer, turn = c[1], c[2], c[3], c[4], c[5]
+			local p0 = Kit.at(cfg, angle, inner, 0)
+			local p1 = Kit.at(cfg, angle, bend, 0)
+			local p2 = Kit.at(cfg, angle + turn, outer, 0)
+			segment(`Crack{n}a`, p0, p1)
+			segment(`Crack{n}b`, p1, p2)
+		end
+	end
+	Art.pivotBottom(model, CFrame.new(cfg.ORIGIN + Vector3.new(0, top - BC.thickness, 0))) -- auditWorld: pivots at the bottom centre
+	Art.tag(model, "BottomCap")
+	return model
+end
 
 -- Returns the Shared folder's contents and the surface's marker folder (for World._Markers), not parented.
 function Shared.build(cfg: any): (Folder, Folder)
@@ -75,6 +158,9 @@ function Shared.build(cfg: any): (Folder, Folder)
 	end
 	Art.pivotBottom(ruler, Kit.frame(cfg, 0, mastOut, bottom, Sh.rulerSide))
 	ruler.Parent = root
+	-- the notch's back and the pit's floor under the deepest built band (2026-12-02)
+	Shared.notchBack(cfg).Parent = root
+	Shared.bottomCap(cfg).Parent = root
 	-- markers: the dig volume of the surface section (from where the dig floor starts down to the first biome)
 	local markers = Kit.folder(nil, "Surface")
 	markers:SetAttribute("Biome", 0)
