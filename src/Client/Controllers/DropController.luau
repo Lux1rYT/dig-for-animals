@@ -1275,9 +1275,8 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		local chance = if type(a.p) == "number" and fromRank > 0 and rankOf >= fromRank then `   {Odds.OneIn(a.p)}` else ""
 		if styled then
 			-- the card (D1): the name without the mutation (it shows apart, in its colour), NEW! from the server's Index
-			-- check and what it earns on the plot. Where it goes (a.goes: "plot" or "pack") is in the data for the GUI chat;
-			-- appended to the income it overran the pill and covered the mutation chip (play test, 2026-12-02), so the
-			-- end banner says it for now
+			-- check, what it earns on the plot, and where it goes (a.goes: "pack" draws DropHud's TO BACKPACK tag, the
+			-- GUI chat's fix of 2026-12-02 after the income text overran its pill)
 			fullName = HudController.DisplayName(a.species, "None", a.size)
 			local mutation: any = nil
 			for _, m in GameConfig.Mutations do
@@ -1286,7 +1285,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				end
 			end
 			local income = if type(a.income) == "number" then `+{Ui.number(a.income)}/s` else nil
-			styled.card({ name = fullName, rarity = a.rarity, mutation = mutation, new = a.new == true, luck = finalLuck, income = income })
+			styled.card({ name = fullName, rarity = a.rarity, mutation = mutation, new = a.new == true, luck = finalLuck, income = income, goes = a.goes })
 			styled.cardLetters(0)
 			return
 		end

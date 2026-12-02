@@ -525,7 +525,9 @@ GameConfig.Mutations = {
 	{ id = "Golden", name = "Golden", weight = 2, income = 3, lucky = false, color = { 255, 200, 40 } },
 	{ id = "Lava", name = "Lava", weight = 1, income = 3.5, lucky = false, color = { 255, 90, 30 } },
 	{ id = "Toxic", name = "Toxic", weight = 1, income = 3.5, lucky = false, color = { 130, 230, 40 } },
-	{ id = "Neon", name = "Neon", weight = 1.2, income = 4, lucky = false, color = { 60, 255, 140 } },
+	-- Neon's colour matches its approved stud look (hot pink; the animals chat, 2026-12-02: a mint Neon rendered cyan like
+	-- Diamond, and green would now sit beside Toxic). Was { 60, 255, 140 }.
+	{ id = "Neon", name = "Neon", weight = 1.2, income = 4, lucky = false, color = { 255, 40, 200 } },
 	{ id = "Electric", name = "Electric", weight = 0.5, income = 5, lucky = false, color = { 255, 230, 60 } },
 	{ id = "Diamond", name = "Diamond", weight = 0.6, income = 6, lucky = false, color = { 190, 240, 255 } },
 	{ id = "Shadow", name = "Shadow", weight = 0.3, income = 7, lucky = false, color = { 70, 50, 100 } },
@@ -540,8 +542,8 @@ GameConfig.Mutations = {
 --   Sky.epoch          when day 0 began (2026-12-01 00:00 UTC); a day starts with dawn
 --   Sky.phases         in order, seconds each (dawn 2, day 12, dusk 2, night 4 minutes: a 20-minute day) and the
 --                      Lighting.ClockTime the phase runs across (night runs 19 to 29, i.e. to 5 the next morning)
---   Sky.standInLight   true: a client stand-in turns Lighting.ClockTime with the clock until the world chat's sky
---                      presets take over (they own how the sky looks)
+--   Sky.standInLight   true: at the surface, AmbienceController takes Lighting.ClockTime from the clock instead of the
+--                      surface preset (the biomes keep their own light) until the world chat's sky presets take over
 ---------------------------------------------------------------------------
 GameConfig.Sky = {
 	epoch = 1796083200,

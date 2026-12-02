@@ -9,12 +9,21 @@
 -- (the presets) and .BiomeZones (heights, generated from WorldConfig by the world's AmbienceTools.install).
 -- Numbers and colours blend; booleans switch in the middle of the band. The height is read ten times a second, and
 -- every frame while the camera is inside a band. Without the world's data it does nothing (Lighting stays as built).
+-- D2 (2026-12-02): the day and night. With GameConfig.Sky.standInLight, the surface zone's ClockTime comes from the
+-- sky clock (Shared/Sky) instead of its preset, rewritten every UPDATE_SECONDS, and blends into the first biome's own
+-- ClockTime across the band below the surface. The biomes keep their own light (the shared design). A stand-in until the
+-- world chat's sky presets; reviewed in Studio after a first stand-in that set ClockTime everywhere left the biomes'
+-- light wrong.
 -- Status: run in Studio 2026-12-02 (S1 play test in build/DigForAnimalsDev-World.rbxl, play solo: the surface preset at the top, Wafer Cliffs' at y -330, back again).
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+
+local GameShared = ReplicatedStorage:WaitForChild("Game")
+local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
+local Sky = require(GameShared:WaitForChild("Sky"))
 
 local UPDATE_SECONDS = 0.1 -- how often the camera's height is read outside a band
 local STEP = 1 / 128 -- a blend is written again only when it has moved this far
@@ -115,6 +124,21 @@ function AmbienceController.Run()
 		return index, t * t * (3 - 2 * t)
 	end
 
+	-- The sky clock at the surface (D2): the surface zone, and the band where the first biome blends in under it.
+	local function skyClock(index: number, t: number)
+		if not (GameConfig.Sky and GameConfig.Sky.standInLight) or index > 2 or (index == 2 and t >= 1) then
+			return
+		end
+		local clock = Sky.state().clockTime
+		if index == 1 then
+			Lighting.ClockTime = clock
+		else
+			local below = resolved[Zones.zones[2].name]
+			local own = below and below.lighting.ClockTime
+			Lighting.ClockTime = if type(own) == "number" then mix(clock, own, t) else clock
+		end
+	end
+
 	local lastIndex, lastT = 0, -1
 	local elapsed = UPDATE_SECONDS
 	RunService.Heartbeat:Connect(function(dt: number)
@@ -130,6 +154,7 @@ function AmbienceController.Run()
 		end
 		local index, t = locate(camera.CFrame.Position.Y)
 		if index == lastIndex and math.abs(t - lastT) < STEP then
+			skyClock(index, t)
 			return
 		end
 		lastIndex, lastT = index, t
@@ -139,6 +164,7 @@ function AmbienceController.Run()
 		if to and from then
 			apply(from, to, t)
 		end
+		skyClock(index, t)
 	end)
 end
 

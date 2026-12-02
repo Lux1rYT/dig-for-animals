@@ -7,12 +7,11 @@
 --   * the event banner, top left: "GOLDEN HOUR  Golden x4  2:31" in the mutation's colour while an event runs, else a
 --     grey line with the phase and the next event. Its gui is not hidden during the shovel drop, so it also stands in
 --     for the luck card's event line (the drop's luck already includes the boost: the server rolled under it).
---   * the day and night: with GameConfig.Sky.standInLight it turns Lighting.ClockTime with the clock (client side only)
---     until the world chat's sky presets take over how the sky looks.
+--   * the day and night: AmbienceController turns the surface's Lighting.ClockTime with the clock (GameConfig.Sky.
+--     standInLight), the biomes keep their own light; until the world chat's sky presets take over.
 -- Reads Shared/Sky only; decides nothing.
 -- Status: reviewed, not run.
 
-local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -67,9 +66,6 @@ function SkyStandIn.Start()
 			label.Text = `{state.phase} {mmss(state.secondsLeft)}  -  next: {nx.name} in {mmss(nx.secondsUntil)}`
 			label.TextColor3 = Color3.fromRGB(200, 200, 210)
 			frame.BackgroundTransparency = 0.45
-		end
-		if GameConfig.Sky.standInLight then
-			Lighting.ClockTime = state.clockTime
 		end
 	end)
 end
