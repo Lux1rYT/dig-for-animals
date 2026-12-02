@@ -100,6 +100,22 @@ Started 2026-12-02 after Max chose "Biomes 5-10" on the CP3a report. Owner: the 
     - Max approved all five new mutations, so all 11 events are confirmed.
     - freestylized.com comes first. Where a slot has no good candidate there, name a local CC0 alternative (the
       vault's 997 HDRIs and Poly Haven textures, through the `robloxdev-cc0-assets` skill) and say why.
+  - **The sky clock the presets plug into** (game-code chat, D2, built in its dev place; Max approved a 20-minute day
+    and two events a day):
+    - Client API: `local Sky = require(ReplicatedStorage.Game.Sky)`. `Sky.state()` returns { t, day, phase
+      (Dawn|Day|Dusk|Night), phaseInto 0..1, secondsLeft, clockTime 0..24, event { id, name, mutation, boost,
+      startsAt, endsAt, secondsLeft } or nil, nextEvent }. `Sky.Changed` fires on every phase change and on each
+      event's start and end.
+    - Phases, minutes into the 20: dawn 0-2 (ClockTime 5-7), day 2-14 (7-17), dusk 14-16 (17-19), night 16-20 (19-29).
+    - Event slots: by day 7:00-10:00, at night 16:30-19:30.
+    - Event ids:
+      - any time: MudRain, Blizzard, ToxicFog, Thunderstorm;
+      - day: GoldenHour, Eclipse, RainbowSky;
+      - night: LavaMoon, Aurora, Starlight, MeteorShower.
+    - Its stand-in only sets `Lighting.ClockTime`; `GameConfig.Sky.standInLight = false` hands Lighting to the world's
+      presets.
+    - Test from its server command bar: `game.ServerStorage.DevTools:Invoke("SkyEvent", nil, "Aurora")`,
+      `("SkyPhase", nil, "Dusk")`, and `("SkyOffset")` for the real clock again.
   - **Rules:**
     - only Max uploads (SlopLab, private group assets, six images per sky; record page URLs);
     - the hub only, the biomes keep their light;
