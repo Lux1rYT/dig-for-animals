@@ -16,7 +16,7 @@
 --   P.modules()           fresh copies of the Gui modules
 --   P.build()             build every screen with sample data
 --   P.device("phone")     "phone" | "phone_android" | "phone_wide" | "tablet" | "tablet_wide" | "desktop"
---   P.show("hud")         "hud" | "shop" | "boosts" | "journal" | "journal_locked"
+--   P.show("hud")         "hud" | "hud_menu_open" | "shop" | "boosts" | "journal" | "journal_locked"
 --   P.view("hub")         "hub" | "biome"
 
 local AssetService = game:GetService("AssetService")
@@ -27,7 +27,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local REPO = "http://127.0.0.1:8765/"
 local TEX = "http://127.0.0.1:8766/"
-local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge" }
+local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent" }
 local TOPBAR = 58 -- px the Roblox top bar takes (read live in the game; a fixed guess here)
 
 local Preview = {}
@@ -265,7 +265,7 @@ function Preview.sample(): { [string]: any }
 	-- rarity from the shovel session's art/shovels_long/out/shovels.json, a comment in the config)
 	local shovelDefs = {
 		{ "RustySpade", "Rusty Spade", 0, 1, "Common" }, { "SandboxScoop", "Sandbox Scoop", 60, 1.1, "Common" }, { "CarrotDigger", "Carrot Digger", 130, 1.2, "Common" },
-		{ "BoneDigger", "Bone Digger", 290, 1.35, "Common" }, { "DuckBill", "Duck Bill", 640, 1.5, "Uncommon" }, { "MoleClaw", "Mole Claw", 1400, 1.65, "Uncommon" },
+		{ "BoneDigger", "Bone Digger", 290, 1.35, "Common" }, { "DuckBill", "Duck Foot", 640, 1.5, "Uncommon" }, { "MoleClaw", "Mole Claw", 1400, 1.65, "Uncommon" },
 		{ "TurtleShell", "Turtle Shell", 3100, 1.8, "Uncommon" }, { "BeaverPaddle", "Beaver Paddle", 6800, 2, "Uncommon" }, { "FieldSpade", "Field Spade", 15000, 2.25, "Rare" },
 		{ "BumbleDipper", "Bumble Dipper", 33000, 2.5, "Rare" }, { "Flamingo", "Flamingo", 72000, 2.75, "Rare" }, { "SharkBite", "Shark Bite", 160000, 3, "Rare" },
 		{ "PandaBamboo", "Panda Bamboo", 350000, 3.4, "Epic" }, { "StagAntler", "Stag Antler", 770000, 3.8, "Epic" }, { "LionsMane", "Lion's Mane", 1700000, 4.2, "Epic" },
@@ -446,27 +446,76 @@ function Preview.sample(): { [string]: any }
 	table.insert(fullPlot, animal("u9", "QuartzLizard", "Quartz Lizard", "Common", 12))
 	local incoming = animal(nil, "CrystalDeer", "Crystal Deer", "Rare", 45)
 	incoming.new = true
-	local function ladders(lantern: number, cage: number, rooms: number): { any }
-		local L = { { "Candle Lantern", 0, 50 }, { "Oil Lamp", 600, 55 }, { "Brass Lantern", 6000, 60 }, { "Miner's Lamp", 50000, 65 }, { "Glow Lamp", 400000, 70 }, { "Crystal Lamp", 3000000, 75 }, { "Sun Stone", 25000000, 80 } }
-		local C = { { "Pouch", 0, 3 }, { "Basket", 1000, 4 }, { "Crate", 10000, 5 }, { "Cage", 80000, 6 }, { "Big Cage", 600000, 8 }, { "Wagon", 5000000, 10 } }
+	-- round 20: MY ANIMALS rows from the sample animals: the plot's, then the backpack's (uids kept, incoming's given one)
+	local function mine(onPlot: { any }, inBag: { any }): { any }
+		local out = {}
+		for _, a in onPlot do
+			table.insert(out, { uid = a.uid, id = a.id, name = a.name, rarity = a.rarity, mutation = a.mutation, rate = a.incomeValue, onPlot = true })
+		end
+		for i, a in inBag do
+			table.insert(out, { uid = a.uid or ("b" .. i), id = a.id, name = a.name, rarity = a.rarity, mutation = a.mutation, rate = a.incomeValue, onPlot = false })
+		end
+		return out
+	end
+	-- round 20, phase 4: the advent calendar's EXAMPLE rewards (Max's to choose): coins, snacks, Dig Power, luck boosts
+	-- (the clover: x2 luck for that long), and behind door 24 a Yeti
+	local ADVENT = {
+		{ "icon_coin", "500" }, { "snack_Carrot", "x3" }, { "icon_coin", "1K" }, { "icon_hammer", "+50" },
+		{ "snack_Berries", "x5" }, { "icon_clover", "15 MIN" }, { "icon_coin", "2.5K" }, { "snack_GoldenTruffle", "x1" },
+		{ "icon_coin", "5K" }, { "icon_hammer", "+150" }, { "snack_Fish", "x5" }, { "icon_clover", "30 MIN" },
+		{ "icon_coin", "10K" }, { "snack_CrystalCandy", "x3" }, { "icon_coin", "15K" }, { "snack_GoldenTruffle", "x2" },
+		{ "icon_hammer", "+400" }, { "icon_coin", "25K" }, { "icon_clover", "1 HOUR" }, { "snack_Steak", "x10" },
+		{ "icon_coin", "50K" }, { "snack_GoldenTruffle", "x3" }, { "icon_coin", "100K" }, { "animal_Yeti", "YETI!" },
+	}
+	local function adventState(today: number, missed: { [number]: boolean }, claimedToday: boolean): { [string]: any }
+		local days = {}
+		for i, r in ADVENT do
+			local st = if i < today then (if missed[i] then "missed" else "claimed")
+				elseif i == today then (if claimedToday then "claimed" else "today")
+				else "locked"
+			days[i] = { day = i, state = st, icon = r[1], amount = r[2] }
+		end
+		return { days = days, today = today, nextIn = "14:32:10", note = "Missed doors stay shut.", examples = true }
+	end
+	-- round 22: the workshop's ladders after the shovel drop's rules (D1): GameConfig.Backpacks, GameConfig.Habitats
+	-- (names, prices and numbers copied from it) and plot space (GameConfig.Burrow.roomPrices)
+	local function ladders(backpack: number, habitat: number, rooms: number): { any }
+		local B = { { "Pouch", 0, 10 }, { "Satchel", 150, 15 }, { "Rucksack", 1200, 20 }, { "Explorer Pack", 15000, 30 }, { "Travel Trunk", 250000, 45 }, { "Animal Wagon", 2000000, 60 } }
+		local H = { { "Dirt Patch", 0, 1 }, { "Grass Patch", 300, 1.1 }, { "Garden", 2000, 1.21 }, { "Meadow", 12000, 1.33 }, { "Grove", 70000, 1.46 }, { "Pond Garden", 400000, 1.61 }, { "Sanctuary", 1300000, 1.77 }, { "Animal Paradise", 6000000, 1.95 } }
 		local roomPrices = { 400, 3000, 20000, 120000, 700000, 4000000, 20000000, 100000000 }
-		local l, c = L[lantern], C[cage]
-		local nl, nc = L[lantern + 1], C[cage + 1]
+		local b, h = B[backpack], H[habitat]
+		local nb, nh = B[backpack + 1], H[habitat + 1]
+		local function times(x: number): string
+			local t = string.format("%.2f", x):gsub("0+$", ""):gsub("%.$", "")
+			return "x" .. t
+		end
 		local roomTier = rooms - 1 -- 2 rooms is the first step
 		return {
-			{ id = "Lantern", title = "LANTERN", icon = "icon_lantern", color = rgb(255, 196, 80), tier = lantern, tiers = #L, now = `{l[1]}, {l[3]} s of light`, next = nl and nl[1], gain = nl and `+{nl[3] - l[3]} s`, price = nl and nl[2] },
-			{ id = "Cage", title = "CAGE", icon = "icon_cage", color = rgb(214, 140, 70), tier = cage, tiers = #C, now = `{c[1]}, {c[3]} animals a dig`, next = nc and nc[1], gain = nc and `+{nc[3] - c[3]} animal{if nc[3] - c[3] > 1 then "s" else ""}`, price = nc and nc[2] },
-			{ id = "Plot", title = "PLOT SPACE", icon = "icon_fence", color = rgb(120, 206, 74), tier = roomTier, tiers = 1 + #roomPrices, now = `{rooms * 3} animals on your plot`, next = if roomPrices[rooms - 1] then `{(rooms + 1) * 3} animals` else nil, gain = if roomPrices[rooms - 1] then "+3 animals" else nil, price = roomPrices[rooms - 1] },
+			{ id = "Backpack", title = "BACKPACK", icon = "icon_backpack", color = rgb(110, 190, 245), tier = backpack, tiers = #B, now = `{b[1]}, room for {b[3]}`, next = nb and nb[1], gain = nb and `+{nb[3] - b[3]} ROOM`, price = nb and nb[2] },
+			{ id = "Habitat", title = "HABITAT", icon = "icon_habitat", color = rgb(140, 220, 110), tier = habitat, tiers = #H, now = `{h[1]}, income {times(h[3])}`, next = nh and nh[1], gain = nh and `+{math.floor((nh[3] / h[3] - 1) * 100 + 0.5)}% INCOME`, price = nh and nh[2] },
+			{ id = "Plot", title = "PLOT SPACE", icon = "icon_fence", color = rgb(255, 204, 90), tier = roomTier, tiers = 1 + #roomPrices, now = `{rooms * 3} animals on your plot`, next = if roomPrices[rooms - 1] then `{(rooms + 1) * 3} animals` else nil, gain = if roomPrices[rooms - 1] then "+3 ANIMALS" else nil, price = roomPrices[rooms - 1] },
 		}
 	end
 	return {
 		quests = { tabs = questTabs, tab = "Daily" },
-		upgrades = { coins = coins, ladders = ladders(2, 3, 3) },
-		upgradesMax = { coins = 31_400_000, ladders = ladders(7, 6, 9) },
+		upgrades = { coins = coins, ladders = ladders(2, 3, 3) }, -- a Satchel, a Garden, 9 spots
+		upgradesMax = { coins = 31_400_000, ladders = ladders(6, 8, 9) }, -- the best backpack and habitat; one room left
 		sell = { coins = coins, used = 7, capacity = 9, animals = plotAnimals },
+		-- round 20: MY ANIMALS. The plot's 7 of 9 (3 rooms), a backpack of 4; EQUIP BEST puts the Crystal Deer and the
+		-- Cave Frog out (+2, the HUD's count); the next room is +3 spots for 3K (GameConfig.Burrow.roomPrices[2])
+		myAnimals = { capacity = 9, animals = mine(plotAnimals, { incoming, animal("b2", "CaveFrog", "Cave Frog", "Common", 24, { name = "Neon", color = rgb(60, 255, 140) }), animal("b3", "Meerkat", "Meerkat", "Common", 1), animal("b4", "Bunny", "Bunny", "Common", 1) }), spot = { gain = 3, price = 3000, affordable = coins >= 3000 } },
+		-- the plot full (9 of 9): PUT OUT says PLOT FULL; EQUIP BEST swaps the Crystal Deer in (+1)
+		myAnimalsFull = { capacity = 9, animals = mine(fullPlot, { incoming, animal("b4", "Bunny", "Bunny", "Common", 1) }), spot = { gain = 3, price = 3000, affordable = coins >= 3000 } },
+		-- a new player: 6 empty spots, nothing in the backpack, the next room 400
+		myAnimalsEmpty = { capacity = 6, animals = {}, spot = { gain = 3, price = 400, affordable = true } },
+		-- round 20, phase 4: the advent calendar on 2 December (door 1 open, door 2 today), on the 14th with doors 5 and 9
+		-- missed, and the 14th once opened
+		advent = adventState(2, {}, false),
+		adventLate = adventState(14, { [5] = true, [9] = true }, false),
+		adventClaimed = adventState(14, { [5] = true, [9] = true }, true),
 		sellConfirm = { coins = coins, used = 7, capacity = 9, animals = plotAnimals, picked = { "u1", "u2" }, confirm = true },
 		plotFull = { incoming = incoming, secondsLeft = 38, queue = 2, own = fullPlot },
-		hud = { coins = coins, income = 24, luck = LUCK, power = 1480, biome = 2, gateFrom = 500, gateNext = 2500, found = found, total = total, shovelAlert = true, shopNew = true, dailyReady = true, questsReady = 2 },
+		hud = { coins = coins, income = 24, luck = LUCK, power = 1480, biome = 2, gateFrom = 500, gateNext = 2500, found = found, total = total, shovelAlert = true, shopNew = true, dailyReady = true, questsReady = 2, betterAnimals = 2 },
 		journal = { biomes = biomes, biome = 1, selected = "Fox", found = found, total = total, mutations = mutations },
 		shop = { tab = "SHOVELS", coins = coins, luck = LUCK, power = 1480, shovels = shovels, boulders = boulders, boosts = boosts, examples = true },
 		shopLate = { tab = "SHOVELS", coins = 250_000_000, luck = 6.5, power = 1480, shovels = lateShovels, boulders = boulders, boosts = boosts, examples = true },
@@ -646,6 +695,9 @@ function Preview.build(): string
 	local journal = mods.Journal.new(journalGui)
 	local shopGui = screen("DraftShop", 20, Enum.ScreenInsets.DeviceSafeInsets)
 	local shop = mods.Shop.new(shopGui)
+	-- round 20: the Robux SHOP apart from the SHOVEL SHOP (Max: "i dont want players to confuse the shovel shop with the robux shop")
+	local robuxShopGui = screen("DraftRobuxShop", 21, Enum.ScreenInsets.DeviceSafeInsets)
+	local robuxShop = mods.Shop.new(robuxShopGui, "robux")
 	-- round 2
 	local catchGui = screen("DraftCatch", 6, Enum.ScreenInsets.CoreUISafeInsets)
 	local catch = mods.CatchCard.new(catchGui)
@@ -681,6 +733,16 @@ function Preview.build(): string
 	local sell = mods.Sell.new(sellGui)
 	local plotFullGui = screen("DraftPlotFull", 33, Enum.ScreenInsets.DeviceSafeInsets)
 	local plotFull = mods.PlotFull.new(plotFullGui)
+	-- round 20, phase 2: MY ANIMALS (opened from the HUD's MY ANIMALS button)
+	local myAnimalsGui = screen("DraftMyAnimals", 34, Enum.ScreenInsets.DeviceSafeInsets)
+	local myAnimals = mods.MyAnimals.new(myAnimalsGui)
+	-- round 21: the shovel drop's readouts (DropHud): a DeviceSafeInsets gui and a viewport gui for its world lines
+	local dropGui = screen("DraftDrop", 7, Enum.ScreenInsets.DeviceSafeInsets)
+	local dropLinesGui = screen("DraftDropLines", 6, Enum.ScreenInsets.None)
+	local drop = mods.DropHud.new(dropGui, dropLinesGui)
+	-- round 20, phase 4: the advent calendar
+	local adventGui = screen("DraftAdvent", 35, Enum.ScreenInsets.DeviceSafeInsets)
+	local advent = mods.Advent.new(adventGui)
 	-- round 7: the first minute's guide and the loading screen
 	local guideGui = screen("DraftGuide", 40, Enum.ScreenInsets.DeviceSafeInsets)
 	local guide = mods.Guide.new(guideGui)
@@ -702,6 +764,10 @@ function Preview.build(): string
 	local digChargeGui = screen("DraftDigCharge", 9, Enum.ScreenInsets.CoreUISafeInsets)
 	local digWipeGui = screen("DraftDigWipe", 97, Enum.ScreenInsets.None)
 	local digCharge = mods.DigCharge.new(digChargeGui, digWipeGui)
+	-- round 18: the biome banner (over the HUD, under the dig bar's wipe). DeviceSafeInsets: the first entry's card sits
+	-- in the top bar row's free middle. Timings: a copy of what GameConfig.Reveal will hold (the reveal spec's numbers).
+	local biomeBannerGui = screen("DraftBiomeBanner", 10, Enum.ScreenInsets.DeviceSafeInsets)
+	local biomeBanner = mods.BiomeBanner.new(biomeBannerGui, { dive = 1.2, hold = 1.8, fade = 0.3, repeatSeconds = 2.2 })
 	local ghostGui = screen("DraftGhosts", 100, Enum.ScreenInsets.DeviceSafeInsets)
 	G.GuiDraft = {
 		mods = mods,
@@ -709,6 +775,7 @@ function Preview.build(): string
 		hud = hud,
 		journal = journal,
 		shop = shop,
+		robuxShop = robuxShop,
 		catch = catch,
 		settings = settings,
 		offline = offline,
@@ -724,6 +791,9 @@ function Preview.build(): string
 		upgrades = upgrades,
 		sell = sell,
 		plotFull = plotFull,
+		myAnimals = myAnimals,
+		drop = drop,
+		advent = advent,
 		guide = guide,
 		loading = loading,
 		announce = announce,
@@ -731,12 +801,16 @@ function Preview.build(): string
 		quests = quests,
 		reveal = reveal,
 		digCharge = digCharge,
-		guis = { digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui },
+		biomeBanner = biomeBanner,
+		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui },
 		kind = "desktop",
 	}
 	Preview.relayout()
 	journal.set(data.journal)
 	shop.set(data.shop)
+	local robuxStart = table.clone(data.shop)
+	robuxStart.tab = "BOOSTS"
+	robuxShop.set(robuxStart)
 	settings.set(data.settings)
 	offline.set(data.offline)
 	rebirth.set(data.rebirth)
@@ -750,6 +824,7 @@ function Preview.build(): string
 	upgrades.set(data.upgrades)
 	sell.set(data.sell)
 	plotFull.set(data.plotFull)
+	myAnimals.set(data.myAnimals)
 	loading.set({ progress = 0.64, tip = "Tip: snacks make rare animals more likely. Pick one before you dig!", done = false })
 	-- the first rebirth (GameConfig.Rebirth: x2 coins); kept and reset by decision Q8, in short words
 	rebirthDone.set({ rebirths = 1, multiplier = 2, keep = { "Shovels", "Boulders", "Index", "Deepest record" }, reset = { "Coins", "Dig Power", "Snacks", "Plot animals" } })
@@ -763,10 +838,10 @@ function Preview.relayout()
 	local mods = d.mods
 	local touch = d.kind == "phone" or d.kind == "tablet"
 	for name, gui in d.guis do
-		if name ~= "ghost" and name ~= "hudTop" and name ~= "digCharge" then
+		if name ~= "ghost" and name ~= "hudTop" and name ~= "digCharge" and name ~= "biomeBanner" then
 			local p = mods.Device.Profile(gui)
 			p.touch = touch
-			local hudLike = name == "hud" or name == "catch" or name == "smash" or name == "toasts" or name == "dive" or name == "guide" or name == "announce"
+			local hudLike = name == "hud" or name == "catch" or name == "smash" or name == "toasts" or name == "dive" or name == "guide" or name == "announce" or name == "drop"
 			p.insetTop = if hudLike then TOPBAR else 0
 			if hudLike then
 				-- in the game the HUD's CoreUISafeInsets gui is already TOPBAR shorter; in Edit
@@ -786,6 +861,21 @@ function Preview.relayout()
 		p.insetTop = TOPBAR
 		p.hud = mods.Device.HudScale(p.kind, d.guis.digCharge.AbsoluteSize - Vector2.new(0, TOPBAR))
 		d.digCharge.layout(p, { d.hud.clusters.Dig })
+	end
+	-- round 17: the biome banner after the HUD too (its short strip keeps left of the coin card on phones)
+	if d.biomeBanner then
+		local p = mods.Device.Profile(d.guis.biomeBanner)
+		p.touch = touch
+		p.insetTop = TOPBAR
+		p.hud = mods.Device.HudScale(p.kind, d.guis.biomeBanner.AbsoluteSize - Vector2.new(0, TOPBAR))
+		local avoid: { GuiObject } = { d.hud.clusters.Stats }
+		for _, name in { "Cage", "DigBar" } do
+			local f = d.guis.dive:FindFirstChild(name, true)
+			if f and f:IsA("GuiObject") then
+				table.insert(avoid, f)
+			end
+		end
+		d.biomeBanner.layout(p, avoid)
 	end
 	ghost(d.guis.ghost, d.kind, d.panelOpen)
 	-- round 7: the dive HUD keeps its ring under the guide's line while both show
@@ -838,8 +928,179 @@ local function touchScreenOf(d: any): boolean
 	return d.kind == "phone" or d.kind == "tablet"
 end
 
+-- round 16: the dig bar's gameplay numbers, a copy of GameConfig.DigBar as the scripting session wrote it
+-- (2026-12-02; its placeholders: Max named only PERFECT and BAD). Head starts in studs; metres on screen =
+-- studs x 0.28 (Depth.metresPerStud). Max's rule: BAD gives nothing.
+local DIG_BAR = {
+	swing = 1.8, -- swingSeconds
+	startDelay = 0.36,
+	auto = 7.2, -- autoSeconds: four whole swings, so the bar's own press lands at the bottom (BAD), as the server judges it
+	zones = {
+		{ id = "Bad", from = 0, headStart = 0 },
+		{ id = "Good", from = 0.40, headStart = 7 }, -- Max, 2026-12-02: "0 / 7 / 13 / 20"
+		{ id = "Great", from = 0.70, headStart = 13 },
+		{ id = "Perfect", from = 0.88, headStart = 20 },
+	},
+}
+local METRES_PER_STUD = 0.28
+local function digBarOpts(d: any): { [string]: any }
+	return {
+		zones = DIG_BAR.zones,
+		swing = DIG_BAR.swing,
+		startDelay = DIG_BAR.startDelay,
+		auto = DIG_BAR.auto,
+		format = function(studs: number): string
+			return `+{math.floor(studs * METRES_PER_STUD + 0.5)} m`
+		end,
+		caption = "HEAD START",
+		input = if touchScreenOf(d) then "touch" else "mouse",
+		shovel = "shovel_MoleClaw",
+	}
+end
+
+-- round 18: the biome banner's samples (depths: each band's top x 0.28 m a stud, the scripting plan's table)
+local BIOME_DEPTHS = { "2 m", "38 m", "74 m", "110 m", "146 m", "182 m", "218 m", "254 m", "290 m", "326 m" }
+
+-- round 21: the shovel drop (DropHud). This copy's four built biomes in metres below the rim (the world's floors: biome i
+-- from y -17 - 128 (i - 1) to -142 - 128 (i - 1); the rest floor at y -8; 0.28 m a stud). Three levels a biome (Max,
+-- 2026-12-02) as thirds: an assumption until the game-code chat writes the rule. The "Up to" tiers as in its block-out.
+local DROP_REST_Y = -8
+local DROP_M = { { 0, 37.9 }, { 37.9, 73.8 }, { 73.8, 109.6 }, { 109.6, 145.4 } }
+local DROP_TIERS = { "Epic", "Epic", "Epic", "Legendary" }
+local DROP_RECORD = 135.1
+local function dropLevel(depth: number): (number, number, number)
+	for i, r in DROP_M do
+		if depth < r[2] or i == #DROP_M then
+			local share = math.clamp((depth - r[1]) / (r[2] - r[1]), 0, 0.9999)
+			local level = math.floor(share * 3) + 1
+			return i, level, share * 3 - (level - 1)
+		end
+	end
+	return 1, 1, 0
+end
+
 function Preview.show(which: string): string
 	local d = G.GuiDraft
+	-- round 18: the biome banner: the first entry at the reveal's hold (the HUD slid away), the same with reduced motion,
+	-- a long name, and a later entry while digging
+	-- round 21: the shovel drop's readouts over a view down this copy's pit (the camera above the shovel, like the
+	-- block-out's fall camera); the HUD hidden as the drop hides it; Roblox's controls (ghosts) stay, as in the drop
+	local dropStates = { drop_fall = true, drop_deep = true, drop_record = true, drop_catch = true, drop_catch_typing = true }
+	if dropStates[which] then
+		local Motion = d.mods.Motion
+		local Theme = d.mods.Theme
+		Motion.freeze(true)
+		for name, g in d.guis do
+			g.Enabled = name == "drop" or name == "dropLines" or name == "ghost"
+		end
+		local blur = Lighting:FindFirstChild("DraftBlur")
+		if blur and blur:IsA("BlurEffect") then
+			blur.Size = 0
+		end
+		d.panelOpen = false
+		ghost(d.guis.ghost, d.kind, false)
+		local depth = if which == "drop_fall" then 44.9 elseif which == "drop_deep" then 124.1 else 136.8
+		local stopped = which == "drop_catch" or which == "drop_catch_typing"
+		local function worldY(m: number): number
+			return DROP_REST_Y - m / 0.28
+		end
+		local cam = workspace.CurrentCamera
+		cam.FieldOfView = 70
+		local y = worldY(depth)
+		local eye = if stopped then Vector3.new(0, y + 8, 14) else Vector3.new(0, y + 14, 16)
+		Preview.view("drop", CFrame.lookAt(eye, Vector3.new(0, y - (if stopped then 1 else 6), 0)))
+		d.dropCam = true
+		task.wait(0.05)
+		Preview.relayout()
+		local biomes = {}
+		for i, r in DROP_M do
+			biomes[i] = { name = Theme.Biomes[i].name, chip = Theme.Biomes[i].chip, from = r[1], to = r[2] }
+		end
+		local hud = d.drop
+		hud.start({ biomes = biomes, maxDepth = DROP_M[#DROP_M][2], record = DROP_RECORD })
+		local b, level, through = dropLevel(depth)
+		local p = cam:WorldToViewportPoint(Vector3.new(0, y, 0))
+		local r = cam:WorldToViewportPoint(Vector3.new(0, worldY(DROP_RECORD), 0))
+		local recordY = if depth < DROP_RECORD and r.Z > 0 and r.Y >= 0 and r.Y <= cam.ViewportSize.Y then r.Y else nil
+		local luck = if which == "drop_fall" then 3.16 elseif which == "drop_deep" then 6.98 else 7.59
+		hud.update({ depth = depth, biome = b, level = level, through = through, luck = luck, tier = DROP_TIERS[b], focus = Vector2.new(p.X, p.Y), recordY = recordY })
+		hud.setSkip(not stopped)
+		if which == "drop_record" then
+			hud.newRecord()
+		end
+		if stopped then
+			hud.card({ name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 7.59, income = "+90/s" })
+		end
+		Preview.advance(Motion, Motion.now() + (if which == "drop_record" then 0.45 else 0.6))
+		if which == "drop_catch_typing" then
+			hud.cardLetters(4)
+		end
+		-- the preview's stand-in for the thrown shovel (in the game it is the block-out's 3D model)
+		local lines = d.guis.dropLines
+		local stand = lines:FindFirstChild("PreviewShovel")
+		if stand then
+			stand:Destroy()
+		end
+		if not stopped then
+			local size = 150 * math.clamp(cam.ViewportSize.Y / 753, 0.45, 1.2)
+			d.mods.Kit.image("shovel_FieldSpade", { Name = "PreviewShovel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(p.X, p.Y), Size = UDim2.fromOffset(size, size), Rotation = -45, ZIndex = 1, Parent = lines })
+		end
+		return `showing {which}`
+	end
+	local bannerStates = { reveal_biome = true, reveal_biome_reduced = true, reveal_biome_long = true, biome_banner = true }
+	if bannerStates[which] then
+		Preview.show("dive")
+		if which == "biome_banner" then
+			-- the dig bar names the biome the banner announces (Wafer Cliffs, 74 m), not the dive state's Crystal Falls
+			local s = table.clone(d.data.dive)
+			s.mode, s.target, s.open, s.depth = "dive", 3, 3, 74
+			d.dive.set(s)
+		end
+		local Motion = d.mods.Motion
+		Motion.freeze(true)
+		d.guis.biomeBanner.Enabled = true
+		task.wait(0.05)
+		Preview.relayout()
+		if which == "biome_banner" then
+			d.biomeBanner.show(3, false, { depth = BIOME_DEPTHS[3] })
+			Preview.advance(Motion, Motion.now() + 0.6)
+		else
+			d.hud.setHidden(true)
+			d.dive.setHidden(true)
+			Motion.setReduced(if which == "reveal_biome_reduced" then true else nil)
+			if which == "reveal_biome_long" then
+				d.biomeBanner.show(7, true, { depth = BIOME_DEPTHS[7] }) -- Upside Outback: the longest working name
+			else
+				d.biomeBanner.show(1, true, { depth = BIOME_DEPTHS[1] })
+			end
+			-- the hold beat: the dive (1.2 s), the fade (0.3 s), then a moment
+			Preview.advance(Motion, Motion.now() + (if which == "reveal_biome_reduced" then 0.6 else 1.2 + 0.3 + 0.4))
+			Motion.setReduced(nil)
+		end
+		return `showing {which}`
+	end
+	-- round 21: leaving the drop's states: its readouts off, the stand-in shovel gone, the hub camera back
+	if d.drop then
+		d.drop.stop()
+		local stand = d.guis.dropLines:FindFirstChild("PreviewShovel")
+		if stand then
+			stand:Destroy()
+		end
+		if d.dropCam then
+			d.dropCam = false
+			Preview.view("hub")
+		end
+	end
+	-- round 17: every other state: the HUD back in place, no banner
+	if d.biomeBanner then
+		local Motion = d.mods.Motion
+		Motion.freeze(true)
+		d.hud.setHidden(false)
+		d.dive.setHidden(false)
+		d.biomeBanner.hide()
+		Preview.advance(Motion, Motion.now() + 0.4)
+		d.guis.biomeBanner.Enabled = false
+	end
 	local touch = d.kind == "phone" or d.kind == "tablet"
 	-- round 5: the dig (at the dig spot, digging, at a den, the coax ring before and in its window)
 	local digStates = { digspot = true, dive = true, den = true, ring = true, ring_now = true, first_coax = true, digspot_rush = true, digspot_rush_other = true, dive_auto = true }
@@ -853,13 +1114,15 @@ function Preview.show(which: string): string
 	-- round 15: walking up to the pit and the dig bar
 	local DIG_HEIGHTS = { dig_charge = 0.62, dig_perfect = 0.95, dig_great = 0.79, dig_good = 0.55, dig_bad = 0.22 }
 	local pitState = which == "pit_away" or which == "pit_arrive" or DIG_HEIGHTS[which] ~= nil
-	local onHud = pitState or revealState or which == "hud" or which == "catch" or which == "catch_rare" or which == "toasts" or which == "smash" or which == "smash_warn" or digStates[which] == true or firstStates[which] == true or loadingState or announceStates[which] == true or which == "hud_boost"
+	local onHud = pitState or revealState or which == "hud" or which == "catch" or which == "catch_rare" or which == "toasts" or which == "smash" or which == "smash_warn" or digStates[which] == true or firstStates[which] == true or loadingState or announceStates[which] == true or which == "hud_boost" or which == "hud_menu_open"
 	local panel = not onHud
 	-- round 4: at the boulder the HUD switches to smash mode
 	local atBoulder = which == "smash" or which == "smash_warn"
 	d.guis.smash.Enabled = atBoulder
 	d.guis.codes.Enabled = which == "codes"
-	d.hud.setMode(if atBoulder then "smash" elseif digging then "dive" else "hub")
+	d.hud.setMode(if atBoulder then "smash" elseif digging then "dive" else "hub", true)
+	-- round 20: the dig bar states put DIG in its compact place (setStrike); every other state has the big DIG
+	d.hud.setStrike(DIG_HEIGHTS[which] ~= nil, true)
 	d.hud.setAction(if which == "smash" or which == "dive_auto" then "stop" elseif which == "smash_warn" then "keep" elseif which == "den" then "coax" elseif which == "ring" or which == "ring_now" or which == "first_coax" then "tap" else "dig")
 	-- round 12: the HUD with a running luck boost (the luck chip shows the boosted luck, the pill the time left)
 	if which == "hud_boost" then
@@ -870,6 +1133,8 @@ function Preview.show(which: string): string
 	else
 		d.hud.set(d.data.hud)
 	end
+	-- round 19: phones fold the menu row behind MENU; "hud_menu_open" shows it folded out
+	d.hud.setMenuOpen(which == "hud_menu_open", true)
 	-- the first minute: only DIG on the HUD (nothing at all while walking to the spot); the guide's
 	-- one line and one target
 	d.guis.guide.Enabled = firstStates[which] == true
@@ -914,9 +1179,8 @@ function Preview.show(which: string): string
 			d.hud.setOnly({ "Dig" })
 			task.wait(0.05)
 			Preview.relayout()
-			d.digCharge.start({ caption = "HEAD START", input = if touchScreenOf(d) then "touch" else "mouse", shovel = "shovel_MoleClaw" })
-			local Theme = d.mods.Theme
-			Preview.advance(Motion, Motion.now() + Theme.Motion.digStartDelay + d.digCharge.timeFor(h))
+			d.digCharge.start(digBarOpts(d))
+			Preview.advance(Motion, Motion.now() + DIG_BAR.startDelay + d.digCharge.timeFor(h))
 			if which ~= "dig_charge" then
 				d.digCharge.press()
 				Preview.advance(Motion, Motion.now() + 0.34)
@@ -960,6 +1224,18 @@ function Preview.show(which: string): string
 	d.guis.upgrades.Enabled = which == "upgrades" or which == "upgrades_max"
 	d.guis.sell.Enabled = which == "sell" or which == "sell_confirm"
 	d.guis.plotFull.Enabled = which == "plotfull" or which == "plotfull_hurry"
+	-- round 20, phase 2: MY ANIMALS
+	local animalStates = { my_animals = "myAnimals", my_animals_full = "myAnimalsFull", my_animals_empty = "myAnimalsEmpty" }
+	d.guis.myAnimals.Enabled = animalStates[which] ~= nil
+	-- round 20, phase 4: the advent calendar
+	local adventStates = { advent = "advent", advent_late = "adventLate", advent_claimed = "adventClaimed" }
+	d.guis.advent.Enabled = adventStates[which] ~= nil
+	if adventStates[which] then
+		d.advent.set(d.data[adventStates[which]])
+	end
+	if animalStates[which] then
+		d.myAnimals.set(d.data[animalStates[which]])
+	end
 	if which == "upgrades" or which == "upgrades_max" then
 		d.upgrades.set(if which == "upgrades_max" then d.data.upgradesMax else d.data.upgrades)
 	elseif which == "sell" or which == "sell_confirm" then
@@ -977,7 +1253,10 @@ function Preview.show(which: string): string
 		local off = table.clone(d.data.dive)
 		off.mode = "off"
 		d.dive.set(off)
-		d.toasts.setLift(0)
+		-- round 20: toasts keep above the big DIG in the bottom centre
+		task.defer(function()
+			d.toasts.setLift(d.hud.bottomTaken())
+		end)
 	end
 	if digStates[which] then
 		local s = table.clone(d.data.dive)
@@ -1014,7 +1293,7 @@ function Preview.show(which: string): string
 		end
 		d.dive.set(s)
 		task.defer(function()
-			d.toasts.setLift(d.dive.bottomTaken())
+			d.toasts.setLift(math.max(d.dive.bottomTaken(), d.hud.bottomTaken()))
 		end)
 	elseif which == "summary" then
 		d.summary.set(d.data.summary)
@@ -1035,7 +1314,10 @@ function Preview.show(which: string): string
 	d.guis.hud.Enabled = not (panel and touch)
 	d.guis.hudTop.Enabled = d.guis.hud.Enabled
 	local boostTab = which == "boosts" or which == "boosts_active" or which == "boosts_max" or which == "boosts_restricted"
-	d.guis.shop.Enabled = which == "shop" or which == "shop_late" or which == "boulders" or boostTab
+	-- round 20: two shops: the SHOVEL SHOP (shovels, boulders) and the Robux SHOP (boosts, and "passes")
+	local robuxTab = boostTab or which == "passes"
+	d.guis.shop.Enabled = which == "shop" or which == "shop_late" or which == "boulders"
+	d.guis.robuxShop.Enabled = robuxTab
 	d.guis.journal.Enabled = which == "journal" or which == "journal_locked" or which == "journal_detail"
 	d.guis.snacks.Enabled = which == "snacks"
 	d.guis.daily.Enabled = which == "daily"
@@ -1071,9 +1353,9 @@ function Preview.show(which: string): string
 		end
 		d.odds.set(s)
 	end
-	if which == "shop" or which == "shop_late" or which == "boulders" or boostTab then
+	if which == "shop" or which == "shop_late" or which == "boulders" or robuxTab then
 		local shopState = table.clone(if which == "shop_late" then d.data.shopLate else d.data.shop)
-		shopState.tab = if boostTab then "BOOSTS" elseif which == "boulders" then "BOULDERS" else "SHOVELS"
+		shopState.tab = if which == "passes" then "PASSES" elseif boostTab then "BOOSTS" elseif which == "boulders" then "BOULDERS" else "SHOVELS"
 		shopState.boosts = if which == "boosts_active" then d.data.boostsActive
 			elseif which == "boosts_max" then d.data.boostsMax
 			elseif which == "boosts_restricted" then d.data.boostsRestricted
@@ -1081,7 +1363,11 @@ function Preview.show(which: string): string
 		if which == "boosts_max" then
 			shopState.luck = 32
 		end
-		d.shop.set(shopState)
+		if robuxTab then
+			d.robuxShop.set(shopState)
+		else
+			d.shop.set(shopState)
+		end
 	elseif which == "journal" then
 		d.data.journal.biome = 1
 		d.data.journal.selected = "Fox"
@@ -1207,6 +1493,22 @@ function Preview.motion(kind: string, t: number, which: string?): string
 		elseif kind == "press" then
 			-- round 14: a HUD press's effect (which = "Dig", "Journal", "Shop", ...)
 			d.hud.pressFx(which or "Dig")
+		elseif kind == "advent" then
+			-- round 20, phase 4: today's door (14) swings open once the server has said yes
+			d.advent.set(d.data.adventClaimed)
+			d.advent.play(14)
+		elseif kind == "menu" then
+			-- round 19: the phones' MENU button folding the row out (which = "close": folding it away)
+			d.hud.setMenuOpen(which == "close", true)
+			d.hud.setMenuOpen(which ~= "close")
+		elseif kind == "biome" then
+			-- round 17: the first entry into a biome: the HUD slides away, the big banner drops in
+			d.guis.biomeBanner.Enabled = true
+			task.wait(0.05)
+			Preview.relayout()
+			d.hud.setHidden(true)
+			d.dive.setHidden(true)
+			d.biomeBanner.show(tonumber(which) or 1, true, { depth = BIOME_DEPTHS[tonumber(which) or 1] })
 		elseif kind == "arrive" then
 			-- round 15: walking up to the pit: the DIG button pops up
 			d.hud.setDigNear(false)
@@ -1218,6 +1520,7 @@ function Preview.motion(kind: string, t: number, which: string?): string
 			d.guis.digWipe.Enabled = true
 			d.digCharge.wipe(function()
 				d.hud.setOnly({ "Dig" })
+				d.hud.setStrike(true, true) -- round 20: behind the wipe DIG takes its compact place
 			end)
 		elseif kind == "charge" or kind == "strike" then
 			-- round 15: the bar rises and charges; "strike" presses it when the marker is at `which`
@@ -1225,10 +1528,11 @@ function Preview.motion(kind: string, t: number, which: string?): string
 			d.guis.digCharge.Enabled = true
 			d.hud.setDigNear(true)
 			d.hud.setOnly({ "Dig" })
+			d.hud.setStrike(true, true) -- round 20: the dig bar uses the compact DIG
 			task.wait(0.05)
 			Preview.relayout()
-			d.digCharge.start({ caption = "HEAD START", input = if touchScreenOf(d) then "touch" else "mouse", shovel = "shovel_MoleClaw" })
-			G.GuiDraftStrike = if kind == "strike" then { at = Motion.now() + d.mods.Theme.Motion.digStartDelay + d.digCharge.timeFor(tonumber(which) or 0.95), done = false } else nil
+			d.digCharge.start(digBarOpts(d))
+			G.GuiDraftStrike = if kind == "strike" then { at = Motion.now() + DIG_BAR.startDelay + d.digCharge.timeFor(tonumber(which) or 0.95), done = false } else nil
 			G.GuiDraftMotionBase = Motion.now()
 		elseif kind == "collect" then
 			-- round 13, part 2: the reveal at its end, then TAP TO CONTINUE: the reward flies to the HUD
@@ -1430,7 +1734,7 @@ function Preview.clean(): string
 			gui:Destroy()
 		end
 	end
-	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftGhosts", "StrokeTest" } do
+	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftRobuxShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftMyAnimals", "DraftDrop", "DraftDropLines", "DraftAdvent", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftBiomeBanner", "DraftGhosts", "StrokeTest" } do
 		local g = StarterGui:FindFirstChild(name)
 		if g then
 			g:Destroy()

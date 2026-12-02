@@ -268,6 +268,35 @@ def icon_hammer():
     return p.done()
 
 
+def icon_shovel():
+    """Round 17 (2026-12-02): a chunky shovel for the DIG button, made to read at 40 px (the long
+    shovels' renders are thin and lose their shape there). Drawn upright, then turned so the blade
+    digs down to the left: a wooden D-grip and handle, a steel collar, a steel spade with a bevel and
+    a shine, and dirt on its tip."""
+    k = 0.9
+
+    def P(x, y):
+        return (0.5 + (x - 0.5) * k, 0.5 + (y - 0.5) * k)
+
+    p = Painter()
+    WOOD_LIGHT = (226, 150, 82)
+    # the handle and its D-grip (a long handle, like the game's long shovels)
+    p.part(Stroke([P(0.5, 0.64), P(0.5, 0.16)], 0.095 * k), WOOD_LIGHT, bevel=0.02)
+    p.part(Stroke([P(0.5, 0.18), P(0.35, 0.035), P(0.65, 0.035), P(0.5, 0.18)], 0.065 * k), WOOD_LIGHT, bevel=0.016)
+    # the collar where the handle meets the blade
+    p.part(RR(*P(0.435, 0.55), *P(0.565, 0.67), 0.03 * k), shade(STEEL, 0.82), bevel=0.016)
+    # the spade
+    blade = Poly([P(0.32, 0.64), P(0.68, 0.64), P(0.7, 0.7), P(0.67, 0.84), P(0.5, 0.98), P(0.33, 0.84), P(0.3, 0.7)])
+    p.part(blade, STEEL, bevel=0.03)
+    # dirt on the tip (inside the blade), and a crumb falling off it
+    p.flat(EPoly(*P(0.5, 0.93), 0.16 * k, 0.09 * k), (124, 80, 50), clip=blade)
+    p.flat(EPoly(*P(0.44, 0.9), 0.045 * k, 0.022 * k), (160, 108, 68), clip=blade)
+    p.part(E(*P(0.63, 1.0), 0.032 * k, 0.028 * k), (124, 80, 50), bevel=0.0)
+    # the shine down the blade's lit side
+    p.shine(*P(0.41, 0.74), 0.028 * k, 0.08 * k, ang=8)
+    return p.done(rotate=-38)
+
+
 def paw_shape(cx, cy, s):
     return [
         E(cx, cy + 0.10 * s, 0.20 * s, 0.16 * s),
@@ -571,6 +600,7 @@ ICONS = {
     "icon_check": icon_check,
     "icon_magnifier": icon_magnifier,
     "icon_hammer": icon_hammer,
+    "icon_shovel": icon_shovel,  # round 17: the DIG button
     "icon_paw": icon_paw,
     "icon_book": icon_book,
     "icon_chest": icon_chest,

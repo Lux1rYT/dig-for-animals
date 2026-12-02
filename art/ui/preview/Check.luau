@@ -216,8 +216,9 @@ function Check.run(P: any, dev: string, states: { string }, guiNames: { string }
 				end
 			end
 			for _, o in obstacles do
+				-- a full-screen tap catcher (a scrim, the reveal's TAP TO SKIP) is not a placed button
 				local gap = gapOf(a.r, o)
-				if gap < 8 then
+				if gap < 8 and not aFull then
 					table.insert(fails, string.format("near %s/%s %.0f", a.r.name, o.name, gap))
 				end
 			end

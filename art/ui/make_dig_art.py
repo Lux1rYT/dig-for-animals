@@ -33,7 +33,7 @@ PALETTES = os.path.join(ART, "world", "biome_palettes.json")
 
 INK = (34, 22, 30)
 
-# the ten biomes in world order (Theme.Biomes ids); 5, 7 and 9 have placeholder palettes
+# the ten biomes in world order (Theme.Biomes ids); since bible v003 (2026-12-02) all ten have real palettes
 BIOME_IDS = [
     "BlossomValley", "CrystalFalls", "WaferCliffs", "GlowCircuit", "SudsySprings",
     "EmberCore", "UpsideOutback", "StarSide", "CheddarMoon", "VoidIsles",
@@ -201,6 +201,76 @@ def make_turf(w=192, h=56, seed=8):
     full = outlined(body, 2.6 * f)
     tile = full.crop((W, 0, 2 * W, H))
     return tile.resize((w, h), Image.LANCZOS)
+
+
+def make_grass_blades(w=128, h=40, seed=11):
+    """Round 18: grass blades only, growing up out of the tile's bottom edge (no outline along that edge: the blades
+    stand on a button's green band). Tiles left to right. Max: the old strip ran straight past the rounded corners."""
+    rnd = random.Random(seed)
+    f = 4
+    W, H = w * f, h * f
+    shape = Image.new("RGBA", (W * 3, H + 12 * f), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(shape)
+    mid, lit, tip = (98, 184, 58), (150, 224, 88), (188, 242, 112)
+    blades = []
+    x = 0.0
+    while x < W:
+        blades.append((x, rnd.uniform(0.4, 0.92) * H, rnd.uniform(-0.28, 0.28), rnd.uniform(7.0, 10.0) * f))
+        x += rnd.uniform(4.5, 7.5) * f
+    base = H + 12 * f  # the blades run on below the tile, so the cut edge has no outline
+    for k in range(3):
+        o = k * W
+        for bx, bh, lean, bw in blades:
+            tipx = o + bx + lean * bh
+            ds.polygon([(o + bx - bw / 2, base), (tipx, H - bh), (o + bx + bw / 2, base)], fill=mid + (255,))
+    lights = Image.new("RGBA", shape.size, (0, 0, 0, 0))
+    dl = ImageDraw.Draw(lights)
+    for k in range(3):
+        o = k * W
+        for bx, bh, lean, bw in blades:
+            tipx = o + bx + lean * bh
+            dl.polygon([(o + bx - bw / 2, base), (tipx, H - bh), (o + bx, base)], fill=lit + (255,))
+            dl.ellipse([tipx - 1.2 * f, H - bh, tipx + 1.2 * f, H - bh + 3 * f], fill=tip + (255,))
+    body = shape.copy()
+    body.alpha_composite(clip_to(lights, shape))
+    full = outlined(body, 2.6 * f)
+    tile = full.crop((W, 0, 2 * W, H))
+    return tile.resize((w, h), Image.LANCZOS)
+
+
+def make_grass_drips(w=128, h=32, seed=12):
+    """Round 18: drips of grass hanging from the tile's top edge (no outline along it: they hang from a green band).
+    Tiles left to right."""
+    rnd = random.Random(seed)
+    f = 4
+    W, H = w * f, h * f
+    top = -10 * f
+    shape = Image.new("RGBA", (W * 3, H), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(shape)
+    mid, dark = (98, 184, 58), (58, 136, 44)
+    drips = []
+    x = rnd.uniform(4, 12) * f
+    while x < W - 8 * f:
+        drips.append((x, rnd.uniform(8, 15) * f, rnd.uniform(7, 19) * f))
+        x += rnd.uniform(18, 34) * f
+    for k in range(3):
+        o = k * W
+        for dx, dw, dd in drips:
+            ds.rounded_rectangle([o + dx, top, o + dx + dw, dd], radius=dw / 2, fill=dark + (255,))
+    shading = Image.new("RGBA", shape.size, (0, 0, 0, 0))
+    dsh = ImageDraw.Draw(shading)
+    for k in range(3):
+        o = k * W
+        for dx, dw, dd in drips:
+            dsh.rounded_rectangle([o + dx, top, o + dx + dw * 0.5, dd - 2 * f], radius=dw / 4, fill=mid + (255,))
+    body = shape.copy()
+    body.alpha_composite(clip_to(shading, shape))
+    full = outlined(body, 2.6 * f)
+    # the top edge: drips hang from it, so no outline there
+    full = full.crop((W, 0, 2 * W, H))
+    a = np.asarray(full).copy()
+    a[: int(2.8 * f)] = np.where(a[: int(2.8 * f), :, 3:4] > 0, np.array([*dark, 255], np.uint8), a[: int(2.8 * f)])
+    return Image.fromarray(a, "RGBA").resize((w, h), Image.LANCZOS)
 
 
 # ---------------------------------------------------------------- decor
@@ -464,9 +534,8 @@ def make_banner(index: int, pal: dict, w=320, h=90) -> Image.Image:
     sky = [hexrgb(c) for c in pal["backdrop"]]
     cap, cliff, accent, glow = hexrgb(pal["cap"]), hexrgb(pal["cliff"]), hexrgb(pal["accent"]), hexrgb(pal["glow"])
     base, ore = hexrgb(pal["dig"]["base"]), hexrgb(pal["dig"]["ore"])
-    if kind == "cheese":  # placeholder palette: a cheddar ground
-        cliff, base = (242, 194, 48), (196, 140, 40)
-    dark_sky = sum(sky[0]) < 200
+    # a night or space sky gets stars, a day sky clouds (300: Cheddar Moon's lifted navy space counts as dark)
+    dark_sky = sum(sky[0]) < 300
     # the surface line: a gentle wave, lower on the left where the scene is
     surf = [int(27 + 2.5 * math.sin(x / 21 + index) + 1.5 * math.sin(x / 8.5 + index * 2)) for x in range(w)]
     # sky in five flat bands (pixel-art banding), the lowest stop near the ground
@@ -718,6 +787,8 @@ def make_all() -> dict:
         "soil": make_soil(),
         "wood": make_wood(),
         "turf": make_turf(),
+        "grass_blades": make_grass_blades(),
+        "grass_drips": make_grass_drips(),
         "decor_tuft1": make_tuft(31),
         "decor_tuft2": make_tuft(32),
         "decor_tuft3": make_tuft(33),

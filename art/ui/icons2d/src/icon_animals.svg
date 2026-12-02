@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1ECF6"/></linearGradient><clipPath id="headClip"><ellipse cx="256" cy="336" rx="162" ry="138"/></clipPath><g id="sil"><ellipse cx="194" cy="170" rx="48" ry="114" transform="rotate(-12 194 170)"/><ellipse cx="318" cy="170" rx="48" ry="114" transform="rotate(12 318 170)"/><ellipse cx="256" cy="336" rx="162" ry="138"/></g></defs>
+<use href="#sil" fill="#22161E" stroke="#22161E" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="194" cy="170" rx="48" ry="114" transform="rotate(-12 194 170)" fill="url(#fur)" stroke="#22161E" stroke-width="10"/><ellipse cx="194" cy="184" rx="24" ry="80" transform="rotate(-12 194 170)" fill="#FF9EB8"/><ellipse cx="318" cy="170" rx="48" ry="114" transform="rotate(12 318 170)" fill="url(#fur)" stroke="#22161E" stroke-width="10"/><ellipse cx="318" cy="184" rx="24" ry="80" transform="rotate(12 318 170)" fill="#FF9EB8"/>
+<ellipse cx="256" cy="336" rx="162" ry="138" fill="url(#fur)"/>
+<g clip-path="url(#headClip)"><ellipse cx="300" cy="372" rx="170" ry="140" fill="#DDD5E8" opacity="0.9"/><ellipse cx="236" cy="314" rx="160" ry="132" fill="url(#fur)"/></g>
+<ellipse cx="256" cy="336" rx="162" ry="138" fill="none" stroke="#22161E" stroke-width="10"/>
+<ellipse cx="166" cy="384" rx="28" ry="17" fill="#FFB0C4" opacity="0.85"/>
+<ellipse cx="346" cy="384" rx="28" ry="17" fill="#FFB0C4" opacity="0.85"/>
+<ellipse cx="198" cy="326" rx="21" ry="28" fill="#22161E"/>
+<ellipse cx="314" cy="326" rx="21" ry="28" fill="#22161E"/>
+<circle cx="191" cy="315" r="8" fill="#FFFFFF"/><circle cx="307" cy="315" r="8" fill="#FFFFFF"/>
+<path d="M 238 362 L 274 362 Q 280 362 276 369 L 262 384 Q 256 390 250 384 L 236 369 Q 232 362 238 362 Z" fill="#FF7FA0" stroke="#22161E" stroke-width="6" stroke-linejoin="round"/>
+<path d="M 256 388 L 256 400 M 256 400 Q 244 414 230 404 M 256 400 Q 268 414 282 404" fill="none" stroke="#22161E" stroke-width="7" stroke-linecap="round"/>
+<path d="M 132 296 Q 142 250 186 226" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+
+</svg>

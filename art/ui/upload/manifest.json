@@ -1,11 +1,35 @@
 {
  "files": {
-  "atlas_animals": {
-   "file": "dfa_ui_atlas_animals.png",
-   "images": 29,
+  "atlas_animals_1": {
+   "file": "dfa_ui_atlas_animals_1.png",
+   "images": 36,
    "size": [
     960,
-    800
+    960
+   ]
+  },
+  "atlas_animals_2": {
+   "file": "dfa_ui_atlas_animals_2.png",
+   "images": 36,
+   "size": [
+    960,
+    960
+   ]
+  },
+  "atlas_animals_3": {
+   "file": "dfa_ui_atlas_animals_3.png",
+   "images": 36,
+   "size": [
+    960,
+    960
+   ]
+  },
+  "atlas_animals_4": {
+   "file": "dfa_ui_atlas_animals_4.png",
+   "images": 7,
+   "size": [
+    960,
+    320
    ]
   },
   "atlas_banners": {
@@ -26,7 +50,7 @@
   },
   "atlas_decor": {
    "file": "dfa_ui_atlas_decor.png",
-   "images": 20,
+   "images": 21,
    "size": [
     1024,
     384
@@ -34,10 +58,10 @@
   },
   "atlas_icons": {
    "file": "dfa_ui_atlas_icons.png",
-   "images": 30,
+   "images": 42,
    "size": [
     1024,
-    512
+    768
    ]
   },
   "atlas_shovels": {
@@ -53,6 +77,20 @@
    "size": [
     256,
     256
+   ]
+  },
+  "grass_blades": {
+   "file": "dfa_ui_grass_blades.png",
+   "size": [
+    128,
+    40
+   ]
+  },
+  "grass_drips": {
+   "file": "dfa_ui_grass_drips.png",
+   "size": [
+    128,
+    32
    ]
   },
   "paper": {
@@ -127,208 +165,810 @@
   }
  },
  "images": {
-  "animal_AlbinoCrocodile": {
-   "h": 121,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 2,
-   "y": 19
+  "animal_AbyssElder": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 146,
+   "x": 7,
+   "y": 2
   },
-  "animal_Armadillo": {
-   "h": 135,
-   "sheet": "atlas_animals",
+  "animal_AlbinoCrocodile": {
+   "h": 81,
+   "sheet": "atlas_animals_1",
    "w": 156,
    "x": 162,
-   "y": 12
+   "y": 39
   },
-  "animal_Axolotl": {
-   "h": 100,
-   "sheet": "atlas_animals",
+  "animal_Allosaurus": {
+   "h": 127,
+   "sheet": "atlas_animals_1",
    "w": 156,
    "x": 322,
-   "y": 30
+   "y": 16
+  },
+  "animal_Anglerfish": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 136,
+   "x": 492,
+   "y": 2
+  },
+  "animal_Ankylosaurus": {
+   "h": 89,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 642,
+   "y": 35
+  },
+  "animal_Archaeopteryx": {
+   "h": 115,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 802,
+   "y": 22
+  },
+  "animal_Armadillo": {
+   "h": 132,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 2,
+   "y": 174
+  },
+  "animal_Axolotl": {
+   "h": 84,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 162,
+   "y": 198
   },
   "animal_Bat": {
-   "h": 108,
-   "sheet": "atlas_animals",
+   "h": 124,
+   "sheet": "atlas_animals_1",
    "w": 156,
-   "x": 482,
-   "y": 26
+   "x": 322,
+   "y": 178
+  },
+  "animal_Bee": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 143,
+   "x": 488,
+   "y": 162
+  },
+  "animal_BlackCat": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 139,
+   "x": 650,
+   "y": 162
+  },
+  "animal_Brachiosaurus": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 119,
+   "x": 820,
+   "y": 162
   },
   "animal_Bunny": {
    "h": 156,
-   "sheet": "atlas_animals",
-   "w": 116,
-   "x": 662,
-   "y": 2
+   "sheet": "atlas_animals_1",
+   "w": 123,
+   "x": 18,
+   "y": 322
+  },
+  "animal_BurrowWyrm": {
+   "h": 136,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 162,
+   "y": 332
+  },
+  "animal_ByteBeetle": {
+   "h": 102,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 322,
+   "y": 349
+  },
+  "animal_Capybara": {
+   "h": 131,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 482,
+   "y": 334
   },
   "animal_CaveBear": {
-   "h": 152,
-   "sheet": "atlas_animals",
+   "h": 137,
+   "sheet": "atlas_animals_1",
    "w": 156,
-   "x": 802,
-   "y": 4
+   "x": 642,
+   "y": 331
   },
   "animal_CaveFrog": {
-   "h": 127,
-   "sheet": "atlas_animals",
+   "h": 114,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 802,
+   "y": 343
+  },
+  "animal_Cerberus": {
+   "h": 153,
+   "sheet": "atlas_animals_1",
    "w": 156,
    "x": 2,
-   "y": 176
+   "y": 483
+  },
+  "animal_Coelophysis": {
+   "h": 102,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 162,
+   "y": 509
+  },
+  "animal_CometKitten": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 123,
+   "x": 338,
+   "y": 482
+  },
+  "animal_CookieCrab": {
+   "h": 76,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 482,
+   "y": 522
   },
   "animal_CoreDragon": {
-   "h": 156,
-   "sheet": "atlas_animals",
-   "w": 136,
-   "x": 172,
-   "y": 162
+   "h": 142,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 642,
+   "y": 489
   },
   "animal_CrystalDeer": {
    "h": 156,
-   "sheet": "atlas_animals",
-   "w": 120,
-   "x": 340,
-   "y": 162
+   "sheet": "atlas_animals_1",
+   "w": 104,
+   "x": 828,
+   "y": 482
+  },
+  "animal_CrystalGolem": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 131,
+   "x": 14,
+   "y": 642
+  },
+  "animal_DawnDragon": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 149,
+   "x": 165,
+   "y": 642
   },
   "animal_DiamondRhino": {
-   "h": 155,
-   "sheet": "atlas_animals",
+   "h": 147,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 322,
+   "y": 646
+  },
+  "animal_Dilophosaurus": {
+   "h": 133,
+   "sheet": "atlas_animals_1",
    "w": 156,
    "x": 482,
-   "y": 162
+   "y": 653
+  },
+  "animal_DriftManta": {
+   "h": 57,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 642,
+   "y": 691
+  },
+  "animal_Eagle": {
+   "h": 118,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 802,
+   "y": 661
+  },
+  "animal_ElectricEel": {
+   "h": 103,
+   "sheet": "atlas_animals_1",
+   "w": 156,
+   "x": 2,
+   "y": 828
+  },
+  "animal_Elephant": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 153,
+   "x": 163,
+   "y": 802
   },
   "animal_EmberFox": {
    "h": 156,
-   "sheet": "atlas_animals",
-   "w": 151,
-   "x": 644,
-   "y": 162
+   "sheet": "atlas_animals_1",
+   "w": 146,
+   "x": 327,
+   "y": 802
   },
-  "animal_Fox": {
-   "h": 139,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 802,
-   "y": 170
-  },
-  "animal_GemTortoise": {
-   "h": 137,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 2,
-   "y": 331
-  },
-  "animal_GoldenHamster": {
-   "h": 143,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 162,
-   "y": 328
-  },
-  "animal_Hedgehog": {
-   "h": 142,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 322,
-   "y": 329
-  },
-  "animal_HoneyBadger": {
-   "h": 127,
-   "sheet": "atlas_animals",
+  "animal_Eudimorphodon": {
+   "h": 94,
+   "sheet": "atlas_animals_1",
    "w": 156,
    "x": 482,
-   "y": 336
+   "y": 833
   },
-  "animal_LavaSalamander": {
-   "h": 101,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 642,
-   "y": 349
+  "animal_Flamingo": {
+   "h": 156,
+   "sheet": "atlas_animals_1",
+   "w": 89,
+   "x": 675,
+   "y": 802
   },
-  "animal_MagmaBear": {
-   "h": 145,
-   "sheet": "atlas_animals",
+  "animal_Fox": {
+   "h": 152,
+   "sheet": "atlas_animals_1",
    "w": 156,
    "x": 802,
-   "y": 327
+   "y": 804
+  },
+  "animal_GemTortoise": {
+   "h": 116,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 2,
+   "y": 22
+  },
+  "animal_GeodeSnail": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 153,
+   "x": 163,
+   "y": 2
+  },
+  "animal_Ghost": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 141,
+   "x": 329,
+   "y": 2
+  },
+  "animal_Giraffe": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 83,
+   "x": 518,
+   "y": 2
+  },
+  "animal_GoldenHamster": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 153,
+   "x": 643,
+   "y": 2
+  },
+  "animal_Griffin": {
+   "h": 132,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 802,
+   "y": 14
+  },
+  "animal_Gulper": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 150,
+   "x": 5,
+   "y": 162
+  },
+  "animal_Hedgehog": {
+   "h": 139,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 162,
+   "y": 170
+  },
+  "animal_HoneyBadger": {
+   "h": 116,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 322,
+   "y": 182
+  },
+  "animal_HuetideJelly": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 133,
+   "x": 493,
+   "y": 162
+  },
+  "animal_Hummingbird": {
+   "h": 123,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 642,
+   "y": 178
+  },
+  "animal_Jackalope": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 118,
+   "x": 821,
+   "y": 162
+  },
+  "animal_JamHippo": {
+   "h": 118,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 2,
+   "y": 341
+  },
+  "animal_Kangaroo": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 109,
+   "x": 185,
+   "y": 322
+  },
+  "animal_Kitsune": {
+   "h": 152,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 322,
+   "y": 324
+  },
+  "animal_Kraken": {
+   "h": 119,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 482,
+   "y": 340
+  },
+  "animal_LampOwl": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 112,
+   "x": 664,
+   "y": 322
+  },
+  "animal_LavaSalamander": {
+   "h": 84,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 802,
+   "y": 358
+  },
+  "animal_Lystrosaurus": {
+   "h": 107,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 2,
+   "y": 506
+  },
+  "animal_MagmaBear": {
+   "h": 152,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 162,
+   "y": 484
+  },
+  "animal_MallowSheep": {
+   "h": 140,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 322,
+   "y": 490
+  },
+  "animal_Mammoth": {
+   "h": 135,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 482,
+   "y": 492
   },
   "animal_Meerkat": {
    "h": 156,
-   "sheet": "atlas_animals",
-   "w": 101,
-   "x": 29,
+   "sheet": "atlas_animals_2",
+   "w": 113,
+   "x": 663,
+   "y": 482
+  },
+  "animal_Mimic": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 139,
+   "x": 810,
    "y": 482
   },
   "animal_Mole": {
-   "h": 120,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 162,
-   "y": 500
-  },
-  "animal_Pangolin": {
-   "h": 128,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 322,
-   "y": 496
-  },
-  "animal_Phoenix": {
-   "h": 156,
-   "sheet": "atlas_animals",
-   "w": 109,
-   "x": 505,
-   "y": 482
-  },
-  "animal_Platypus": {
-   "h": 110,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 642,
-   "y": 505
-  },
-  "animal_QuartzLizard": {
-   "h": 136,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 802,
-   "y": 492
-  },
-  "animal_Raccoon": {
-   "h": 123,
-   "sheet": "atlas_animals",
+   "h": 101,
+   "sheet": "atlas_animals_2",
    "w": 156,
    "x": 2,
-   "y": 658
+   "y": 669
   },
-  "animal_Raptor": {
-   "h": 122,
-   "sheet": "atlas_animals",
-   "w": 156,
-   "x": 162,
-   "y": 659
-  },
-  "animal_Stegosaurus": {
+  "animal_MoonMouse": {
    "h": 156,
-   "sheet": "atlas_animals",
-   "w": 151,
-   "x": 324,
+   "sheet": "atlas_animals_2",
+   "w": 133,
+   "x": 173,
    "y": 642
   },
-  "animal_TRex": {
-   "h": 122,
-   "sheet": "atlas_animals",
+  "animal_Mosasaurus": {
+   "h": 113,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 322,
+   "y": 663
+  },
+  "animal_Narwhal": {
+   "h": 82,
+   "sheet": "atlas_animals_2",
    "w": 156,
    "x": 482,
-   "y": 659
+   "y": 679
   },
-  "animal_Triceratops": {
-   "h": 156,
-   "sheet": "atlas_animals",
+  "animal_Octopus": {
+   "h": 134,
+   "sheet": "atlas_animals_2",
    "w": 156,
    "x": 642,
+   "y": 653
+  },
+  "animal_Orca": {
+   "h": 130,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 802,
+   "y": 655
+  },
+  "animal_OrigamiChick": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 147,
+   "x": 6,
+   "y": 802
+  },
+  "animal_Pachycephalosaurus": {
+   "h": 133,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 162,
+   "y": 813
+  },
+  "animal_Panda": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 122,
+   "x": 339,
+   "y": 802
+  },
+  "animal_Pangolin": {
+   "h": 106,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 482,
+   "y": 827
+  },
+  "animal_Parasaurolophus": {
+   "h": 156,
+   "sheet": "atlas_animals_2",
+   "w": 142,
+   "x": 649,
+   "y": 802
+  },
+  "animal_Parrot": {
+   "h": 145,
+   "sheet": "atlas_animals_2",
+   "w": 156,
+   "x": 802,
+   "y": 807
+  },
+  "animal_PeacockDeer": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 150,
+   "x": 5,
+   "y": 2
+  },
+  "animal_Penguin": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 108,
+   "x": 186,
+   "y": 2
+  },
+  "animal_PetalKoi": {
+   "h": 142,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 322,
+   "y": 9
+  },
+  "animal_Phoenix": {
+   "h": 113,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 482,
+   "y": 23
+  },
+  "animal_Plateosaurus": {
+   "h": 155,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 642,
+   "y": 2
+  },
+  "animal_Platypus": {
+   "h": 75,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 802,
+   "y": 42
+  },
+  "animal_Plesiosaurus": {
+   "h": 71,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 2,
+   "y": 204
+  },
+  "animal_Postosuchus": {
+   "h": 142,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 162,
+   "y": 169
+  },
+  "animal_PrismDragonfly": {
+   "h": 71,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 322,
+   "y": 204
+  },
+  "animal_Pteranodon": {
+   "h": 82,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 482,
+   "y": 199
+  },
+  "animal_Pterodactyl": {
+   "h": 87,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 642,
+   "y": 196
+  },
+  "animal_Pufferfish": {
+   "h": 146,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 802,
+   "y": 167
+  },
+  "animal_QuartzLizard": {
+   "h": 113,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 2,
+   "y": 343
+  },
+  "animal_Raccoon": {
+   "h": 150,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 162,
+   "y": 325
+  },
+  "animal_Raptor": {
+   "h": 136,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 322,
+   "y": 332
+  },
+  "animal_RocketBeetle": {
+   "h": 119,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 482,
+   "y": 340
+  },
+  "animal_SaturnSnail": {
+   "h": 128,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 642,
+   "y": 336
+  },
+  "animal_SaucerCrab": {
+   "h": 97,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 802,
+   "y": 351
+  },
+  "animal_SeaSerpent": {
+   "h": 155,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 2,
+   "y": 482
+  },
+  "animal_SeaTurtle": {
+   "h": 81,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 162,
+   "y": 519
+  },
+  "animal_Seahorse": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 79,
+   "x": 360,
+   "y": 482
+  },
+  "animal_Shark": {
+   "h": 141,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 482,
+   "y": 489
+  },
+  "animal_Shiba": {
+   "h": 153,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 642,
+   "y": 483
+  },
+  "animal_Silverback": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 145,
+   "x": 807,
+   "y": 482
+  },
+  "animal_Slime": {
+   "h": 125,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 2,
+   "y": 657
+  },
+  "animal_Sloth": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 141,
+   "x": 169,
    "y": 642
+  },
+  "animal_Spinosaurus": {
+   "h": 128,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 322,
+   "y": 656
+  },
+  "animal_SproutAlien": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 120,
+   "x": 500,
+   "y": 642
+  },
+  "animal_StarMoth": {
+   "h": 66,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 642,
+   "y": 687
+  },
+  "animal_StarWhale": {
+   "h": 96,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 802,
+   "y": 672
+  },
+  "animal_Stegosaurus": {
+   "h": 136,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 2,
+   "y": 812
+  },
+  "animal_TRex": {
+   "h": 105,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 162,
+   "y": 827
+  },
+  "animal_Therizinosaurus": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 152,
+   "x": 324,
+   "y": 802
+  },
+  "animal_ThornWyvern": {
+   "h": 98,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 482,
+   "y": 831
+  },
+  "animal_Thunderbird": {
+   "h": 122,
+   "sheet": "atlas_animals_3",
+   "w": 156,
+   "x": 642,
+   "y": 819
+  },
+  "animal_Tiger": {
+   "h": 156,
+   "sheet": "atlas_animals_3",
+   "w": 148,
+   "x": 806,
+   "y": 802
+  },
+  "animal_Toucan": {
+   "h": 149,
+   "sheet": "atlas_animals_4",
+   "w": 156,
+   "x": 2,
+   "y": 5
+  },
+  "animal_Triceratops": {
+   "h": 129,
+   "sheet": "atlas_animals_4",
+   "w": 156,
+   "x": 162,
+   "y": 15
+  },
+  "animal_Unicorn": {
+   "h": 156,
+   "sheet": "atlas_animals_4",
+   "w": 104,
+   "x": 348,
+   "y": 2
+  },
+  "animal_VoidPup": {
+   "h": 156,
+   "sheet": "atlas_animals_4",
+   "w": 144,
+   "x": 488,
+   "y": 2
+  },
+  "animal_WingedLion": {
+   "h": 156,
+   "sheet": "atlas_animals_4",
+   "w": 148,
+   "x": 646,
+   "y": 2
+  },
+  "animal_Wolf": {
+   "h": 156,
+   "sheet": "atlas_animals_4",
+   "w": 139,
+   "x": 810,
+   "y": 2
+  },
+  "animal_Yeti": {
+   "h": 156,
+   "sheet": "atlas_animals_4",
+   "w": 132,
+   "x": 14,
+   "y": 162
   },
   "banner_BlossomValley": {
    "h": 90,
@@ -554,225 +1194,322 @@
    "x": 130,
    "y": 130
   },
-  "decor_mushroom": {
+  "decor_holly": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
    "x": 258,
+   "y": 130
+  },
+  "decor_mushroom": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 386,
    "y": 130
   },
   "decor_pile": {
    "h": 62,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 386,
+   "x": 514,
    "y": 161
   },
   "decor_rock1": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 514,
+   "x": 642,
    "y": 130
   },
   "decor_rock2": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 642,
+   "x": 770,
    "y": 130
   },
   "decor_roots_l": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 770,
+   "x": 898,
    "y": 130
   },
   "decor_roots_r": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 898,
-   "y": 130
+   "x": 2,
+   "y": 258
   },
   "decor_sparkle": {
    "h": 64,
    "sheet": "atlas_decor",
    "w": 64,
-   "x": 32,
+   "x": 160,
    "y": 288
   },
   "decor_tuft1": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 130,
+   "x": 258,
    "y": 258
   },
   "decor_tuft2": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 258,
+   "x": 386,
    "y": 258
   },
   "decor_tuft3": {
    "h": 124,
    "sheet": "atlas_decor",
    "w": 124,
-   "x": 386,
+   "x": 514,
    "y": 258
   },
   "glow": {
    "sheet": "glow"
   },
-  "icon_book": {
+  "grass_blades": {
+   "sheet": "grass_blades"
+  },
+  "grass_drips": {
+   "sheet": "grass_drips"
+  },
+  "icon_advent": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 2,
+   "y": 2
+  },
+  "icon_animals": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
+   "y": 2
+  },
+  "icon_arrow": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 258,
+   "y": 2
+  },
+  "icon_backpack": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 2
+  },
+  "icon_book": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
    "y": 2
   },
   "icon_box": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 130,
+   "x": 642,
    "y": 2
   },
   "icon_cage": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 258,
+   "x": 770,
    "y": 2
   },
   "icon_calendar": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 386,
+   "x": 898,
    "y": 2
   },
   "icon_check": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 514,
-   "y": 2
+   "x": 2,
+   "y": 130
   },
   "icon_chest": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 642,
-   "y": 2
+   "x": 130,
+   "y": 130
   },
   "icon_clover": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 770,
-   "y": 2
+   "x": 258,
+   "y": 130
   },
   "icon_coin": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 898,
-   "y": 2
+   "x": 386,
+   "y": 130
+  },
+  "icon_dig": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 130
   },
   "icon_fence": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 2,
+   "x": 642,
    "y": 130
   },
   "icon_gear": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 130,
+   "x": 770,
    "y": 130
   },
   "icon_gift": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 258,
-   "y": 130
-  },
-  "icon_hammer": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
-   "x": 386,
-   "y": 130
-  },
-  "icon_hand": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
-   "x": 514,
-   "y": 130
-  },
-  "icon_lantern": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
-   "x": 642,
-   "y": 130
-  },
-  "icon_lock": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
-   "x": 770,
-   "y": 130
-  },
-  "icon_magnifier": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
    "x": 898,
    "y": 130
   },
-  "icon_paw": {
+  "icon_habitat": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 2,
    "y": 258
   },
-  "icon_rebirth": {
+  "icon_hammer": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 130,
    "y": 258
   },
-  "icon_rope": {
+  "icon_hand": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 258,
    "y": 258
   },
-  "icon_scroll": {
+  "icon_lantern": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 386,
    "y": 258
   },
-  "icon_upgrade": {
+  "icon_lock": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 514,
    "y": 258
+  },
+  "icon_magnifier": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 642,
+   "y": 258
+  },
+  "icon_menu": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 770,
+   "y": 258
+  },
+  "icon_next": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 898,
+   "y": 258
+  },
+  "icon_pass": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 2,
+   "y": 386
+  },
+  "icon_paw": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
+   "y": 386
+  },
+  "icon_rebirth": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 258,
+   "y": 386
+  },
+  "icon_rope": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 386
+  },
+  "icon_scroll": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 386
+  },
+  "icon_shovel": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 642,
+   "y": 386
+  },
+  "icon_tree": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 770,
+   "y": 386
+  },
+  "icon_upgrade": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 898,
+   "y": 386
+  },
+  "icon_wreath": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 2,
+   "y": 514
   },
   "paper": {
    "sheet": "paper"
@@ -784,15 +1521,15 @@
    "h": 112,
    "sheet": "atlas_icons",
    "w": 56,
-   "x": 676,
-   "y": 264
+   "x": 164,
+   "y": 520
   },
   "rivet": {
    "h": 64,
    "sheet": "atlas_icons",
    "w": 64,
-   "x": 800,
-   "y": 288
+   "x": 288,
+   "y": 544
   },
   "shovel_BeaverPaddle": {
    "h": 188,
@@ -966,50 +1703,50 @@
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 898,
-   "y": 258
+   "x": 386,
+   "y": 514
   },
   "snack_BugMix": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 2,
-   "y": 386
+   "x": 514,
+   "y": 514
   },
   "snack_Carrot": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 130,
-   "y": 386
+   "x": 642,
+   "y": 514
   },
   "snack_CrystalCandy": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 258,
-   "y": 386
+   "x": 770,
+   "y": 514
   },
   "snack_Fish": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 386,
-   "y": 386
+   "x": 898,
+   "y": 514
   },
   "snack_GoldenTruffle": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 514,
-   "y": 386
+   "x": 2,
+   "y": 642
   },
   "snack_Steak": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 642,
-   "y": 386
+   "x": 130,
+   "y": 642
   },
   "soil": {
    "sheet": "soil"

@@ -3,7 +3,8 @@
 Everything written here is our own: procedural textures drawn in this file, icons drawn by
 make_icons.py, rocks and a fish drawn here, and cut-outs of our own Blender renders (since round 16
 the long cartoon shovels from art/shovels_long/out/renders; voxel animals from
-art/out_voxel/<id>/<id>_lit_three_quarter.png).
+art/out_voxel/<id>/<id>_lit_three_quarter.png until round 16; since then the accepted stud animals,
+art/animals_stud/out/<id>/render/view_q34.png with its mask).
 Since round 4 no placeholder from the vault icon pack is used anywhere.
 
 Writes:
@@ -40,12 +41,17 @@ SHOVEL_IDS = [
     "PandaBamboo", "StagAntler", "LionsMane", "UnicornHorn", "MammothTusk", "FrostFang",
     "TreasureChomper", "GriffinWing", "KrakensGrasp", "Thunderbird", "DragonsHoard", "WildCrown",
 ]
-ANIMAL_IDS = [
-    "Bunny", "Mole", "Hedgehog", "GoldenHamster", "Meerkat", "Fox", "Armadillo", "HoneyBadger",
-    "Bat", "Raccoon", "Pangolin", "CaveBear", "CaveFrog", "Axolotl", "Platypus", "AlbinoCrocodile",
-    "QuartzLizard", "GemTortoise", "CrystalDeer", "DiamondRhino", "Raptor", "Stegosaurus",
-    "Triceratops", "TRex", "LavaSalamander", "EmberFox", "MagmaBear", "Phoenix", "CoreDragon",
-]
+# Round 16 (2026-12-02): every accepted stud animal (the animals session's roster, the same list its
+# pack_roblox.py packs), portraits cut from their three-quarter renders with their own masks.
+STUD = os.path.join(ART, "animals_stud")
+
+
+def stud_roster() -> list:
+    with open(os.path.join(STUD, "roster.txt"), encoding="utf-8") as fh:
+        return [line.strip() for line in fh if line.strip() and not line.startswith("#")]
+
+
+ANIMAL_IDS = stud_roster()
 
 REPO = os.path.dirname(ART)
 UPLOAD = os.path.join(HERE, "upload")
@@ -53,12 +59,12 @@ ASSET_MAP = os.path.join(REPO, "src", "Client", "Gui", "AssetMap.luau")
 
 # Whole images in the upload pack: the tiled ones must stay whole (ScaleType.Tile draws the whole
 # image), the big ones are not worth packing.
-WHOLE = ["stud", "paper", "stripes", "pattern_dig", "stitch", "sunburst", "glow", "tape", "soil", "wood", "turf"]
+WHOLE = ["stud", "paper", "stripes", "pattern_dig", "stitch", "sunburst", "glow", "tape", "soil", "wood", "turf", "grass_blades", "grass_drips"]
 # Atlas sheets: cell size in pixels (or (w, h)), the prefix (or list) of keys on each, and the
 # padding inside a cell (0 keeps pixel art at its exact size; it is drawn with Pixelated).
 SHEETS = [
     ("atlas_icons", 128, ["icon_", "snack_", "rivet", "ring"], 4),
-    ("atlas_animals", 160, ["animal_"], 4),
+    ("atlas_animals", 160, ["animal_"], 4),  # round 16: 115 stud animals, split over several sheets
     ("atlas_shovels", 192, ["shovel_"], 4),
     ("atlas_boulders", 160, ["boulder_"], 4),
     ("atlas_decor", 128, ["decor_"], 4),  # round 13: the dig-site decor
@@ -524,20 +530,25 @@ def build_upload_pack():
             continue
         cw, ch = cell if isinstance(cell, tuple) else (cell, cell)
         cols = max(1, 1024 // cw)
-        rows = (len(keys) + cols - 1) // cols
-        sheet = Image.new("RGBA", (cols * cw if len(keys) >= cols else len(keys) * cw, rows * ch), (0, 0, 0, 0))
-        assert sheet.size[0] <= 1024 and sheet.size[1] <= 1024, (name, sheet.size)
-        for i, key in enumerate(keys):
-            img = SHIPPED[key].copy()
-            img.thumbnail((cw - pad, ch - pad), Image.LANCZOS)
-            cx, cy = (i % cols) * cw, (i // cols) * ch
-            ox, oy = cx + (cw - img.size[0]) // 2, cy + (ch - img.size[1]) // 2
-            sheet.alpha_composite(img, (ox, oy))
-            # the image's own rectangle, so Fit draws it exactly like the whole image
-            entries[key] = {"sheet": name, "x": ox, "y": oy, "w": img.size[0], "h": img.size[1]}
-        fname = f"dfa_ui_{name}.png"
-        sheet.save(os.path.join(UPLOAD, fname))
-        files[name] = {"file": fname, "size": list(sheet.size), "images": len(keys)}
+        per_sheet = cols * max(1, 1024 // ch)
+        # round 16: more images than one 1024 sheet holds go on numbered sheets (atlas_animals_1, _2, ...)
+        parts = [keys[i:i + per_sheet] for i in range(0, len(keys), per_sheet)]
+        for part_index, part in enumerate(parts, start=1):
+            part_name = name if len(parts) == 1 else f"{name}_{part_index}"
+            rows = (len(part) + cols - 1) // cols
+            sheet = Image.new("RGBA", (cols * cw if len(part) >= cols else len(part) * cw, rows * ch), (0, 0, 0, 0))
+            assert sheet.size[0] <= 1024 and sheet.size[1] <= 1024, (part_name, sheet.size)
+            for i, key in enumerate(part):
+                img = SHIPPED[key].copy()
+                img.thumbnail((cw - pad, ch - pad), Image.LANCZOS)
+                cx, cy = (i % cols) * cw, (i // cols) * ch
+                ox, oy = cx + (cw - img.size[0]) // 2, cy + (ch - img.size[1]) // 2
+                sheet.alpha_composite(img, (ox, oy))
+                # the image's own rectangle, so Fit draws it exactly like the whole image
+                entries[key] = {"sheet": part_name, "x": ox, "y": oy, "w": img.size[0], "h": img.size[1]}
+            fname = f"dfa_ui_{part_name}.png"
+            sheet.save(os.path.join(UPLOAD, fname))
+            files[part_name] = {"file": fname, "size": list(sheet.size), "images": len(part)}
     with open(os.path.join(UPLOAD, "manifest.json"), "w", encoding="ascii") as fh:
         json.dump({"files": files, "images": entries}, fh, indent=1, sort_keys=True)
     lines = [
@@ -565,6 +576,42 @@ def build_upload_pack():
     with open(ASSET_MAP, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines))
     return files
+
+
+def icon_from_render(path: str, outlined) -> Image.Image:
+    """Round 18: an icon render (transparent) cropped, squared and made 256 px. `outlined` adds the GUI's ink
+    outline (the 3D renders); None keeps the picture as drawn (the graphic icons carry their own outline)."""
+    img = Image.open(path).convert("RGBA")
+    box = img.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()
+    if box:
+        img = img.crop(box)
+    side = max(img.size)
+    pad = int(side * 0.07)
+    canvas = Image.new("RGBA", (side + pad * 2, side + pad * 2), (0, 0, 0, 0))
+    canvas.alpha_composite(img, ((canvas.width - img.width) // 2, (canvas.height - img.height) // 2))
+    canvas.thumbnail((360, 360), Image.LANCZOS)  # the outline filter is slow on big images
+    if outlined:
+        canvas = outlined(canvas, max(4, round(canvas.width * 0.02)))
+    canvas.thumbnail((256, 256), Image.LANCZOS)
+    return canvas
+
+
+def stud_portrait(render: str, mask: str, outlined) -> Image.Image:
+    """A stud animal's three-quarter render cut out with its own mask, cropped, an ink outline round it."""
+    rgb = Image.open(render).convert("RGBA")
+    alpha = Image.open(mask).convert("RGBA").getchannel("A")
+    rgb.putalpha(alpha)
+    box = alpha.point(lambda v: 255 if v > 24 else 0).getbbox()
+    if box:
+        rgb = rgb.crop(box)
+    # work at 360 px (the outline filter is slow on the 900 px renders), then pad for the outline
+    rgb.thumbnail((360, 360), Image.LANCZOS)
+    pad = 14
+    canvas = Image.new("RGBA", (rgb.width + pad * 2, rgb.height + pad * 2), (0, 0, 0, 0))
+    canvas.alpha_composite(rgb, (pad, pad))
+    canvas = outlined(canvas, 5)
+    canvas.thumbnail((256, 256), Image.LANCZOS)
+    return canvas
 
 
 def main():
@@ -614,12 +661,23 @@ def main():
         img = cutout(src, os.path.join(CARDS, "shovels_long", sid + ".png"), step_tol=18.0, bg_tol=16.0, max_side=256)
         write_hex(serve_dir, "shovel_" + sid, img, manifest, max_side=192)
 
+    # round 16: the stud animals' three-quarter renders, cut out with their own masks, an ink outline
+    sys.path.insert(0, HERE)
+    import make_dig_art  # noqa: E402
+
     for aid in ANIMAL_IDS:
-        src = os.path.join(ART, "out_voxel", aid, f"{aid}_lit_three_quarter.png")
-        if not os.path.exists(src):
-            print("missing", src)
+        out = os.path.join(CARDS, "animals_stud", aid + ".png")
+        render = os.path.join(STUD, "out", aid, "render", "view_q34.png")
+        mask = os.path.join(STUD, "out", aid, "render", "view_q34_mask.png")
+        if not recut and os.path.exists(out):
+            img = Image.open(out).convert("RGBA")
+        elif os.path.exists(render) and os.path.exists(mask):
+            img = stud_portrait(render, mask, make_dig_art.outlined)
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            img.save(out)
+        else:
+            print("missing", render)
             continue
-        img = cutout(src, os.path.join(CARDS, "animals", aid + ".png"), step_tol=10.0, bg_tol=16.0, max_side=256)
         write_hex(serve_dir, "animal_" + aid, img, manifest, max_side=160)
 
     # round 3: our own boulders and a fish
@@ -635,7 +693,19 @@ def main():
     sys.path.insert(0, HERE)
     import make_icons  # noqa: E402
 
-    for key, img in make_icons.make_all().items():
+    # round 18: the HUD button pictures replace the flat icon of the same name everywhere. Max turned down the 3D
+    # renders (art/ui/icons3d/build_icons.py, kept but unused) and asked for graphic images: the SVG drawings of
+    # art/ui/icons2d/build_icons2d.py, which carry their own ink outline
+    sys.path.insert(0, HERE)
+    import make_dig_art  # noqa: E402
+
+    renders = os.path.join(HERE, "icons2d", "out")
+    icons = make_icons.make_all()
+    if os.path.isdir(renders):
+        for fname in sorted(os.listdir(renders)):
+            if fname.endswith(".png") and not fname.startswith("_"):
+                icons[fname[:-4]] = icon_from_render(os.path.join(renders, fname), None)
+    for key, img in icons.items():
         save(img, "icons", key + ".png")
         write_hex(serve_dir, key, img, manifest, max_side=128)
 
