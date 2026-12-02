@@ -27,7 +27,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local REPO = "http://127.0.0.1:8765/"
 local TEX = "http://127.0.0.1:8766/"
-local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent" }
+local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent", "BackpackFull" }
 local TOPBAR = 58 -- px the Roblox top bar takes (read live in the game; a fixed guess here)
 
 local Preview = {}
@@ -508,6 +508,13 @@ function Preview.sample(): { [string]: any }
 		myAnimalsFull = { capacity = 9, animals = mine(fullPlot, { incoming, animal("b4", "Bunny", "Bunny", "Common", 1) }), spot = { gain = 3, price = 3000, affordable = coins >= 3000 } },
 		-- a new player: 6 empty spots, nothing in the backpack, the next room 400
 		myAnimalsEmpty = { capacity = 6, animals = {}, spot = { gain = 3, price = 400, affordable = true } },
+		-- round 22: BACKPACK FULL (the throw refused). A Satchel (15) and 3 rooms (9): the weakest is a Meerkat on the plot;
+		-- the next backpack, the Rucksack (20 for 1.2K), is affordable
+		backpackFull = { weakest = { uid = "u2", id = "Meerkat", name = "Meerkat", rarity = "Common", coins = 30, onPlot = true, income = "+3/s" }, plot = { used = 9, capacity = 9 }, backpack = { used = 15, size = 15 }, nextPack = { name = "Rucksack", size = 20, price = 1200, affordable = true } },
+		-- the longest name the game has, in the backpack (it earns nothing there), and a Travel Trunk the player cannot pay
+		backpackFullLong = { weakest = { uid = "b9", id = "AlbinoCrocodile", name = "Albino Crocodile", rarity = "Legendary", mutation = { name = "Rainbow", color = rgb(255, 90, 200) }, coins = 1_240_000, onPlot = false, income = "+12.4K/s" }, plot = { used = 27, capacity = 27 }, backpack = { used = 30, size = 30 }, nextPack = { name = "Travel Trunk", size = 45, price = 250_000, affordable = false } },
+		-- the Animal Wagon (60) owned: no bigger backpack
+		backpackFullMax = { weakest = { uid = "b2", id = "CaveFrog", name = "Cave Frog", rarity = "Common", mutation = { name = "Neon", color = rgb(60, 255, 140) }, coins = 240, onPlot = false, income = "+24/s" }, plot = { used = 27, capacity = 27 }, backpack = { used = 60, size = 60 } },
 		-- round 20, phase 4: the advent calendar on 2 December (door 1 open, door 2 today), on the 14th with doors 5 and 9
 		-- missed, and the 14th once opened
 		advent = adventState(2, {}, false),
@@ -743,6 +750,9 @@ function Preview.build(): string
 	-- round 20, phase 4: the advent calendar
 	local adventGui = screen("DraftAdvent", 35, Enum.ScreenInsets.DeviceSafeInsets)
 	local advent = mods.Advent.new(adventGui)
+	-- round 22: BACKPACK FULL (a throw refused)
+	local backpackFullGui = screen("DraftBackpackFull", 36, Enum.ScreenInsets.DeviceSafeInsets)
+	local backpackFull = mods.BackpackFull.new(backpackFullGui)
 	-- round 7: the first minute's guide and the loading screen
 	local guideGui = screen("DraftGuide", 40, Enum.ScreenInsets.DeviceSafeInsets)
 	local guide = mods.Guide.new(guideGui)
@@ -792,6 +802,7 @@ function Preview.build(): string
 		sell = sell,
 		plotFull = plotFull,
 		myAnimals = myAnimals,
+		backpackFull = backpackFull,
 		drop = drop,
 		advent = advent,
 		guide = guide,
@@ -802,7 +813,7 @@ function Preview.build(): string
 		reveal = reveal,
 		digCharge = digCharge,
 		biomeBanner = biomeBanner,
-		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui },
+		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, backpackFull = backpackFullGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui },
 		kind = "desktop",
 	}
 	Preview.relayout()
@@ -825,6 +836,7 @@ function Preview.build(): string
 	sell.set(data.sell)
 	plotFull.set(data.plotFull)
 	myAnimals.set(data.myAnimals)
+	backpackFull.set(data.backpackFull)
 	loading.set({ progress = 0.64, tip = "Tip: snacks make rare animals more likely. Pick one before you dig!", done = false })
 	-- the first rebirth (GameConfig.Rebirth: x2 coins); kept and reset by decision Q8, in short words
 	rebirthDone.set({ rebirths = 1, multiplier = 2, keep = { "Shovels", "Boulders", "Index", "Deepest record" }, reset = { "Coins", "Dig Power", "Snacks", "Plot animals" } })
@@ -1112,7 +1124,8 @@ function Preview.show(which: string): string
 	local digging = digStates[which] == true and which ~= "digspot" and which ~= "digspot_rush" and which ~= "digspot_rush_other"
 	local revealState = which == "reveal" or which == "reveal_unlock" or which == "reveal_chest"
 	-- round 15: walking up to the pit and the dig bar
-	local DIG_HEIGHTS = { dig_charge = 0.62, dig_perfect = 0.95, dig_great = 0.79, dig_good = 0.55, dig_bad = 0.22 }
+	-- round 22: the snack chip's states charge like dig_charge (dig_snack: a snack to use; armed; none left)
+	local DIG_HEIGHTS = { dig_charge = 0.62, dig_perfect = 0.95, dig_great = 0.79, dig_good = 0.55, dig_bad = 0.22, dig_snack = 0.45, dig_snack_armed = 0.7, dig_snack_none = 0.3 }
 	local pitState = which == "pit_away" or which == "pit_arrive" or DIG_HEIGHTS[which] ~= nil
 	local onHud = pitState or revealState or which == "hud" or which == "catch" or which == "catch_rare" or which == "toasts" or which == "smash" or which == "smash_warn" or digStates[which] == true or firstStates[which] == true or loadingState or announceStates[which] == true or which == "hud_boost" or which == "hud_menu_open"
 	local panel = not onHud
@@ -1177,11 +1190,14 @@ function Preview.show(which: string): string
 		local h = DIG_HEIGHTS[which]
 		if h then
 			d.hud.setOnly({ "Dig" })
+			-- round 22: the snack chip (GameConfig.Snacks: Berries x1.2, Fish x1.3); before the layout, which makes room for it
+			d.digCharge.setSnack(if which == "dig_snack_none" then { icon = "snack_Carrot", count = 0 } elseif which == "dig_snack_armed" then { icon = "snack_Fish", count = 4, armed = true, luck = 1.3 } else { icon = "snack_Berries", count = 3, armed = false, luck = 1.2 })
 			task.wait(0.05)
 			Preview.relayout()
 			d.digCharge.start(digBarOpts(d))
 			Preview.advance(Motion, Motion.now() + DIG_BAR.startDelay + d.digCharge.timeFor(h))
-			if which ~= "dig_charge" then
+			local PRESSED = { dig_perfect = true, dig_great = true, dig_good = true, dig_bad = true }
+			if PRESSED[which] then
 				d.digCharge.press()
 				Preview.advance(Motion, Motion.now() + 0.34)
 			end
@@ -1227,6 +1243,12 @@ function Preview.show(which: string): string
 	-- round 20, phase 2: MY ANIMALS
 	local animalStates = { my_animals = "myAnimals", my_animals_full = "myAnimalsFull", my_animals_empty = "myAnimalsEmpty" }
 	d.guis.myAnimals.Enabled = animalStates[which] ~= nil
+	-- round 22: BACKPACK FULL
+	local fullStates = { backpack_full = "backpackFull", backpack_full_long = "backpackFullLong", backpack_full_max = "backpackFullMax" }
+	d.guis.backpackFull.Enabled = fullStates[which] ~= nil
+	if fullStates[which] then
+		d.backpackFull.set(d.data[fullStates[which]])
+	end
 	-- round 20, phase 4: the advent calendar
 	local adventStates = { advent = "advent", advent_late = "adventLate", advent_claimed = "adventClaimed" }
 	d.guis.advent.Enabled = adventStates[which] ~= nil
@@ -1734,7 +1756,7 @@ function Preview.clean(): string
 			gui:Destroy()
 		end
 	end
-	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftRobuxShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftMyAnimals", "DraftDrop", "DraftDropLines", "DraftAdvent", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftBiomeBanner", "DraftGhosts", "StrokeTest" } do
+	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftRobuxShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftMyAnimals", "DraftBackpackFull", "DraftDrop", "DraftDropLines", "DraftAdvent", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftBiomeBanner", "DraftGhosts", "StrokeTest" } do
 		local g = StarterGui:FindFirstChild(name)
 		if g then
 			g:Destroy()

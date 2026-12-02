@@ -27,6 +27,12 @@
 -- beside the marker is the head start of the zone under it, and none shows where a zone gives nothing.
 -- The marker's height is a pure function of time (DigCharge.heightAt: always from the bottom, no
 -- random phase), so the server judges the press with the same function and a latency allowance.
+-- Round 22 (2026-12-02, the throw loop's rules, Max: "Yes, all six"): the snack chip beside the bar. A round button left
+-- of the tube with the snack the player would use (the equipped one while any are left, else the first owned: the
+-- game picks), how many are left and its luck. A tap while the bar charges arms one for this throw (snackPressed: the
+-- game asks the server, Gear.ArmSnack); armed it turns green, says READY! and glows; a second tap disarms. On the press
+-- an armed snack hops into the throw, otherwise the chip just shrinks away. With none left it is grey (NO SNACKS).
+-- setSnack(nil) hides it. Tapping it never counts as the press (a GUI button sinks the tap).
 -- Status: draft, run in the UI preview place with a frozen clock; input written but not tried by hand.
 
 local UserInputService = game:GetService("UserInputService")
@@ -56,6 +62,8 @@ export type Opts = {
 	shovel: string?, -- round 16: the player's shovel on the marker (an Assets name; a Field Spade when nil)
 }
 export type Result = { zone: Zone, height: number, value: number, text: string, t: number } -- t: seconds the marker had moved
+-- round 22: the snack chip. count 0: none left (grey). icon: an Assets name ("snack_Carrot")
+export type Snack = { icon: string?, count: number, armed: boolean?, luck: number? }
 export type DigCharge = {
 	root: Frame,
 	start: (Opts?) -> (),
@@ -69,6 +77,8 @@ export type DigCharge = {
 	finished: BindableEvent, -- the bar has sunk: the dig starts
 	heightAt: (number) -> number, -- marker height (0 to 1) t seconds after it starts moving
 	timeFor: (number) -> number, -- the first time it reaches a height
+	setSnack: (Snack?) -> (), -- round 22: the snack chip's state (nil hides it)
+	snackPressed: BindableEvent, -- round 22: the chip was tapped while the bar charges with snacks left (arm or disarm)
 }
 
 local WHITE = Color3.new(1, 1, 1)
@@ -86,6 +96,13 @@ local Y_TOP, Y_BOTTOM = 50, 250
 local TRAVEL = Y_BOTTOM - Y_TOP
 local MOUND_BOTTOM = 318
 local WORD_Y = 348 -- centre of TAP TO DIG! and the result word
+
+-- round 22: the snack chip, left of the root (the shovel on the marker swings through the tube's left side), at the
+-- tube's middle height: clear of the move stick on phones
+local SNACK_W, SNACK_H = 124, 134
+local SNACK_GAP = 10 -- from the root's left edge
+local SNACK_Y = 150 -- its centre
+local SNACK_BUTTON = 76
 
 local GEMS = { "decor_gem_green", "decor_clod1", "decor_gem_gold", "decor_clod2", "decor_gem_blue", "decor_clod3", "decor_gem_purple" }
 
@@ -137,6 +154,11 @@ local function defaultFormat(headStart: number): string
 	return `+{math.floor(headStart + 0.5)} m`
 end
 
+local function luckText(luck: number): string
+	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
+	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+end
+
 local function timeFor(swing: number, h: number): number
 	return swing / (2 * math.pi) * math.acos(1 - 2 * math.clamp(h, 0, 1))
 end
@@ -183,6 +205,7 @@ end
 function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local pressed = Instance.new("BindableEvent")
 	local finished = Instance.new("BindableEvent")
+	local snackPressed = Instance.new("BindableEvent")
 	local zones: { Zone } = merge({ { id = "Bad", from = 0 } })
 	local M = Theme.Motion
 
@@ -268,6 +291,23 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	end
 	local fx = Kit.frame({ Name = "Fx", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = root })
 
+	-------------------------------------------------------------------- the snack chip (round 22)
+	-- a round brick button like the HUD's MY ANIMALS, the snack's picture on it, its count on a badge, two words under it
+	local snackBox = Kit.frame({ Name = "Snack", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromOffset(-SNACK_GAP, SNACK_Y), Size = UDim2.fromOffset(SNACK_W, SNACK_H), Visible = false, ZIndex = 13, Parent = root })
+	local snackPop = Kit.new("UIScale", { Name = "Pop", Parent = snackBox })
+	local snackInner = Kit.frame({ Name = "Inner", Size = UDim2.fromScale(1, 1), ZIndex = 13, Parent = snackBox })
+	local snackPulse = Kit.new("UIScale", { Name = "Pulse", Parent = snackInner })
+	-- armed: a crisp ring in the luck colour pings out of the button (a soft glow read as nothing on the capture)
+	local snackRing = Kit.frame({ Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, 4 + SNACK_BUTTON / 2), Size = UDim2.fromOffset(SNACK_BUTTON, SNACK_BUTTON), Visible = false, ZIndex = 13, Parent = snackInner })
+	Kit.round(snackRing)
+	local snackRingStroke = Kit.stroke(snackRing, 4, Theme.Color.Luck, 0.3)
+	local snackButton = Kit.button({ Name = "SnackButton", Swatch = "Purple", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 4), Size = UDim2.fromOffset(SNACK_BUTTON, SNACK_BUTTON), Corner = SNACK_BUTTON / 2, Lip = 5, Icon = "snack_Carrot", IconSize = 58, Studs = false, ZIndex = 14, Parent = snackInner })
+	local snackBadge = Kit.badge(snackButton.visual, "x0", "Red", 28)
+	snackBadge.ZIndex = 20 -- over the button's body (its layer is the button's ZIndex, 14)
+	local snackCount = snackBadge:FindFirstChildOfClass("TextLabel") :: TextLabel
+	local snackWord = Kit.text({ Name = "Word", Text = "USE SNACK", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 84), Size = UDim2.fromOffset(SNACK_W, 26), TextSize = 19, Font = "Display", Stroke = 3, ZIndex = 14, Parent = snackInner })
+	local snackLuck = Kit.text({ Name = "Luck", Text = "", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 110), Size = UDim2.fromOffset(SNACK_W, 22), TextSize = 18, Font = "Body", Color = Theme.Color.Luck, Stroke = 2.5, ZIndex = 14, Parent = snackInner })
+
 	-------------------------------------------------------------------- the soil wipe (optional, full screen)
 	local cover: Frame? = nil
 	if wipeGui then
@@ -296,6 +336,36 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local inputConn: RBXScriptConnection? = nil
 	local lastProfile: Device.Profile? = nil
 	local lastAvoid: { GuiObject }? = nil
+	local snack: Snack? = nil
+
+	local function snackArmed(): boolean
+		local sn = snack
+		return sn ~= nil and sn.count > 0 and sn.armed == true
+	end
+
+	-- the chip from its state: purple with snacks, green armed, grey with none left
+	local function drawSnack()
+		local sn = snack
+		snackBox.Visible = sn ~= nil
+		if not sn then
+			return
+		end
+		local has = sn.count > 0
+		local armed = snackArmed()
+		Kit.setSwatch(snackButton, if armed then "Green" elseif has then "Purple" else "Grey")
+		local icon = snackButton.icon
+		if icon then
+			Assets.Apply(icon, sn.icon or "snack_Carrot")
+			icon.ImageColor3 = if has then WHITE else Color3.fromRGB(120, 120, 130)
+			icon.ImageTransparency = if has then 0 else 0.35
+		end
+		snackBadge.Visible = has
+		snackCount.Text = `x{sn.count}`
+		snackWord.Text = if armed then "READY!" elseif has then "USE SNACK" else "NO SNACKS"
+		snackWord.TextColor3 = if armed then Theme.Color.Luck elseif has then WHITE else Color3.fromRGB(215, 215, 225)
+		snackLuck.Text = if has and sn.luck then `{luckText(sn.luck)} LUCK` else ""
+		snackLuck.Visible = snackLuck.Text ~= ""
+	end
 
 	local function zoneAt(h: number): Zone
 		return DigCharge.zoneAt(h, zones)
@@ -384,6 +454,9 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end
 		placeMarker(0)
 		isCharging = true
+		snackBox.Position = UDim2.fromOffset(-SNACK_GAP, SNACK_Y)
+		snackPop.Scale = 0
+		drawSnack()
 		local reduced = Motion.reduced()
 		-- the entrance: the mound pops, the tube rises out of it, the grass pops, the prompt appears
 		Motion.run(function(t)
@@ -397,9 +470,11 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 					tf.pop.Scale = 1
 				end
 				markerRow.Visible = true
+				snackPop.Scale = 1
 				return true
 			end
 			moundPop.Scale = 0.35 + 0.65 * Motion.ease(t / 0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			snackPop.Scale = Motion.ease((t - 0.3) / 0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			local rise = Motion.ease((t - 0.06) / M.digRise, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			lift.Position = UDim2.fromOffset(0, (TUBE_H + 70) * (1 - rise))
 			for i, tf in tufts do
@@ -526,6 +601,40 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end, root)
 	end
 
+	-- round 22: on the press the chip goes; an armed snack swells and hops right into the throw, otherwise it shrinks
+	local function snackExit()
+		if not snackBox.Visible then
+			return
+		end
+		local mine = intent
+		local armed = snackArmed()
+		if Motion.reduced() then
+			snackPop.Scale = 0
+			snackBox.Visible = false
+			return
+		end
+		Motion.run(function(t)
+			if intent ~= mine then
+				return true
+			end
+			if armed and t < 0.12 then
+				snackPop.Scale = 1 + 0.15 * Motion.ease(t / 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+				return false
+			end
+			local t0 = if armed then 0.12 else 0
+			local e = Motion.ease((t - t0) / 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			snackPop.Scale = (if armed then 1.15 else 1) * (1 - e)
+			if armed then
+				snackBox.Position = UDim2.fromOffset(-SNACK_GAP + 80 * e, SNACK_Y)
+			end
+			if t >= t0 + 0.2 then
+				snackBox.Visible = false -- gone until the next start()
+				return true
+			end
+			return false
+		end, snackBox)
+	end
+
 	press = function(): Result?
 		if not isCharging then
 			return nil
@@ -541,6 +650,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		-- the zone's head start (what the server will give, if it agrees with the press time)
 		local result: Result = { zone = zone, height = h, value = zone.headStart, text = labelOf(zone), t = t }
 		showResult(result)
+		snackExit()
 		pressed:Fire(result)
 		-- the result stays up, then the bar sinks back into its mound
 		local mine = intent
@@ -640,6 +750,24 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 
 	-------------------------------------------------------------------- idle: the grass sways, the best zone twinkles
 	Motion.idle(root, function(t)
+		-- round 22: an armed snack breathes and a ring pings out of it every 1.1 s (a still ring with Reduced Motion)
+		if snackBox.Visible and snackArmed() then
+			snackRing.Visible = true
+			if Motion.reduced() then
+				snackRing.Size = UDim2.fromOffset(SNACK_BUTTON + 14, SNACK_BUTTON + 14)
+				snackRingStroke.Transparency = 0.3
+				snackPulse.Scale = 1
+			else
+				local u = (t % 1.1) / 1.1
+				local grow = SNACK_BUTTON + 4 + 30 * Motion.ease(u, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+				snackRing.Size = UDim2.fromOffset(grow, grow)
+				snackRingStroke.Transparency = 0.15 + 0.85 * u
+				snackPulse.Scale = 1 + 0.04 * math.sin(t * math.pi * 2 / 1.1)
+			end
+		else
+			snackRing.Visible = false
+			snackPulse.Scale = 1
+		end
 		if Motion.reduced() then
 			sparkle.ImageTransparency = 1
 			return
@@ -677,8 +805,25 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				maxRight = math.min(maxRight, g.AbsolutePosition.X - 12)
 			end
 		end
-		cx = math.max(math.min(cx, maxRight - half), half + 8)
+		-- round 22: room for the snack chip on the left
+		local leftRoom = if snack ~= nil then (SNACK_GAP + SNACK_W) * u else 0
+		cx = math.max(math.min(cx, maxRight - half), half + leftRoom + 8)
 		root.Position = UDim2.fromOffset(cx, top + room / 2)
+	end
+
+	snackButton.button.Activated:Connect(function()
+		local sn = snack
+		if isCharging and sn and sn.count > 0 then
+			snackPressed:Fire()
+		end
+	end)
+
+	local function setSnack(sn: Snack?)
+		snack = sn
+		drawSnack()
+		if lastProfile then
+			layout(lastProfile, lastAvoid)
+		end
 	end
 
 	return {
@@ -708,6 +853,8 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		timeFor = function(h: number)
 			return timeFor(swing, h)
 		end,
+		setSnack = setSnack,
+		snackPressed = snackPressed,
 	}
 end
 
