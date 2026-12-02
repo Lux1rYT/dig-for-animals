@@ -112,8 +112,11 @@ Started 2026-12-02 after Max chose "Biomes 5-10" on the CP3a report. Owner: the 
       - any time: MudRain, Blizzard, ToxicFog, Thunderstorm;
       - day: GoldenHour, Eclipse, RainbowSky;
       - night: LavaMoon, Aurora, Starlight, MeteorShower.
-    - Its stand-in only sets `Lighting.ClockTime`; `GameConfig.Sky.standInLight = false` hands Lighting to the world's
-      presets.
+    - Its stand-in lives in its AmbienceController (the port of `BiomeAmbiencePreview`).
+      - In the Surface zone it sets ClockTime from the sky clock, instead of the Surface preset's 13.5.
+      - In the band under the surface it blends into Blossom Valley's 12.
+      - Every biome keeps its own preset (corrected 2026-12-02).
+      - `GameConfig.Sky.standInLight = false` hands the surface's light to the world's sky presets.
     - Test from its server command bar: `game.ServerStorage.DevTools:Invoke("SkyEvent", nil, "Aurora")`,
       `("SkyPhase", nil, "Dusk")`, and `("SkyOffset")` for the real clock again.
   - **Rules:**
