@@ -1,0 +1,1372 @@
+{
+  "summary": "Blind picture review of the four Phase 3 biomes (61 captures), each reviewer followed by an adversarial verifier",
+  "agentCount": 10,
+  "logs": [],
+  "result": [
+    {
+      "area": "b01",
+      "summary": "cp3 has 14 files with \"b01\" in the name, not 13. I opened all 14, the matching cp2 views and enlarged crops. The shapes are better than in cp2, but the biome has lost mood and mass. The warm peach haze is now a dusty rose-mauve, and saturation across each picture is down about 15-20% from the same cp2 views. The blossoms are paler and much sparser, so the terraces read as pink-tiled rings with lanterns. The lead tree looks like a dark pole with a small pale crown from the bottom floor and like a pink dome from the top floor. The top-floor views and the landing view are close to empty. Two of the three heroes now share a circle-with-a-cross icon. One possible hard-gate problem: a yellow slab floats above the tree crown. Estimated scores: W1 1, W2 1, W3 1, W4 1, W5 1, W6 1 (out of 2 each). Better than cp2: the tree has a real tree shape, the lanterns are chunkier, the big hovering pink boards are gone, and the close view now shows props. Worse than cp2: the haze, how pink and how many the blossoms are, the top-floor ring of canopies is gone, the moon gate, and the empty edge at E.",
+      "strengths": "The Great Blossom Tree now has a real trunk, branches and blossom clumps, with lanterns hanging from the branches. It anchors the south view from the middle floor (WCP3_b01_middle_raised_S); cp2's stacked pink slabs did not look like a tree. The pagoda (bottom_raised_N right, bottom_raised_E left) is a strong chunky hero: stepped maroon roofs, orange corner studs, cream walls and a warm glow at its base. The lanterns are chunkier and match the style (maroon caps, orange body, pink tassel). The heroes are spread around the compass (tree S, moon gate SE, pagoda NE, waterwheel house W), which helps players orient. Ledge caps, one two-tone checker per surface and the 2/4-stud grid are used the same way everywhere. Waterfalls and the blossom vine give flow down the walls. The moon gate and pagoda carry hero glow. The floor is calmer. The ceiling is free of cp2's big hovering pink boards. The close view now shows props instead of bare tiles.",
+      "confirmed": [
+        {
+          "id": "B01-01",
+          "pictures": [
+            "WCP3_b01_bottom_raised_S_v001.jpg",
+            "WCP3_phone_b01_bottom_raised_S_v001.jpg",
+            "WCP3_b01_middle_raised_S_v001.jpg",
+            "WCP3_b01_top_level_S_v001.jpg",
+            "WCP3_phone_b01_top_level_S_v001.jpg"
+          ],
+          "what": "The lead landmark has lost its pull. In bottom_raised_S (middle) and the phone bottom_raised_S, the dark banded trunk (x~720-800, y~240-660) is the strongest shape. The crown is a thin ring of pale clumps (x~590-905, y~90-295) plus one lower clump, so at phone size the tree reads as a dark T-shaped pole or lamp post. The clump tops are pale pink (about RGB 222,169,179, saturation ~0.24), which is less saturated than the checker wall behind them (about RGB 210,149,152, ~0.30). The blossom therefore melts into the wall and the dusty ceiling. From the top floor (top_level_S and its phone version, middle, x~668-858, y~318-398) only a stepped pale dome shows above the floor line, and it reads as a pink cake, not a tree. cp2's crown was a much larger hot-pink mass; cp3 has the better tree shape but far less pull.",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Roughly double the crown. Add 4-6 more stepped blossom clumps (12-20 studs each) so the canopy has an irregular, lobed outline and covers the top third of the trunk. Recolour the clump bodies to a pink clearly more saturated than the wall, keeping a white-pink top cap and a deep magenta underside. Put a warm light inside the crown. Raise the top clumps 10-20 studs above the top-floor eye line so a canopy shows from the top floor instead of a dome.",
+          "verifiedFix": "Rebuild the Great Tree crown as one dense, lobed canopy. Add 4-6 more stepped clumps (12-20 studs) so no ceiling shows between them and the canopy covers the top third of the trunk. Recolour the clump bodies to a blossom pink clearly more saturated than the wall, with a white-pink top cap and a deep magenta underside. Put a warm PointLight and a Neon core inside the crown. Make the upper clumps wider and uneven so that from the top floor a lobed canopy with lanterns breaks the horizon, not a symmetric dome.",
+          "reason": "Confirmed. In bottom_raised_S (centre) the dark banded trunk (about RGB 96,29,24) is the highest-contrast shape. The crown is 4-5 separate pale clumps with ceiling showing between them. Clump tops sample about 222,169,179 (sat 0.24), against the wall at 198,133,136 (sat 0.33) and the ceiling at 176,140,143 (sat 0.20), so the blossom is paler than the wall and has little pull. In top_level_S and its phone version (middle, x~668-858, y~318-398) only a symmetric stepped pale dome shows above the floor line, and it reads as a cake, not a tree. Two parts are overstated or unchecked: 'lamp post on phone' is too strong, because the lanterns inside the crown keep it tree-like, and I did not check the cp2 comparison."
+        },
+        {
+          "id": "B01-02",
+          "pictures": [
+            "WCP3_b01_top_level_S_v001.jpg",
+            "WCP3_b01_top_level_E_v001.jpg",
+            "WCP3_b01_top_level_W_v001.jpg",
+            "WCP3_b01_top_level_N_v001.jpg",
+            "WCP3_phone_b01_top_level_S_v001.jpg"
+          ],
+          "what": "The top-floor views are close to empty. In all four top_level views the biome fills only a thin strip (y~290-430) between the floor and the rim. The strip holds a flat banded mauve backdrop, a row of hanging lanterns all at one height (E: x~380-1140, y~290-400; W: x~530-895), small pale trees on the horizon and, at S, the crown dome. At N there is only a lantern cut off at the right edge and faint purple blocks next to the elevator. No hero breaks the horizon in any direction, so a player who has just broken into the biome has no focal point. cp2 showed a full ring of hot-pink canopies and lanterns at this eye line.",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Put biome content in the top-floor eye line. Let the tallest parts of the heroes rise above the top floor (pagoda spire, moon-gate arch, the Great Tree crown). Hang 4-6 large blossom-and-lantern clusters around the ring at staggered drops. Add tall blossom canopies along the upper ledge about every 30 studs.",
+          "verifiedFix": "Fill the top-floor eye line in every direction. Hang 4-6 large blossom-and-lantern clusters from the ceiling around the ring at staggered drops, at least one in each of the N, E, S and W top-floor views. Raise one tall part of each hero (pagoda spire, top of the moon-gate arch, the tree canopy) into the top ~20 studs of the band. Put tall blossom canopies along the upper ledge lip so they rise above the top-floor floor line.",
+          "reason": "Confirmed in all four top_level views. The biome fills only y~290-430. top_level_E has one row of lanterns, all hanging at the same height, plus small pale trees. top_level_W has one lantern cluster and a teal box. top_level_S has only the pale dome. top_level_N has only a lantern cut off at the right edge, purple blocks (x~1000-1230) and a white plank at the left, besides the elevator. From the arrival floor nothing reads as a hero in any direction. The floor and hub are expected, but what is in the thin strip is the problem."
+        },
+        {
+          "id": "B01-03",
+          "pictures": [
+            "WCP3_b01_bottom_raised_N_v001.jpg",
+            "WCP3_b01_bottom_raised_E_v001.jpg",
+            "WCP3_b01_bottom_raised_W_v001.jpg",
+            "WCP3_b01_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The terraces no longer read as pink blossom terraces. In bottom_raised_N the middle ledge (green strip, y~410-500) has no blossom tree anywhere in the frame. The upper ledge has only a few pale canopies at the far right (x~1140-1300, y~130-240). Bottom_raised_E, _W and _S each show 3-5 small pale canopies (for example W: x~555-710, y~295-345). cp2 had 12 or more hot-pink canopies lining the ledges in each raised view. What is left is a pink checker wall with lanterns and stickers.",
+          "criterion": "W5",
+          "severity": "high",
+          "fix": "Line every ledge with blossom trees in groups of 3-5 (10-16 studs tall, canopies 12-20 studs wide), with gaps between the groups. Let the canopies overhang the ledge lip by 4-8 studs so they break the green cap lines. Use a saturated pink with a light top cap so they separate from the pink wall.",
+          "verifiedFix": "Line every ledge with blossom trees in groups of 3-5 (10-16 studs tall, canopies 12-20 studs wide), with gaps between the groups. Set them at the lip so the canopies overhang it by 4-8 studs and break the green cap lines when seen from the pit floor. Use a saturated pink with a light top cap so they separate from the pink wall.",
+          "reason": "Confirmed. In bottom_raised_N the middle ledge (y~410-510) has no tree anywhere across the frame. The only blossom tree is one flat pale canopy on the bottom tier (right, x~1050-1180, y~545-580), plus canopy edges behind the pagoda. bottom_raised_E, _W and _S each show only 3-5 small pale canopies. The pink in these views comes from the wall checker, not from blossom."
+        },
+        {
+          "id": "B01-04",
+          "pictures": [
+            "WCP3_b01_landing_N_v001.jpg",
+            "WCP3_b01_bottom_raised_N_v001.jpg"
+          ],
+          "what": "The north sector is not dressed. The arrival view over the landing's back rail (landing_N) shows a large empty pale-green lawn across the full width (y~90-290) under a flat mauve band (y~0-140). The only props are a tiny cluster in the middle: a bamboo fence, a small stool, two loose cubes and a stone lantern (x~565-800, y~75-175). Nothing holds the eye. Bottom_raised_N confirms it: the left half (x~0-640, y~140-660, the NW) has only small wall stickers, and the one hero, the pagoda, is cut off at the right edge (x~1100-1358).",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Make the N terrace one of the places, for example a lantern-lit tea pavilion or shrine (20-30 studs) with a stone path from the landing and 2-3 blossom trees beside it. Put a hero-sized piece at NW next to the elevator so the N view has a biome anchor. Bring the back wall forward or fill the lawn with stepped planters.",
+          "verifiedFix": "Make the N terrace a place: a lantern-lit tea pavilion or shrine (20-30 studs) with a stone path from the landing deck and 2-3 blossom trees beside it. Add a hero-sized piece at NW next to the elevator. Fill the rest of the lawn with stepped planters, or bring the back wall forward so the lawn is smaller.",
+          "reason": "Confirmed. landing_N shows a pale-green lawn across the full width under a flat mauve far wall. The only dressing is one small cluster in the middle (bamboo fence, stool, a yellow and a hot-pink cube, a stone lantern, x~565-800, y~75-175), so nothing holds the eye on arrival. bottom_raised_N agrees: the left (NW) half has only small wall stickers, and the pagoda is cut off at the right edge (x~1100-1358)."
+        },
+        {
+          "id": "B01-05",
+          "pictures": [
+            "WCP3_b01_bottom_raised_S_v001.jpg",
+            "WCP3_b01_bottom_raised_N_v001.jpg",
+            "WCP3_b01_top_level_N_v001.jpg",
+            "WCP3_b01_landing_N_v001.jpg",
+            "WCP3_b01_middle_raised_S_v001.jpg",
+            "WCP3_b01_top_level_E_v001.jpg"
+          ],
+          "what": "The warm haze the brief asks for is gone. The ceiling in the bottom_raised views samples about RGB 160,126,129 (hue ~354, saturation ~0.21). The backdrop band in top_level_N (y~300-400) is about RGB 179,132,143, and the far wall in landing_N about RGB 154,103,125 (hue ~334). That is a dusty rose-mauve; in cp2 the ceiling and backdrop were warm peach and cream (hue ~21-35). Saturation across each picture dropped about 15-20% against the same cp2 views (bottom_raised_S 0.41 to 0.34, middle_raised_S 0.45 to 0.38). The far backdrop is flat horizontal mauve stripes with a few flat purple blocks (top_level_N right, x~1000-1230, y~360-420; middle_raised_S left, x~0-300, y~410-520), so the scene has no layers of depth.",
+          "criterion": "W4",
+          "severity": "high",
+          "fix": "Shift the haze and fog colour toward warm peach-gold, and lower the density so the far wall keeps its colour at 130 studs. Repaint the ceiling and backdrop from dusty mauve to a warm peach-to-pink gradient. Build the backdrop as 2-3 rows of layered silhouettes (blossom canopies, pagoda roofs, hills) that get lighter and warmer with distance.",
+          "verifiedFix": "Shift the fog and haze colour toward a warm peach-gold and lower its density. Repaint the ceiling and the backdrop band from dusty mauve to a warm peach-to-pink gradient. Replace the flat striped backdrop with 2-3 rows of layered silhouettes (blossom canopies, pagoda roofs, hills) that get lighter and warmer with distance.",
+          "reason": "Confirmed from the pictures. The ceilings in all bottom_raised views sample about 175,138,142 (hue 354, sat 0.21). The top_level_N backdrop (y~300-400) samples about 178-186,132-145,143-149 (sat 0.22-0.29). The landing_N far wall is 155,103,125 (hue 335). All of this is dusty rose-mauve. The far backdrop is flat horizontal gradient bands with a few single-tone purple blocks (top_level_N right; middle_raised_S left, x~0-300, y~410-520), so there is almost no depth layering and the haze makes the whole scene low-contrast. Not checked: the cp2 saturation drop and the brief's 'warm haze' wording. The flat banded backdrop and the muddy haze are a W4 weakness on their own."
+        },
+        {
+          "id": "B01-06",
+          "pictures": [
+            "WCP3_b01_bottom_raised_E_v001.jpg",
+            "WCP3_b01_bottom_raised_S_v001.jpg",
+            "WCP3_phone_b01_bottom_raised_S_v001.jpg",
+            "WCP3_b01_bottom_raised_W_v001.jpg"
+          ],
+          "what": "The moon-bridge gate reads as a wheel or porthole. It is a solid cream disc with a stepped maroon rim and a maroon cross, set between two tan checker pillars (bottom_raised_E right, disc x~930-1050, y~360-470; bottom_raised_S left, x~0-200, y~270-410; phone bottom_raised_S left). It looks like a round window, a clock or a wheel, not a gate you pass through, and no arched bridge is visible. It now echoes the waterwheel (bottom_raised_W, brown ring with cross-shaped spokes, x~765-880, y~350-455), so two of the three heroes share one circle-with-a-cross icon. cp2's disc with a single glowing dot looked more like a moon.",
+          "criterion": "W2",
+          "severity": "medium",
+          "fix": "Make the moon gate an open circular frame you can see through: a 4-stud-thick maroon ring with a cream inner step, with the glow and water behind it. Remove the cross. Add a stepped semicircular arched bridge through or in front of the gate. Keep spokes only on the waterwheel.",
+          "verifiedFix": "Make the moon gate an open ring: a 4-stud-thick maroon ring with a cream inner step and nothing inside, so the glow and water show through it. Remove the cross. Add a stepped semicircular arched bridge through or in front of the gate. Keep spokes only on the waterwheel.",
+          "reason": "Confirmed. In bottom_raised_E (right, x~930-1050, y~360-470), bottom_raised_S (left edge) and the phone S view, the moon gate is a solid cream disc with a stepped maroon rim and a maroon cross between tan checker pillars. It reads as a round window, clock or wheel, not an opening, and there is no arched bridge near it. In bottom_raised_W the waterwheel (x~765-880, y~350-455) is also a ring with a cross, so the E and W heroes share one icon and the two landmarks are hard to tell apart."
+        },
+        {
+          "id": "B01-07",
+          "pictures": [
+            "WCP3_b01_bottom_raised_N_v001.jpg",
+            "WCP3_b01_bottom_raised_E_v001.jpg",
+            "WCP3_b01_bottom_raised_S_v001.jpg",
+            "WCP3_b01_bottom_raised_W_v001.jpg",
+            "WCP3_b01_middle_raised_S_v001.jpg",
+            "WCP3_scale_b01_bottom_edge_E_v001.jpg"
+          ],
+          "what": "The cliffs are three identical rings. In every raised view they are three equal bands of the same small pink checker, separated by thin green caps (upper y~140-350, middle y~410-500, bottom y~650-700). There is no buttress, overhang, alcove or change of tone, and this same wall fills about half of each frame. The big shapes that should read across the pit are just concentric bands. Because the tiers look alike, the walls give no sense of depth within the band.",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Break the rings with big shapes. Vary ledge height and depth by sector in 4-stud steps. Add 3-4 cliff buttresses or rock pillars (16-24 studs wide) between the places, and recess an alcove behind each hero. Give each tier its own character: canopy and roofs on the upper tier, gates and falls on the middle, stream, bridge and lanterns on the bottom.",
+          "verifiedFix": "Break up the rings. Vary ledge height and depth by sector in 4-stud steps. Add 3-4 cliff buttresses or rock pillars (16-24 studs wide) in a second tone between the places. Recess an alcove behind each hero. Dress each tier differently: canopies and roofs on the upper tier, gates and falls on the middle, stream, bridge and lanterns on the bottom.",
+          "reason": "Confirmed. In every raised view and in the scale picture, the three wall tiers are the same pink checker separated by thin green caps, and together they fill about half of each frame. The only change of tone or form is the tan checker pillars around the moon gate (bottom_raised_E right, bottom_raised_S left). There are no buttresses, overhangs or alcoves anywhere else, so the walls read as concentric rings with no depth inside the band."
+        },
+        {
+          "id": "B01-08",
+          "pictures": [
+            "WCP3_b01_bottom_raised_N_v001.jpg",
+            "WCP3_b01_bottom_raised_E_v001.jpg",
+            "WCP3_b01_middle_raised_S_v001.jpg",
+            "WCP3_phone_b01_bottom_raised_S_v001.jpg"
+          ],
+          "what": "Small flat props are scattered evenly over the cliffs like confetti: four-pane maroon windows, maroon banners with yellow tips, and maroon boxes with green bases. Examples: bottom_raised_N x~10-75 y~235-280, x~105-160 y~220-280, x~310-355 y~300-335, x~935-965 y~360-385, x~990-1040 y~430-470; bottom_raised_E x~50-130 y~250-425, x~745-830 y~345-430, x~1100-1190 y~190-340; middle_raised_S x~195-235 y~600-640, x~1170-1260 y~615-680. They sit on blank wall with no ledge or place around them. On the phone they shrink to 3-6 px specks. They also reuse the pagoda's maroon and orange, which makes the hero's colours feel less special.",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Remove the single stickers. Regroup them into 2-3 larger set pieces next to heroes, for example a cliff house with three lit windows and a pair of banners beside the pagoda. Make each set piece at least 8 studs so it reads at 130 studs and on a phone.",
+          "verifiedFix": "Remove the single wall stickers. Regroup them into 2-3 set pieces of at least 8 studs next to the heroes, for example a cliff house with three lit windows and a pair of banners beside the pagoda. Keep maroon and orange mainly for the heroes.",
+          "reason": "Confirmed. Lone four-pane maroon windows, maroon banners with yellow tips and small maroon boxes on green bases sit on bare wall at the listed spots: bottom_raised_N left and centre-right, bottom_raised_E left, middle and right, and middle_raised_S lower left and lower right. They are spread evenly, belong to no place, and reuse the pagoda's maroon and orange. The '3-6 px on phone' figure is overstated: they are about 10-27 px on a real phone. They still read as scattered noise."
+        },
+        {
+          "id": "B01-09",
+          "pictures": [
+            "WCP3_b01_bottom_raised_E_v001.jpg",
+            "WCP3_b01_bottom_raised_W_v001.jpg",
+            "WCP3_b01_bottom_raised_N_v001.jpg",
+            "WCP3_b01_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The ceiling is a large empty flat. It fills about a third of every raised frame with a pale radial pattern of checker and plain strips, and carries one small cluster per view at most (bottom_raised_E x~450-660 y~45-200 and x~845-1000 y~0-185; bottom_raised_W x~605-780 y~90-215; none in bottom_raised_N). The lanterns and pink puffs hang on 1-2-stud rods with no visible rope or chain, so from the floor they look stuck on or floating rather than hanging. The radial strips also lead the eye up to the pit opening and the hub instead of to the heroes. cp2 had many lanterns on visible strings.",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Hang every piece on a visible 1-stud maroon rope or chain, with drops of 10-40 studs. Add 4-6 more clusters around the ring, grouped above the heroes so they frame them. Break up the radial strips with a few large inverted root or rock blocks.",
+          "verifiedFix": "Add 4-6 more hanging clusters around the ceiling ring, grouped above the heroes and over the N sector. Hang every lantern and puff on a visible 1-stud maroon rope or chain with drops of 10-40 studs. Break up the radial strips with a few large inverted rock or root blocks.",
+          "reason": "Confirmed. The ceiling's radial checker and plain strips take about a third of each raised frame and converge on the pit opening. bottom_raised_N has no hanging cluster, bottom_raised_E has two (x~450-660 and x~845-1000), and bottom_raised_W has one (x~605-780) plus the tree crown at the top left. The lanterns hang within a few studs of the ceiling on short rods (seen as stubs in top_level_E and middle_raised_S), so from below they look pinned to the ceiling rather than hanging."
+        },
+        {
+          "id": "B01-10",
+          "pictures": [
+            "WCP3_b01_top_level_S_v001.jpg",
+            "WCP3_b01_bottom_raised_S_v001.jpg",
+            "WCP3_b01_middle_raised_S_v001.jpg"
+          ],
+          "what": "A flat mustard slab (about RGB 205,175,88) sits on top of the Great Tree's crown. In top_level_S (middle, x~645-885, y~285-302) it hovers about 15 px above the crown top with backdrop visible in the gap, so it reads as a floating plank or halo. In bottom_raised_S (x~655-805, y~85-130) and middle_raised_S it reads as a flat lid, not a glow.",
+          "criterion": "gate",
+          "severity": "medium",
+          "fix": "Delete the slab. Put the glow inside the crown instead (Neon core blocks plus a warm PointLight), or attach a ring of gold Neon petals directly onto the top clump.",
+          "verifiedFix": "Delete the mustard slab. Put the glow inside the crown with Neon core blocks and a warm PointLight, or attach a ring of gold Neon petals directly to the top clump.",
+          "reason": "Confirmed. The slab samples about 205,175,89. In top_level_S (x~645-885, y~285-302) it hovers above the dome with mauve backdrop visible in a gap of about 16 px. In middle_raised_S ceiling checker shows between the slab and the top clump. In bottom_raised_S (x~655-805, y~85-130) it reads as a flat lid, not a glow. It is not resting on the crown. It may be fixed to the ceiling, which the pictures can't show, so a hard-gate failure is not certain, but it clearly reads as a floating plank or lid on the lead landmark."
+        },
+        {
+          "id": "B01-12",
+          "pictures": [
+            "WCP3_b01_bottom_raised_W_v001.jpg"
+          ],
+          "what": "The waterwheel house is muddled. In bottom_raised_W (centre right, x~735-885, y~350-500) the brown wheel covers most of the house front. The right-hand waterfall (x~815-860) cuts through the wheel instead of feeding it. The house itself is only about 90 px wide. From across the pit it reads as a brown ring stuck on a waterfall, not a waterwheel house.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Move the wheel to the side wall so the house front (door and warm window) shows. Put the spout above the wheel so the water lands on the paddles. Enlarge the house about 1.5x and give it a deep maroon roof overhang.",
+          "verifiedFix": "Move the wheel to the house's side wall so the front, with its door and warm window, shows. Put a spout above the wheel so the water lands on the paddles. Enlarge the house about 1.5x and give it a deep maroon roof overhang.",
+          "reason": "Confirmed. In bottom_raised_W (centre right) the brown wheel ring (x~765-880, y~350-455) covers about 60% of the cream house front (house about 95 px wide). The right-hand fall drops from a maroon-framed box straight down behind the wheel hub, not onto the paddles. From across the pit it reads as a ring stuck on a waterfall."
+        },
+        {
+          "id": "B01-14",
+          "pictures": [
+            "WCP3_b01_bottom_raised_W_v001.jpg",
+            "WCP3_b01_bottom_raised_S_v001.jpg",
+            "WCP3_b01_top_level_W_v001.jpg"
+          ],
+          "what": "The waterfalls are straight teal columns placed in front of the ledges. In bottom_raised_W (left x~280-420, right x~810-860) and bottom_raised_S (right x~1150-1358) the water passes the middle ledge with only a seam: no lip, basin or foam. The sources are maroon-framed teal boxes that read as glass doors, most clearly at eye level in top_level_W (x~830-890, y~330-400).",
+          "criterion": "W3",
+          "severity": "low",
+          "fix": "Start each fall from a notch or spout in the upper ledge lip. Step it over each ledge it crosses with a small basin and a white foam cap block. Replace the framed teal box with a rock cleft.",
+          "verifiedFix": "Start each fall from a notch or rock cleft in the upper ledge lip instead of the framed teal box. Where a fall crosses a ledge, step it over the lip into a small basin with a white foam cap block.",
+          "reason": "Confirmed. In bottom_raised_W (left and right falls) and bottom_raised_S (right), the straight teal columns pass in front of the middle ledge's green cap with only a thin seam, no lip, basin or foam. In top_level_W (x~830-890, y~330-400) the source is a maroon-framed teal box with vertical white streaks. Seen at eye level from the arrival floor, it reads as a glass door, and it is one of only three things in that view."
+        },
+        {
+          "id": "B01-16",
+          "pictures": [
+            "WCP3_b01_bottom_close_S_v001.jpg",
+            "WCP3_b01_landing_N_v001.jpg",
+            "WCP3_b01_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The most saturated things in the close and landing views are minor props. The thin hot-pink bridge rails (bottom_close_S x~0-410, y~265-360; middle of the bottom strip in bottom_raised_S) and loose red, pink and yellow 1-stud cubes (bottom_close_S x~700-865, y~330-385; landing_N x~630-725, y~145-160) outshine the heroes and could be mistaken for pickups. The thin rails also break the chunky-block rule.",
+          "criterion": "W2",
+          "severity": "low",
+          "fix": "Recolour the rails to maroon and cream and make them at least 1 stud thick. Remove the loose cubes or turn them into flower clusters in calmer pinks. Keep hot pink with glow for interactables and rewards.",
+          "verifiedFix": "Recolour the bridge rails to maroon and cream and make them at least 1 stud thick. Remove the loose hot-pink and yellow cubes, or turn them into flower clusters in calm pinks. Keep hot pink with glow for interactables and rewards.",
+          "reason": "Confirmed. In bottom_close_S the bridge rails and the middle cube sample 226,2,77 (sat 0.99). In landing_N the loose cubes are 238,9,89 and 229,184,55. Together with the lantern orange, these are the most saturated things in those views, and the rails are thin bars (also on the bridge at the bottom centre of bottom_raised_S). This goes against the brief's rule that saturation belongs to heroes, interactables and rewards, and loose hot-pink and yellow cubes can look like pickups."
+        }
+      ],
+      "refuted": [
+        {
+          "id": "B01-11",
+          "what": "The scale picture has nothing near the dummy to measure against. The dummy faces a bare pink checker wall (x~0-1330, y~90-380) above an empty strip of lawn (y~380-420), and the only dressing is the waterfall pool at the right edge (x~1130-1358). The terrace step is about one avatar high and the wall checker reads at a sensible size, but the size of the props and heroes cannot be read. In cp2 the same view had a waterfall, stone lanterns, a blossom tree and the bridge in front of the dummy.",
+          "why": "The picture matches the description: the dummy faces bare pink checker above a narrow lawn strip, with only the waterfall pool at the right edge. But nothing in it is shown at a wrong scale, and the finding itself says the step and checker read correctly. This is a gap in the evidence for W6, not a scale defect in the world. The bare E bottom tier is already covered by B01-03 and B01-07."
+        },
+        {
+          "id": "B01-13",
+          "what": "Pale grey or cream planks with no texture hover between the upper ledge and the ceiling and look like placeholders. They appear in bottom_raised_W (x~225-350 y~160-235, x~1040-1170 y~95-195), bottom_raised_N (x~340-450, y~185-245), bottom_raised_S (x~960-1060, y~185-250) and middle_raised_S (x~1020-1160, y~435-485). They also show as stray white planks on the horizon in top_level_N (x~240-380, y~398-415) and top_level_W (x~1160-1358, y~415-435).",
+          "why": "The slabs are there at the listed spots, but they are two offset right-angled blocks (cloud cut-outs) in a pale grey-pink (about 194,169,165) close to the ceiling's 179,143,147. In the raised views they barely register, and in top_level_N and top_level_W they are small bars on the horizon. They are on-grid block shapes, not a style clash, and too minor to move W3."
+        },
+        {
+          "id": "B01-15",
+          "what": "A diagonal run of small stepping stones climbs the wall above the middle ledge in bottom_raised_E (x~460-600, y~425-485) and bottom_raised_W (x~470-625, y~420-485); it is also visible at the top left of the scale picture. The stones are pale tan and dusty mauve on pink checker, with no cap and no lantern, so they read as stains or loose tiles, not as a route.",
+          "why": "It is there as described: a diagonal run of small tan and mauve squares above the middle ledge in bottom_raised_E, bottom_raised_W and the top left of the scale picture, reading as loose tiles. But it is a decorative stair on the cliff that the player, who stays on the dig floor, never walks, so it does not affect navigation readability (W2). It is too small to move W3 or W5."
+        },
+        {
+          "id": "B01-17",
+          "what": "The close view has no focal point. The bare green ledge face (y~400-680) fills the lower half of the frame, and nothing sits at eye level to hold the eye. The base of the Great Tree (right, x~800-1270, y~0-390) is a plain dark-brown box with no root flare or bark pattern, and the stone lanterns and bridge are small. This is better than cp2's bare tiles, but still weak.",
+          "why": "Partly misread. bottom_close_S does have an eye-level focal point: the large stone lantern (bright orange light) standing against the dark trunk on the right, with a second lantern and the bridge on the left. The trunk base has a wider stepped block and two-tone bands, not a plain box. The green face filling the lower half is the bottom ledge's cap, which is expected 8 studs from a ledge about one avatar high. Too minor to move W5."
+        },
+        {
+          "id": "B01-18",
+          "what": "The pink puffs in the ceiling clusters have soft, rounded outlines that break the right-angled block style. They are also almost the same pale pink as the ceiling, so they disappear. Examples: bottom_raised_E x~455-490 y~160-210, x~620-660 y~110-160, x~795-840 y~175-215, x~1020-1085 y~95-150; bottom_raised_W x~610-645 and x~740-780, y~120-180; middle_raised_S x~255-330, y~280-330.",
+          "why": "Misread. Zoomed in on bottom_raised_E (x~935-1010, y~35-110), the puffs are plus-shaped stepped blocks, and seen side-on in top_level_E they are rectangular slabs. They are right-angled and on-style, and only look round at small size. They share the ceiling's hue but are about 30 levels lighter (208,155,161 against 175,139,143) and clearly visible, so they do not disappear."
+        }
+      ]
+    },
+    {
+      "area": "b02",
+      "summary": "Crystal Falls at cp3 is strong from the bottom floor and weak from the top floor. Better than cp2: the ceiling and terraces are decluttered, the heroes read, and the new hanging clusters work. Worse than cp2: the S pillar went from pink-violet to a dull tan with an orange base light; the crown lost its crown points; the top-floor horizon and the lower cliffs are emptier, with the forest cut down to a few shrub-sized trees; and the new dark-navy hangers vanish against the ceiling. The biggest risks to the score are the thin top-floor view (W1), slabs and shards that read as floating or pass through the falls (hard gate), and the tan palette clash (W3). Capture note: the scale dummy is now solid black (RGB 0,0,0), so the avatar's contrast against the world could not be judged; that is a capture issue, not a world finding. All 17 b02 pictures in D:\\roblox obs\\dig-for-animals\\art\\world\\screens\\cp3 were opened and compared with the cp2 b02 set; no project files were edited.",
+      "strengths": "From the bottom floor the band reads as a designed crystal cavern. The Glimmer Crown is a bright focal point with a halo in every south view (bottom_raised_S, quality1, phone_bottom_raised_S, middle_raised_S). Each compass direction has its own hero (organ NW, geode E, crown S, twin-falls arch W), with full-height lavender, teal and blue pillars as verticals. The organ (bottom_raised_N, left) is a clear fan of pastel pipes with glowing caps. Palette and materials hang together: dark teal two-tone checker on the cliffs and ceiling, bright teal caps on the ledges, a green glowing rim, pastel crystals with cyan tips, and chunky right-angled blocks throughout. The terrace lip, lamps and pillars sit right against the avatar. Compared with cp2 the raised views are much cleaner. The floating dark-green ceiling slabs and dozens of loose hanging sticks are gone, the new 3-crystal hanging clusters read as ceiling pieces, the heroes keep their outlines, and the navy sign plates sit better than cp2's black ones.",
+      "confirmed": [
+        {
+          "id": "B02-01",
+          "pictures": [
+            "WCP3_b02_top_level_N_v001.jpg",
+            "WCP3_b02_top_level_E_v001.jpg",
+            "WCP3_b02_top_level_S_v001.jpg",
+            "WCP3_b02_top_level_W_v001.jpg",
+            "WCP3_phone_b02_top_level_S_v001.jpg"
+          ],
+          "what": "From the top floor (the player's first view of the biome) Crystal Falls is only a thin strip across the middle of the frame: about y 285-430 of 753, roughly 17% of the height (y 205-300 of 562 on the phone). The pink/green checker of the band above fills the top third, and the strongest element in all four views is the bright green rim line (y 230-285) above the strip. Only S has a subject in the strip: the crown's top ring, centre. N has no biome hero, only the elevator landing. In E the geode is a small blue lump (centre, x 630-730, y 360-400). In W the arch is a small teal glow block (x 470-620, y 315-400). Pillar tops show as flat boxes (tan at right of S, x 945-1060; lavender at right of N, x 905-1005). The falls show only as pale teal cap boxes (top_level_E left, x 155-235, y 370-420; top_level_S, x 795-830). cp2 had hanging pendants and canopy edges along this strip; cp3 is sparser here.",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Dress the top ~20 studs of the band so the top floor sees Crystal Falls. Hang a ring of saturated pastel crystal stalactites from the ceiling rim all the way round (4-stud blocks, 6-12 studs long, glowing tips). Start the glowing falls at the rim so they pour past the top-floor eye line. Give each secondary hero a part that rises into this strip: a crystal crest on the geode, a keystone crystal on the arch at ceiling height, pointed crystal tips on the pillars. Put a crystal cluster and a tree on the top terrace lip in each quadrant.",
+          "verifiedFix": "Dress the top ~20 studs of the band, which is the only part visible above the top floor. Hang a ring of pastel crystal stalactites from the ceiling rim all the way round (4-stud blocks, 6-12 studs long, glowing tips). Start every fall at the rim from a crystal spout so it pours past eye level. Give each hero a piece that rises into this strip: points back on the crown, a crystal crest on the geode, a keystone crystal on the arch, crystal tips on the pillars. Add a crystal cluster or a tree on the top terrace lip in each quadrant.",
+          "reason": "Confirmed in all four top_level views. Below the neon green rim (y 230-285), only a strip of about 120-145 px (y 285-430) of Crystal Falls shows above the floor. The band above fills y 0-215. The subjects in that strip are weak: S has the crown ring (x 435-655); the E geode is a blue lump (x 630-730, y 360-400); the W arch is a teal glow box (x 470-620); N has only the landing and a lavender pillar-top box (x 905-1005). The tops of the falls show as small capped teal boxes (top_level_E x 155-235, y 370-420; top_level_S x 795-830). In cp2, top_level_S had crown points, hanging pendants and canopy edges in this strip, so it has become sparser. On the phone the strip is about y 215-300 of 562."
+        },
+        {
+          "id": "B02-03",
+          "pictures": [
+            "WCP3_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_bottom_raised_S_quality1_v001.jpg",
+            "WCP3_phone_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_middle_raised_S_v001.jpg",
+            "WCP3_b02_middle_raised_W_v001.jpg",
+            "WCP3_b02_bottom_raised_W_v001.jpg",
+            "WCP3_b02_top_level_S_v001.jpg",
+            "WCP3_b02_top_level_W_v001.jpg",
+            "WCP3_phone_b02_top_level_S_v001.jpg",
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_close_S_v001.jpg",
+            "WCP3_scale_b02_bottom_edge_E_v001.jpg"
+          ],
+          "what": "The full-height pillar at S/SW is a dull tan/beige (saturation about 0.1-0.2). It is the only grey, warm hero; every other hero is a saturated lavender, blue or teal (0.5-0.9). With pink and teal studs on its faces it reads as a sandstone or cardboard tower with windows. An orange light at its base reads as fire (bottom_raised_S lower right, x 1000-1120, y 560-660; bottom_raised_W lower left). The pillar is big and close in the crown's own view (bottom_raised_S right, x 870-1120, y 130-660; middle_raised_S right; phone bottom_raised_S right), so it pulls the eye from the lead landmark. In cp2 it was pink-violet and sat in the palette, so this is a regression. The same dull beige/khaki appears on two organ tubes (bottom_raised_N left, x 330-370 and 420-460) and on beige blocks in terrace clusters (bottom_close_S x 700-760, y 265-355; scale x 950-1010, y 335-385).",
+          "criterion": "W3",
+          "severity": "high",
+          "fix": "Recolour the pillar to a saturated pastel crystal hue: cp2's pink-violet, or mint. Give it a lighter/darker two-tone face split and a glowing tip. Change the orange base light to teal or violet. Swap the beige/khaki organ tubes and cluster blocks for pink or mint.",
+          "verifiedFix": "Recolour the pillar back to a saturated pastel crystal hue (cp2's pink-violet, or mint), with a light/dark two-tone face split and a glowing tip. Change the orange base light to teal or violet. Put the pink back on the two khaki organ tubes and the beige cluster blocks.",
+          "reason": "Confirmed. The full-height pillar at S/SW is beige/tan: the light faces are about RGB 160,150,143 (saturation about 0.10) and the shaded faces terracotta 145,106,91. The other pillars are teal (saturation 0.71), lavender (0.51) and blue (0.60). The pillar fills the right of bottom_raised_S (x 870-1120, y 130-660), middle_raised_S and phone_bottom_raised_S, right beside the crown. An orange glow (about 185,125,94) sits at its base (lower right of bottom_raised_S, lower left of bottom_raised_W). cp2 shows the pillar pink-violet. The same pink-to-beige shift hit two organ tubes (bottom_raised_N x 330-370 and 420-460; pink in cp2) and the terrace blocks (bottom_close_S x 700-760; scale x 950-1010; lavender-pink in cp2)."
+        },
+        {
+          "id": "B02-04",
+          "pictures": [
+            "WCP3_b02_top_level_S_v001.jpg",
+            "WCP3_phone_b02_top_level_S_v001.jpg",
+            "WCP3_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_middle_raised_S_v001.jpg"
+          ],
+          "what": "The Glimmer Crown lost its crown points. In cp2 a row of teal, lavender and pink crystal points stood on the ring. In cp3 the ring carries only gem dots and two flat grey saucer mounts on top (top_level_S, x 445-490 and 610-655, y 298-308). From the top floor (top_level_S centre, x 435-655, y 300-400; phone x 318-485, y 228-300) it now reads as a booth or banner over lavender panels. From below (bottom_raised_S, x 490-665, y 140-580) it reads as a chandelier or jellyfish, not a crown.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Put back a ring of 6-8 tall crystal points on top of the band (4-6 studs, alternating teal/lavender/pink, glowing tips) so the crown outline reads both from the top floor and from below. Hang it from the ceiling on 2-3 short chunky crystal stems or chains instead of the grey saucers.",
+          "verifiedFix": "Put a ring of 6-8 crystal points back on top of the crown band (4-6 studs tall, alternating teal/lavender/pink, glowing tips). Hang the crown from the ceiling on 2-3 short, chunky crystal stems instead of the grey saucers.",
+          "reason": "Confirmed. In cp3 top_level_S (x 435-655, y 300-400) and on the phone (x 318-485), the crown band carries only gem diamonds and two flat grey saucer mounts on top (x 445-490 and 610-655, y 298-308), with lavender panels hanging below, so it reads as a booth or banner. In cp2 top_level_S the same band had a row of teal, lavender and pink crystal points. From below (bottom_raised_S x 490-665, y 140-580) it reads as a chandelier or jellyfish."
+        },
+        {
+          "id": "B02-05",
+          "pictures": [
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_raised_E_v001.jpg",
+            "WCP3_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_bottom_raised_W_v001.jpg",
+            "WCP3_phone_b02_bottom_raised_S_v001.jpg",
+            "WCP3_scale_b02_bottom_edge_E_v001.jpg"
+          ],
+          "what": "The lower cliff, between the bottom terrace and the middle terrace, is a big empty dark-checker wall in every bottom view: bottom_raised_S left (x 0-480, y 430-640) and right (x 1100-1358, y 380-640); bottom_raised_E middle (x 300-800, y 420-640) and right (x 950-1358); bottom_raised_N left (x 0-230, y 330-640); bottom_raised_W right (x 900-1200, y 400-640); the top half of the scale picture. The only things on it are loose shards and blank navy squares. The bottom terrace is a thin, even row of 2-4-stud crystals, lamps and plinths that turns into specks on the phone (phone_bottom_raised_S, y 450-495). cp2's tall trees filled this zone. Removing them cut the clutter but left an empty flat, and the 'forest' part of the biome is nearly gone.",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Run flow features down the lower cliff: glowing crystal veins or fall ribbons, 2-4 studs wide, saturated teal or violet. Grow 2-3 big crystal clusters out of the cliff base. Put back 3-4 tall trees (12-20 studs, two-tone canopies) on the bottom terrace between the heroes. Merge the small terrace bits into fewer, larger clusters.",
+          "verifiedFix": "Run glowing crystal veins or extra fall ribbons down the lower cliff in each quadrant (2-4 studs wide, teal or violet). Grow 2-3 big crystal clusters out of the cliff base. Put back 3-4 tall trees on the bottom terrace between the heroes (12-20 studs, two-tone canopies). Merge the small terrace pieces into fewer, larger clusters.",
+          "reason": "Confirmed. The lower cliff between the bottom and middle terraces is bare dark checker with only a few small shards, navy squares, butterflies and particle dashes: bottom_raised_S left (x 0-480) and right of the tan pillar (x 1100-1358), bottom_raised_E middle and right, bottom_raised_N left, bottom_raised_W right, and the top half of the scale picture. In cp2 (bottom_raised_E and bottom_raised_S), tall dark-canopy trees and more lamps stood in front of this wall; they are gone. The bottom terrace kit is 2-4-stud pieces that turn into specks on the phone (phone_bottom_raised_S y 450-495), and smaller still at the real 667 px width."
+        },
+        {
+          "id": "B02-06",
+          "pictures": [
+            "WCP3_b02_top_level_N_v001.jpg",
+            "WCP3_b02_top_level_E_v001.jpg",
+            "WCP3_b02_top_level_S_v001.jpg",
+            "WCP3_phone_b02_top_level_S_v001.jpg",
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_raised_E_v001.jpg"
+          ],
+          "what": "The lavender crystals are the same colour as the lavender far backdrop (about RGB 121,112,221 against 108,114,208), so they merge with it wherever they cross it: top_level_N right (pillar top, x 905-1005, y 305-405), top_level_S left (cluster, x 120-260, y 285-395), top_level_E right (cluster, x 1050-1170, y 290-395), bottom_raised_N right (pillar where it crosses the band, x 850-940, y 160-320), bottom_raised_E upper left (pillar, x 0-230, y 0-330). From the top floor this backdrop is the main visible layer, so the crystals there lose their outline. Its small repeated stepped triangles also read as a pine skyline at dusk, not a crystal cavern.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Push the backdrop darker and cooler (deep indigo or teal at about half value, or a haze layer in front of it) so the pastel crystals stand out. Keep lavender for crystals only. Reshape the silhouettes into crystal spires of varied height with a few glowing glints.",
+          "verifiedFix": "Push the far backdrop darker and cooler (deep indigo or teal at about half value), or put a haze plane in front of it, so the pastel crystals separate from it. Keep lavender for crystals only. Reshape the stepped triangles into crystal spires of varied height with a few glowing glints.",
+          "reason": "Confirmed. The backdrop's lavender band samples at RGB 108,114,208. The light faces of the lavender crystals sample at about 120,111,221: the pillar top in top_level_N (x 905-1005), the cluster in top_level_S (x 120-260), the cluster in top_level_E (x 1050-1170) and the pillar in bottom_raised_N (x 850-940). Where they cross the band, those faces lose their edge; only a darker face (88,68,202) or a neighbouring blue or teal crystal keeps the outline. From the top floor, this band is the backdrop of the whole visible strip. The dark stepped triangles on it read as a pine skyline at dusk."
+        },
+        {
+          "id": "B02-07",
+          "pictures": [
+            "WCP3_b02_bottom_raised_E_v001.jpg",
+            "WCP3_b02_middle_raised_E_v001.jpg",
+            "WCP3_b02_top_level_E_v001.jpg"
+          ],
+          "what": "The geode reads as a blue stepped beehive or shrine, not a split rock full of crystals, and it is small. In bottom_raised_E it is about 130 px wide (centre, x 615-745, y 310-420), smaller and duller than the teal pillar right beside it (x 790-940, y 180-650), which takes the eye. Its smooth mid-blue shell sits close to the blue backdrop. From the top floor it is a lump (top_level_E, x 630-730, y 360-400). Seen from across the pit (130 studs) it would be about half this size.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Scale the geode up 1.5-2x. Make the shell dark rough rock in chunky two-tone blocks, with a jagged bright crystal rim around a wide opening. Fill it with saturated violet/magenta crystals and a strong inner glow. Bring it forward to the terrace lip and move the teal pillar further aside.",
+          "verifiedFix": "Scale the geode up 1.5-2x. Give it a dark, rough, two-tone rock shell with a jagged bright crystal rim around a wide opening. Fill it with saturated violet/magenta crystals and a strong inner glow. Bring it forward to the terrace lip and move the teal pillar further aside.",
+          "reason": "Confirmed. In bottom_raised_E the geode (x 615-745, y 310-420) is a stack of rounded mid-blue bands (about RGB 30,74,150) with a narrow lavender slit, so it reads as a beehive or egg, not a split rock. Its hue is close to the blue backdrop band behind it. It is much smaller and duller than the bright teal pillar beside it (x 790-940, y 180-650), which takes the eye. middle_raised_E shows the same. In top_level_E it is a lump (x 630-730, y 360-400)."
+        },
+        {
+          "id": "B02-08",
+          "pictures": [
+            "WCP3_b02_bottom_raised_W_v001.jpg",
+            "WCP3_b02_middle_raised_W_v001.jpg",
+            "WCP3_b02_top_level_W_v001.jpg"
+          ],
+          "what": "The twin-falls arch is dark teal (about RGB 23,114,141) on a dark teal and blue background, so its outline is lost and only the neon lines read (bottom_raised_W centre-left, x 475-630, y 285-420; middle_raised_W, x 440-620, y 440-560). From the top floor it is a small teal glow block (top_level_W, x 470-620, y 315-400). It reads more as a gate frame than an arch.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Build the arch in a contrasting pastel stone (lavender or mint) with a brighter cap and a large crystal keystone. Step the opening so it reads as an arch. Add a light pool on the terrace under it.",
+          "verifiedFix": "Rebuild the arch in a contrasting pastel stone (lavender or mint) with a brighter cap, a stepped arched opening and a large crystal keystone. Add a light pool on the terrace under it.",
+          "reason": "Confirmed. The arch blocks sample at about RGB 21,122,140 and 7,88,109, against a dark-teal wall (0,43,62) and the blue backdrop band. Only the neon lines carry the outline (bottom_raised_W x 475-630, y 285-420; middle_raised_W x 440-620). The shape is two piers and a flat lintel, which reads as a gate frame. From the top floor it is a small teal glow box (top_level_W x 470-620, y 315-400)."
+        },
+        {
+          "id": "B02-09",
+          "pictures": [
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_raised_E_v001.jpg",
+            "WCP3_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_bottom_raised_W_v001.jpg",
+            "WCP3_b02_middle_raised_S_v001.jpg",
+            "WCP3_b02_bottom_close_S_v001.jpg"
+          ],
+          "what": "The glowing falls the biome is named for read as capped glass tubes. Each is a straight translucent bar with pale ring caps at the top and middle and a pale slab at the foot, with no spill and no splash: bottom_raised_N right (x 1060-1250, y 270-650), bottom_raised_E left (x 120-300), bottom_raised_S (x 780-850, y 340-650), the twin falls in bottom_raised_W (x 480-610, y 300-650), bottom_close_S right (x 905-1000, y 0-375). One starts in mid-air under a hanging cluster (middle_raised_S, x 790-835, y 495-515). The falls of the band above, visible at the top of top_level_W, read more like water than these.",
+          "criterion": "W3",
+          "severity": "medium",
+          "fix": "Remove the ring caps. Start each fall from a notch in a ledge cap or a crystal spout in the cliff. Widen it to 4-6 studs with two-tone vertical stripes. At the foot, add a splash of chunky foam blocks and a small glowing pool on the terrace.",
+          "verifiedFix": "Remove the ring caps. Start each fall from a notch in a ledge cap, or from a crystal spout that touches it. Widen each fall to 4-6 studs with two-tone vertical stripes. At the foot, add a splash of chunky foam blocks and a small glowing pool.",
+          "reason": "Confirmed. Every fall is a straight translucent teal bar with two pale stripes, pale ring caps at the top and at the middle terrace, and a pale slab at the foot with no splash: bottom_raised_N right, bottom_raised_E left, bottom_raised_S x 780-850, the twin falls in bottom_raised_W, and bottom_close_S x 905-1000. Each fall starts just below a hanging 3-crystal cluster, with a visible gap between them (middle_raised_S x 790-835, y 495-515). The band-above falls at the top of top_level_W are whiter and read as water."
+        },
+        {
+          "id": "B02-10",
+          "pictures": [
+            "WCP3_b02_middle_raised_E_v001.jpg",
+            "WCP3_b02_middle_raised_S_v001.jpg",
+            "WCP3_b02_middle_raised_W_v001.jpg",
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_raised_E_v001.jpg",
+            "WCP3_b02_bottom_raised_W_v001.jpg"
+          ],
+          "what": "The ceiling fills about a third of every raised view and is mostly an empty dark dome. The new pastel 3-crystal clusters read. The dark-navy hangers (about RGB 8,58,95, on a ceiling of about 0-3,43-61,62-83) disappear into it, and only the tiny green gem at each tip shows: middle_raised_E centre (x 700-810, y 310-430); middle_raised_W centre (x 680-770, y 320-430) and upper right (x 1100-1310, y 190-340); bottom_raised_N upper left (x 420-500, y 75-185); bottom_raised_E top centre (x 700-780, y 100-185); bottom_raised_W top centre (x 680-750, y 110-205). The strongest pattern up there is the radial light/dark wedges, which lead the eye out of the biome to the opening.",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Remake the dark hangers as pastel crystal stalactites, or give them a bright lower half and a glowing tip. Add 6-10 more hangers of varied length (6-20 studs) in groups over the heroes, so they frame the heroes and break up the radial wedges.",
+          "verifiedFix": "Recolour the dark hangers as pastel crystal stalactites, or give each a bright lower half and a glowing tip. Add 6-10 more hangers of varied length (6-20 studs), grouped over the heroes, to frame them and break up the radial wedges.",
+          "reason": "Confirmed. The ceiling dome takes roughly the upper third of the raised views. The dark hangers (about RGB 8,58,93) vanish into the ceiling (about 0-2,47-58,67-85), and only their green gem tips show: middle_raised_E x 700-810, middle_raised_W x 680-770 and x 1100-1310, bottom_raised_N x 420-500, bottom_raised_E x 700-780, bottom_raised_W x 680-750. The pastel 3-crystal clusters do read, but there are few of them, and the radial light/dark wedges lead the eye to the opening."
+        },
+        {
+          "id": "B02-11",
+          "pictures": [
+            "WCP3_b02_landing_N_v001.jpg",
+            "WCP3_scale_b02_bottom_edge_E_v001.jpg",
+            "WCP3_b02_bottom_close_S_v001.jpg"
+          ],
+          "what": "Over the landing's back rail the player sees a big plain bright-cyan shelf (middle, x 240-1300, y 240-340) with no checker and no props, a dark wall behind it, and a tree cut off at the left edge (x 0-280, y 60-330). The arrival spot has no subject, and the largest, brightest surface in the frame is an untextured flat. The same plain cyan terrace top is the brightest flat in the scale picture (y 360-420) and the close picture (y 375-410). Both go against 'calmer floors' and 'one checker tile on big surfaces'.",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Keep the bright cap as a 1-2-stud edge strip and give the rest of the terrace top the calmer two-tone checker. Dress the shelf behind the north landing as a small scene (a crystal cluster, a tall tree, a glowing fall coming down the cliff right behind the deck) so the arrival view has a subject.",
+          "verifiedFix": "Keep the bright cyan as a 1-2-stud edge strip and give the rest of the terrace top the calmer two-tone checker. Dress the shelf behind the north landing with a crystal cluster, a tall tree and a glowing fall on the cliff right behind the deck.",
+          "reason": "Confirmed in landing_N. The middle of the frame (x 240-1300, y 240-340) is a flat, untextured cyan terrace top (RGB 0,184,186) with no props, a dark wall behind it and a tree cut off at the left (x 0-280). The view back from the arrival deck has no subject. In the pit-centre, scale and close views, the same surface reads as the thin bright ledge cap the brief asks for, so the problem is mainly the landing view. Lower priority than labelled."
+        },
+        {
+          "id": "B02-12",
+          "pictures": [
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_bottom_raised_W_v001.jpg",
+            "WCP3_b02_middle_raised_S_v001.jpg",
+            "WCP3_b02_middle_raised_W_v001.jpg"
+          ],
+          "what": "The full-height pillars end in dark-navy pitched 'roof' plates with small side ears: bottom_raised_N (x 836-936, y 144-204), bottom_raised_S (x 860-960, y 125-195), bottom_raised_W (x 765-835, y 180-215), middle_raised_S (x 890-990, y 330-380), middle_raised_W blue pillar (x 770-860, y 370-405). They read as towers or lighthouses and do not read as reaching the ceiling.",
+          "criterion": "W3",
+          "severity": "low",
+          "fix": "Replace the roofs with pointed crystal tips that run into the ceiling, with a small crystal collar where they meet it.",
+          "verifiedFix": "Replace the roof plates with pointed crystal tips that run into the ceiling, with a small crystal collar where they meet it.",
+          "reason": "Confirmed. All four full-height pillars end under a dark-navy pitched plate with two small side ears: bottom_raised_N x 836-936, y 144-204; bottom_raised_S x 860-960, y 125-195; bottom_raised_W x 765-835, y 180-215; middle_raised_S x 890-990; middle_raised_W x 770-860. The plate reads as a roof, so the pillars look like towers, not crystals growing into the ceiling. Minor."
+        },
+        {
+          "id": "B02-13",
+          "pictures": [
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_raised_E_v001.jpg",
+            "WCP3_b02_bottom_raised_W_v001.jpg",
+            "WCP3_b02_bottom_close_S_v001.jpg",
+            "WCP3_scale_b02_bottom_edge_E_v001.jpg"
+          ],
+          "what": "Blank dark-navy squares on the cliff or on posts read as empty screens or signs: bottom_raised_N lower left (x 95-175, y 520-570), bottom_raised_E middle (x 575-610, y 495-530), bottom_raised_W (x 700-735, y 485-525; x 1095-1165, y 525-580), bottom_close_S right (x 1190-1320, y 180-280), scale picture (x 510-570, y 135-200).",
+          "criterion": "W3",
+          "severity": "low",
+          "fix": "Make them read as tunnel mouths (recess them 2+ studs, with a pastel crystal frame and a faint inner glow), put a crystal motif on them, or remove them.",
+          "verifiedFix": "Recess each square 2+ studs with a pastel crystal frame and a faint inner glow so it reads as a tunnel mouth, or put a crystal motif on it, or remove it.",
+          "reason": "Confirmed. Flat dark-navy squares with a teal base strip, on the cliff or on posts, read as blank screens or signs: bottom_raised_N x 95-175, y 520-570; bottom_raised_E x 575-610, y 495-530; bottom_raised_W x 700-735 and x 1095-1165; bottom_close_S x 1190-1320; scale x 510-570, y 135-200. None is recessed and none has a crystal motif. Minor."
+        },
+        {
+          "id": "B02-14",
+          "pictures": [
+            "WCP3_scale_b02_bottom_edge_E_v001.jpg",
+            "WCP3_b02_bottom_close_S_v001.jpg",
+            "WCP3_b02_bottom_raised_E_v001.jpg"
+          ],
+          "what": "The cavern-forest trees are shrub-sized next to the avatar. The terrace tree in the scale picture (right, x 1085-1180, y 335-410) is about 3 studs, shorter than the avatar. The trees in the close view (x 290-470 and x 560-760) are about 5-7 studs. Seen from the floor, the middle-terrace trees read as small tufts (bottom_raised_E upper left, x 330-470, y 300-400).",
+          "criterion": "W6",
+          "severity": "low",
+          "fix": "Scale the main trees to 12-20 studs with 8-12-stud two-tone canopies so they tower over the avatar. Keep a few small ones as filler.",
+          "verifiedFix": "Scale the main trees to 12-20 studs with 8-12-stud two-tone canopies so they tower over the avatar. Keep a few small ones as filler.",
+          "reason": "Confirmed. In the scale picture the terrace tree (x 1085-1180, y 335-410) is about 75 px tall where the 2-stud floor tiles next to the terrace face are about 55 px wide, so it is about 3 studs: roughly half the avatar's height. The trees in the close view (x 290-470 and x 560-760) are about 3-7 studs against the 4-stud terrace tiles. Seen from the floor, the middle-terrace trees are small tufts (bottom_raised_E x 330-470, y 300-400). Low impact, and it overlaps B02-05."
+        },
+        {
+          "id": "B02-17",
+          "pictures": [
+            "WCP3_b02_bottom_raised_N_v001.jpg",
+            "WCP3_b02_bottom_raised_E_v001.jpg",
+            "WCP3_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_bottom_raised_W_v001.jpg",
+            "WCP3_b02_bottom_close_S_v001.jpg"
+          ],
+          "what": "The light is even. Every cliff tile has the same value from the bottom terrace to the ceiling, and the falls, lamps, organ and geode throw no light on the terrace or wall around them. Only the crown and the arch have a halo (bottom_raised_S, x 520-650, y 90-170; bottom_raised_W, x 520-640, y 190-260). The band lacks depth and pools of light.",
+          "criterion": "W4",
+          "severity": "low",
+          "fix": "Add coloured light pools (teal or violet point or surface lights) at the foot of each fall, under the geode and the organ, and around the lamps. Darken the cliff slightly toward the bottom and toward the ceiling edges (gradient tiles or soft fog) so the heroes sit in light.",
+          "verifiedFix": "Add teal or violet point or surface lights at the foot of each fall, under the geode and around the lamps, using the organ's wall glow as the model. Darken the cliff slightly toward the bottom and toward the ceiling edge with gradient tiles or light fog.",
+          "reason": "Mostly confirmed. The cliff tiles have the same value from the bottom terrace to the ceiling (the 90th-percentile tile is about RGB 0,57,70 in S, E and W), and there is no light pool at the foot of any fall, at the lamps or at the geode. One correction: the organ does light its wall, where the tiles rise to about 0,78-90,72-88 (left of bottom_raised_N, right of bottom_raised_W). Counting the crown and arch halos and the orange light at the pillar base, there are about four lit spots; the rest is flat."
+        },
+        {
+          "id": "B02-18",
+          "pictures": [
+            "WCP3_b02_bottom_raised_S_quality1_v001.jpg"
+          ],
+          "what": "At graphics quality 1 the crown washes out to pale cyan-white (for example RGB 112,118,216 becomes 134,218,255), so it merges in hue with its teal light column and the falls. Its ceiling halo dims, and the orange light at the tan pillar's base gets stronger (lower right, x 1000-1120, y 560-660). cp2 showed the same wash-out.",
+          "criterion": "W4",
+          "severity": "low",
+          "fix": "Lower the brightness and range of the light inside the crown, or move it above the crown and aim it at the ceiling for the halo. Carry the glow with Neon tips so the crystals keep their pastel colours at every quality level. Tone down or recolour the base light (see B02-03).",
+          "verifiedFix": "Lower the brightness and range of the light inside the crown, or move it above the crown and aim it at the ceiling for the halo. Carry the glow with Neon tips on the pendants so they keep their pastel hues at every quality level. Tone down or recolour the base light (see B02-03).",
+          "reason": "Confirmed by comparing bottom_raised_S with its quality1 version. The crown pendants go from lavender/blue (mean about RGB 114,175,225) to pale cyan-white (about 131,223,247), close in hue to the teal light column below. The halo above the crown (x 580-620, y 110-130) drops from value 0.71 to 0.52. The orange glow at the pillar base gets brighter (185,125,94 becomes 214,150,101)."
+        }
+      ],
+      "refuted": [
+        {
+          "id": "B02-02",
+          "what": "Lavender crystal slabs and single shards read as floating or clipping. In bottom_raised_S (and quality1) a tilted slab hangs in mid-air in front of the lower cliff (left, x 360-445, y 490-515), with a loose shard hovering above it (x 415-437, y 450-482). A second slab floats under the middle terrace (x 610-690, y 440-465). Other slabs skewer straight through the glowing falls: bottom_raised_E left (x 95-230, y 450-490), bottom_raised_S (x 815-895, y 525-540), bottom_raised_W (x 455-530, y 480-500). Single shards on navy sockets stick out of the cliff 10-20 studs up with no visible root: bottom_raised_E (x 630-655, y 440-470; x 790-815, y 490-520), scale picture top middle (x 600-640, y 35-105; x 860-895, y 125-185), bottom_close_S top middle (x 730-770, y 20-105), landing_N (x 375-420, y 155-190). The sockets are the same navy as the wall, so from the pit centre the shards hover. All are tilted at random angles, off the 2/4-stud grid. In bottom_raised_S a navy panel also sits half inside the tan pillar's base (x 928-953, y 553-594).",
+          "why": "No gate failure is visible. The lavender 'slabs' are the biome's flying crystal butterflies, frozen in the still. bottom_raised_W (x 620-700, y 370-425) clearly shows four lavender/teal wing panels around a cyan body. cp2 shows the same lavender/teal/cyan creature with V-wings, including one in front of the same S fall (cp2 bottom_raised_S x 815-880, y 465-490). Where they cross falls (bottom_raised_E x 95-230, S x 815-895, W x 455-530), the translucent fall does not tint them, so they are in front of it, not through it. The wall shards sit on navy sockets against the cliff (bottom_close_S x 730-770, y 20-105; scale x 600-640, y 35-105), so they are attached, not hovering. The pillar's edge cuts off the navy panel at the tan pillar (S x 928-953), which fits it being behind the pillar; an overlap cannot be confirmed. Shard tilt is a minor style point, not a gate."
+        },
+        {
+          "id": "B02-15",
+          "what": "At ground level the four quadrants look the same. The bottom terrace ring carries the same mix of small crystals, cyan lamps and navy plinths all the way round (bottom strip, y 600-660, in all four views). The places are told apart only by the hero above them.",
+          "why": "Overstated. The small crystal, lamp and plinth kit along the bottom terrace is uniform. But each quadrant's bottom strip has its own hero or hero base: N the organ and elevator, E the teal pillar and crystal clump, S the light column, tree and tan pillar with its orange glow, W the twin falls and blue pillar. The player also stays at the pit centre. Too minor to move W2."
+        },
+        {
+          "id": "B02-16",
+          "what": "In the middle raised views the band above fills the top quarter with saturated warm pieces that compete with the heroes. In middle_raised_S its dark-brown trunk with pink canopy (top centre, x 620-850, y 0-215) stacks right above the crown. Also middle_raised_E (x 380-500, y 40-180) and middle_raised_W (x 720-830, y 130-215).",
+          "why": "The warm pieces are there (middle_raised_S x 620-850, y 0-215; middle_raised_E x 380-500; middle_raised_W x 720-830). But they are the band above, seen through the open ceiling: an inherent part of the stacked open-pit view, like the hub exemption. In middle_raised_S the glowing crown is still the brightest subject. In E and W the pull upward comes from the weak geode and arch, which B02-07 and B02-08 already cover. Too minor on its own to move W1."
+        }
+      ]
+    },
+    {
+      "area": "b03",
+      "summary": "I looked at all 14 b03 pictures. Wafer Cliffs has a strong lead landmark and a consistent bakery palette, but only the south views have a clear focal point. Elsewhere the band reads as one striped wall that looks the same all the way round. The secondary heroes are tiny. I could not find a chocolate fountain in any picture. None of the 3 to 5 distinct places can be told apart. From the top floor, the band above (band 2) fills much of the frame, and this band shows only the tops of things poking over the floor edge. The lighting is flat and the chocolate falls look like solid posts. A group of pale, rounded, tilted props breaks the blocky style, and several ceiling pieces look like they float. Thin blue slivers at the counter suggest buried parts. Rough rubric read: W1 1, W2 1, W3 1, W4 1, W5 1, W6 2. The hard gates need checking for floating and buried parts.",
+      "strengths": "The Layer Cake Tower works as the lead landmark. Its white and candy-blue tiers and three candles near the ceiling read as a cake at once. It fills the south views (WCP3_b03_bottom_raised_S, WCP3_phone_b03_bottom_raised_S) and stays visible from all three floors: the candles from the top floor, the top tiers from the middle floor, the whole tower from the bottom floor. The palette holds together (wafer tan, chocolate, caramel, cream), and the cake, the sweet dispenser, the lollies and the candles all share one candy-blue accent. The two-tone wafer checker is used consistently on the walls, the counter edge and the ceiling. Drips on the ledges give flow down the walls. The ceiling's checkered panels all point up to the opening and lead the eye there. In the bottom views the candy canes frame the middle of the picture. The join with band 2 is clean. Scale looks right next to the R15 dummy: checker tiles of about 4 studs, a chest-high counter and sweets about the size of the avatar.",
+      "confirmed": [
+        {
+          "id": "B03-01",
+          "pictures": [
+            "WCP3_b03_bottom_raised_E_v001.jpg",
+            "WCP3_b03_bottom_raised_W_v001.jpg",
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_middle_raised_S_v001.jpg",
+            "WCP3_phone_b03_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The three secondary heroes are too small to anchor any view, and no chocolate fountain can be found. In WCP3_b03_bottom_raised_E the sweet dispenser is a box of about 85x95 px at the top centre (x~695-780, y~240-335). That is about 6% of the frame width, roughly 40 px on a real phone. In WCP3_b03_bottom_raised_W the checkered lollies are a cluster about 180 px wide at the top centre (x~655-835, y~240-330), each head 60-70 px. In the phone S view the props on the cake-top ledge (cone and striped jar, x~480-560, y~200-245) are about 20 px at real phone size. No picture shows anything that reads as a chocolate fountain. The only brown piece on the ledge is the capped top of a chocolate column (WCP3_b03_middle_raised_S bottom centre, x~500-580, y~540-705), and it looks like a bottle. The two framing candy canes in the N, E and W bottom views frame a centre that holds only a tiny hero or the rail.",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Make each hero 2-3x bigger, so it fills at least 15% of the frame width in its quadrant's bottom-floor view (about 100 px on a real phone). Move it to the front lip of the cake-top ledge, centred between that quadrant's two candy canes. Give it saturated colour and a glowing Neon part: a window of bright candies and a glowing knob on the dispenser; 3-4 sizes of lollies with bigger heads. Build a real tiered chocolate fountain at N/NE beside the rail: stacked square 4-stud bowls with sheets of chocolate pouring from each bowl into the next.",
+          "verifiedFix": "Scale each secondary hero up 2-3x so it fills at least 15% of the frame width in its quadrant's bottom raised view. Stand it on the front lip of the top cream ledge, centred between that quadrant's two candy canes. Give it saturated colour and a Neon part: a lit candy window and a glowing knob on the dispenser; 3-4 sizes of lollies with bigger heads. Build the missing hero as a readable tiered chocolate fountain at N/NE, beside the rail rather than behind it: stacked square 4-stud bowls with sheets of chocolate pouring from each bowl into the next.",
+          "reason": "Confirmed. WCP3_b03_bottom_raised_E: the dispenser is a small box at top centre (x~695-780, y~242-337, about 85x95 px). That is about 6% of the frame width, about 42 px on a real phone. WCP3_b03_bottom_raised_W: the checkered lollies form a cluster about 170 px wide (x~660-830, y~235-337), each head 60-65 px. Phone S view: the cone and jar on the top ledge are about 23-25 px at real size. No picture shows anything that reads as a chocolate fountain. The column top in WCP3_b03_middle_raised_S (x~502-577, y~540-705) is a wide brown block with a narrower neck and a cream/blue cap, so it reads as a bottle. In the N, E and W bottom views the two candy canes frame a centre that holds only the small hero (E, W) or the elevator rail (N). Only the cake anchors a view (S)."
+        },
+        {
+          "id": "B03-02",
+          "pictures": [
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_bottom_raised_E_v001.jpg",
+            "WCP3_b03_bottom_raised_W_v001.jpg",
+            "WCP3_b03_bottom_raised_S_v001.jpg",
+            "WCP3_b03_middle_raised_S_v001.jpg"
+          ],
+          "what": "No distinct places can be read, and apart from the cake (S) and the rail (N) the bottom views look alike. Each has a candy cane leaning in at either edge and the same plain brown chocolate column: WCP3_b03_bottom_raised_N left x~330-500 and right edge, WCP3_b03_bottom_raised_E left x~325-475, WCP3_b03_bottom_raised_W right edge x~1130-1358, WCP3_b03_bottom_raised_S centre x~510-600. The same brown, caramel and cream ledge stripes run all the way round. The same cream cone + striped jar pair repeats: WCP3_b03_bottom_raised_E x~510-615 y~265-335, WCP3_b03_bottom_raised_S x~655-770, WCP3_b03_bottom_raised_W x~810-940 and again on the counter x~355-515 y~535-665, WCP3_b03_middle_raised_S x~650-780. Under 1% of the pixels in the N and E bottom views are candy blue (measured), so nothing tells E from W at a glance.",
+          "criterion": "W2",
+          "severity": "high",
+          "fix": "Split the ring into 3-4 places, each with its own big silhouette and accent colour: for example a chocolate-fountain terrace at N/NE, a sweet-shop counter around the dispenser at E, the cake tower at S (keep it), and a lolly garden at W. Vary ledge heights and colours from place to place instead of one continuous set of stripes. Give the three falls different forms (a wide curtain, a twin fall, a stepped cascade). Remove the repeated cone + jar pairs, keeping at most one inside one place.",
+          "verifiedFix": "Turn each quadrant into its own place with its own big silhouette and accent colour: a chocolate-fountain terrace at N/NE, a sweet-shop counter around the dispenser at E, the cake at S, a lolly garden at W. Change ledge colour and height from place to place instead of one continuous set of stripes. Give the three chocolate falls different forms (a wide curtain, a twin fall, a stepped cascade). Remove the repeated cone + jar pairs and keep at most one.",
+          "reason": "Confirmed, with one overstatement. The same framed chocolate column appears in every bottom view: N left x~330-500 and right edge; E left x~325-475; W right edge; S centre x~510-600. Every view has the same dark-brown, caramel and cream ledge stripes, and N, E and W each have a cane at either edge. The cone + striped-jar pair repeats on the top ledge in E (x~507-617, y~262-332), S (x~655-770) and W (x~820-942), and again on the W counter (x~357-507, y~532-662). The middle_raised_S pair is the same S instance, not a fourth copy. Measured candy-blue share: N 0.10%, E 0.12%. Overstated: W can be told from E at a glance, because the cake edge at its left and the blue lolly checker give it 10.7% blue. But that comes from the S landmark and one small hero. No quadrant reads as its own place."
+        },
+        {
+          "id": "B03-03",
+          "pictures": [
+            "WCP3_b03_top_level_N_v001.jpg",
+            "WCP3_b03_top_level_E_v001.jpg",
+            "WCP3_b03_top_level_S_v001.jpg",
+            "WCP3_b03_top_level_W_v001.jpg",
+            "WCP3_phone_b03_top_level_S_v001.jpg",
+            "WCP3_b03_middle_raised_S_v001.jpg"
+          ],
+          "what": "From the top floor, the player's first look at this band, Wafer Cliffs is a thin strip on the horizon. The top fifth of every top-floor frame (y~0-150) is band 2's green and lilac crystals, which is about 43% of the area above the floor edge (measured). Much of the band-3 strip is plain orange (y~215-250 and y~300-370). Only the tops of objects poke over the floor edge, and they read as stubs. The cake candles look like three squat tea lights with flat yellow flames (WCP3_b03_top_level_S right of centre, x~860-1035, y~300-410; cut off at the left edge of WCP3_b03_top_level_W). The candy-cane hooks read as symmetrical arches like croquet hoops (WCP3_b03_top_level_N left and right, WCP3_b03_top_level_E x~225-365 and x~930-1050). The lolly heads are checker blobs cut off by the floor edge (WCP3_b03_top_level_W centre). Small capped stubs at WCP3_b03_top_level_N left (x~365-445) and WCP3_b03_top_level_E centre (x~700-800) cannot be identified. As a result the WAFER CLIFFS sign becomes the focal point. In WCP3_b03_middle_raised_S, band 2's crystal chandelier is also the busiest shape in the top half, while this band's cream ceiling blobs blend into the tan ceiling.",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Fill the top-floor eye line with this band's own content. Run a thick cream icing ledge with candy-blue drips along the plain orange band. Make the cake candles about twice as tall with Neon flames and a warm PointLight, so the tower's top reads from every top-floor view. Make the cane hooks lopsided J shapes (a short leg of 1-2 blocks) and let more of the shaft show. Hang 2-3 large saturated pieces, such as giant candy-blue icing drips or wafer-cookie chandeliers, from this band's ceiling lip into the top-floor view.",
+          "verifiedFix": "Fill the top-floor eye line with this band's own content. Replace the plain orange band under the ceiling with a thick cream icing ledge with candy-blue drips. Make the cake candles about twice as tall, with Neon flame cores and a warm PointLight, so the cake top reads from every top-floor view. Make the cane hooks lopsided J shapes (short leg of 1-2 blocks) and let more of the shaft show. Hang 2-3 large saturated pieces from the ceiling lip down into the top-floor view, such as giant candy-blue icing drips or wafer-cookie chandeliers.",
+          "reason": "Confirmed in all four top_level views. Band 2's green and lilac crystals fill y~0-150, and its tile ring reaches about y~225. Measured green plus lilac: about 44-48% of the area above the floor edge. Band 3 shows as a mostly plain orange strip (caramel strip y~215-250, untextured band y~300-370). Only stubs show over the floor edge. Three squat candles with flat yellow-orange flames (top_level_S x~862-1030, y~300-410; cut off at the left edge of top_level_W). Cane hooks read as symmetrical upside-down U arches (top_level_N x~55-240; top_level_E x~225-362 and x~930-1052). Lolly heads are cut off by the floor edge (top_level_W x~655-880). Capped stubs that cannot be identified (top_level_N x~362-445; top_level_E x~697-797). The centred WAFER CLIFFS sign is the highest-contrast element. In middle_raised_S the band-2 chandelier (x~520-660, y~0-215) is the busiest shape, and this band's cream hangers are low-contrast on the tan ceiling. The phone top-floor view at real size shows the same thin strip."
+        },
+        {
+          "id": "B03-04",
+          "pictures": [
+            "WCP3_b03_bottom_raised_E_v001.jpg",
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_bottom_raised_S_v001.jpg",
+            "WCP3_b03_bottom_raised_W_v001.jpg"
+          ],
+          "what": "Several pieces near the ceiling show no visible attachment and look like they float in front of the sloped ceiling. These are the tilted pale-blue cube cluster (WCP3_b03_bottom_raised_E top centre, x~425-605, y~110-245) and the pale-blue cube and cream square (WCP3_b03_bottom_raised_N top right, x~1110-1175 and x~770-870, y~35-135). The cream hanging pieces also look like loose squares from below (WCP3_b03_bottom_raised_S top centre x~410-560 y~15-150, WCP3_b03_bottom_raised_W top x~430-590). Most of the pale lollipops have bases resting on bare ceiling with no ledge under them, so they look either floating or stuck on upside down (WCP3_b03_bottom_raised_N right of the rail, the peach one at x~905-950 y~190-220; WCP3_b03_bottom_raised_E top left, bases at x~68-148 y~72-132 and x~192-244 y~128-176).",
+          "criterion": "gate",
+          "severity": "medium",
+          "fix": "Give every hanging piece a visible 2-stud icing stalk or drip that joins it to the ceiling, with a darker ring where it meets the ceiling. Stand the lollipops on a ledge the player can see. Raycast-check each piece so that none floats.",
+          "verifiedFix": "Move the lollipops down onto the front lip of the top cream ledge so their bases visibly rest on it, or delete them. Give each cotton-candy cluster a visible 2-stud icing stalk up to the ceiling, with a darker ring where it joins. Raycast-check every piece above the top ledge so none floats or sticks to the ceiling.",
+          "reason": "Confirmed for the lollipops and the cotton-candy cubes, but overstated for the cream hangers. Lollipops, WCP3_b03_bottom_raised_N right of the rail: the peach lolly's base (x~904-951, y~239-261; the reviewer's y~190-220 is its stick and head) sits on bare sloped ceiling above the orange back-wall strip, with no ledge under it. The middle lolly's base sits on the strip's top edge. WCP3_b03_bottom_raised_E top left: both bases (x~88-148, y~83-130; x~193-243, y~140-170) sit where the orange strip meets the ceiling, not on the cream ledge below. Seen from below, a prop standing on a ledge has its base hidden behind the lip. These bases show above the visible orange strip, so they look glued on or floating. Cubes: the tilted pale-blue cluster (E top centre, x~425-605, y~110-245) and the single pale-blue cube (N top right, x~1110-1175, y~35-115) have no stalk. Overstated: the cream hangers look like loose squares from below (S x~380-560, y~10-150; W x~430-600), but in the top_level views their tops meet the ceiling (e.g. top_level_S x~212-510, y~272-380), so they are attached. That is only a perspective effect."
+        },
+        {
+          "id": "B03-05",
+          "pictures": [
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_bottom_raised_E_v001.jpg",
+            "WCP3_b03_bottom_raised_S_v001.jpg",
+            "WCP3_b03_bottom_raised_W_v001.jpg",
+            "WCP3_b03_top_level_S_v001.jpg",
+            "WCP3_b03_middle_raised_S_v001.jpg"
+          ],
+          "what": "The lighting is flat and even. The sloped ceiling is as bright as the walls, and the dark-brown and caramel ledges show no shaded underside, so the terraces look like stripes painted on a smooth wall rather than steps. The only glow on the heroes is a few faint bloom spots: above the dispenser (WCP3_b03_bottom_raised_E), above the lollies (WCP3_b03_bottom_raised_W) and above the candles (WCP3_b03_bottom_raised_S x~830-880, y~60-100). The candle flames are flat yellow blocks with no glowing core (WCP3_b03_top_level_S x~870-1030, y~300-370).",
+          "criterion": "W4",
+          "severity": "medium",
+          "fix": "Use light to show depth and point at the heroes. Add Neon flame cores and warm PointLights (range about 30-40) to the three candles. Light the dispenser's candy window and add Neon squares to the lolly checker. Put a warm SurfaceLight glow in each chocolate basin. Make the sloped ceiling one tone darker, and add a dark strip under every ledge so the ledges cast visible shade.",
+          "verifiedFix": "Use light for depth and to point at the heroes. Make the sloped ceiling one tone darker. Add a dark strip under the front of every ledge so each ledge casts visible shade. Give the three candles Neon flame cores and warm PointLights (range about 30-40). Light the dispenser's candy window and make some lolly checker squares Neon. Put a warm SurfaceLight in each chocolate basin.",
+          "reason": "Confirmed by measurement. Mean luminance in the bottom views: sloped ceiling about 154-160, wafer walls about 159-171 (E, N, S), so the ceiling is as bright as the walls. A column of pixels in WCP3_b03_bottom_raised_E (x=600) shows the wafer directly under the dark-brown band (y~404-420) and under the caramel band (y~476-496) is the light tile colour (about 217,180,110). So no ledge casts any shade, and the bands read as painted stripes. The only glow is faint bloom: above the dispenser in E (the ceiling only brightens from about 206 to 216), above the lollies in W, and above the candles in S (x~830-880, y~60-100). The candle flames in top_level_S are one flat colour (248,182,0) with no core."
+        },
+        {
+          "id": "B03-06",
+          "pictures": [
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_bottom_raised_S_v001.jpg",
+            "WCP3_b03_bottom_raised_E_v001.jpg",
+            "WCP3_b03_bottom_close_S_v001.jpg",
+            "WCP3_b03_middle_raised_S_v001.jpg"
+          ],
+          "what": "The chocolate falls look like solid brown posts, not falling chocolate. Each is a straight dark column with lighter chip rectangles, a capped top that looks like a bottle neck, and a flat caramel slab where the basin should be: WCP3_b03_bottom_raised_N left (x~330-500, y~190-660, base x~285-470, y~635-660), WCP3_b03_bottom_raised_S centre (x~510-600), WCP3_b03_middle_raised_S bottom centre. In WCP3_b03_bottom_close_S the column (left, x~190-275) is orange-brown and looks like wood. No pour lip, splash or pool shows anywhere, so the main flow feature on the walls does not read.",
+          "criterion": "W3",
+          "severity": "medium",
+          "fix": "Reshape each fall. Add a spout or notch where it leaves the cake-top ledge. Make the stream widen a little toward the bottom, with two lighter milk-chocolate streaks along its full length. Add a stepped splash crown at the bottom and a basin with a raised 2-stud rim holding a glossy dark pool. Give the three falls different widths.",
+          "verifiedFix": "Reshape each fall. Replace the bottle cap with a spout or notch where it leaves the top ledge. Widen the stream slightly toward the bottom and add two lighter milk-chocolate streaks along it. Add a stepped splash crown at the foot. Replace the flat caramel slab with a basin that has a raised 2-stud rim and a glossy dark pool. Give the three falls different widths.",
+          "reason": "Confirmed. WCP3_b03_bottom_raised_N, left column (x~330-500, y~190-660): a straight dark-brown shaft with a lighter border and lighter chip rectangles. Its top is a wide block, then a narrower neck with a small blue cap, which reads as a bottle. It ends on a flat caramel slab (x~282-465, y~645-665). The S centre column (x~510-600) is the same, with its base hidden behind wafer blocks. The top in middle_raised_S (x~502-577) is also bottle-like, and the column in bottom_close_S (x~190-275) is an orange-brown plank. No spout, splash or pool shows in any picture. This is about shape, not the expected lack of motion."
+        },
+        {
+          "id": "B03-07",
+          "pictures": [
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_bottom_raised_E_v001.jpg",
+            "WCP3_b03_bottom_raised_W_v001.jpg",
+            "WCP3_scale_b03_bottom_edge_E_v001.jpg"
+          ],
+          "what": "A group of soft, pale filler props that do not sit on the grid clashes with the chunky right-angled style. These include round-headed pale-blue and peach lollipops on hair-thin sticks with randomly tilted base chunks (WCP3_b03_bottom_raised_N right of the rail, x~795-935, y~155-335; WCP3_b03_bottom_raised_E top left), and clusters of pale-blue cubes tilted at random angles (WCP3_b03_bottom_raised_E top centre). There are also grey-blue and peach mounds and a lolly with odd off-colour patches piled on the counter (WCP3_scale_b03_bottom_edge_E centre, x~385-750, y~170-410; WCP3_b03_bottom_raised_E bottom centre, x~530-730; WCP3_b03_bottom_raised_W bottom, x~470-540 and x~830-890), and a pastel plate stack (WCP3_b03_bottom_raised_N top left, x~70-195). They are washed out and read as grey rocks, balloons or rubble rather than sweets.",
+          "criterion": "W3",
+          "severity": "medium",
+          "fix": "Rebuild them on the 2/4-stud grid with only 90-degree rotations: stepped square lolly heads on 2-stud sticks (like the checkered lollies), and cotton-candy clouds as stacked blocks aligned to the grid in saturated candy pink or blue. Replace the grey mounds with sweets players will recognise (a wrapped bonbon, a cupcake, a macaron stack) in the band's palette. Otherwise remove them.",
+          "verifiedFix": "Rebuild the lollies with stepped square heads on 2-stud sticks, like the checkered lollies. Rotate the cotton-candy cubes only in 90-degree steps, aligned to the grid, and colour them saturated candy pink or blue. Replace the grey-blue and peach mounds with sweets players will recognise in the band's palette (a wrapped bonbon, a cupcake, a macaron stack), or remove them.",
+          "reason": "Confirmed. WCP3_b03_bottom_raised_N right of the rail (x~797-951, y~157-335): round pale-blue and peach lolly heads on 1-2 px sticks, with base chunks tilted off-axis. The same props sit at E top left. E top centre: pale-blue cubes rotated at random angles (x~425-605, y~110-245). On the counter: a grey-blue stepped mound, a grey-blue lolly head with beige patches and a peach mound (scale_E x~385-750, y~170-410; E x~530-718, y~533-660; W x~472-540 and x~832-887). A pastel plate stack at N top left (x~70-195, y~77-190). The round heads and random tilts break the right-angle grid. The counter mounds are blocky but washed-out grey-blue and peach, and read as rocks or balloons rather than sweets."
+        },
+        {
+          "id": "B03-08",
+          "pictures": [
+            "WCP3_b03_top_level_N_v001.jpg",
+            "WCP3_b03_top_level_E_v001.jpg",
+            "WCP3_b03_top_level_S_v001.jpg",
+            "WCP3_b03_top_level_W_v001.jpg",
+            "WCP3_b03_middle_raised_S_v001.jpg",
+            "WCP3_b03_landing_N_v001.jpg"
+          ],
+          "what": "Several large surfaces are plain flat orange, with no checker tile and no cap. The biggest is the plain orange band under the ceiling, which runs across the full width at the top-floor eye line in every top_level view (y~300-370). Flat stepped orange cut-outs stand on the cake-top ledge like cardboard (WCP3_b03_middle_raised_S left x~140-235 and x~350-445, right x~1130-1220, y~470-600). Plain orange cubes sit at the top-floor edge (WCP3_b03_top_level_S x~195-230 and x~1135-1190, y~385-420; WCP3_b03_top_level_E x~1160-1200). A flat orange strip crosses WCP3_b03_landing_N top right (x~955-1145, y~0-230).",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Apply the two-tone wafer checker (or a caramel drip pattern) to the orange band and the cut-outs. Give the cut-outs at least 4 studs of depth and a cream icing cap. Remove the plain orange cubes, or turn them into wafer blocks with a cap.",
+          "verifiedFix": "Put the two-tone wafer checker (or a caramel drip pattern) on the orange band and on the cut-outs. Give the cut-outs at least 4 studs of depth and a cream icing cap. Delete the plain orange cubes at the floor edge, or turn them into wafer blocks with a cap.",
+          "reason": "Confirmed. An untextured plain orange band at y~300-370 in all four top_level views; it is the main band-3 surface at the top-floor eye line. Flat stepped orange cut-outs with no tile, no depth and no cap in middle_raised_S (x~130-232 and x~347-445, y~472-602; x~1130-1260, y~467-597). Plain orange cubes at the top-floor edge (top_level_S x~194-228 and x~1135-1192, y~382-420; top_level_E x~1162-1197, y~385-425). A plain orange stepped strip at landing_N top right (x~955-1145, y~0-230)."
+        },
+        {
+          "id": "B03-09",
+          "pictures": [
+            "WCP3_b03_bottom_close_S_v001.jpg"
+          ],
+          "what": "The close view at the S wall has no focal point. The cream wall at the foot of the counter fills a band across the whole width (y~405-690, about 38% of the frame). Above it, the candy-cane base (x~275-410), the chocolate column (x~190-275), two big wafer blocks (x~0-190 and x~390-850) and the cake's flat white base (x~850-1358) are packed side by side and all cut off by the frame.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Lower the counter wall to about 2 studs, or give its top edge a cream icing drip lip with chocolate trim. Leave 2-4 stud gaps between the pieces on the counter so each shape reads on its own. Put one small saturated reward or interactable at eye level on the counter in front of the S wall.",
+          "verifiedFix": "Lower the counter front to 2-3 studs, or give its top edge a cream icing-drip lip with chocolate trim. Leave 2-4 stud gaps between the pieces on the counter so each shape reads on its own. Put one saturated reward or interactable (for example a glowing candy jar) at eye level on the S counter.",
+          "reason": "Confirmed in WCP3_b03_bottom_close_S. The cream tiled counter front fills y~405-690 (about 38% of the frame). Above it, five pieces stand side by side and are all cut off by the top of the frame: a wafer block (x~0-190), an orange-brown column (x~190-275), a candy-cane base (x~275-410), a big wafer block (x~390-850) and the cake's flat white base (x~850-1358). Nothing at eye level is a focal point. It is lower priority than B03-01 and B03-03 because it is a single close view, but it is what a player sees at the wall."
+        },
+        {
+          "id": "B03-10",
+          "pictures": [
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_bottom_raised_W_v001.jpg",
+            "WCP3_b03_bottom_raised_S_v001.jpg",
+            "WCP3_scale_b03_bottom_edge_E_v001.jpg"
+          ],
+          "what": "Thin bright-blue slivers poke out of the counter lip and out of the sills under the framed brown squares. They look like parts buried in the counter, or two faces in the same plane flickering. Locations: WCP3_b03_bottom_raised_N bottom left (x~75-120, y~672) and below the framed square at bottom right (x~960-990, y~641-666); WCP3_b03_bottom_raised_W (x~575-598, y~661; x~1082-1117, y~666); WCP3_b03_bottom_raised_S (x~153-183, y~645; x~320-350, y~665); WCP3_scale_b03_bottom_edge_E under the framed square at top left (x~347-385, y~185).",
+          "criterion": "gate",
+          "severity": "medium",
+          "fix": "Find these blue parts and either delete them or lift them fully clear of the counter and sills, so nothing is buried or sitting in the same plane as another surface.",
+          "verifiedFix": "Find the blue parts on the counter lip and on the framed squares' sills. Delete them, or raise them so they stand fully clear of the surface as a readable object, with nothing in the same plane as another surface.",
+          "reason": "Confirmed at every location given. N: counter lip x~75-124, y~671-676; sill under the door x~970-991, y~641-645; counter lip x~959-987, y~662-666. W: counter lip x~577-598, y~659-662 and x~1081-1117, y~666-670, plus another under the W door at x~812-830, y~640-643. S: sill x~153-187, y~644-647; counter lip x~320-353, y~664-668. scale_E: sill x~347-385, y~183-189. Each is a 3-5 px bright-blue line sitting exactly on a lip. It reads as a part sunk into the surface, or possibly a flat part seen edge-on. Either way it looks like a glitch, and it is a likely buried-part gate failure."
+        },
+        {
+          "id": "B03-12",
+          "pictures": [
+            "WCP3_b03_bottom_raised_N_v001.jpg",
+            "WCP3_b03_bottom_raised_E_v001.jpg",
+            "WCP3_b03_bottom_raised_W_v001.jpg",
+            "WCP3_b03_bottom_raised_S_v001.jpg"
+          ],
+          "what": "Only the cream icing ledge and the counter wall have a brighter cap. The dark-brown chocolate ledges and the caramel ledges are flat one-tone bands with no lighter lip in every bottom view, which adds to the painted-stripe look.",
+          "criterion": "W3",
+          "severity": "low",
+          "fix": "Add a 1-stud lighter lip on the front edge of every ledge: milk chocolate on the dark-brown ledges and light caramel on the orange ones.",
+          "verifiedFix": "Add a 1-stud lighter lip along the front top edge of every ledge: milk chocolate on the dark-brown ledges and light caramel on the caramel ledges.",
+          "reason": "Confirmed by a column of pixels in WCP3_b03_bottom_raised_E (x=600). The dark-brown bands are a flat (90,40,17) and the caramel band a flat (187,110,30) from top edge to drips, with plain wafer directly above them. N, W and S look the same. Only the cream icing ledge and the counter's light top strip are bright. The brief asks for a brighter cap on every ledge."
+        },
+        {
+          "id": "B03-14",
+          "pictures": [
+            "WCP3_b03_landing_N_v001.jpg"
+          ],
+          "what": "Looking over the landing's back rail, there is nothing to look at. The thick cream rail fills the middle of the frame (y~195-450), and beyond it there is only the blank wafer ceiling and a flat orange strip. The rail stands on diagonal braces (x~115-300 and x~1055-1230, y~405-530), which break the right-angle block rule. The deck tiles (y~450-753) are a brighter, more saturated orange than any wall surface, which goes against the calmer-floors rule.",
+          "criterion": "W1",
+          "severity": "low",
+          "fix": "Put a feature on the wall behind the landing, such as a framed bakery window, a large wafer-cookie arch or an icing-drip curtain. Replace the diagonal braces with upright 2-stud posts. Tone the deck tiles down to the wall's wafer tan.",
+          "verifiedFix": "Replace the diagonal braces with upright 2-stud posts, and thin or lower the rail so the wall shows over it. Put one feature on the wall behind the landing, such as a bakery window or an icing-drip arch with a candy-blue accent.",
+          "reason": "Confirmed, low severity. In WCP3_b03_landing_N the thick cream rail fills y~195-450 across the whole width. Beyond it there is only the plain checker ceiling (y~0-290) and plain orange (the strip at top right x~955-1145, and the band showing between the braces at y~405-450), so there is nothing to look at. The diagonal braces at x~115-300 and x~1055-1230 (y~405-530) break the right-angle rule. The deck-colour part is overstated: the deck is brighter than the walls (value 0.90 against about 0.79), but less saturated (0.62) than the caramel ledges (0.84) and the plain orange band (0.67). A level deck lit from above naturally reads brighter, so that part should be dropped."
+        }
+      ],
+      "refuted": [
+        {
+          "id": "B03-11",
+          "what": "Framed brown squares, some with a small knob like an oven door, are scattered one at a time at random heights on the wall: WCP3_b03_bottom_raised_E x~490-555 y~490-550, x~765-820 y~345-395, x~1110-1240 y~565-650; WCP3_b03_bottom_raised_N x~255-330 y~285-345, x~930-1020 y~575-660; WCP3_b03_bottom_raised_W x~1035-1120 y~265-345; WCP3_b03_bottom_raised_S x~370-440 y~480-545. They are small, dark and have no clear purpose, so they add noise without making a place.",
+          "why": "The framed squares are where the reviewer says, but they are not at random heights. Each stands on a cream sill on a ledge level (the upper dark-brown, lower dark-brown or cream ledge), as in E x~490-555 and x~765-820, N x~255-330, W x~1035-1120 and S x~370-440. They share one consistent design, and there are only 1-3 per view. They break up the large wafer walls rather than clutter them. Too minor to move W5 on its own. Whether they should become ovens is part of the place-making in B03-02."
+        },
+        {
+          "id": "B03-13",
+          "what": "The cake tower's surface pattern is finer than the rest of the band. Thin drips about 1 stud wide and scattered single blue squares look like speckled noise from a distance (WCP3_b03_bottom_raised_S right half, WCP3_b03_bottom_raised_W left edge). Up close the base is a large flat white face with 1-stud blue dots and no tile (WCP3_b03_bottom_close_S right, x~850-1358, y~0-310).",
+          "why": "Partly misread and too minor. The blue squares are not scattered: they are evenly spaced rows of sprinkles (5 across the second tier and 8 across the base tier in WCP3_b03_bottom_raised_S, and diagonal rows at the W left edge because of perspective). The cake's drips are a little narrower than the ledge drips (about 10-17 px against 15-30 px). Even so, the cake reads cleanly as a frosted tiered cake in bottom_raised_S, at the W left edge and in the phone S view at real size. It is the strongest shape in the band. The flat white base in bottom_close_S is real but belongs to the close-view problem in B03-09."
+        },
+        {
+          "id": "B03-15",
+          "what": "The band sign's letters are small on a phone. From the top floor, the WAFER CLIFFS letters are about 11 px tall in the phone picture (x~455-545, y~168-212), which is about 7 px on a real phone. From the bottom floor (top centre, x~475-530, y~35-60) they cannot be read.",
+          "why": "Measured: from the top floor the sign's letters are about 11-12 px tall in the phone picture, about 7-8 px at real size. I scaled the phone picture down to 667x375, and WAFER CLIFFS is still legible there (dark letters on cream, two short words). From the bottom floor the sign cannot be read at real size, but it hangs about 128 studs above the player, who does not need it there. Too minor to move W2."
+        }
+      ]
+    },
+    {
+      "area": "b04",
+      "summary": "Glow Circuit has the right dark, tinted mood and a strong lead landmark from the bottom floor, but it falls apart from the top floor and in the overview. From the top floor there is only a strip of small props and the reactor's roof under a sign, and the bright band above takes the eye. The three secondary heroes are small, desaturated and hard to tell apart. Pale ledge caps and terrace tops are the brightest surfaces, so from the rim the 'darkest biome' reads as the whitest ring in the pit. One checker in one tone pair flattens the city, the E and W terraces are copies, and the lighting is flat. Rough rubric read: W1 1, W2 1, W3 1, W4 1, W5 1, W6 2. The pictures show no hard-gate failure, but the gates need raycast checks, and the wall spools should be checked for wall contact.",
+      "strengths": "The biome is dark but tinted, never black: no in-biome view has near-black pixels (floor about RGB 10,17,41, wall tiles from about 3,20,87 to 32,68,151). Navy with cyan lines and amber windows is applied consistently. The Ring Reactor is a clear, centred focal point from the bottom and middle floors, the tallest and lightest object there; it still reads on the phone and at quality 1. The glowing-squares column, the particle tubes by the elevator and the cyan neon tubes give good vertical flow. The NW gate, with its amber lintel and cyan wall pool, is the best hero moment. The small walker robots and drones add charm. Blocks are chunky and on the grid, the checker matches the rest of the pit, and props look right against the R15 dummy (crates about avatar height, lamp posts about 2.5x).",
+      "confirmed": [
+        {
+          "id": "B04-01",
+          "pictures": [
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg",
+            "WCP3_b04_bottom_raised_N_v001.jpg",
+            "WCP3_b04_top_level_E_v001.jpg",
+            "WCP3_b04_top_level_W_v001.jpg"
+          ],
+          "what": "None of the three secondary heroes reads as a hero, and they are hard to tell apart. The Signal Stack (bottom_raised_E, centre, x 600-680, y 230-420) is a slim slate stack (luminance about 100) in the wall's own palette, with small amber squares and a white dish, so it looks like one more building. The W tower under the hanging chain of white rings (bottom_raised_W, left of centre, x 490-620, y 120-420, presumably the Drone Dock) is a stack of navy boxes with no pad and no docked drones. The NW two-pillar gate with the amber-lit lintel (bottom_raised_N top left, x 60-420, y 50-340; bottom_raised_W right, presumably the Screen Gate) is the strongest of the three, but its 'screen' is just the wall checker lit cyan. None has a saturated body, all are darker than the ledge caps, and they are already small at 60 studs. From across the pit (130 studs) they will disappear. From the top floor none of them shows at all.",
+          "criterion": "W2",
+          "severity": "high",
+          "fix": "Rebuild each hero at 24-32 studs on the 4-stud grid, with one silhouette that can't be mistaken and one saturated glow accent covering no more than 1/6 of it. Signal Stack: a stepped tower with a big dish and a Neon amber beacon on top. Drone Dock: a wide pad jutting off the terrace with 3-4 docked drones and amber landing lights. Screen Gate: a square gate whose opening is filled by a solid Neon cyan pixel-screen panel. Give each a body lighter than the wall (like the reactor's sky blue) so it separates from the navy.",
+          "verifiedFix": "Keep the three concepts but separate each from the wall. Give each body a value clearly lighter than the wall, like the reactor's sky blue, and add one Neon accent. Signal Stack: a Neon amber beacon on the dish mast. Screen Gate: a solid Neon cyan pixel-screen panel filling the opening. Drone Dock: a wide pad jutting off the W terrace with 3-4 docked drones and amber landing lights. Widen the Signal Stack and the dock so they hold up at 130 studs. Raise one piece of each (beacon mast, docked drones, top of the gate screen) above the top-terrace line so it shows from the top floor.",
+          "reason": "Confirmed, with one sub-claim overstated. In bottom_raised_E, centre (about x 590-700, y 230-420), the Signal Stack is a slim slate stepped stack with luminance about 100-110. It has matte amber squares and a small white dish, and uses the same navy/slate family as the facades around it. In bottom_raised_W, left of centre (x 490-620, y 120-420), the tower under the chain of white rings is a narrow stack of navy boxes (median luminance about 52) with a cyan-lit frame. It has no pad and nothing that reads as a docked drone. The NW gate (bottom_raised_N top left, bottom_raised_W right) has slate pillars (luminance about 95), and its opening is plain wall checker with a cyan light pool. All three are darker than the ledge caps (about 150-167) and none has a saturated body or a strong glow accent. None of them appears in any top_level view. Overstated: the gate does read as a gate, and the Signal Stack already has a stepped-tower-with-dish shape. What is missing is mass, separation from the wall and glow, not the concept."
+        },
+        {
+          "id": "B04-02",
+          "pictures": [
+            "WCP3_b04_top_level_N_v001.jpg",
+            "WCP3_b04_top_level_E_v001.jpg",
+            "WCP3_b04_top_level_S_v001.jpg",
+            "WCP3_b04_top_level_W_v001.jpg",
+            "WCP3_phone_b04_top_level_S_v001.jpg"
+          ],
+          "what": "From the top floor the Glow Circuit has no focal point. All the band shows is a thin strip of small props on the top terrace (about y 290-410 of 753). The lead landmark appears only as a pale 'A' roof under a teal canopy (top_level_S, centre, x 600-755, y 290-397; about 80x35 px on a real phone in phone_top_level_S), because the rest of the Ring Reactor is below the floor. The sign directly above it is brighter (luminance about 131 against 101). E and W both show the same row of gantries, tilted drones and boxes, 30-100 px tall (top_level_E, top_level_W), so apart from the elevator at N the four directions look alike.",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Hang the reactor's top ring as a big vertical square ring (24-32 studs, Neon cyan inner edge) on the S axis at top-floor eye height, so it frames the top-floor view. Raise one element of each secondary hero into the top-terrace view: the Signal Stack mast and amber beacon at E, the Drone Dock pad with docked drones at W, and the Screen Gate screen at NW. Clear the hanging-piece legs off the top-terrace horizon (see B04-12).",
+          "verifiedFix": "Hang a big piece of the reactor at top-floor eye height on the S axis, for example its top square ring at 24-32 studs with a Neon cyan inner edge, so it frames the top-floor view. Raise one signature element of each secondary hero above the top-terrace line (beacon at E, dock drones at W, screen at NW) so each direction has its own marker.",
+          "reason": "Confirmed in all four top_level views. The band shows only as a strip at about y 290-410. The band above fills the top 20-30% of the frame and the test floor fills the bottom 45%. In top_level_S the reactor is only a pale 'A' roof with a cyan chevron under a teal canopy (x 600-755, y 290-397; about 80x40 px real-size in phone_top_level_S). The sign directly above it is brighter: its pale panel has a median luminance of about 159, against about 136 for the roof. top_level_E and top_level_W show the same kind of row: hanging T/U pieces whose navy legs reach the terrace, tilted drones and small boxes. Apart from the elevator at N, the directions read alike, so the top floor has no real focal point."
+        },
+        {
+          "id": "B04-03",
+          "pictures": [
+            "WCP3_hub_rimdown_SE_b04_v001.jpg",
+            "WCP3_scale_b04_bottom_edge_E_v001.jpg",
+            "WCP3_b04_bottom_close_S_v001.jpg",
+            "WCP3_b04_bottom_raised_N_v001.jpg",
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg",
+            "WCP3_b04_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The ledge caps and terrace tops are the lightest surfaces in the biome. In the rim-down view, the Glow Circuit band (the ring just outside the dark floor disc, centred about x 679, y 617) is about 73% near-white or pale blue (mean about RGB 203,220,228, under 1% navy). From the surface the 'darkest biome' reads as the whitest ring in the pit, like more frosting from the band above. At player level, the pale grey-white checker caps (luminance about 160-168) match the reactor's lightest face (about 156-160) and outshine the secondary heroes (about 100). They cut every bottom view with two bright horizontal bands. The full-width pale terrace top in bottom_close_S (y 550-690, about RGB 133,215,251) and behind the avatar in the scale picture (y 420-540) is brighter than anything standing on it, which is the opposite of 'calmer floors'.",
+          "criterion": "W1",
+          "severity": "high",
+          "fix": "Bring the caps down one value step: a mid blue (about RGB 50,90,170) just one step brighter than the wall, walkable terrace tops in a mid-navy checker, and a 1-stud Neon cyan lip on every cap edge. Keep the lightest values for the reactor and the heroes. Add Neon to a few top faces (the reactor's top ring, beacon tops) so the band reads from the rim as a dark ring traced with cyan lights.",
+          "verifiedFix": "Drop the caps to a mid blue just one step above the wall (about RGB 50,90,170) with a 1-stud Neon cyan lip on the edge. Make the walkable terrace tops a mid-navy checker. Keep the lightest values for the reactor and the heroes, and put Neon on a few top faces (reactor ring, beacon tops) so from the rim the band reads as a dark ring traced with cyan.",
+          "reason": "Confirmed. In hub_rimdown_SE_b04, the ring between the floor disc and its navy rim (centre about 679,618) has mean RGB about 195,214,227. About 84% of its pixels have luminance above 170 and only a few percent are navy. It is paler than the cream band-above ring (luminance about 210 against 207), so it is the whitest ring in the pit. At player level the caps' light tiles reach luminance about 167, against the reactor's faces at about 147-155 and the secondary heroes at about 65-110. Two pale bands cross every bottom_raised view. The walkable terrace top in bottom_close_S (y 550-690) is a flat RGB 133,215,251 (luminance about 195), the brightest surface in the frame. In the scale picture (y 420-540) it is about 167 behind props at 77-95. The brief asks for a brighter cap, but here caps and floors are brighter than the heroes, which breaks 'calmer floors'."
+        },
+        {
+          "id": "B04-04",
+          "pictures": [
+            "WCP3_b04_bottom_raised_S_v001.jpg",
+            "WCP3_phone_b04_bottom_raised_S_v001.jpg",
+            "WCP3_b04_middle_raised_S_v001.jpg",
+            "WCP3_b04_bottom_raised_S_quality1_v001.jpg",
+            "WCP3_b04_top_level_S_v001.jpg"
+          ],
+          "what": "The Ring Reactor is the focal point from the bottom floor, but it does not read as 'stacked glowing square rings'. It is one solid sky-blue body (about RGB 89,172,228) with two framed windows (lower x 575-785, y 440-660; upper x 590-770, y 230-360). Its 45-degree pitched roof (y 180-235) makes it read as a cabinet or shrine, and the top piece is a teal canopy standing on two posts (y 120-180), not a ring hung from the ceiling. Its glow is only a thin cyan inner line plus particles. In the quality-1 picture the white particle stream and the cyan floor glow at the base are gone, and the centre of the upper ring is plain navy.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Rebuild it as 3-4 open square rings stacked with 6-8 stud gaps so the wall shows between them. Give each ring a Neon cyan inner face (about 1/6 of the ring) and put a static Neon core block inside the lowest ring, so it still glows at quality 1. Replace the pitched roof with a flat stepped cap. Hang the top ring from the ceiling on two visible cables, with a clear gap above the stack.",
+          "verifiedFix": "Replace the gable roof and the canopy on posts with a flat stepped cap, and hang the top square ring from the ceiling on two visible cables with a gap above the stack. Open the lower block into further square rings with 6-8 stud gaps. Give each ring a Neon cyan inner face and put a static Neon core block in the lowest ring, so the glow survives quality 1 without particles or lights.",
+          "reason": "Confirmed, with one correction. In bottom_raised_S the reactor is a sky-blue body (about RGB 90,170,225) with a 45-degree gable roof (y about 160-235) and a teal slab canopy on two white posts (y about 120-180). That reads as a house or shrine silhouette, and the roof and diamond shapes break the right-angled grid style. Its glow is thin cyan frame lines plus a particle stream and a cyan floor pool. Side by side with bottom_raised_S_quality1, the particle stream drops to two specks and the cyan pool at the base is gone (floor 90th-percentile luminance 64 down to 43), so at quality 1 only the thin lines are left. Correction: the upper frame is already open, and the wall and cap band show through it, so one square ring already reads. The lower section is a closed block with a recessed core box."
+        },
+        {
+          "id": "B04-05",
+          "pictures": [
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg",
+            "WCP3_b04_bottom_raised_N_v001.jpg",
+            "WCP3_b04_landing_N_v001.jpg",
+            "WCP3_phone_b04_bottom_raised_S_v001.jpg",
+            "WCP3_b04_top_level_N_v001.jpg"
+          ],
+          "what": "The wall, the building facades and the backdrop towers all use the same navy checker in nearly the same tones (facades about RGB 19,48,128 / 23,60,134; wall about 16,36,105 / 7,25,96). The 'city' doesn't separate from the wall, and only thin cyan lines mark the buildings (lower half of bottom_raised_E and W; landing_N below the rail). The upper 40% of every bottom view is a ring of identical plain checker towers (6-8 per view) converging upward against flat navy, with almost no windows or edge lines, so they read as the ribs of a cage, not skyscrapers. At phone size the whole frame turns into a fine, high-contrast grid (phone_bottom_raised_S). From the top floor, the checker on the ceiling underside shows as diagonal moire streaks (top_level views, y 255-290).",
+          "criterion": "W5",
+          "severity": "medium",
+          "fix": "Use two checker tone pairs. Give the backdrop wall a darker, lower-contrast pair (about RGB 10,24,64 / 16,34,84, without the light tile rim) and make the ceiling underside plain navy. Give building and tower faces the current brighter pair. Add a cyan edge line on each tower's vertical corners and 3-6 Neon amber windows per tower, and vary the tower tops (stepped crowns, antennas, a dish) so the skyline reads as a city.",
+          "verifiedFix": "Use two checker pairs. Give the backdrop wall a darker, lower-contrast pair, keep the current brighter pair only on building and tower faces, and make the ceiling underside plain navy. Add cyan corner lines and 3-6 Neon amber window clusters to each tower, and vary the tower crowns (steps, antenna, dish) so the skyline reads as a city.",
+          "reason": "Confirmed. In bottom_raised_E, the facade checker tones are about RGB 12,42,122 and 32,68,151, against about 3,19,89 and 18,41,117 for the wall. That is the same navy checker one small step apart. Only thin cyan lines and dark caps mark the buildings, here and in landing_N. The upper about 40% of each bottom_raised view is 6-7 plain checker columns converging on the ceiling against flat navy, with no windows or edge lines, so they read as cage ribs, not towers. phone_bottom_raised_S is a fine tile grid from edge to edge. In top_level_E and top_level_N (y about 255-300), the ceiling-underside checker aliases into fine streaks."
+        },
+        {
+          "id": "B04-06",
+          "pictures": [
+            "WCP3_b04_top_level_S_v001.jpg",
+            "WCP3_b04_top_level_W_v001.jpg",
+            "WCP3_b04_middle_raised_S_v001.jpg",
+            "WCP3_phone_b04_top_level_S_v001.jpg",
+            "WCP3_b04_top_level_N_v001.jpg",
+            "WCP3_b04_top_level_E_v001.jpg"
+          ],
+          "what": "The band above (cream wall with chocolate drips, luminance about 140-170) fills the top fifth of every top-floor view. Its big white piece with saturated blue drips hangs right over the south side: top_level_S top right (x 705-1310, y 0-165, luminance about 173), top_level_W top left (x 0-370), middle_raised_S top right (x 700-1080, y 0-215, about 151). It is the biggest, brightest shape in those frames, so the eye goes up and out of the Glow Circuit instead of to the reactor (roof luminance about 101 in top_level_S).",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Deepen the Glow Circuit's ceiling lip by about 8 studs (navy underside, cyan edge, a few hanging drones) so it hides more of the band above from the top and middle floors. Move the white/blue drip piece off the S-SW axis, or shorten it so it ends above the band seam.",
+          "verifiedFix": "Deepen this band's ceiling lip by about 8 studs (navy underside, cyan edge, one or two hanging drones) so it crops more of the band above from the top and middle floors. Move the white/blue drip slab off the S-SW axis, or shorten it so it ends above the band seam.",
+          "reason": "Confirmed. In top_level_S top right (x 705-1310, y 0-165) and top_level_W top left (x 0-370), the band above's white slab with saturated blue drips (median luminance about 203) is the largest, brightest shape in the frame. That is well above the reactor roof (about 136). In middle_raised_S top right (x 700-1080, y 0-215) it is the brightest shape, though there the reactor is bigger. The cream and chocolate band fills the top 20-30% of every top_level view, so the eye goes up and out of the band."
+        },
+        {
+          "id": "B04-07",
+          "pictures": [
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg",
+            "WCP3_scale_b04_bottom_edge_E_v001.jpg"
+          ],
+          "what": "The lower terraces at E and W hold the same prop cluster in the same order: T lamp post, brown crate stack and box, lamp post, T table, amber-topped vending box, box, crate stack, grey cyan-striped machine (bottom_raised_E bottom, x 400-860; bottom_raised_W bottom, x 330-1090; scale picture, x 90-1055). Since the walls are identical too, the E and W bottom-floor views are hard to tell apart, and the biome loses one of its 3-5 places.",
+          "criterion": "W2",
+          "severity": "medium",
+          "fix": "Re-dress one side as a different place, for example W as a drone repair bay (big lift, parts racks, a half-built drone) and E as a signal yard around the Signal Stack's base. Never repeat the same prop order in two quadrants.",
+          "verifiedFix": "Re-dress the W lower terrace as a different place, for example a drone repair bay with a lift, parts racks and a half-built drone. Keep the E set as a signal yard around the Signal Stack base, and do not repeat one cluster in two quadrants.",
+          "reason": "Confirmed by stacking the two bottom strips. bottom_raised_E (x about 400-860) and bottom_raised_W (x about 330-1090) hold the same props in the same order: T lamp post, grey box and brown crate stack, T lamp post, T table with amber-capped post, amber-topped vending box, grey box, crate stack, grey cyan-striped machine. scale_b04_bottom_edge_E repeats the same set. Slightly overstated: the two views can still be told apart by what is above (Signal Stack and glowing column at E, gate and ring chain at W), but the lower-terrace places are duplicates."
+        },
+        {
+          "id": "B04-08",
+          "pictures": [
+            "WCP3_b04_bottom_raised_N_v001.jpg",
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg",
+            "WCP3_b04_top_level_N_v001.jpg"
+          ],
+          "what": "The mood comes from dark material colours, not from light, and the walls are evenly lit everywhere. The wall next to the glowing-squares column (bottom_raised_N, right, x 890-1020) is as dark as anywhere else, and the cyan neon tubes and amber windows light nothing around them. Only the NW gate (a cyan pool under its lintel) and the reactor base (a cyan floor glow, at full quality only) light their surroundings. The result reads tuned, not striking.",
+          "criterion": "W4",
+          "severity": "medium",
+          "fix": "Add cyan PointLights or SurfaceLights (range about 16-24 studs) to the reactor rings, the glowing-squares column and the Screen Gate, and small amber lights behind the window clusters. Then darken the general wall one step so these light pools show, keeping the darkest wall a tinted navy (about RGB 8,16,48 or brighter), never black.",
+          "verifiedFix": "Add cyan PointLights or SurfaceLights (range about 16-24 studs) at the reactor rings, the base of the glowing column and the gate, and small amber lights behind the window clusters. Then drop the general wall or ambient one step so the pools show, keeping the darkest wall a tinted navy, never black.",
+          "reason": "Confirmed. In bottom_raised_N, the wall just right of the glowing column (x 1030-1080) averages luminance about 33, the same as the wall far from it (about 34). The cyan line tubes and amber squares light nothing around them. Only the NW gate opening has a light pool (about 83 against 33 for the wall), and the reactor base has a cyan floor pool that is gone at quality 1. The mood comes from dark materials, not from light, so it reads tuned rather than striking."
+        },
+        {
+          "id": "B04-09",
+          "pictures": [
+            "WCP3_scale_b04_bottom_edge_E_v001.jpg",
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg"
+          ],
+          "what": "Dull brown wooden crate stacks (about RGB 101,80,61) stand on the lower terraces: scale picture x 285-370 and 885-965 (y 340-445); bottom_raised_E x 465-515 and 780-830; bottom_raised_W x 390-450 and 990-1050. Warm wood is outside the navy/cyan/amber palette and looks left over from an upper biome.",
+          "criterion": "W3",
+          "severity": "low",
+          "fix": "Recolour them as navy or slate battery packs or circuit boxes with a cyan strap or an amber label.",
+          "verifiedFix": "Recolour them as navy or slate battery packs with a cyan strap or an amber label.",
+          "reason": "Confirmed. The crate stacks measure RGB about 101,80,63 (warm brown) in the scale picture (x 285-370 and 885-965, y 340-445), in bottom_raised_E (x 465-515 and 780-830) and in bottom_raised_W (x 390-450 and 990-1050). They are the only warm-brown props on the navy terraces, a minor W3 clash."
+        },
+        {
+          "id": "B04-10",
+          "pictures": [
+            "WCP3_b04_landing_N_v001.jpg",
+            "WCP3_b04_bottom_raised_N_v001.jpg",
+            "WCP3_b04_top_level_N_v001.jpg"
+          ],
+          "what": "The landing deck is a tan wood checker (landing_N floor, y 450-753, about RGB 166-194,115-156,58-103, with an orange-brown edge), and its underside is a brown crate checker (bottom_raised_N, top centre, x 605-755, y 125-200). It is the only warm-wood surface in the band and looks like the cream checker of the band above.",
+          "criterion": "W3",
+          "severity": "low",
+          "fix": "Skin this band's deck in the navy checker with a Neon cyan edge strip and amber corner lamps. If the wood deck is a deliberate shared elevator kit, at least make its underside and sides navy so only the walking surface stays warm.",
+          "verifiedFix": "Skin this band's deck in the navy checker with a Neon cyan edge and amber corner lamps. If the wood deck has to stay shared, at least make its underside and sides navy.",
+          "reason": "Confirmed, low. The landing_N deck is a tan wood checker (mean RGB about 182,139,84) with an orange-brown edge (about 158,107,66). Its underside shows as a brown checker block at the top centre of bottom_raised_N (x 605-755, y 125-200). It clashes with the navy band. Caveat: the rim-down shows the same tan deck at the other bands' landings, so it is a shared elevator kit. It already carries a per-band cyan edge strip, and the NOT list names the rail, ruler and markers but not the deck."
+        },
+        {
+          "id": "B04-11",
+          "pictures": [
+            "WCP3_b04_bottom_close_S_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg",
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_phone_b04_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The 'amber lit windows' are a matte mustard (about RGB 190,142,0, brightness about 0.72-0.74 in every view; in bottom_close_S, the two squares at x 388-457 and 900-970, y 296-360). They read as painted squares rather than lights, and at real phone size they are 3-5 px dots.",
+          "criterion": "W4",
+          "severity": "low",
+          "fix": "Make the windows Neon amber (about RGB 255,176,40), group them in 2x2 or 1x3 clusters so they read at phone size, and keep them under 1/6 of each facade.",
+          "verifiedFix": "Make the windows Neon amber (about RGB 255,176,40), group them in 2x2 or 1x3 clusters so they read on a phone, and keep them under about 1/6 of each facade.",
+          "reason": "Confirmed. Every amber square in the bottom views measures about RGB 187-190,142-143,5-15 (value about 0.73), with no brightening or bloom. In bottom_close_S the two squares at x 388-457 and 900-970 are exactly about 190,142,1. They read as matte mustard paint, not lit windows. In phone_bottom_raised_S they are about 3-9 px at real size (median about 7), so they shrink to dots."
+        },
+        {
+          "id": "B04-12",
+          "pictures": [
+            "WCP3_b04_bottom_raised_E_v001.jpg",
+            "WCP3_b04_bottom_raised_W_v001.jpg",
+            "WCP3_b04_bottom_raised_S_v001.jpg",
+            "WCP3_b04_middle_raised_S_v001.jpg",
+            "WCP3_b04_top_level_E_v001.jpg",
+            "WCP3_b04_top_level_W_v001.jpg",
+            "WCP3_b04_top_level_N_v001.jpg"
+          ],
+          "what": "The ceiling pieces read as abstract teal plates, not drones and rings. They are teal slabs with navy T and U shapes and two teal hex blocks, tilted at random angles (bottom_raised_E top, x 480-920, y 70-200; bottom_raised_W top; the 'E' and 'C' shapes top right in bottom_raised_S; left and right in middle_raised_S). From the top floor they show as flat light streaks (top_level_N left, y 260-290) and as long navy legs dropping onto the top terrace (top_level_E x 400-1000; top_level_W x 250-420 and 840-930), where they tangle with the terrace props.",
+          "criterion": "W5",
+          "severity": "low",
+          "fix": "Use fewer, larger, axis-aligned pieces that read at a glance: 6-8-stud drones with four rotor pads and a cyan eye, and 8-12-stud square rings with a Neon cyan inner edge. Hang each on a visible cable and keep its lowest point at least 8 studs above the top terrace.",
+          "verifiedFix": "Use fewer, larger, axis-aligned pieces that read at a glance: 6-8 stud drones with rotor pads and a cyan eye, and 8-12 stud square rings with a Neon cyan inner edge. Hang each on a visible cable, with its lowest point at least 8 studs above the top terrace.",
+          "reason": "Confirmed. The ceiling pieces are teal slabs with navy T/U shapes and hex blocks, rotated at random angles: bottom_raised_E top (x 480-920, y 70-200), bottom_raised_W top, the 'E' and 'C' shapes top right in bottom_raised_S, and left and right in middle_raised_S. They don't read as any object, and the tilts break the right-angled grid style. From the top floor their navy legs hang down to the top-terrace line and merge with the props (top_level_E x 400-1000; top_level_W x 250-420 and 840-930). In top_level_N left (y about 255-290) they are flat pale streaks."
+        },
+        {
+          "id": "B04-13",
+          "pictures": [
+            "WCP3_b04_landing_N_v001.jpg"
+          ],
+          "what": "Over the back rail, the arriving player sees only plain checker wall with three faint facades (x 120-330, 495-645, 850-1040) and thin cyan lines; nothing glows. The fall of glowing squares meant for the north wall stands about 27 degrees east of north (bottom_raised_N, right) and is out of this view.",
+          "criterion": "W1",
+          "severity": "low",
+          "fix": "Move the glowing-squares fall, or add a second smaller one, directly behind and below the landing so it fills the view over the rail. Otherwise, put a lit window block and a docked drone there.",
+          "verifiedFix": "Put a glowing-squares fall, or a second smaller one, directly behind and below the landing so it fills the view over the rail. Otherwise put a lit window cluster and a docked drone there.",
+          "reason": "Confirmed, low. Over the back rail, landing_N shows only the checker wall, a pale cap band and three faint facades (x about 120-330, 495-645, 850-1040) with matte amber squares and thin cyan lines. Nothing glows or anchors the view. The glowing column stands about 27 degrees east of north (bottom_raised_N right) and is out of this frame."
+        },
+        {
+          "id": "B04-15",
+          "pictures": [
+            "WCP3_b04_bottom_close_S_v001.jpg"
+          ],
+          "what": "At 8 studs, the reactor base is a stack of flat colour fields: a plain navy plinth across the full width (y 390-550), a pale terrace top across the full width (y 550-690) and a plain sky-blue body. The only details are one cyan frame line and two amber squares.",
+          "criterion": "W5",
+          "severity": "low",
+          "fix": "Add 2-stud panel seams and insets, vent slots and corner bolts on the body, a Neon cyan strip along the top edge of the plinth, and the checker on the plinth faces.",
+          "verifiedFix": "Add 2-stud panel seams and insets, vent slots and corner bolts on the body, a Neon cyan strip along the top edge of the plinth, and the checker or 2-stud ribbing on the plinth faces.",
+          "reason": "Confirmed. In bottom_close_S the plinth (y about 390-550) is a perfectly flat navy (luminance 58.7-60.0 from the 10th to the 90th percentile), and the terrace strip (y 550-690) is a flat RGB 133,215,251. The sky-blue body carries only one cyan frame line and two mustard squares. At 8 studs that is an empty flat."
+        },
+        {
+          "id": "B04-17",
+          "pictures": [
+            "WCP3_phone_b04_bottom_raised_S_v001.jpg",
+            "WCP3_phone_b04_top_level_S_v001.jpg",
+            "WCP3_b04_bottom_raised_S_v001.jpg",
+            "WCP3_b04_top_level_S_v001.jpg"
+          ],
+          "what": "Whatever the final name, the band sign is too small for a phone. At real 667x375 size it is about 37x17 px with letters about 4 px from the bottom floor (phone_bottom_raised_S, top centre), and its letters are about 7 px from the top floor (phone_top_level_S). It also sits directly above the reactor in every S view, and from the top floor it is brighter than the reactor roof.",
+          "criterion": "W2",
+          "severity": "low",
+          "fix": "Make the sign about 2x bigger (letters at least 12-14 px at real phone size from the top floor) and move it off the reactor's axis, for example 30 degrees to one side.",
+          "verifiedFix": "Scale the band signs up about 2x so the letters are at least 12 px at 667x375 from the top floor. Then move the S sign about 30 degrees off the reactor axis, or give it a navy panel with cyan letters so it no longer outshines the reactor.",
+          "reason": "Confirmed, low. In phone_bottom_raised_S (top centre) the sign is about 58x23 px as shown, or about 39x15 px at 667x375, with letters about 3-4 px. In phone_top_level_S it is about 60x30 px real-size, with letters about 7-8 px, below a comfortable phone size. It sits centred above the reactor in every S view, and from the top floor its pale panel (luminance about 159) outshines the reactor roof (about 136). The problem is the sign's size, not the name or the missing outline, so the NOT list doesn't cover it."
+        }
+      ],
+      "refuted": [
+        {
+          "id": "B04-14",
+          "what": "The glowing-squares column is about 70-80% glowing cyan (bottom_raised_N right, x 890-1020, y 250-690; bottom_raised_E left edge, x 0-150, y 110-500). It reads as a solid neon bar and is the most saturated object in both views, which breaks the dark-biome rule of glow on no more than about 1/6 of an object.",
+          "why": "Overstated, and not a defect. Measured on the column face in bottom_raised_N (x 880-1040, y 260-690) and at the left edge of bottom_raised_E, only about 28-33% of it is bright cyan (luminance above 120), and about 50-55% is above 90. That is not 70-80%, and the squares already sit in a dark teal channel. This is the band's flow feature down the wall, where glow is the point, and one of the few things that gives the band any light (B04-08 says the band is not striking). The brief puts glow on heroes, interactables and rewards but sets no 1/6 cap on a flow feature. Dimming it would cost W4 more than it gains."
+        },
+        {
+          "id": "B04-16",
+          "what": "The same navy spool or capacitor block, with pale end plates and an amber stripe, sits flat on the wall halfway between ledges in every direction, with no bracket or ledge under it: bottom_raised_S left (x 75-155, y 175-235) and right (x 1065-1150, y 290-340 and 410-480); bottom_raised_W (x 180-310); bottom_raised_E (x 40-170, y 570-660); bottom_raised_N (x 1065-1170, y 580-650). They read as stickers floating on the wall.",
+          "why": "Partly misread and too minor to move the rubric. The spool blocks are there, but some of the listed ones stand on a terrace just above a cap: bottom_raised_S right at y 290-340, and the upper one in bottom_raised_W. The mid-wall ones (bottom_raised_S left and lower right, bottom_raised_N x 1065-1170, bottom_raised_E x 40-170, the lower one in bottom_raised_W) sit flush on the wall like components on a circuit-board wall, and their end plates give them depth. No gap is visible, so the floating-prop gate can't be confirmed from the pictures, and as small repeated decor they don't change W5."
+        }
+      ]
+    },
+    {
+      "area": "xb",
+      "summary": "The stack reads as one world in how it is built, and from the floor each border is a clear change in hue and brightness. The bottom-floor phone views identify every biome at real size. Points are lost on colour rules. The terrace tops are flat, untextured and the brightest surfaces: neon cyan in Crystal Falls, near-white in Glow Circuit. Wafer Cliffs' heroes are grey, while its cake uses Glow Circuit's blue and blurs their south border; from the rim the b03 and b04 rings are both near-white. Blossom Valley's level view is lost in haze and its blossoms blend into the wall. Glow Circuit is not darker than Crystal Falls, and its amber accent disappears on a phone. Entry views from the top floor show only fragments of the landmarks, and the b01 and b03 landings don't show which biome you're in. Scale against the avatar is mostly right. Brightness and colour figures come from sampling the pictures with PIL; the helper files are in C:/Users/Bruh/AppData/Local/Temp/claude/75e86c5ecf393e74/4a21aa32-ca9e-4c5c-baa6-4e51e08fd4f9/scratchpad/xb. No project files were edited.",
+      "strengths": "The four bands look like one world in how they are built. They share the same rounded two-tone checker tile, the same terrace, cap and ceiling-ring kit, chunky right-angled props and the same sign plate. Each band has its own main hue (rose and lime, dark teal and lilac, tan and chocolate, navy and cyan). Seen from the floor, each ceiling ring makes the border with the band above a sharp step in both hue and brightness: pink to dark teal, dark teal to warm tan, tan to navy. From the bottom floors (phone_*_bottom_raised_S, checked at real 667x375 size), every lead landmark is centred, tall and recognisable at a glance: the tree, the crystal chandelier with its glowing column, the cake with candles, and the reactor with falling squares. The ceiling hole shows the previous band's colour, which tells the player where they came from. Lead landmarks always at south and the elevator always at north give the whole stack a steady compass. Against the R15 dummy, the scale mostly works: floor checker, wall tiles, crystals, pylons and terrace risers all relate sensibly, and nothing looks accidentally giant or toy-sized. The b02 and b04 bottom views and the b04 landing have strong glowing focal points and read clearly as their biomes.",
+      "confirmed": [
+        {
+          "id": "XB-01",
+          "pictures": [
+            "WCP3_scale_b02_bottom_edge_E_v001.jpg",
+            "WCP3_b02_landing_N_v001.jpg",
+            "WCP3_scale_b04_bottom_edge_E_v001.jpg",
+            "WCP3_hub_rimdown_SE_b04_v001.jpg",
+            "WCP3_b01_landing_N_v001.jpg",
+            "WCP3_b03_landing_N_v001.jpg"
+          ],
+          "what": "The terrace tops break the stack's own style rule in every biome. They are flat colour with no texture, so they are the only big surfaces without the two-tone checker, and in each band they are the lightest large surface. In the two dark biomes they are the loudest thing on screen. Crystal Falls tops are pure neon cyan (sampled rgb 0,183,185, saturation 1.0): the band behind the dummy in scale_b02 and the wide slab beyond the rail in b02_landing_N outshine every crystal. Glow Circuit tops are pale sky blue (134,171,221): in scale_b04 the band behind the dummy is brighter than any machine. From the rim, b02 reads as a cyan pool and b04 as a white ring. Blossom Valley (lime 229,249,196) and Wafer Cliffs (cream 249,244,227) follow the same pattern at lower saturation. So 'calmer floors' holds in none of the four, and from above it is the floors, not the heroes, that set each biome's look.",
+          "criterion": "W3",
+          "severity": "high",
+          "fix": "Give every terrace top the biome's two-tone checker in two close mid tones, one step calmer than the wall: b02 deep teal ~#1E5458/#246466, b04 slate navy ~#22325E/#2A3D70, b03 caramel wafer ~#C08A4E/#CF9A5C, b01 soft sage ~#B9CC9A/#C6D6A8. Keep the brighter cap only as a 1-2 stud lip on the edge, using a Neon cyan lip in b02 and b04.",
+          "verifiedFix": "Give every terrace top the band's own two-tone checker in two mid tones, darker and less saturated than today's fill and calmer than the wall: b02 deep teal (~#1E5458/#246466), b04 slate navy (~#22325E/#2A3D70), b03 caramel wafer (~#C08A4E/#CF9A5C), b01 soft sage (~#B9CC9A/#C6D6A8). Keep the bright colour only as a 1-2 stud lip on the ledge edge (Neon cyan in b02 and b04), so the heroes become the brightest, most saturated things in each band.",
+          "reason": "Confirmed. Every terrace top is a flat fill with no checker. In scale_b02 the band behind the dummy, and in b02_landing_N the slab past the rail, both sample rgb(0,184,186) with saturation 1.0. That is as bright as the palest crystal and brighter than the lavender ones (luminance 0.38 vs 0.21-0.23), and it covers far more of the frame. In scale_b04 the band behind the dummy is rgb(135,173,222), luminance 0.40, against 0.05-0.13 for the machines and pylons. b04_bottom_close_S shows the same pale slab filling the lower frame. The cream top in b03_landing_N (245,229,203) and b01's lime top (208,221,142; 229,249,196 from the rim) are each the lightest big surface in their band. From the rim, b02 reads as a cyan pool and b04 as a pale ring. Reading the brief's 'brighter cap' as meaning these tops doesn't hold, because b01 already has a separate green checker lip that is darker than its top."
+        },
+        {
+          "id": "XB-02",
+          "pictures": [
+            "WCP3_scale_b03_bottom_edge_E_v001.jpg",
+            "WCP3_phone_b03_bottom_raised_S_v001.jpg",
+            "WCP3_b03_top_level_S_v001.jpg",
+            "WCP3_b03_landing_N_v001.jpg"
+          ],
+          "what": "Wafer Cliffs has no candy colour on its heroes or interactables. The dessert props on the terrace in front of the dummy in scale_b03 (pale lump left of centre, lolly on a stick in the centre, tan mound to the right) are almost grey: about rgb 170,179,183, saturation 0.07, only 1.7:1 against the cream terrace. The standing candy canes (left side of phone_b03_bottom_raised_S, left edge of b03_top_level_S) are brown and cream, so they read as chocolate sticks. The top-floor view and the landing are one unbroken field of tan and cream. Apart from the cake's blue, every colour is tan, caramel, chocolate or cream, so nothing says reward or interact.",
+          "criterion": "W3",
+          "severity": "high",
+          "fix": "Give b03 one candy accent family and keep it for heroes and interactables. Candy canes: red and white in 2-stud stripes. Sweet dispenser: red/pink body with a glowing gumball dome. Chocolate fountain: dark chocolate with a glowing caramel-gold rim. Lollies: full-saturation pink/mint checker heads. Add a few pink frosting drips on ledge caps so the accent repeats around the band.",
+          "verifiedFix": "Give b03 one candy accent family (strawberry pink/red with mint) and keep it for secondary heroes and interactables. Make the canes red and white in 2-stud stripes with a hook. Give the lollies saturated pink/mint checker heads, the sweet dispenser a pink/red body with a glowing gumball dome, and the chocolate fountain a glowing caramel-gold rim. Add a few pink frosting drips on ledge caps so the accent repeats around the band.",
+          "reason": "Confirmed. In scale_b03 the pale lump left of centre and the lolly head and base in the centre sample rgb(165,181,194), saturation 0.15, only 1.7:1 against the cream terrace (245,229,203). The mound to the right is plain tan. The striped poles are dark brown (90,40,17) and cream with no hook: the long diagonal one on the left of phone_b03_bottom_raised_S and the one at the left edge of b03_top_level_S. b03_top_level_S and b03_landing_N are all tan, caramel, chocolate and cream. Only the Layer Cake Tower (blue 11,106,206) and its candle flames are saturated, so the secondary heroes and props don't say reward or interact."
+        },
+        {
+          "id": "XB-03",
+          "pictures": [
+            "WCP3_b01_top_level_S_v001.jpg",
+            "WCP3_phone_b01_top_level_S_v001.jpg"
+          ],
+          "what": "Blossom Valley's level view is lost in haze. In the middle third of both pictures, the far wall and backdrop flatten into one mauve band (about rgb 180,137,144, saturation 0.24). The backdrop silhouettes are barely visible, and the Great Blossom Tree (centre) shows only as a pale pink mound, 1.6:1 against the haze, with no trunk or branches. This is the first biome view after leaving the surface, and at real phone size it reads as pink fog. The same structures are sharp when looking up (phone_b01_bottom_raised_S), so the haze along the horizon is the cause.",
+          "criterion": "W4",
+          "severity": "high",
+          "fix": "Halve b01's haze while keeping its warm tint. Darken the far backdrop silhouettes to a deep plum (~#6B3A5A) so they stand out against the haze. Make the tree's top clump bigger and a saturated pink, with a dark branch fork visible beneath it at the top-floor eye line.",
+          "verifiedFix": "Cut b01's atmosphere/haze density about in half while keeping its warm tint. Darken the backdrop silhouettes to a deep plum (~#6B3A5A). Make the tree's top canopy bigger and a saturated pink, with a dark branch fork visible beneath it at the top-floor eye line.",
+          "reason": "Confirmed. In the middle third of b01_top_level_S and phone_b01_top_level_S, the far terraces and backdrop merge into one mauve band, about rgb(172-186,134-143,139-150) with saturation about 0.23. The backdrop triangles are only 1.2:1 against it. Under the plate in the centre, the Great Blossom Tree shows only as a pale pink stepped mound (222,169,179), 1.4-1.6:1 against the haze, with no trunk or branches. Scaled to 667x375 it reads as pink fog with a blob in it. The same tree is crisp in phone_b01_bottom_raised_S, so the haze is the cause."
+        },
+        {
+          "id": "XB-06",
+          "pictures": [
+            "WCP3_hub_rimdown_SE_b04_v001.jpg"
+          ],
+          "what": "From the rim (lower centre of the picture), the Wafer Cliffs terrace ring and the Glow Circuit ring are both nearly white: rgb 249,244,227 vs 222,238,247, only 1.08:1. The b03/b04 border is barely visible, and the biome meant to be darkest shows as the palest ring. The b02 ring is a flat cyan disc. Neither the Glimmer Crown nor the Ring Reactor shows from up here, so the deeper bands read as plain colour rings rather than places.",
+          "criterion": "W2",
+          "severity": "medium",
+          "fix": "The XB-01 terrace-top change fixes the border: caramel b03 tops over slate-navy b04 tops with a thin cyan lip. In addition, place one glowing hero piece per deep band at a terrace edge that the open shaft shows from the rim, such as cyan reactor-ring segments on b04's south terrace and a lit crystal cluster on b02's.",
+          "verifiedFix": "Apply the XB-01 checker to the terrace tops, so caramel wafer sits over slate navy. Then put one glowing hero piece per deep band on a terrace edge that the open shaft shows from the rim, for example cyan Neon reactor-ring segments on b04's south terrace and a lit crystal cluster on b02's.",
+          "reason": "Confirmed in the lower centre of hub_rimdown_SE_b04. The b03 terrace ring (~255,251,240) and the b04 ring (~223,235,245) are both near-white, about 1.1-1.2:1, separated only by a hairline on the far side. b02 is a flat cyan disc with only small crystal pieces on it. No glowing hero of b02 or b04 shows, so the deep bands read as colour rings rather than places. The root cause is the same as XB-01."
+        },
+        {
+          "id": "XB-07",
+          "pictures": [
+            "WCP3_phone_b02_bottom_raised_S_v001.jpg",
+            "WCP3_b02_top_level_S_v001.jpg",
+            "WCP3_b03_top_level_S_v001.jpg",
+            "WCP3_phone_b03_top_level_S_v001.jpg",
+            "WCP3_scale_b02_bottom_edge_E_v001.jpg"
+          ],
+          "what": "Crystal Falls borrows Wafer Cliffs' tan. The tall leaning spire on the right of phone_b02_bottom_raised_S is tan/peach (about rgb 145,105,93). It is the second-biggest shape in the frame and reads as a sandstone chimney with a roof, not as crystal. The same piece seems to appear as the beige box with a lilac square on the right of b02_top_level_S. From below it fills the top right of b03_top_level_S, just above the WAFER CLIFFS ring, so tan sits on both sides of the b02/b03 border. There are also tan blocks inside the crystal clusters in scale_b02 (the right-centre cluster and the floating shard at top centre).",
+          "criterion": "W3",
+          "severity": "medium",
+          "fix": "Recolour every rock, stone and spire part in b02 to a deep slate-indigo or dark teal (~#26304E or #1C3F48). Cap the spire with glowing lilac/mint crystal blocks, so warm tan appears only in Wafer Cliffs.",
+          "verifiedFix": "Recolour the spire and every rock or stone part in b02 to deep slate-indigo or dark teal (~#26304E / #1C3F48). Replace the roof cap with glowing lilac/mint crystal blocks, so warm tan appears only in Wafer Cliffs.",
+          "reason": "Confirmed. The leaning spire on the right of phone_b02_bottom_raised_S is beige to peach (159,146,139 at the top, 145,105,91 lower down). It is second in size only to the hanging crown, and with its navy pyramid cap it reads as a sandstone chimney with a roof. It shows again as the beige box with a lilac square on the right of b02_top_level_S. From below it fills the top right of b03_top_level_S and phone_b03_top_level_S as warm tan (212,146,96), just above the green ring, so wafer-like tan sits on both sides of the b02/b03 border. The blocks inside scale_b02's crystal clusters are greyer (saturation 0.03-0.09) and minor."
+        },
+        {
+          "id": "XB-08",
+          "pictures": [
+            "WCP3_b02_top_level_S_v001.jpg",
+            "WCP3_phone_b02_top_level_S_v001.jpg",
+            "WCP3_b04_top_level_S_v001.jpg",
+            "WCP3_phone_b04_top_level_S_v001.jpg"
+          ],
+          "what": "On the top floor, which is the view on entering a band, the lead landmark shows only as a fragment you can't identify at eye level. Crystal Falls: the Glimmer Crown, seen side-on, is a purple box with three gems on pale legs (centre, under the sign). It reads as a gate or booth, not a crown. Glow Circuit: the top of the Ring Reactor is a pale blue tent shape between two posts (centre), with no ring and little glow. At real phone size both are shapes about 70-110 px wide with nothing distinctive about them. Blossom Valley's case is covered in XB-03; Wafer Cliffs' three candles do read.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Give the crown band a rim of pointed crystal tips and make its gems glowing Neon, so it reads as a crown from the side. Hang the reactor's top ring as an open square ring of cyan Neon about 4 studs thick, facing the pit centre at the top-floor eye line, instead of the pale tent roof.",
+          "verifiedFix": "Crown: run a rim of stepped, pointed crystal tips along the top of the band and make the gems Neon, so the side view has a crown silhouette at the top-floor eye line. Reactor: replace the pale tent roof with an open ring of cyan Neon about 4 studs thick, facing the pit centre at top-floor eye height.",
+          "reason": "Confirmed. In the centre of b02_top_level_S and phone_b02_top_level_S, under the plate, the Glimmer Crown seen side-on is a flat navy band with three gems on pale lilac legs. It is about 170 px wide in the 1000-px frame (~110 px on the device) and reads as a gate or kiosk. In b04_top_level_S and phone_b04_top_level_S, the reactor top is a pale A-frame between two posts with one cyan chevron, about 115 px wide (~75 px on the device), and no ring shows. Both landmarks read well only from the bottom floor (phone_b02_bottom_raised_S, phone_b04_bottom_raised_S)."
+        },
+        {
+          "id": "XB-09",
+          "pictures": [
+            "WCP3_phone_b01_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The blossoms, Blossom Valley's signature, disappear into the wall. The Great Blossom Tree's clumps (about rgb 218,156,170) sit against a pink checker wall of almost the same colour (198,132,136): 1.3:1 contrast and 10° apart in hue. The tree is recognisable only by its brown trunk and looks like a coat rack with pale pads. The pink across the whole band is a dusty rose, so nothing pink in the band is saturated.",
+          "criterion": "W1",
+          "severity": "medium",
+          "fix": "Make the blossom clumps a bright saturated pink (~#FF8CC6) with a hotter pink core block and a few white highlight blocks, and enlarge them to cover the branch ends. Shift the wall checker to a calmer, darker mauve-rose (~#A8707E/#B98390), so the blossoms are the brightest, most saturated pink in the band.",
+          "verifiedFix": "Make the blossom clumps a bright saturated pink (~#FF8CC6) with a hotter pink core block and a few white highlight blocks, and enlarge them to cover the branch ends. Shift the wall checker to a calmer, darker mauve-rose (~#A8707E/#B98390), so the blossoms are the brightest pink in the band.",
+          "reason": "Confirmed in the centre of phone_b01_bottom_raised_S. The canopy pads (222,169,179, saturation 0.24) sit on the pink checker wall (196,128,132) at about 1.5:1 and about 7 degrees apart in hue. Their darker undersides (202,99,134) are only 1.2:1 against the wall. The tree reads through its dark trunk (4:1) and lanterns, not its blossoms. No pink in the band is strongly saturated, against the brief's call for saturated heroes."
+        },
+        {
+          "id": "XB-11",
+          "pictures": [
+            "WCP3_b01_landing_N_v001.jpg",
+            "WCP3_b03_landing_N_v001.jpg"
+          ],
+          "what": "In b01 and b03, the view over the landing's back rail doesn't show which biome you've arrived in. b01: a wide, empty lime terrace with four tiny props (a reed tuft, a little shrine box, a stone lantern, two cubes) under a flat plum band with no features. There is no blossom and no landmark. b03: the cream terrace beyond the rail is the same colour as the cream rail (1.13:1), so the rail almost disappears, and above them is only wafer checker. There is no candy, no drip and no cake. The b02 and b04 landings do read as their biomes.",
+          "criterion": "W2",
+          "severity": "medium",
+          "fix": "Put one hero-scale identity piece in each landing's sightline on the north terrace. b01: a 10-12-stud blossom tree with hanging lanterns, plus blossom clumps on the wall above. b03: a chocolate fall with its basin, or a pair of red-and-white candy canes framing the view. Give the landing rail and deck lip one contrasting colour used in every biome, such as the yellow/black hazard stripe from the surface rim, so it never blends into Wafer Cliffs' cream.",
+          "verifiedFix": "Put one hero-scale identity piece in each landing's sightline on the north terrace: a 10-12 stud blossom tree with hanging lanterns in b01, and a chocolate fall with its basin or a pair of red-and-white candy canes in b03. Give the landing rail and deck lip one contrasting colour shared by every band, such as the surface rim's yellow/black hazard stripe.",
+          "reason": "Confirmed. In b01_landing_N, past the rail is a wide flat lime terrace (208,221,142) with four small props (a reed tuft, a shrine box, a lantern and two cubes) under a featureless plum band. Beyond the pink riser, nothing there says Blossom Valley. In b03_landing_N, the cream terrace (245,229,203) is 1.13:1 against the cream rail (255,244,222), so the rail nearly vanishes. Above them is only wafer checker plus two blank orange stepped shapes at the top right. b02_landing_N (crystals, cyan) and b04_landing_N (facades with amber windows) do read as their biomes."
+        },
+        {
+          "id": "XB-12",
+          "pictures": [
+            "WCP3_phone_b01_top_level_S_v001.jpg",
+            "WCP3_phone_b02_top_level_S_v001.jpg",
+            "WCP3_phone_b03_top_level_S_v001.jpg",
+            "WCP3_phone_b04_top_level_S_v001.jpg",
+            "WCP3_phone_b03_bottom_raised_S_v001.jpg",
+            "WCP3_phone_b04_bottom_raised_S_v001.jpg"
+          ],
+          "what": "The biome name plates are small at real phone size. In the phone top-floor views the letters are about 12 px tall in the 1000-px frame, about 8 px on the device. Seen from the bottom floor through the ceiling hole (top centre of the phone bottom views), they are about 4 px and can't be read. In these pictures the plate is the only in-world biome label.",
+          "criterion": "W2",
+          "severity": "low",
+          "fix": "Double the size of the plate and its letters on the ceiling ring, with letters at least ~4 studs tall.",
+          "verifiedFix": "Double the plate and its lettering on each ceiling ring, with capitals at least ~4 studs tall, keeping high-contrast letters on a plain plate.",
+          "reason": "Confirmed by pixel rows. In phone_b01_top_level_S and phone_b04_top_level_S (and phone_b02_top_level_S, which looks the same) the plate's capitals are 10-11 px tall in the 1000-px frame, about 7 px on the device. That is below usual mobile minimums, though still just legible on entry. From the bottom floor, at the top centre of phone_b03_bottom_raised_S and phone_b04_bottom_raised_S, the letters are about 4 px in the frame, about 3 px on the device, and can't be read. No other in-world biome label appears."
+        },
+        {
+          "id": "XB-13",
+          "pictures": [
+            "WCP3_b02_top_level_S_v001.jpg",
+            "WCP3_phone_b02_top_level_S_v001.jpg"
+          ],
+          "what": "The big hanging crystal at the left of the Crystal Falls top-floor view is a flat-faced stack of periwinkle, lilac and teal panels with a square bottom. It reads as a box or banner, not a crystal hanging from the ceiling.",
+          "criterion": "W3",
+          "severity": "low",
+          "fix": "Taper ceiling-hung crystals downward in 2-3 grid steps to a point, and give each one a lighter Neon core so it reads as crystal at a glance.",
+          "verifiedFix": "Taper each ceiling-hung crystal downward in 2-3 grid steps to a point, and give it a lighter Neon core block so it reads as crystal from the side.",
+          "reason": "Confirmed. At the left of b02_top_level_S and phone_b02_top_level_S, the large hanging piece is three flat vertical panels (periwinkle, lilac, teal) under a navy slab, with a square bottom and a small green block. Side-on it is one of the three biggest shapes in the entry view, alongside the boxy crown and the beige spire, and it reads as a box or banner. From below, at the top left of phone_b02_bottom_raised_S, it reads better as a gem cluster, so the problem is its side silhouette."
+        }
+      ],
+      "refuted": [
+        {
+          "id": "XB-04",
+          "what": "Glow Circuit is not the darkest biome; Crystal Falls is. Wall tiles measure about value 0.20 in b02 (rgb 4,44,54) and about 0.44 in b04 (rgb 15,42,113). Average frame brightness is 60 for b02 vs 62 for b04 in the phone bottom views, and 50 vs 53 in the scale views. So the descent goes bright, dark, bright, dark, with b02 and b04 equal. The fourth band never gets darker than everything above it, and the two cool, dark, cyan-glow biomes read as the same mood.",
+          "why": "The numbers hold: mean frame brightness is 60.3 vs 62.4 in the phone bottom views and 50.1 vs 52.9 in the scale views. But the brief says nothing about bands getting darker with depth, so 'b04 must be the darkest' is an assumption, not a defect the pictures show. The 'same mood' claim doesn't survive the pictures either. phone_b02_bottom_raised_S is teal-black with lilac crystals and a tan spire (mean HSV value 94). phone_b04_bottom_raised_S is saturated royal blue with white rails, a pale reactor and amber dots (mean value 132). They read as different places."
+        },
+        {
+          "id": "XB-05",
+          "what": "On the south side, where every lead landmark sits, the border between Wafer Cliffs and Glow Circuit reads blue to blue. The Layer Cake Tower is candy blue and white (icing about rgb 66,134,205, hue about 211°), the same hue family as Glow Circuit's navy (hue about 223°). In b04_top_level_S (upper right), the cake's bottom tier, white with blue drips, sits directly on b04's pale grey-blue seam row (1.1:1) with the blue checker below. The warm wafer marks the border only on the left half of the frame. It also means b03's strongest colour belongs to b04.",
+          "why": "The measured part holds: in the upper right of b04_top_level_S, the cake's white (194,206,230) is about 1.1:1 against the grey seam tiles below it. But the claim that warm wafer marks the border only on the left half is wrong. The seam under the cake is a checker of grey and tan tiles across the whole width (tan 190,183,154 at x=1100), with a dark brown line above it and then the navy wall. The cake reads as a separate white object above the ring, and the GLOW CIRCUIT plate sits on the ring, so the border is readable. The azure vs navy overlap (similar hue, very different value) is a matter of taste that doesn't move W2."
+        },
+        {
+          "id": "XB-10",
+          "what": "Glow Circuit's warm accent is too small to notice. Amber covers about 0.3% of phone_b04_bottom_raised_S and 0.04% of b04_top_level_S. At real phone size the lit windows are 3-5 px dots on the wall and reactor, so the biome reads as blue plus cyan, which is also Crystal Falls' glow colour. The windows only read when the camera is close to the wall, in scale_b04 and b04_landing_N.",
+          "why": "The measurement holds: amber is about 0.36% of phone_b04_bottom_raised_S and about 0.04% of the b04 part of b04_top_level_S, as windows of about 3-10 px on the device. But it doesn't move the rubric. The amber windows are wall decoration, not heroes or interactables. Scaled to 667x375, b04 still reads clearly apart from b02: saturated royal blue, white rails and a pale reactor, against b02's teal-black, periwinkle backdrop and lilac crystals."
+        },
+        {
+          "id": "XB-14",
+          "what": "The cardboard-brown crates on the terrace (left of the dummy and right of centre) are a warm brown outside Glow Circuit's navy, cyan and amber palette. They make the place read as a warehouse, not a toy machine city.",
+          "why": "The crates are there (left of the dummy and right of centre in scale_b04, about 101,80,63). But they are muted filler props, prominent only in this close view and tiny in b04_bottom_raised_E. A dull warm neutral doesn't compete with the heroes or change the band's look. Too minor to move W3."
+        },
+        {
+          "id": "XB-15",
+          "what": "Scale mostly reads right: the dummy fits naturally against the 2-stud floor checker, the wall tiles, crystals 1-3 times its height, and the b04 pylons. There are two gaps. In scale_b01 nothing human-sized stands near the avatar: a blank lime terrace and a pink checker wall fill the frame, and the nearest props are cut off at the right edge. In scale_b03 the dessert props are only about avatar height, and the small dessert pieces on the far ledge of phone_b03_bottom_raised_S (top centre) shrink to specks of about 15-20 px.",
+          "why": "The finding itself says scale reads right, and the pictures agree: the 2-stud checker, the riser at about chest height, and crystals and pylons sized against the dummy. The two 'gaps' aren't scale errors. The blank lime terrace in scale_b01 is about detail density, not wrong sizes. The pieces in scale_b03 are small props, while b03's heroes (the cake, the striped poles, the chocolate fall) are already many times avatar height. Far-ledge pieces looking small 100+ studs away is expected."
+        },
+        {
+          "id": "XB-16",
+          "what": "Several pieces float with no visible support. In scale_b02: crystal shards with pink streaks (upper left), a tan-and-cyan shard (top centre) and a navy square on the wall (top centre-left). In phone_b02_bottom_raised_S: lilac slabs in mid-air (left and centre). If they are meant to float, a still picture doesn't show that; if they aren't, they fail the floating-props gate.",
+          "why": "Not confirmed. The navy square at top centre-left of scale_b02 sits flat against the wall like a mounted panel; it isn't floating. The floating shards have glowing tips and frozen sparkle streaks. The lilac slabs in phone_b02_bottom_raised_S have glowing cyan stripes, and one has a crystal hovering above it. They read as deliberate magic floaters in a crystal cave. A still picture can't show whether the floating-props raycast gate flags them."
+        },
+        {
+          "id": "XB-17",
+          "what": "Blossom Valley has small scattered clutter. Single small crimson boxes are dotted over the pink walls (for example right of the upper canopy, and on the wall left of centre in phone_b01_bottom_raised_S), and loose pale cubes are scattered over the terraces in the rim view (lower left and right). At phone size they read as noise rather than as places.",
+          "why": "Misread. In the lower left and right of the rim view, the pale squares are stepping-stone paths laid in rows next to green flower-patch squares and crimson lantern roofs: grouped garden scenes, not loose cubes. In phone_b01_bottom_raised_S, the crimson pieces repeat one lantern/shrine motif (a crimson box with an amber light on a green ledge). There are about six across a large wall area, which is sparse, not clutter."
+        },
+        {
+          "id": "XB-18",
+          "what": "Nothing in these pictures reads as chocolate falling into a basin. The brown column at the centre of phone_b03_bottom_raised_S and the tall brown slab at the left of scale_b03 are solid, flat-faced posts or bars, so b03's flow feature doesn't help identify the biome.",
+          "why": "Not confirmed as a defect. The centre column of phone_b03_bottom_raised_S and the slab at the left of scale_b03 are built as a fall: a frame around a dark stream with lighter chunks and particle specks, and in scale_b03 a basin and caramel ledge at the base. With the particles frozen, the still makes it look like a bar. It still reads as chocolate, and b03's caramel, chocolate and frosting drip bands already carry the flow theme. Too minor to move W3."
+        }
+      ]
+    }
+  ],
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Review"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Verify"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "review:b01",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "aa65376f6953b36e9",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796149282024,
+      "queuedAt": 1796149281614,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "cp3 has 14 files with \"b01\" in the name, not 13. I opened a…",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796150155772,
+      "tokens": 214243,
+      "toolCalls": 81,
+      "durationMs": 873746,
+      "resultPreview": "{\"summary\":\"cp3 has 14 files with \\\"b01\\\" in the name, not 13. I opened all 14, the matching cp2 views and enlarged crops. The shapes are better than in cp2, but the biome has lost mood and mass. The warm peach haze is now a dusty rose-mauve, and saturation across each picture is down about 15-20% from the same cp2 views. The blossoms are paler and much sparser, so the terraces read as pink-tiled …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "review:b02",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "af882bc7401ea4165",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796149282024,
+      "queuedAt": 1796149281614,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "From the bottom floor the band reads as a designed crystal …",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796150418828,
+      "tokens": 253315,
+      "toolCalls": 86,
+      "durationMs": 1135983,
+      "resultPreview": "{\"findings\":[{\"id\":\"B02-01\",\"pictures\":[\"WCP3_b02_top_level_N_v001.jpg\",\"WCP3_b02_top_level_E_v001.jpg\",\"WCP3_b02_top_level_S_v001.jpg\",\"WCP3_b02_top_level_W_v001.jpg\",\"WCP3_phone_b02_top_level_S_v001.jpg\"],\"what\":\"From the top floor (the player's first view of the biome) Crystal Falls is only a thin strip across the middle of the frame: about y 285-430 of 753, roughly 17% of the height (y 205-300…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "review:b03",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "ab8883bb6b9ddfd8d",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796149282025,
+      "queuedAt": 1796149281614,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "I looked at all 14 b03 pictures. Wafer Cliffs has a strong …",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796150483887,
+      "tokens": 213996,
+      "toolCalls": 62,
+      "durationMs": 1201038,
+      "resultPreview": "{\"summary\":\"I looked at all 14 b03 pictures. Wafer Cliffs has a strong lead landmark and a consistent bakery palette, but only the south views have a clear focal point. Elsewhere the band reads as one striped wall that looks the same all the way round. The secondary heroes are tiny. I could not find a chocolate fountain in any picture. None of the 3 to 5 distinct places can be told apart. From the…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "review:b04",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a7f97f96a6847d5cf",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796149282025,
+      "queuedAt": 1796149281614,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "The biome is dark but tinted, never black: no in-biome view…",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796150525187,
+      "tokens": 240900,
+      "toolCalls": 73,
+      "durationMs": 1242335,
+      "resultPreview": "{\"findings\":[{\"id\":\"B04-01\",\"pictures\":[\"WCP3_b04_bottom_raised_E_v001.jpg\",\"WCP3_b04_bottom_raised_W_v001.jpg\",\"WCP3_b04_bottom_raised_N_v001.jpg\",\"WCP3_b04_top_level_E_v001.jpg\",\"WCP3_b04_top_level_W_v001.jpg\"],\"what\":\"None of the three secondary heroes reads as a hero, and they are hard to tell apart. The Signal Stack (bottom_raised_E, centre, x 600-680, y 230-420) is a slim slate stack (lumina…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "review:xb",
+      "phaseIndex": 1,
+      "phaseTitle": "Review",
+      "agentId": "a45a0650d250b349c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796149282025,
+      "queuedAt": 1796149281614,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "The four bands look like one world in how they are built. T…",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796150223718,
+      "tokens": 178221,
+      "toolCalls": 38,
+      "durationMs": 940863,
+      "resultPreview": "{\"findings\":[{\"id\":\"XB-01\",\"pictures\":[\"WCP3_scale_b02_bottom_edge_E_v001.jpg\",\"WCP3_b02_landing_N_v001.jpg\",\"WCP3_scale_b04_bottom_edge_E_v001.jpg\",\"WCP3_hub_rimdown_SE_b04_v001.jpg\",\"WCP3_b01_landing_N_v001.jpg\",\"WCP3_b03_landing_N_v001.jpg\"],\"what\":\"The terrace tops break the stack's own style rule in every biome. They are flat colour with no texture, so they are the only big surfaces without t…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "verify:b01",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a45eefcaaa2acd46a",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796150155797,
+      "queuedAt": 1796150155779,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796151065141,
+      "tokens": 223657,
+      "toolCalls": 74,
+      "durationMs": 909343,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"B01-01\",\"real\":true,\"reason\":\"Confirmed. In bottom_raised_S (centre) the dark banded trunk (about RGB 96,29,24) is the highest-contrast shape. The crown is 4-5 separate pale clumps with ceiling showing between them. Clump tops sample about 222,169,179 (sat 0.24), against the wall at 198,133,136 (sat 0.33) and the ceiling at 176,140,143 (sat 0.20), so the blossom is paler than t…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "verify:xb",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a431180491ba63035",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796150223767,
+      "queuedAt": 1796150223760,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796151230745,
+      "tokens": 253005,
+      "toolCalls": 82,
+      "durationMs": 1006978,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"XB-01\",\"real\":true,\"reason\":\"Confirmed. Every terrace top is a flat fill with no checker. In scale_b02 the band behind the dummy, and in b02_landing_N the slab past the rail, both sample rgb(0,184,186) with saturation 1.0. That is as bright as the palest crystal and brighter than the lavender ones (luminance 0.38 vs 0.21-0.23), and it covers far more of the frame. In scale_b04 …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "verify:b02",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a682953388affdae9",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796150418839,
+      "queuedAt": 1796150418833,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796151468188,
+      "tokens": 236924,
+      "toolCalls": 118,
+      "durationMs": 1049348,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"B02-01\",\"real\":true,\"reason\":\"Confirmed in all four top_level views. Below the neon green rim (y 230-285), only a strip of about 120-145 px (y 285-430) of Crystal Falls shows above the floor. The band above fills y 0-215. The subjects in that strip are weak: S has the crown ring (x 435-655); the E geode is a blue lump (x 630-730, y 360-400); the W arch is a teal glow box (x 470…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 9,
+      "label": "verify:b03",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a2df2aefcf1b29073",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796150483897,
+      "queuedAt": 1796150483891,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796151511263,
+      "tokens": 225726,
+      "toolCalls": 66,
+      "durationMs": 1027366,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"B03-01\",\"real\":true,\"reason\":\"Confirmed. WCP3_b03_bottom_raised_E: the dispenser is a small box at top centre (x~695-780, y~242-337, about 85x95 px). That is about 6% of the frame width, about 42 px on a real phone. WCP3_b03_bottom_raised_W: the checkered lollies form a cluster about 170 px wide (x~660-830, y~235-337), each head 60-65 px. Phone S view: the cone and jar on the t…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 10,
+      "label": "verify:b04",
+      "phaseIndex": 2,
+      "phaseTitle": "Verify",
+      "agentId": "a3001ca54fb0c3e7e",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1796150525197,
+      "queuedAt": 1796150525191,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "You review pictures of a Roblox world in progress. Judge only what the pictures show.\n\nThe world: players dig straight down a shared round pit (radius 64 studs). Biomes are 128-stud bands stacked down the pit, each wrapped all the way round it on terraces, cliffs, a ceiling and a far backdrop. A player stands on their own dig floor inside the pit at some depth. In the pictures that floor is a test…",
+      "promptFramed": true,
+      "lastProgressAt": 1796151517888,
+      "tokens": 237336,
+      "toolCalls": 82,
+      "durationMs": 992691,
+      "resultPreview": "{\"verdicts\":[{\"id\":\"B04-01\",\"real\":true,\"reason\":\"Confirmed, with one sub-claim overstated. In bottom_raised_E, centre (about x 590-700, y 230-420), the Signal Stack is a slim slate stepped stack with luminance about 100-110. It has matte amber squares and a small white dish, and uses the same navy/slate family as the facades around it. In bottom_raised_W, left of centre (x 490-620, y 120-420), th…"
+    }
+  ],
+  "totalTokens": 2277323,
+  "totalToolCalls": 762
+}

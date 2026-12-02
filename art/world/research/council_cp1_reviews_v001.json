@@ -1,0 +1,632 @@
+{
+ "about": "Raw outputs of the three World CP1 council reviews (2026-11-27), copied from the workflow journals. Seats were blind and did not see each other's answers.",
+ "first_review_standard": [
+  {
+   "seat": "seat:player-advocate",
+   "result": {
+    "own_picks": {
+     "pit_radius": "64",
+     "biome_height": "128",
+     "stalls": "Both sides (prompt on the pit side too), but add big icons/colour roofs so kids can tell them apart",
+     "pattern": "Custom material (single tint-able tile), overlay kept as fallback. Weak pick, because it was never seen with our tile; I would insist on one upload and a look before locking it.",
+     "reasons": "R64: 4.18 s gate-to-rim, 5.90 s worst sell stand, and 17.33 s farthest station with pit-side prompts. R48 meets targets but 'arena' with a 12-stall ring feels cramped and 8 plots would be tight; R80 misses the 20 s target (20.53 s) and far stall signs are unreadable (CP1_TESTS s1). H128: 57% of the biome inside a level phone frame at the bottom versus 31% at 192 and 24% at 256; the wall is on-screen for more of each dig. Caveat: at the top of every band only 8 to 18% is seen, so the first view on entry is mostly ceiling."
+    },
+    "scores": {
+     "R1": 5,
+     "R2": 5,
+     "R3": 6,
+     "R4": 6,
+     "R5": 6
+    },
+    "score_evidence": [
+     "R1 5: the R64 gate shot shows a clear path, the red Dig Tower with BIOME MAP and a readable pit lip, which is good. But every stall is the same tan box labelled 'STATION 7/8', the pit is not visible from the gate, and own plot is a speck (Plot 1 sign tiny at the far end). The phone band shot shows plain teal walls with white stand-in boards, so nothing exciting is proven. Only 14% of a biome is visible at the band top (CP1_TESTS s2).",
+     "R2 5: the Phase 1 list in brief s15 requires a ranked backlog of 15+ ideas; BIOME_BIBLE s4 is an empty table. Reference frames 3 to 5 were never available, so every 'how it differs' line is unchecked (BIOME_BIBLE top, WORLD_DESIGN s12). Rule 3 to 10 and the dig-cylinder check (0 parts) are respected. Second terrace profile has no screenshots. Only one phone gate shot of two named.",
+     "R3 6: measurements are labelled Measured, Computed or Guess and untested items are listed in s12, which is honest. But H128 is argued mostly from the bottom-of-band number, while its own table shows the band top at 14% vs 8%, so the gain is small. The custom-material recommendation rests on a stand-in image and a 2-draw-call difference in Studio only.",
+     "R4 6: the chain strip shows alternating bright and dark with distinct accents and the palette_check passes 9/9 borders. Shape language changes per biome and the order is a clear improvement over the brief's three pink biomes. Weak spots: Crystal Falls checker #1E6068 vs #1B555C and Pillow Clouds #EDEBFA vs #D2D0DD are nearly identical, so the checker will not read; three dark biomes drop below the tile's readable luminance; Star Side's accent is near-white; three biome names are just the mood-image titles.",
+     "R5 6: instance estimate of about 2,900 per biome is a Guess from greybox counts, with no phone test. Streaming radius is untested; the far wall needs a roughly 320 min radius which is large for phones. 128 height cuts dig blocks to 25,736 per biome. Ten biomes of 4 landmarks, 10 props, ambience and animals is a lot of art, which the doc admits."
+    ],
+    "problems": [
+     {
+      "problem": "Stations are indistinguishable for a kid and the plot is hard to find",
+      "evidence": "WCP1_size_R64_gate: two identical tan boxes labelled 'STATION 8' and 'STATION 7'; own plot is a tiny sign at the far end. WORLD_DESIGN s3 and s11 plan no icon, colour or beacon system for stalls.",
+      "fix": "Before the build, specify per-stall colour roof and a big icon (coin, shovel, paw), a floating billboard icon readable from 100 studs, and a plot colour flag taller than the fence plus a coloured path stripe from spawn to the pit."
+     },
+     {
+      "problem": "Required deliverable missing: the ranked backlog is empty and reference comparison was not done",
+      "evidence": "BIOME_BIBLE s4 is a blank table (brief s8.2 wants 15+ ideas, ranked). Images 3 to 5 not available; all ten 'differs from the reference game' lines are unchecked.",
+      "fix": "Fill the backlog before Max picks biomes. Get frames 3 to 5 and redo the comparison, especially Jelly Sea (water zones), Sugar Stacks (candy), Neon Grid and Ember Core, which the brief says the reference game has."
+     },
+     {
+      "problem": "What a digging kid sees on entering a biome is mostly ceiling, and the claimed fix is not proven",
+      "evidence": "CP1_TESTS: only 8 to 14% of a biome is seen at the band top, 10% of the biome above; the high-balcony profile was measured but has no screenshots and used grey stand-ins. Free fall from rim to bottom is 3.6 s.",
+      "fix": "Capture the balcony profile in a phone-size shot with a real-looking landmark. Add a 'reward on entry' rule: each biome must show a big colourful hero and a ceiling element within the first 2 s, and the transition band should be a clear gate with the name banner. Pick the camera pitch default as a handoff decision."
+     },
+     {
+      "problem": "Checker and tile will not read on several biomes, and the walls are the main visual",
+      "evidence": "Crystal Falls A/B #1E6068 vs #1B555C and Pillow Clouds #EDEBFA vs #D2D0DD are only a few percent apart; palette_check flags Neon Grid, Ember Core and Void Isles below 0.06 luminance; shadows are off on phones. Crystal Falls is labelled 'dark' in the Bible but 'mid' in the chain.",
+      "fix": "Widen A/B by at least 0.06 lightness on every biome, or give dark biomes big glow lines instead of a tile, and show one phone-size swatch of each dark biome with real colours before CP2. Make the Crystal Falls key consistent."
+     },
+     {
+      "problem": "Pattern choice and streaming are decided on untested ground",
+      "evidence": "Custom material was never seen with our own tile (EditableImage cannot preview it); costs differ by 2 draw calls in Studio only; streaming minimum radius of about 320 is a plan, not a test; 33,000 instances is a Guess.",
+      "fix": "Ask Max for the one upload now and show our tile on a custom material before he commits. State both as 'not phone-tested' at the decision point, and keep overlay as a ready fallback."
+     }
+    ],
+    "weakest_biome": "Star Side (Space): no walls, so the first-sight rule has nothing solid to hang detail on, the 'needs emptiness' note fights the 'something at every depth' rule, its accent is near-white (#F2F5FF), and its look is the most generic. Void Isles is a near neighbour to it in feel.",
+    "weakest_border": "Ember Core to Star Side: both are dark backdrops (#3A1512 to #070A1C), lightness step is only 0.28 and the bible itself calls it the 'one soft step'. Second weakest: Star Side to Pillow Clouds, hue step 16 degrees and both are cool pale lilacs.",
+    "originality_flags": [
+     "Four biome names are the brief's mood-image titles (Blossom Valley, Neon Grid, Crystal Falls, Void Isles) and Sugar Stacks/Jelly Sea/Pillow Clouds/Giant's Garden are generic; the brief says the reference game has candy, crystal, neon and volcano zones, and nothing was compared against it.",
+     "Giant's Garden's 'tiny in a giant's garden' is a common trope (Honey I Shrunk the Kids, Minecraft-style shrunk maps); the design avoids a giant character, which helps.",
+     "Tea Panda is close to Kung Fu Panda in vibe; Lantern Moth, Moon Hopper, Dream Owl are fine.",
+     "Neon Grid sits close to Tron; the doc already bans glowing-suit characters and keeps amber instead of orange, so the risk is low.",
+     "Void Isles and Pillow Clouds are fine."
+    ],
+    "unsupported_claims": [
+     "'The high balcony doubled landmark visibility' is Measured with grey stand-ins and has no screenshot (WORLD_DESIGN s12).",
+     "'The pillars are in view from the first second to the last' (Crystal Falls) was not tested.",
+     "'Custom material adds no see-through layer and is cheaper' rests on 41 vs 43 draw calls in Studio edit view, with a stand-in image; nothing on a phone.",
+     "'Biome height 192 is too tall for a phone' is stated flatly but the H128 gain at the band top is only 14% vs 10%; the 57% vs 31% gain only applies to the bottom third.",
+     "About 2,900 instances per biome and 33,000 total are guesses from greybox counts.",
+     "'Blossom Valley is the friendliest first sight' is not shown: at the band top only ceiling is visible.",
+     "'At 8 plots 4.5-stud stall clearance fits' passes a tight-geometry check but a kid on a phone will clip stalls; not tested with a real character crowd.",
+     "Brief-colour claims like 'the dark never hides the floor' and 'readable under no sun' are only seen in Studio, not under quality level below 4 on a phone."
+    ],
+    "verdict": "ready with fixes",
+    "confidence": "medium"
+   }
+  },
+  {
+   "seat": "seat:art-director",
+   "result": {
+    "own_picks": {
+     "pit_radius": "64",
+     "biome_height": "128",
+     "stalls": "Both sides (pit-side prompt too)",
+     "pattern": "Texture overlay for the CP1 look and the first build (the only option whose real tile has been seen). Swap to the custom material only after our own tile is uploaded and shown on a phone-size swatch.",
+     "reasons": "R64: 4.18 s gate to rim at all sizes; farthest stall 20.07 s misses by 0.07 s, and 17.33 s with pit-side service. R48 reads as an arena and is too small for ten biomes to be seen. R80 signs are unreadable and it misses the 20 s target. H128: 57% of the biome is in a level frame at the bottom, against 31% at H192 and 24% at H256; the phone screenshot shows a 128 band fills the screen while the H192 shot shows a bare wall with landmark specks. The overlay is the only pattern verified to match the target look in the swatch screenshot; the material was shown only with a stand-in image."
+    },
+    "scores": {
+     "R1": 5,
+     "R2": 6,
+     "R3": 6,
+     "R4": 5,
+     "R5": 6
+    },
+    "score_evidence": [
+     "R1 5: only greybox shots. The Tower, 12 signs and the pit rim read well, but the pit is not visible from the gate, the Tower top is out of frame at the rim, and landmarks are grey slabs. No real first-sight is shown for any biome.",
+     "R2 6: section 3 rules are mostly met and the plan, side view, biome module and chain check are there. But the biome bible has an empty backlog table, the reference comparisons are unchecked because images 3-5 were missing, and no landmark plan has one hero 1.5x taller than the rest.",
+     "R3 6: walk times, sight lines and joints are measured and labelled honestly. But the biome bible's 'first sight' lines, tile readability on a phone and the claim 'three blind judges scored it' have no evidence. The second terrace profile has no screenshots.",
+     "R4 5: palette-distance check passes on paper but the chain has cool runs at 4-5-6 and 8-9-10, pink in four glows, and repeated hues. The checker A/B in the strip is almost invisible on teal, navy and brown. Shape language repeats across 1, 3, 4 and 9.",
+     "R5 6: the 2,900-instance-per-biome estimate is labelled a guess. The surface-pattern choice is not settled and phone cost is not measured. Streaming is deferred to Phase 2. Ten biomes with 4 landmarks, 10 props and a ceiling each is heavy."
+    ],
+    "problems": [
+     {
+      "problem": "The checker is too faint to be the style. The A/B pairs are almost the same value, and the three dark biomes (5, 7, 10) drop the tile entirely. Star Side and Void Isles have no cliffs, so about half the world would not carry the 'blocky checkered' look.",
+      "evidence": "BIOME_BIBLE palettes: Crystal A/B 1E6068 vs 1B555C, Neon 1A2A52 vs 172549, Ember 3B2A2C vs 342527. biome_chain_strip shows barely visible checks on columns 2, 5, 7 and 10. Cliff luminance 0.020 to 0.024 for 5, 7 and 10.",
+      "fix": "Set a minimum A/B step of about 8 to 10% lightness in every biome and check it on the phone-size swatch. For biomes 5, 7, 8 and 10, design the replacement motif now (glow lines, cracks, floating-slab edges) as a real kit piece. Show it at CP1."
+     },
+     {
+      "problem": "The colour chain is weaker than its own 'ok' check. Warm/cool alternation breaks (cool at 4-5-6 and 8-9-10). Hues repeat: Crystal Falls 207 and Jelly Sea 208; Neon 266, Star Side 276 and Void 297 are all blue-violet. Pink appears as a main colour or glow in biomes 1, 3, 6, 9 and 10. Several accents are borrowed from other biomes' caps and glows: Sugar's mint 4FE0C4 matches Crystal's teal cap and glow, Jelly's lime accent 6ADB2E matches Giant's Garden's lime cap and glow, and Neon's amber FFA51A is within about 25 degrees of Ember's FF4A1F.",
+      "evidence": "Section 3 chain table. The 'differ in 2 of 3' count rests on lightness and hue only. Chroma steps are 0.02 to 0.09.",
+      "fix": "Re-pick the hue of one of Crystal Falls and Jelly Sea (for example move Jelly towards warm turquoise-green and coral, or swap Jelly and Giant's Garden). Warm up Star Side or Pillow Clouds so no three cool biomes run together. Keep pink for Blossom Valley only and give Sugar, Jelly and Void different glows. Include caps and glows in the accent-uniqueness check."
+     },
+     {
+      "problem": "Shape language repeats and there is no single hero per biome. Blossom Valley (rounded, bottom-heavy), Sugar Stacks (round, fat, stacked) and Giant's Garden (bottom-heavy, round-cornered) read alike in silhouette. Crystal Falls and Void Isles are both 'tall, thin'. Every biome has four landmarks of 45 to 80 studs. The brief's rule needs one hero at least 1.5 times taller than anything else.",
+      "evidence": "BIOME_BIBLE shape-language lines; landmark heights, for example Blossom 60/50/70/45 and Neon 75/60/50/55. The H192 bottom screenshot shows the landmark slabs as small equal grey specks.",
+      "fix": "Choose one hero per biome at 1.5x or more over the next tallest (about 90 to 100 studs, reaching the ceiling) and make the other three 40 to 55 studs. Give biomes 1, 3 and 4 clearly different silhouettes: horizontal tiers, vertical stacks and a diagonal or tilted giant-object language. Then draw a silhouette sheet per biome before CP2."
+     },
+     {
+      "problem": "The pit floor and the walls are the same colour, so the digger loses the figure/ground split. Dig block base equals cliff checker A in every biome. The proposal says first sight is the ceiling and high props, but ceilings, hanging kits and the 8-stud transition slab were never tested, even though the whole 'players only see upward' argument depends on them.",
+      "evidence": "BIOME_BIBLE 'Dig blocks: base #D88CA3' equals Blossom cliff A, and the same pattern holds for all ten biomes. The H192 screenshot reads only because the greybox floor (brown) is a different hue from the teal wall. CP1_TESTS: 8% to 14% of a biome is visible at the top of a band, which is exactly where the ceiling must carry the first impression.",
+      "fix": "Make the floor 10 to 15% darker or more saturated than the wall checker in each biome. Greybox one ceiling with hanging pieces at H128 and capture it at the top of the band at 667x375 before the owner chooses."
+     },
+     {
+      "problem": "The surface hub is a ring of 12 identical tan boxes round a plain brown pit, with a red and yellow hazard accent. It does not yet show a hero composition. The Tower top is out of frame from the rim, and its sign (lower edge at 30 studs) is a blank white board. The pit is not visible from the gate, so the first ten seconds has no payoff.",
+      "evidence": "WCP1_size_R64_rim_v001.jpg and the Tower notes in section 3 of WORLD_DESIGN. CP1_TESTS: 'the pit itself is not visible from a gate'.",
+      "fix": "Add a hub colour script: show the Tower with the biome strip on its sign and a glimpse of the first biome's colour at the rim, so the rim view has a colour hook. Vary stall silhouettes by roof and sign shape (grouped by type: sell, shop, upgrade) rather than 12 clones. Also capture a gate view at phone size."
+     }
+    ],
+    "weakest_biome": "Giant's Garden (4). Its green sits next to the grass-green surface and the lime cap of Jelly Sea's accent. Its round bottom-heavy language copies Blossom Valley and Sugar Stacks. Its tall hedge wall sits close to the pit (96 ring), so the digger sees a flat green wall. The scale-joke idea (giant vegetables, watering can) is the most generic of the ten.",
+    "weakest_border": "Sugar Stacks to Giant's Garden: smallest Oklab distance in the chain (0.25), both mid-to-bright, warm tan to soft green, with both biomes sharing a round, stacked shape language. Second weakest: Ember Core to Star Side (distance 0.30, a mid step from dark to mid blue-violet at the bottom of a lava biome).",
+    "originality_flags": [
+     "Rainbow Quartz (Crystal Falls special ore) is a Steven Universe gem name. Rename.",
+     "Star Chip (Star Side ore) is close to Mario Galaxy 'Star Chips' / Star Bits. Rename.",
+     "Neon Grid ('light runs along every edge', glowing grid city, rings, Arcade Gate) sits close to Tron. Make its shape language less like a light-cycle grid.",
+     "Ember Core's Forge Spire (tall dark spire, glowing top, lit windows, 'someone still working') is near Mordor / Barad-dur imagery. Keep the spire short and friendly.",
+     "Tea Panda (a red panda with a teacup) and the Moon Bridge Gate / pagoda are generic and fine; the Kung Fu Panda link is weak but worth a quick check.",
+     "Star Side with rocket, moon base and ringed planet, and Pillow Clouds as a toy bedroom, are generic ideas with low risk.",
+     "The reference game's zones were never compared (images 3-5 missing). Every 'how it differs' line is unverified, so originality is not confirmed. Jelly Sea (fishing game) and the candy and crystal biomes need the frame check."
+    ],
+    "unsupported_claims": [
+     "'The four hero landmarks on a balcony doubled how much of them is seen' is measured (33% to 66% at H128 top), but the second terrace profile has no screenshot (section 12). It cannot be judged visually.",
+     "Every 'First sight' line in the biome bible (ceilings, hanging carrots, jellyfish) is a plan, not tested. Only generic dummy shapes were tested.",
+     "'Three blind judges score every idea' (section 5 of the bible): the backlog table is empty and no scores are given.",
+     "'The tile is 4.213 studs so it fits on the 64/96/128/160 rings' is measured only at ring 64; the others are computed.",
+     "'Custom material has the same look and no see-through layer' is claimed in the recommendation, but the real tile was not previewed on it (material shown with a stand-in image only).",
+     "'The Dig Tower's sign is readable from every plot gate' is measured, but the sign is a placeholder with 'BIOME MAP' text, not the real strip of ten biomes.",
+     "'Every border differs in at least two of hue, value and saturation' leans on lightness and hue only. Chroma steps of 0.02 to 0.09 are not a visible saturation change.",
+     "'Greyboxes stay readable under no sun / at quality 1' was run in Studio only, not on a phone, with no real colours.",
+     "The claim that dark biomes carrying 'glow lines, cracks and specks instead of the tile' will read is untested. Emissive-mask use was marked not tested."
+    ],
+    "verdict": "ready with fixes",
+    "confidence": "medium"
+   }
+  },
+  {
+   "seat": "seat:skeptic",
+   "result": {
+    "own_picks": {
+     "pit_radius": "64 (48 is the only size that passes every target without a trick, but 64 is defensible only with both-side stalls; reject 80)",
+     "biome_height": "128, with a caveat: the test favoured it (see problems)",
+     "stalls": "Both sides. It is the only measured fix (20.07 s down to 17.33 s at R64).",
+     "pattern": "Texture overlay as the default; custom material only after our own tile is uploaded and seen. The overlay is the only option shown with our tile, and +480 instances is small against a 6,000 budget. The cost of its see-through layer on a phone is unmeasured either way.",
+     "reasons": "R48 gives 17.25 s farthest-station and 5.17 s nearest-sell with no fix. R64 passes only by 0.07 s without the fix, and by 2.7 s with it, which is a single route on one plot. 128 is chosen because the level-view share at the bottom of a band is 57% against 31% at 192 (CP1_TESTS s2). That gap exists only at the bottom of a band. At the top and middle the 128/192/256 figures are nearly equal (14/10/8% and 43/40/38%)."
+    },
+    "scores": {
+     "R1": 5,
+     "R2": 4,
+     "R3": 6,
+     "R4": 6,
+     "R5": 6
+    },
+    "score_evidence": [
+     "R1: Nothing about the first 10 s was tested beyond one static gate shot (WCP1_phone_R64_gate_v001.jpg). It is a pale-beige greybox of brown boxes. The pit is not visible from a gate, and the 'BIOME MAP' sign is a speck on a phone. The digging view was tested only with a flat floor at the pit centre. The phone band shot shows grey placeholder boxes and an empty teal wall, so nothing shows that the 'first sight high' idea works.",
+     "R2: The brief says to stop if images 3 to 5 are missing. The folder art/refs/world holds only 01, 02, 06 to 10 and an extra 11, so the brief's stop rule was ignored. The ranked backlog (at least 15 ideas) is an empty table (BIOME_BIBLE s4). The 'differs from the reference game' lines are unchecked, and no 8-plot timing exists. The unbreakable rules are otherwise respected.",
+     "R3: Most limits are stated honestly (no phone, a stand-in image, the second profile has no screenshot). The conclusions still go beyond the data. The height test used fixed 32 x 64 x 32 landmarks at every height, and the 35 degree 'level' cut is arbitrary.",
+     "R4: The chain script compares main colours only, not the checker A/B pairs. Several A/B pairs are nearly identical: Crystal #1E6068/#1B555C, Ember #3B2A2C/#342527, Neon #1A2A52/#172549. The signature checker vanishes in about four of ten biomes. Star Side to Pillow Clouds has a hue step of 16 degrees, and Pillow to Void has 5.",
+     "R5: The instance count of about 2,900 per biome is an explicit Guess. The custom-material recommendation rests on a stand-in image and Studio draw calls. Quality-level-1 in edit mode says little about a phone."
+    ],
+    "problems": [
+     {
+      "problem": "The brief's stop rule was ignored and originality was never checked. Images 3 to 5 are missing, yet the proposal went on to Phase 1. Every 'differs from the reference game' line is unchecked. Candy (Sugar Stacks), Jelly Sea (water), Neon Grid, Crystal and Ember all have a counterpart zone in that game.",
+      "evidence": "BIOME_BIBLE header and s2 entries; WORLD_DESIGN s12; WORLD_BRIEF s2 and s17 (stop if an image is missing); art/refs/world lists no 03, 04 or 05",
+      "fix": "Get the three frames, then redo the differs-from lines. Do not let Max approve names or biomes before that."
+     },
+     {
+      "problem": "The 'ten biomes' and '128 is better' decision ignores the time to dig. The numbers show it is a contradiction. At R64 H128, one biome is about 36 minutes if six players clear the floor, so the world is about 6 hours. The design doc itself says sessions run 10 to 30 minutes, so most players never see biomes 4 to 10. Reducing 192 to 128 does not fix this. The proposal does not push back on biome count, though the brief asks it to.",
+      "evidence": "WORLD_DESIGN s9.2 (25,736 blocks per biome, 36 minutes, 6 hours) and s2 'Play pattern' (10 to 30 minutes)",
+      "fix": "Before CP2, state a target (minutes to reach each biome) and either cut the launch set to about 5 to 6 biomes with a 'more below' bottom cap, or lock in the shared sinking-floor mechanic. Treat that as a precondition for the height choice."
+     },
+     {
+      "problem": "The height test is biased and its main claim is overstated. Landmarks were a fixed 64 studs tall at every band height, so they were relatively smaller in tall bands. 'Seen' is a count of grid points from one eye position at the pit centre on a flat floor. The 35 degree 'level' cut is arbitrary. The headline gap (57% against 31% against 24%) appears only at the bottom of a band. At the top the 128/192/256 values are close (14/10/8%). The balcony fix was measured at only two heights and has no screenshot.",
+      "evidence": "CP1_TESTS s2 tables and 'second terrace profile'; s12 'not captured'",
+      "fix": "Re-run with landmarks scaled to band height and eye positions near the wall. Report this as a preference for 128, not a proof. Capture the balcony profile."
+     },
+     {
+      "problem": "The chain check passes borders on main colours, but the checker pairs themselves are almost identical, so the signature style is lost in the dark biomes. The proposal admits the tile fades below 0.06 luminance for three biomes, but Crystal (0.075) is just above that and has the same near-identical A/B pair. Walls in 3 to 4 of 10 biomes will not read as checkered on a phone with no shadows.",
+      "evidence": "Bible s3 luminance 0.020 / 0.022 / 0.024 / 0.075, with A/B hex pairs differing by a few units",
+      "fix": "Widen the A/B gap in the dark biomes to at least a 0.05 luminance difference. Add edge or crack glow lines as the pattern for those biomes, and mock one dark wall with our tile before approval."
+     },
+     {
+      "problem": "The tile-fit grid drives the art, and the custom-material pick is unproven. Cliffs are allowed only on rings 64, 96, 128 and 160. Six biomes put their main wall on ring 128 (Blossom, Crystal, Sugar, Neon, Jelly, Ember), so profile variety is thin. The custom material was never shown with our tile. The joint close-up shows textures, not a material. Floors and caps use triangles, and the material's behaviour on those is untested.",
+      "evidence": "Bible cross-section tables; CP1_TESTS s3 ('Our tile could not be previewed'); WCP1_joint_fitted_v001.jpg",
+      "fix": "Upload the tile first and test it on a wall, a wedge and a cap. Do not lock the ring grid until that is done. Vary the back-wall ring (96 or 160) across neighbours."
+     }
+    ],
+    "weakest_biome": "Pillow Clouds (9). Its cliff checker #EDEBFA/#D2D0DD under a #FFFFFF cap sits on pale backdrop bands, so almost nothing separates surface from sky. The story link ('past the stars you fall asleep') breaks the dig-through-the-planet arc. It sits between two cold violet biomes. It is a one-hue pastel with low shape variety, 'soft steps' instead of walls.",
+    "weakest_border": "Star Side to Pillow Clouds, with Pillow Clouds to Void Isles close behind. The hue step is 16 degrees (276 to 292), and both sides are violet-blue with night and star themes. The 'two of three' pass relies on lightness and a chroma step of 0.09 (0.11 to 0.02), and the lightness is the only large difference. Pillow to Void has a hue step of 5 degrees. A phone player sees a brightness change with no real colour change. Both borders also hand over from open-space biomes with no walls to another soft one.",
+    "originality_flags": [
+     "Neon Grid: dark navy plus cyan lines plus a Core Ring Tower, close to a generic 'Tron' look. 'Grid' is the brief's name, so the owner should be told.",
+     "Sugar Stacks, Jelly Sea, Neon, Crystal and Ember have unchecked counterparts in the reference game, which has candy, crystal, neon and volcano zones. Jelly Sea's 'underwater look' needs a check against its water zones.",
+     "Tea Panda: a panda with tea is close to a known animated film. Jelly Cub: a gummy-bear bear. Rocket Hamster, Pixel Fox and Lava Crab are generic but common.",
+     "Layer Cake Tower and Sweet Dispenser: these are generic, but a check against known candy-themed games is needed.",
+     "The Blossom Valley, Crystal Falls and Void Isles names come from the brief's own mood images. Whether they match an existing game's zone names is unchecked."
+    ],
+    "unsupported_claims": [
+     "'The Dig Tower's biome map sign is readable from every plot gate' is marked Measured. The test lists gate shots at plot 1 only. Gates on the far side of the pit (150 to 210 degrees) were not shown. On a phone the sign reads as a speck (WCP1_phone_R64_gate_v001.jpg).",
+     "'128 is what a phone sees best' follows from a bottom-of-band-only gap and a fixed landmark size. The top and middle values barely differ.",
+     "'Radius 64 meets the target with 2.7 s to spare' is a single measured route from plot 1 to the 165-degree stall. Crowds, the 8-plot layout and routes from other plots were not timed.",
+     "'Cheaper, no see-through layer' for the custom material is a Studio edit-view draw-call count (41 against 43) and not a phone measurement. It is also not proven with our tile.",
+     "'Ten biomes and the hub come to about 33,000 instances' is a Guess, labelled so. It is also unsupported by any dressed-biome count.",
+     "'Every border differs in two of three' counts a chroma step of 0.02 to 0.04 as a clear difference.",
+     "The whole 'a digger sees only what is above' design assumes a wide open flat floor. The partly dug test (12 and 40 studs) was not run, so the proposal rests on the best case.",
+     "The brief's plot-count and 8-plot claim ('it fits') is a geometry check only. 4.5 studs between a stall and a plot path is tight for 6 players."
+    ],
+    "verdict": "not ready",
+    "confidence": "medium"
+   }
+  }
+ ],
+ "second_review_standard_fresh_seats": [
+  {
+   "seat": "seat:art-director",
+   "result": {
+    "fixes": [
+     {
+      "point": "P1 reference frames / stop rule",
+      "status": "partly fixed",
+      "evidence": "WORLD_DESIGN s14 admits frames still missing and gates approval on them. Honest, but all colour and style choices rest on no reference. Gating is not a fix."
+     },
+     {
+      "point": "P3 dig time vs ten biomes",
+      "status": "partly fixed",
+      "evidence": "Partly dug test shows 0% biome seen through a 12 or 40 stud hole (CP1_TESTS s2). Result is honest, but it exposes a larger problem: the gallery only works with a full-width floor. Fix is a design recommendation, not tested."
+     },
+     {
+      "point": "P4 checker too faint on dark colours",
+      "status": "fixed",
+      "evidence": "WCP1_palette_walls_left shows the strong tile reading on teal, navy and dark brown. Crystal Falls floor is nearly black but its wall still reads."
+     },
+     {
+      "point": "P5 floor same colour as wall",
+      "status": "fixed",
+      "evidence": "Palette walls: every floor is separate from its wall. Visible by eye. The 0.10 gap is a low bar (Ember Core floor and wall are both dark red-brown), but it reads."
+     },
+     {
+      "point": "P6 colour chain",
+      "status": "partly fixed",
+      "evidence": "Palette walls left: Blossom pink, Crystal teal, Sugar tan, Glow navy, Giant green, Ember dark red. Alternation is real. But the checker passes 0 problems while four lime-green caps appear (Blossom, Crystal, Giant) and the Sugar/Glow caps are grey-blue. Accent cubes repeat yellow and cyan across Blossom, Giant, Glow. Neon shifts colour (orange to yellow)."
+     },
+     {
+      "point": "P7 lead landmark / shape language",
+      "status": "partly fixed",
+      "evidence": "The text requires one lead landmark per biome, but only a stand-in column was tested. Every real wall in the palette shot is the same tiled slab with a cap and one motif. Shape language is written, not drawn."
+     },
+     {
+      "point": "P8 first sight",
+      "status": "partly fixed",
+      "evidence": "CP1_TESTS first-sight table: at the top of a band the lead landmark is seen only 18%, whole band 22%. WCP1_phone_firstsight_top shows a pink ceiling band, white and orange blocks, one cyan beam. It is not a hero moment."
+     },
+     {
+      "point": "P9 hub identity",
+      "status": "partly fixed",
+      "evidence": "WCP1_phone_identity_gate: stalls now differ in colour and roof, icons are legible, and the green stripe leads to the tower. But the tower is a red post with a sliver map, and the pit is hidden. The hub still has no clear hero. The rim colour is not visible from the gate."
+     },
+     {
+      "point": "P10 surface pattern choice",
+      "status": "partly fixed",
+      "evidence": "The overlay is chosen as the start. Our own tile cannot be previewed in the custom material. No phone fill-rate measurement. Studio draw calls 43 vs 39 say little about phones."
+     },
+     {
+      "point": "P11 overstated claims",
+      "status": "fixed",
+      "evidence": "Tower sign measured at all six plots (66% line of sight, edge-on at plots 1 and 6) and the claim withdrawn. Ring 160 measured. Height claim narrowed to 'measured preference'."
+     },
+     {
+      "point": "P12 names",
+      "status": "partly fixed",
+      "evidence": "Five names replaced. The separate name check has not finished, so it is unverified. Still 'Blossom Valley', 'Sugar Stacks', 'Crystal Falls', 'Ember Core', generic and likely to clash."
+     }
+    ],
+    "scores": {
+     "R1": 5,
+     "R2": 5,
+     "R3": 7,
+     "R4": 6,
+     "R5": 6
+    },
+    "score_evidence": [
+     "R1: WCP1_phone_identity_gate shows a readable hub with colourful stalls, but the pit is hidden and the 96-stud tower is a thin red post. In the dig view (phone_firstsight_top) the player faces flat ring bands, an empty brown floor and no hero.",
+     "R2: Section 3 rules are not yet proven. Reference frames are still missing. The partly dug result (0% seen) strains the brief's core promise of a visible biome while digging. The deliverables are present, but the evidence is greybox only.",
+     "R3: CP1_TESTS labels Measured, Computed and Not tested, and withdraws wrong claims. The tower sign claim was corrected. Gaps: the 'checker reads' claim is by eye, and the 0-problem palette check conflicts with the visible cap and accent repeats.",
+     "R4: The palette walls are readable and cohesive, with a good dark-to-light rhythm. But all ten are the same slab, cap and motif, so silhouettes and shape language are not shown. Lime caps recur. Hub has no single hero.",
+     "R5: Hub v2 is 1,269 instances with 0 lights, with the overlay as the start. The overlay's fill-rate cost on phones is not measured. Ten biomes at 25,700 or more blocks each plus bespoke landmarks is a large art load, and none of it is costed."
+    ],
+    "problems": [
+     {
+      "problem": "The hub has no hero. The pit is hidden from the gate and the tower is a thin red post.",
+      "evidence": "WCP1_phone_identity_gate: the eye lands on the blue and green stalls and the PETS, TOP, SELL badges. The tower is small and its map unreadable.",
+      "fix": "Make the tower or the pit rim the single tallest, widest, most saturated object. Add a rim glow or ring that is visible from the gate. Keep badges to the nearest stalls only."
+     },
+     {
+      "problem": "The biome view while digging is weak: an empty floor and no hero.",
+      "evidence": "phone_firstsight_top: a large brown floor, a ceiling band and the lead landmark seen only 18% at the top (CP1_TESTS first-sight table). The partly dug test shows 0%.",
+      "fix": "Put a tall lead landmark and a bold ceiling shape in the first 20 percent of each band. Test on a partly dug pit before approving, since players will rarely have a clean floor."
+     },
+     {
+      "problem": "Shape language is described but not drawn. All ten palette walls are one slab with a cap.",
+      "evidence": "WCP1_palette_walls_left and right: identical box silhouettes, differing only in colour and one motif.",
+      "fix": "Build at least three biomes as silhouette greyboxes (for example Crystal, Ember, Glow) and check them in black and white before approval."
+     },
+     {
+      "problem": "The colour check passes while the chain still repeats.",
+      "evidence": "Lime caps on Blossom, Crystal-adjacent and Giant. Yellow and cyan accent cubes repeat on four walls. Neon turns orange to yellow, so Ember and Glow Circuit accents collide.",
+      "fix": "Make the checker work from the rendered colours with the cap, glow and accent included. Give each biome one accent hue that no neighbour uses."
+     },
+     {
+      "problem": "With the reference frames still missing, the style rests on guesses, and the phone view is untested.",
+      "evidence": "WORLD_DESIGN s14 and CP1_TESTS line 11: nothing was run on a real phone.",
+      "fix": "Get the three frames. Take one real-phone capture of the hub and one biome before the owner signs off."
+     }
+    ],
+    "unsupported_claims": [
+     "'The checker reads on every wall': judged by eye in Studio lighting, not on a phone or with a contrast measure, and Crystal Falls' floor is near black.",
+     "'Palette_check v2: 0 problems' implies the chain is fixed. Visible repeats of cap greens and accent yellow and cyan are not covered by the rules.",
+     "'One lead landmark per biome': only a generic column stand-in was tested. No real landmark exists.",
+     "'Hub v2 identity fixed': evidence is two greybox screenshots with one player, no unaided finding test.",
+     "'Pillow Clouds replaced by Nebula Nest': the replacement comes from an unfinished panel, so it is not evidence.",
+     "'Names replaced': the external name check is not complete."
+    ],
+    "verdict": "ready with fixes",
+    "confidence": "medium"
+   }
+  },
+  {
+   "seat": "seat:player-advocate",
+   "result": {
+    "fixes": [
+     {
+      "point": "P1 reference frames / stop rule",
+      "status": "partly fixed",
+      "evidence": "WORLD_DESIGN.md s14 admits frames still missing and gates theme/name approval on them (decision 6); the stop was not honoured again, but handling is honest."
+     },
+     {
+      "point": "P3 dig time contradicts ten biomes",
+      "status": "partly fixed",
+      "evidence": "Partly dug test (CP1_TESTS s2: hole 12/40 studs shows 0% of the biome) proves the problem; fix is a per-player client floor (WORLD_DESIGN s9), which is unbuilt, untested, and pacing numbers are labelled Guess."
+     },
+     {
+      "point": "P4 checker faint on dark colours",
+      "status": "fixed",
+      "evidence": "WCP1_swatch_dark_biomes_close_v001.jpg and palette walls: strong tile reads down to luminance 0.040. Still greybox only, no phone."
+     },
+     {
+      "point": "P5 dig floor same as wall",
+      "status": "partly fixed",
+      "evidence": "Bible rule 0.10 colour distance plus palette walls shots; but the tested floor in all band/partly-dug shots is the same plain brown, not each biome's floor."
+     },
+     {
+      "point": "P6 colour chain",
+      "status": "partly fixed",
+      "evidence": "palette_check.py v2 reports 0 problems, but a checker written by the designer and passing is not proof for a child's eye; I did not re-run it. Pink Blossom ring and teal ring still look near-neighbour in firstsight/balcony shots."
+     },
+     {
+      "point": "P7 lead landmark / shape language",
+      "status": "partly fixed",
+      "evidence": "Lead landmark rule exists in bible; only a stand-in tested (63% seen at middle, 18% at top in CP1_TESTS first-sight table). No real landmark shapes."
+     },
+     {
+      "point": "P8 first sight in a biome",
+      "status": "partly fixed",
+      "evidence": "First-sight table: at top, hanging 88%, lead landmark 18%, whole band 22%. WCP1_phone_firstsight_top_v001.jpg shows mostly a pink wall and white placeholder slabs; nothing exciting yet and no animals."
+     },
+     {
+      "point": "P9 hub: identical stalls, plots, rim colour",
+      "status": "partly fixed",
+      "evidence": "WCP1_phone_identity_gate_v001.jpg: coloured stalls and big PETS/TOP/SELL/EVENT discs read well. But the pit is not visible, the plot flag and own-plot stripe are barely evident beyond a green path, and the tower names are unreadable on phone (CP1_TESTS s1)."
+     },
+     {
+      "point": "P10 surface-pattern choice",
+      "status": "partly fixed",
+      "evidence": "Overlay chosen as start; custom material tested only with a stand-in image; fill-rate cost on a phone not measured (CP1_TESTS s3)."
+     },
+     {
+      "point": "P11 overstated claims",
+      "status": "partly fixed",
+      "evidence": "Tower sign claim corrected (plots 1 and 6 edge-on, 0% face-on); ring 160 measured; 192 now 'measured preference'. 'Only checked on greybox' stated. Hub timings still one character at WalkSpeed 16, no crowd."
+     },
+     {
+      "point": "P12 names too close to existing work",
+      "status": "not fixed",
+      "evidence": "Separate name check running; bible names are unchanged as far as design s11 decision 6 asks Max to approve names later. Not scored."
+     }
+    ],
+    "scores": {
+     "R1": 5,
+     "R2": 6,
+     "R3": 7,
+     "R4": 5,
+     "R5": 6
+    },
+    "score_evidence": [
+     "R1: Hub gate shot (WCP1_phone_identity_gate_v001.jpg) is clear and friendly with coloured stalls and discs, but spawn faces a stall field with the pit hidden, and in the pit a player sees a brown floor, a wall, grey placeholder slabs and a light beam. No animals, no reward moment, no dig feedback anywhere in the evidence.",
+     "R2: Phase 1 pieces (hub, band, pattern, palette) are all present and measured; but the dig mechanic the brief assumes needs a per-player floor that is not built, and WORLD_DESIGN s10 admits the brief cancels the existing per-player-shaft map.",
+     "R3: CP1_TESTS labels Measured, Computed and Not tested clearly and corrects v1 errors honestly; docked because phone claims all come from Studio's simulator at 667x375 and pacing is Guess.",
+     "R4: Order and rules are plausible but the real look is untested: first-sight and balcony shots are a single pink or teal wall with white placeholder cards; lead landmark seen only 18% at band top; reference frames missing so originality is unjudged.",
+     "R5: Hub is 1,269 instances with 0 lights and budgetReport clean; ten biomes at 2,900 instances each is plausible, but overlay adds see-through layers (fill rate) unmeasured on a phone, and the per-player floor needs unbuilt client-side drawing."
+    ],
+    "problems": [
+     {
+      "problem": "The reward for digging is not shown. A player in a pit sees only the wall above, never what is below or ahead; no animal, ore or find appears in any test scene. For a kid, the first dig in biome 2 looks like walls of a new colour.",
+      "evidence": "CP1_TESTS s2: 14% of a biome is seen from the top, 43% middle; s2 'The dig floor hides everything below'. Screens WCP1_phone_firstsight_top and balcony_bottom: plain wall, brown floor, white placeholder cards. Animals do not appear in the bible's tested material.",
+      "fix": "Before CP2, build one biome slice with real animal silhouettes in the walls, one ore/find on the floor and one lead landmark, and screenshot it at phone size. Add a pitch-up camera while digging (s9 item 3, untested)."
+     },
+     {
+      "problem": "Pacing: kids may never reach most biomes. Biome 10 'after several rebirths', biome 5 'around the first rebirth' are guesses, so biomes 6-10 are art few players see for hours, and each costs about 2,900 instances.",
+      "evidence": "WORLD_DESIGN s9 item 2 labels targets Guess; s10 item 7 admits ten biomes is a lot of art.",
+      "fix": "Build biomes 1-4 for polish first and tune the economy to show a new biome in the first 10 to 15 minutes; make the ten-biome promise visible on the tower with the next biome as a locked, teased colour."
+     },
+     {
+      "problem": "The per-player floor is the load-bearing answer to P3 and is unproven. Other players will appear standing on air, and the floor is client-drawn; nothing tested with two players.",
+      "evidence": "WORLD_DESIGN s9 item 1 (own wording: 'faint ring of floor', scripting's choice); CP1_TESTS: 'not tested with more than one player'; 4.5-stud gap tight for a group.",
+      "fix": "Test a two-client prototype in Studio before CP1 sign-off, including a group at the plot gates."
+     },
+     {
+      "problem": "Finding your plot and the dig pit on a phone is still shaky. The pit is hidden from the gate, the tower's biome names are unreadable at phone size, and the only help is a path stripe and a flag; with 6 to 8 plots a child must remember a colour.",
+      "evidence": "CP1_TESTS 'What you see': pit not visible from gate; 'its names do not' read on phone. phone_identity_gate shot: tower names are tiny strips; the 'first ten seconds' table (design s3) is from one character with no overlay UI.",
+      "fix": "Add an arrow or beam to the pit and a nameplate over each player's own plot; put names on the tower at larger scale or leave colours only; test with one real 8 to 12 year old."
+     },
+     {
+      "problem": "Phone and child checks do not exist: every phone claim is a 667x375 simulator view, one character, no touch controls, no real phone, no child tester. The pale-glow and orange-to-yellow Neon shift shows even colours go wrong when looked at.",
+      "evidence": "CP1_TESTS preamble and s3 'Low graphics quality (Measured in Studio only)'; palette walls note on Neon shift.",
+      "fix": "Put a build on a mid-range phone with real touch controls before approving radius and height, and run a five-minute first-play test."
+     }
+    ],
+    "unsupported_claims": [
+     "'Players tell stalls apart by colour and roof shape before they can read a sign' (WORLD_DESIGN s3): shown by one screenshot, no player tested.",
+     "'A player coming up from the pit follows their colour home': no test of a returning player; stripe only seen from the gate.",
+     "First ten seconds table: 'about 5 s: first dig' is a walking time, not a measure of whether a new child understands where to go.",
+     "'Every floor stands apart from its wall' under hub lighting: judged by the designer's eye and a colour rule, not on a phone or by a colour-blind check.",
+     "Hub identity fixes are 'fixed' in design s14 though CP1_TESTS admits the biome-map names do not read on phone.",
+     "Dig-time targets (biome 2 in 3 min, biome 3 by 15 min) are Guess, and the claim that a per-player floor makes dig time 'an economy number' is a design argument, not a result."
+    ],
+    "verdict": "ready with fixes",
+    "confidence": "medium"
+   }
+  },
+  {
+   "seat": "seat:skeptic",
+   "result": {
+    "fixes": [
+     {
+      "point": "P1 reference frames and stop rule",
+      "status": "partly fixed",
+      "evidence": "WORLD_DESIGN s14 admits the frames are missing and gates name and theme approval on them. But the 10 'How it differs from the reference game' lines in BIOME_BIBLE are written without seeing the game, and the work went on past the brief's stop rule (brief s2: stop if an image is missing)."
+     },
+     {
+      "point": "P3 dig time contradicts ten biomes",
+      "status": "partly fixed",
+      "evidence": "s9 now says each player stands on an own full-width floor and dig time becomes an 'economy number'. This moves the problem rather than solving it. The pacing targets are a Guess, nothing is tested, and the per-player floor sits against brief rule 2 (one shared pit, no per-player dig sites) and the dig-volume rule (brief s3 items 2 and 7)."
+     },
+     {
+      "point": "P4 checker too faint on mid and dark colours",
+      "status": "partly fixed",
+      "evidence": "Strong tile seen on 4 dark walls in one Studio screenshot (CP1_TESTS s3). The 'step' in palette_check is computed from the tile's own darkening (26% x any colour), so check 1 passes by construction. LUM_MIN for strong was lowered to 0.035, under the lowest wall tested (0.040). Glow Circuit step is 0.060 and Ember Core 0.061, exactly at the 0.06 limit. Nothing was tested on a phone."
+     },
+     {
+      "point": "P5 dig floor same colour as walls",
+      "status": "partly fixed",
+      "evidence": "Floor-to-wall distance is 0.10 for Glow Circuit and Ember Core, exactly the limit, and 0.12 for Void Isles. Dark-on-dark floor and wall. Checked as Oklab arithmetic and a swatch only, never with a partly dug floor."
+     },
+     {
+      "point": "P6 colour chain weaker than its check",
+      "status": "partly fixed",
+      "evidence": "The checker was changed to fit the palettes: pink is tested only at hue 345-25, so Void Isles' magenta accent F23CE0 (hue 333) passes. Cool runs still occur: Glow Circuit then Giant's Garden are both cool, and Jelly Sea then Star Side are both cool. Sugar Stacks and Nebula Nest have accent equal to glow. Cyan glow/accent families recur: Crystal Falls 5FF5E1, Glow Circuit 29E6FF, Nebula 3FC8FF. Glows are never compared glow to glow. Star Side is a 'mid' wall (L 0.55) but is counted as dark in the alternation claim."
+     },
+     {
+      "point": "P7 no lead landmark, shape language repeats",
+      "status": "partly fixed",
+      "evidence": "There is a lead landmark per biome, but six of ten are vertical towers or spires reaching the ceiling (Prism Spire, Layer Cake Tower, Core Ring Tower, Sunflower Tower, Far Tower, Kelp Cathedral). Crystal Falls 'tall, thin, faceted shards' and Void Isles 'tall, thin, obelisks, shards' are the same language, and each is on a different side of the 'changes at every border' claim only because they are 8 apart. Nothing was built."
+     },
+     {
+      "point": "P8 first sight unproven",
+      "status": "partly fixed",
+      "evidence": "CP1_TESTS 'First sight': the hanging stand-ins are placed within 20 studs of the ceiling, so ray visibility is nearly guaranteed. The real lead landmark is seen on only 18% at the top; the whole band 22%. Line of sight is not size on a phone (the 2-degree speck rule). Stand-ins only, no real art."
+     },
+     {
+      "point": "P9 hub: identical stalls, plots, no colour at rim",
+      "status": "partly fixed",
+      "evidence": "WCP1_phone_identity_gate shows 5 stall groups with icons and signs, and a pink rim. The plot stripe is green, the same hue as the green info-stall group, so the two colour codes collide. Tower biome-map names are unreadable on the phone view (CP1_TESTS s1). Plot colours beyond the first are not shown and 8 plots need 8 hues distinct from the 5 stall colours and hazard yellow."
+     },
+     {
+      "point": "P10 surface-pattern choice unproven",
+      "status": "partly fixed",
+      "evidence": "Overlay chosen by default because it is the only one whose tile has been seen. Phone fill-rate cost not measured. The material route is untested with the real tile. 480 extra transparent layers per biome is shown only in Studio edit view (39 to 43 draw calls)."
+     },
+     {
+      "point": "P11 overstated claims",
+      "status": "partly fixed",
+      "evidence": "Several were corrected (tower sign, station times). WORLD_DESIGN s2 still says the tower is 'in view from every plot (Measured)' but only the v1 single-face sign was measured: plots 1 and 6 had 66% line of sight and 0% face-on; the four-faced map was never re-run from all six plots. 'Farthest stall 17.33 s' is one script walker, no crowd."
+     },
+     {
+      "point": "P12 names too close to existing work",
+      "status": "partly fixed",
+      "evidence": "Five names replaced, and the council note says a separate name check is still running. Names like Giant's Garden, Void Isles, Crystal Falls, Jelly Sea and Star Side remain generic and unchecked against existing games."
+     }
+    ],
+    "scores": {
+     "R1": 4,
+     "R2": 4,
+     "R3": 6,
+     "R4": 5,
+     "R5": 5
+    },
+    "score_evidence": [
+     "R1: The first ten seconds are plausible in WCP1_phone_identity_gate. But the biome experience is only 43% visible in mid-band and 14-22% at the top (CP1_TESTS s2). Animals sit on the lowest terrace (+8 to +12), which is below the eye line and invisible most of the time. WCP1_partly_dug_hole12_up shows a 12-stud shaft: dirt and a blue dot, 0% biome.",
+     "R2: The per-player floor at 'own depth' conflicts with brief s3 rule 2 (one shared pit) and rule 7 (dig volume left to the scripting session). Reference frames are missing and the stop rule was not obeyed. Ranked backlog is missing, but excused.",
+     "R3: Honest labels (Measured, Computed, Guess) and the admission that nothing ran on a phone. Offset by checks that pass by construction (checker step) and thresholds lowered to fit (LUM_MIN 0.035), plus the stale claim 'in view from every plot (Measured)'.",
+     "R4: Alternation of bright and dark is mostly real. The warm/cool alternation is not (two cool pairs, accents equal glow in two biomes). Tower-heavy leads and a repeated tall-thin language in Crystal Falls and Void Isles. Pink test misses magenta. The stylised idea is coherent. Nothing built.",
+     "R5: Greybox hub 1,269 instances, 0 lights. Biome estimate of 2,900 instances is a Guess from greybox counts. Overlay layer cost is not measured on a phone. Ten biomes of towers, hanging dressing and 3 landmarks each is a huge art load. Streaming radius against 224-258 stud backdrops is unresolved."
+    ],
+    "problems": [
+     {
+      "problem": "The partly dug test killed the design's premise and the fix is a redesign that is untested. A per-player full-width floor drops the 'shared dig pit' and invents a client-drawn floor, other players standing on air, and a per-depth economy.",
+      "evidence": "CP1_TESTS 'Partly dug test': 0% of the biome seen through a 12 or 40 stud hole. WORLD_DESIGN s9 recommends own floor; brief rule 2 says one shared pit and no per-player dig sites.",
+      "fix": "Stop before CP1 approval. Ask Max whether a per-player floor is acceptable. Build one 5-minute prototype with a real player, at least two players at different depths, on a phone."
+     },
+     {
+      "problem": "The biome is mostly invisible to a digger, and animals are placed where the player can't see them.",
+      "evidence": "CP1_TESTS s2: whole band seen 14% to 22% at the top, 43% mid, with level view about the same. Bible puts 'animal spots' on the lowest terrace (+8 to +12) and 'small detail goes low'. WCP1_phone_firstsight_top shows the top half of the screen as the previous biome.",
+      "fix": "Put animal spots and the detail to be read on the main wall and on hanging parts at eye level of the middle of the band. Re-run the test with the real terrace layout."
+     },
+     {
+      "problem": "The colour checks verify the model, not the picture. The tile step is computed from the tile's own darkening so check 1 can't fail. Thresholds were lowered or set exactly at the limit: floor 0.10 for Glow Circuit and Ember Core, step 0.060 and 0.061, LUM_MIN 0.035. Pink test misses magenta. Cool runs, accent equal glow (Sugar, Nebula) and cyan recurring in glows remain.",
+      "evidence": "palette_check.py lines 45-46, 124-133, 183; BIOME_BIBLE s3 table; palettes Void Isles F23CE0 and Nebula 3FC8FF.",
+      "fix": "Sample real screenshots at phone size under each biome's ambience and compute the checker contrast from pixels. Add glow to glow and hue-family-wide rules. Treat 'mid' separately from 'dark'."
+     },
+     {
+      "problem": "Hub identity still collides and a key claim is stale. Plot stripe green equals info-stall green; Tower names are unreadable at phone size; 'tower in view from every plot (Measured)' was never re-measured on the four-faced map.",
+      "evidence": "WCP1_phone_identity_gate_v001.jpg; CP1_TESTS s1 (66% line of sight, 0% face-on for plots 1 and 6); WORLD_DESIGN s2 Hero line.",
+      "fix": "Pick plot colours that avoid the five stall colours and hazard yellow, or use shape or icon for plots. Re-run the ray test from all six and eight plot spawns on the four-faced map. Remove the 'Measured' tag until then."
+     },
+     {
+      "problem": "Biome identity rests on ten near-identical 'lead tower plus ceiling dressing' recipes and an unfinished originality check. The reference frames are missing and names are not cleared.",
+      "evidence": "BIOME_BIBLE: six of ten leads are towers of about 100 studs; Crystal Falls and Void Isles share 'tall, thin, shards, obelisks'; ten 'reference game not seen' notes.",
+      "fix": "Give each biome a lead silhouette of a different class (arch, bowl, wall, ring, bridge, bowl hanging). Do not approve themes until the frames are compared. Run the name check before Max sees names."
+     }
+    ],
+    "unsupported_claims": [
+     "WORLD_DESIGN s2 'Dig Tower ... in view from every plot (Measured)': only the single-faced v1 sign was measured, and plots 1 and 6 saw it 66% unblocked and edge-on.",
+     "'Checker reads on every wall' and the strong tile is 'clear' on dark walls: one Studio screenshot at one lighting preset, no phone, and the underground biome lighting is not the hub preset.",
+     "'The first ten seconds ... about 5 s down the stairway to first dig': the plot-to-rim run was timed (4.18 s), the stairway and floor drop were not.",
+     "'88% of hanging stand-ins were seen': they were placed within 20 studs of the ceiling by construction; this proves ray visibility, not readability on a phone, and the real lead landmark was 18% at the top.",
+     "'Shape language changes at every border': Crystal Falls (tall, thin, faceted) and Void Isles (tall, thin, shards) share the same language, and six leads are towers.",
+     "'Bright and dark alternate at every border': Star Side's wall is measured as 'mid' (L 0.55), and the warm/cool alternation fails in two places (Glow Circuit to Giant's Garden, Jelly Sea to Star Side).",
+     "'Pink only in Blossom Valley': the checker tests hue 345-25 only, so Void Isles' magenta accent F23CE0 (hue 333) is not tested.",
+     "'A preference, not a proof' on 128 studs: the test is stand-in landmarks and one camera height, and the 43% mid-band figure shows the real gain is only at band ends. The recommendation of 128 over 192 also changes the economy and elevator plan without a phone test.",
+     "~2,900 instances per biome and about 33,000 total are guesses from greybox counts; the plot of 6,000 per biome cap may be hit by the hanging and floating dressing every biome requires.",
+     "Dig-time pacing targets (biome 2 in 3 minutes, biome 10 after several rebirths) are a Guess; the claim that the P3 contradiction is resolved is not supported."
+    ],
+    "verdict": "not ready",
+    "confidence": "medium"
+   }
+  }
+ ],
+ "third_review_quick_skeptic": [
+  {
+   "seat": "council:skeptic",
+   "result": {
+    "scores": {
+     "evidence": 6,
+     "limits": 7,
+     "player": 5,
+     "art": 5,
+     "decisions": 4
+    },
+    "verdict": "ready with fixes",
+    "strongest_objection": "The headline \"every colour rule passes on rendered pixels\" is true only in the narrow sense that the checker script printed no flags. It rests on one lighting preset and one wall orientation, on JPEG captures from desktop Studio, and on near-view numbers that were not measured for caps. Several margins are very thin: the Nebula Nest cap is +0.053 against a +0.05 rule, and the lowest close-view floor-to-wall distance is 0.11 against a 0.10 rule. The fix for the three bright floors made them loud, saturated orange and yellow. The package itself says they \"read loud\" (decision 10). The same package also recommends swapping out three of the biomes (Giant's Garden, Jelly Sea, Nebula Nest) whose palettes were just re-tuned, and the replacement biomes have no render checks at all.",
+    "items": [
+     {
+      "severity": "must-fix",
+      "item": "Retract or qualify \"Nothing hides the map from any plot now\". The 8-plot table shows plots 1 and 8 with only 4 to 5 of 11 rows clear, because the top rows are 61 to 70 degrees off-axis. Say so in the headline summary, since 8 plots is a live option.",
+      "evidence": "CP1_TESTS.md section 1 \"The biome map from every plot\" (8-plot row versus the line \"Nothing hides the map from any plot now\"); WORLD_DESIGN.md section 14, second-review row"
+     },
+     {
+      "severity": "must-fix",
+      "item": "Reduce the 11 decisions to about 4 or 5 that actually need Max. Rank them and say which are blocked. Decision 6 (biomes and names) is gated on reference frames that never arrived, and it also says the panel recommends swapping three biomes, so the v3 palette work on those three may be thrown away. Decisions 7 and 9 are tasks for Max, not decisions. Each decision needs its trade-off written out.",
+      "evidence": "WORLD_DESIGN.md section 11 (items 1 to 11); WORLD_DESIGN.md section 12 (frames 3 to 5 missing)"
+     },
+     {
+      "severity": "must-fix",
+      "item": "Check the hue claim for Jelly Sea. The Neon chart marks #7A12FF as within 15 degrees of #5B3DFF, but by plain HSV the hue difference is about 17 degrees. x0.8 (#3601FF, about 3 degrees) was available. Explain which hue metric the 15-degree rule uses, or re-pick the scale. Also confirm that no other starred cell is borderline (Wafer Cliffs at about 13 degrees).",
+      "evidence": "render_check_v001.md Neon table, Jelly Sea row, chosen x1.0; render/neon_rendered_v001.csv"
+     },
+     {
+      "severity": "should-fix",
+      "item": "State that the cap rule was not measured in the close views. near_after CSVs contain no cap (\"c\") rows for biomes 1 and 9. Only the wide view backs the cap claim: Nebula Nest +0.053 and Blossom Valley +0.068. Also state that the floor and ore checks have a single wall orientation and no phone-quality rendering. The first Limits bullet says this about orientation but \"0 failures after the changes\" in section 4 does not carry the caveat.",
+      "evidence": "render/near_after_1.csv (only \"o\", no \"c\"); render/near_after_9.csv; wide_final_check.txt (Nebula Nest +0.053); CP1_TESTS.md section 4 row \"0 failures after the changes\""
+     },
+     {
+      "severity": "should-fix",
+      "item": "Show Max the loud floors as a before/after pair in the hand-off, with a safer darker alternative already rendered. Nebula Nest's floor renders as pure yellow (250,211,18) under a pale tan wall, with an electric blue ore. Wafer Cliffs is a flat orange under a beige wall. The soft-tile increase to 15% was never viewed on a phone. The yellow floor also sits two places from Star Side's gold and was not checked against that neighbour.",
+      "evidence": "WCP1_palette_near_wafer_v002.jpg; render/near_after_9.csv (floor 250,211,18); WORLD_DESIGN.md decision 10"
+     },
+     {
+      "severity": "should-fix",
+      "item": "Do not present the two-player mock as proof of the glass-floor choice. It is one static frame with one other player, and B is a few pixels tall. It shows that solid floors fail, but it does not separate glass (70%) from the 85% version. Many stacked floors, overdraw cost on phones, and A seeing B's floor when B digs were not tested. Word the recommendation as \"solid is ruled out; glass is plausible\".",
+      "evidence": "CP1_TESTS.md \"Two players on their own floors\"; WCP1_twoplayer_glass.jpg; WORLD_DESIGN.md decision 4"
+     }
+    ],
+    "unsupported_claims": [
+     "\"Nothing hides the map from any plot now\" (contradicted by the 4 to 5 of 11 rows clear from plots 1 and 8 with 8 plots)",
+     "\"Every glow within 15 degrees of its intended hue\" (Jelly Sea x1.0 looks about 17 degrees off in HSV; the metric is not stated)",
+     "\"Every rule passed on the rendered pixels of all ten biomes\" for caps in the close view (not sampled; the wide view passes Nebula Nest by 0.003)",
+     "\"B reads as standing on something\" under glass (subjective, one frame, B is a few pixels)",
+     "The first-dig times as a general result (a single walker run per route, radius 64 only, no other players; the stairway reaches only 8 studs)",
+     "Neon colour fidelity in the real biomes (calibrated only under the test place's daytime preset, before the underground ambience and Bloom exist)"
+    ],
+    "confidence": "medium"
+   }
+  }
+ ]
+}

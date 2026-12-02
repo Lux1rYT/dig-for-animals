@@ -1,0 +1,79 @@
+{
+ "round": 8,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), the two stands after the pit-side counter",
+ "build_reviewed": "The stands with the first pit-side counter (snapshot out_test/council8), 2026-11-30",
+ "summary": "both stands accepted at 15 of 18 with the front unchanged; the pit counter read only moderately (6 and 7 of 10): a thin dark top at shelf level, small props",
+ "author_check": "Checked against the renders. Held: the top was a thin dark plank level with the shelves, no overhang, little contrast; the pit props were small. Misattributed: the anvil, the dark red chest (the riser box), the bunny and the lantern are the FRONT counter's props seen through the stall from behind; they do crowd the pit view, which the fix answers by making the pit counter's own edge stand out. The cloth is the stall's cloth colour (the front cloth is red-orange too). Fixed after this round: a light plank top (the generator's woodLight) overhanging the pit side by 0.5 brick studs, the cloth hanging from its edge, the pit props a size bigger.",
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 1,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 15,
+     "accept": true,
+     "extra": {
+      "pit_side_reads": 6,
+      "front_unchanged": 9
+     },
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_back_big, lowest shelf/counter top",
+       "what": "Counter top is a thin plank at shelf level; the dark base under the purple cloth has little value contrast, so the pit side reads as a shelf. The hammer and gear are tiny, and the black anvil merges into the dark brown.",
+       "fix": "Lighten the counter top or edge, enlarge the hammer and gear, move the anvil off the dark corner."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 1,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 15,
+     "accept": true,
+     "extra": {
+      "pit_side_reads": 7,
+      "front_unchanged": 9
+     },
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "SellHub_back_big, counter top",
+       "what": "The dark red chest merges into the red cloth. The bunny, coins and bowl touch each other. The lantern is half hidden behind the left post in iso_back_big.",
+       "fix": "Remove or lighten the chest, space the props out, move the lantern."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_iso_back_big, cloth",
+       "what": "The pit cloth is red, not amber, though the brief said the stall's colour.",
+       "fix": "Keep it if it matches the front; otherwise recolour it."
+      }
+     ]
+    }
+   ],
+   "summary": "both stands accepted at 15 of 18 with the front unchanged; the pit counter read only moderately (6 and 7 of 10): a thin dark top at shelf level, small props",
+   "verdict": "Accept both for a first play test; log the pit-counter contrast and prop defects.",
+   "confidence": "medium"
+  }
+ ]
+}

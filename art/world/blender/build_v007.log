@@ -1,0 +1,74 @@
+[world] export: 8059 parts, 677 models, 10 lights, 12 billboards, 35 emitters
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:288: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+[world] objects: 758 part groups, 677 models, 0.7 s
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:369: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+[world] texts: 88
+[world] icons: 12
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:912: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+03:23:20 | INFO: Data are loaded, start creating Blender stuff
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_Base
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowButton
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowMax
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep01
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep02
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep03
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep04
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep05
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep06
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep07
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep08
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep09
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_GlowStep10
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_MarkF
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_MarkO
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_Outline
+03:23:20 | INFO: Blender create Mesh node RebirthLandmark_Ring
+03:23:20 | INFO: glTF import finished in 0.07s
+[world] RebirthLandmark marks: MarkO (0.0, 0.0, 0.0), MarkF (0.0, -2.0, 0.0)
+[world] stand RebirthLandmark: 17 objects, front (0.0, -2.0, 0.0), lift 0.09
+03:23:20 | INFO: Data are loaded, start creating Blender stuff
+03:23:20 | INFO: Blender create Mesh node SellHubStand_Counter
+03:23:20 | INFO: Blender create Mesh node SellHubStand_Frame
+03:23:20 | INFO: Blender create Mesh node SellHubStand_GlowYellow
+03:23:20 | INFO: Blender create Mesh node SellHubStand_MarkF
+03:23:20 | INFO: Blender create Mesh node SellHubStand_MarkO
+03:23:20 | INFO: Blender create Mesh node SellHubStand_Outline
+03:23:20 | INFO: Blender create Mesh node SellHubStand_Props
+03:23:20 | INFO: Blender create Mesh node SellHubStand_Roof
+03:23:20 | INFO: glTF import finished in 0.10s
+[world] SellHubStand marks: MarkO (0.0, 0.0, 0.0), MarkF (0.0, -2.0, 0.0)
+[world] stand SellHubStand: 8 objects, front (0.0, -2.0, 0.0), lift 0.1496
+03:23:20 | INFO: Data are loaded, start creating Blender stuff
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_Counter
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_Frame
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_GlowOrange
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_GlowYellow
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_MarkF
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_MarkO
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_Outline
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_Props
+03:23:20 | INFO: Blender create Mesh node UpgradeHubStand_Roof
+03:23:21 | INFO: glTF import finished in 0.09s
+[world] UpgradeHubStand marks: MarkO (0.0, 0.0, 0.0), MarkF (0.0, -2.0, 0.0)
+[world] stand UpgradeHubStand: 9 objects, front (0.0, -2.0, 0.0), lift 0.1496
+[world] placed RebirthLandmark in Surface/Stations/Station12_Rebirth at (-24.33, 90.8, 0.09)
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:369: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+[world] placed SellHubStand in Surface/Stations/Station2_Sell1 at (66.47, 66.47, 0.15)
+[world] placed SellHubStand in Surface/Stations/Station6_Sell2 at (24.33, -90.8, 0.15)
+[world] placed SellHubStand in Surface/Stations/Station10_Sell3 at (-90.8, 24.33, 0.15)
+[world] placed UpgradeHubStand in Surface/Stations/Station5_Upgrade at (66.47, -66.47, 0.15)
+00:06.281  reports          | WARNING Path 'C:\Windows\Fonts\ariblk.ttf' cannot be made relative for Font 'Arial Black'
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Info: Saved as "DigForAnimals_World.blend"
+[world] saved D:\roblox obs\dig-for-animals\art\world\blender\DigForAnimals_World.blend in 4.7 s
+[world] shapes {'Block': 7492, 'Wedge': 564, 'Cylinder': 3}
+[world] materials {'SmoothPlastic': 7435, 'Neon': 624}
+[world] textured faces {'Block:Top': 180, 'Block:Back': 434, 'Block:Right': 1, 'Block:Left': 1, 'Block:Bottom': 52}
+[world] stand slots {50: 'Sell1', 67: 'Upgrade', 72: 'Sell2', 92: 'Sell3', 102: 'Rebirth'}
+[world] objects in file 998 meshes 816 materials 162
+
+Blender quit

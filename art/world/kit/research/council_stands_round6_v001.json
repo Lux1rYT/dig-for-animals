@@ -1,0 +1,146 @@
+{
+ "round": 6,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), checking round 5's conditions",
+ "build_reviewed": "The build after the round-5 fixes (snapshot out_test/council6), 2026-11-30",
+ "summary": "both stands met every condition (16 of 18 each); the ring was held on a seam across its tail cap",
+ "author_check": "Checked against RebirthLandmark_front_big: the seam is real. The cap was a separate cylinder set back 0.06 studs, its smooth face meeting the last brick's studded face in a line. Fixed after this round: the tail's half-round end is now part of the first brick (one face, its bevel, studs and outline run round the end; landmark_ring._round_end).",
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 16,
+     "accept": true,
+     "conditions": [
+      {
+       "n": 1,
+       "status": "met",
+       "evidence": "UpgradeHub_iso_front_big: only wheelbarrow handles, no shovel"
+      },
+      {
+       "n": 2,
+       "status": "met",
+       "evidence": "check_glb.log: 7.69 front, 7.70 sides, OK"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_back_big lower shelf",
+       "what": "anvil, furnace and toolbox merge into one dark mass",
+       "fix": "separate values or remove one prop"
+      },
+      {
+       "severity": "low",
+       "where": "check_glb.log",
+       "what": "13.4k triangles",
+       "fix": "trim props"
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 16,
+     "accept": true,
+     "conditions": [
+      {
+       "n": 1,
+       "status": "met",
+       "evidence": "SellHub_iso_front_big: no shovel"
+      },
+      {
+       "n": 2,
+       "status": "met",
+       "evidence": "log: 7.69 front, 7.70 sides"
+      },
+      {
+       "n": 3,
+       "status": "met",
+       "evidence": "SellHub_back_big: no bunny on cage; shelf bunny ears stay below brace"
+      },
+      {
+       "n": 4,
+       "status": "met",
+       "evidence": "SellHub_iso_back_big and top_big: bale touches back-right post"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "low",
+       "where": "SellHub_back_big, top shelf bunny ears",
+       "what": "about 10 px under the brace",
+       "fix": "lower or shift the bunny"
+      }
+     ]
+    },
+    {
+     "model": "RebirthLandmark",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 2,
+      "V7": 2,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 16,
+     "accept": false,
+     "conditions": [
+      {
+       "n": 5,
+       "status": "not_met",
+       "evidence": "RebirthLandmark_front_big tail cap: horizontal seam at y~580; iso_front_big: flat band on cap top"
+      },
+      {
+       "n": 6,
+       "status": "met",
+       "evidence": "log: 7.60 back, 7.64 sides, under 7.75"
+      },
+      {
+       "n": 2,
+       "status": "met",
+       "evidence": "log: 7.64 sides"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "RebirthLandmark_front_big tail cap",
+       "what": "flat-shaded seam across the round cap",
+       "fix": "smooth the cap normals or use a seamless cap"
+      }
+     ]
+    }
+   ],
+   "summary": "Both stands meet conditions 1-4 and the clearance numbers pass. The ring's cap crease is still visible, so condition 5 is not clearly met.",
+   "verdict": "Import the two stands. Hold the ring until the tail cap is fixed, or import it with the seam as a known defect.",
+   "confidence": "medium"
+  }
+ ]
+}

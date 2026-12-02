@@ -1,0 +1,533 @@
+[
+ {
+  "name": "TreeS",
+  "tris": 516,
+  "per": {
+   "trunkA": 14,
+   "trunkB": 46,
+   "leafA": 224,
+   "leafB": 128,
+   "leafShade": 104
+  },
+  "partial": 0,
+  "studded": 258,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -6.0,
+   -5.0,
+   0.0
+  ],
+  "hi": [
+   6.0,
+   5.0,
+   14.0
+  ],
+  "unknown": [],
+  "secs": 0.05
+ },
+ {
+  "name": "TreeM",
+  "tris": 1310,
+  "per": {
+   "trunkA": 70,
+   "trunkB": 66,
+   "leafA": 690,
+   "leafB": 214,
+   "leafShade": 270
+  },
+  "partial": 18,
+  "studded": 637,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -10.0,
+   -9.0,
+   0.0
+  ],
+  "hi": [
+   10.0,
+   10.0,
+   26.0
+  ],
+  "unknown": [],
+  "secs": 0.16
+ },
+ {
+  "name": "TreeL",
+  "tris": 1620,
+  "per": {
+   "trunkA": 84,
+   "trunkB": 80,
+   "leafA": 664,
+   "leafB": 320,
+   "leafShade": 472
+  },
+  "partial": 0,
+  "studded": 810,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -12.0,
+   -11.0,
+   0.0
+  ],
+  "hi": [
+   12.0,
+   11.0,
+   34.0
+  ],
+  "unknown": [],
+  "secs": 0.31
+ },
+ {
+  "name": "Bush",
+  "tris": 186,
+  "per": {
+   "leafA": 126,
+   "leafB": 30,
+   "leafShade": 30
+  },
+  "partial": 0,
+  "studded": 93,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   3.0,
+   3.0,
+   5.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "BushWide",
+  "tris": 224,
+  "per": {
+   "leafA": 118,
+   "leafB": 22,
+   "leafShade": 38,
+   "flowerWhite": 20,
+   "flowerYellow": 16,
+   "flowerPink": 10
+  },
+  "partial": 0,
+  "studded": 112,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   5.0,
+   3.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "FlowersA",
+  "tris": 222,
+  "per": {
+   "leafC": 36,
+   "leafA": 24,
+   "flowerWhite": 40,
+   "flowerYellow": 68,
+   "flowerPink": 40,
+   "flowerOrange": 14
+  },
+  "partial": 16,
+  "studded": 68,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   3.0,
+   3.0,
+   4.5
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "FlowersB",
+  "tris": 218,
+  "per": {
+   "leafC": 32,
+   "leafA": 24,
+   "flowerOrange": 40,
+   "flowerYellow": 42,
+   "flowerWhite": 40,
+   "flowerPink": 40
+  },
+  "partial": 22,
+  "studded": 60,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -2.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   2.0,
+   4.5
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "Rock",
+  "tris": 158,
+  "per": {
+   "rock": 70,
+   "rockShade": 24,
+   "rockTop": 64
+  },
+  "partial": 0,
+  "studded": 79,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -2.0,
+   0.0
+  ],
+  "hi": [
+   5.0,
+   3.0,
+   4.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "Lamp",
+  "tris": 156,
+  "per": {
+   "metalDark": 148,
+   "lampGlow": 8
+  },
+  "partial": 52,
+  "studded": 22,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -1.5,
+   -1.5,
+   0.0
+  ],
+  "hi": [
+   1.5,
+   1.5,
+   13.5
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "Bench",
+  "tris": 120,
+  "per": {
+   "woodDark": 64,
+   "wood": 34,
+   "woodLight": 22
+  },
+  "partial": 50,
+  "studded": 10,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -1.0,
+   0.0
+  ],
+  "hi": [
+   3.0,
+   1.0,
+   4.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "Signpost",
+  "tris": 82,
+  "per": {
+   "woodDark": 38,
+   "cream": 22,
+   "woodLight": 22
+  },
+  "partial": 24,
+  "studded": 17,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -5.0,
+   -1.0,
+   0.0
+  ],
+  "hi": [
+   5.0,
+   1.0,
+   7.5
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "Crates",
+  "tris": 176,
+  "per": {
+   "crate": 74,
+   "crateDark": 102
+  },
+  "partial": 71,
+  "studded": 17,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -1.5,
+   0.0
+  ],
+  "hi": [
+   3.5,
+   2.0,
+   5.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "Barrel",
+  "tris": 136,
+  "per": {
+   "wood": 86,
+   "metalDark": 48,
+   "woodDark": 2
+  },
+  "partial": 0,
+  "studded": 68,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -2.0,
+   -2.0,
+   0.0
+  ],
+  "hi": [
+   2.0,
+   2.0,
+   5.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "Trough",
+  "tris": 52,
+  "per": {
+   "woodDark": 20,
+   "wood": 30,
+   "water": 2
+  },
+  "partial": 20,
+  "studded": 5,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.5,
+   -1.0,
+   0.0
+  ],
+  "hi": [
+   3.5,
+   1.0,
+   2.5
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "Hay",
+  "tris": 88,
+  "per": {
+   "straw": 56,
+   "rope": 32
+  },
+  "partial": 8,
+  "studded": 36,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -2.5,
+   -1.5,
+   0.0
+  ],
+  "hi": [
+   3.5,
+   2.0,
+   4.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "FencePost",
+  "tris": 20,
+  "per": {
+   "wood": 10,
+   "woodLight": 10
+  },
+  "partial": 0,
+  "studded": 10,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -1.0,
+   -1.0,
+   0.0
+  ],
+  "hi": [
+   1.0,
+   1.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "FenceRails",
+  "tris": 24,
+  "per": {
+   "woodDark": 24
+  },
+  "partial": 0,
+  "studded": 12,
+  "pieces": 2,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -0.5,
+   1.0
+  ],
+  "hi": [
+   3.0,
+   0.5,
+   4.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "FenceGate",
+  "tris": 96,
+  "per": {
+   "accent": 44,
+   "accentBar": 12,
+   "woodDark": 40
+  },
+  "partial": 8,
+  "studded": 40,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -9.0,
+   -1.0,
+   0.0
+  ],
+  "hi": [
+   9.0,
+   1.0,
+   10.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "CloudA",
+  "tris": 556,
+  "per": {
+   "cloud": 506,
+   "cloudShade": 50
+  },
+  "partial": 0,
+  "studded": 0,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -22.0,
+   -10.0,
+   0.0
+  ],
+  "hi": [
+   22.0,
+   10.0,
+   14.0
+  ],
+  "unknown": [],
+  "secs": 0.21
+ },
+ {
+  "name": "CloudB",
+  "tris": 320,
+  "per": {
+   "cloud": 290,
+   "cloudShade": 30
+  },
+  "partial": 0,
+  "studded": 0,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -18.0,
+   -10.0,
+   0.0
+  ],
+  "hi": [
+   18.0,
+   10.0,
+   10.0
+  ],
+  "unknown": [],
+  "secs": 0.1
+ },
+ {
+  "name": "CloudC",
+  "tris": 718,
+  "per": {
+   "cloud": 672,
+   "cloudShade": 46
+  },
+  "partial": 0,
+  "studded": 0,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -34.0,
+   -12.0,
+   0.0
+  ],
+  "hi": [
+   34.0,
+   12.0,
+   14.0
+  ],
+  "unknown": [],
+  "secs": 0.36
+ }
+]

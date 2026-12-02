@@ -1,0 +1,174 @@
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:141: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  gm = bpy.data.materials.new('GroundMat'); gm.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:03.532  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\CrystalSmall.png'
+00:03.657  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\CrystalLarge.png'
+00:03.797  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\CrystalBeacon.png'
+00:03.938  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\TealFern.png'
+00:04.079  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\GlowFlowers.png'
+00:04.204  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\Pool.png'
+00:04.344  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\CrystalLantern.png'
+00:04.469  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\ReedPerch.png'
+00:04.610  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\SteppingCrystals.png'
+00:04.750  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\GlowTree.png'
+00:04.891  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\TealTreeM.png'
+00:05.032  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\TealTreeL.png'
+00:05.157  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\Dragonfly.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:309: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pm = bpy.data.materials.new('PlayerMat'); pm.use_nodes = True
+00:05.422  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome2\render\lineup.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+03:37:22 | INFO: Starting glTF 2.0 export
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_aqua
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_aquaDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_ice
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_lilac
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_orchid
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_oreNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalBeacon_rockDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLantern_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLantern_lilac
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLantern_rock
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLantern_rockDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLarge_aqua
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLarge_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLarge_ice
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLarge_lilac
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLarge_lilacDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLarge_orchid
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalLarge_rockDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalSmall_aqua
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalSmall_lilac
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalSmall_orchid
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: CrystalSmall_rockDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Dragonfly_aqua
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Dragonfly_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Dragonfly_lilac
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowFlowers_flowerA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowFlowers_flowerB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowFlowers_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowFlowers_leafB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowFlowers_leafC
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowTree_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowTree_leafA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowTree_leafC
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowTree_leafLight
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowTree_oreNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowTree_trunkA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: GlowTree_trunkB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Pool_aqua
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Pool_flowerA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Pool_lily
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Pool_rock
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Pool_rockDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Pool_waterDeep
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: Pool_waterNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: ReedPerch_leafA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: ReedPerch_leafB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: ReedPerch_leafC
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: ReedPerch_trunkA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: ReedPerch_trunkB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: SteppingCrystals_aquaDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: SteppingCrystals_iceDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: SteppingCrystals_lilacDark
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealFern_leafA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealFern_leafB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealFern_leafC
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeL_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeL_leafA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeL_leafC
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeL_leafLight
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeL_oreNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeL_trunkA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeL_trunkB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeM_glowNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeM_leafA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeM_leafC
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeM_leafLight
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeM_oreNeon
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeM_trunkA
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Extracting primitive: TealTreeM_trunkB
+03:37:22 | INFO: Primitives created: 1
+03:37:22 | INFO: Finished glTF 2.0 export in 0.06844472885131836 s
+
+Info: Saved as "CrystalFalls.blend"
+BUILD_OK 13 props 5424 tris out=D:/roblox obs/dig-for-animals/art/world/props_stud/out/biome2
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

@@ -1,0 +1,91 @@
+{
+ "round": 9,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), the two stands after the pit counter's light overhanging top",
+ "build_reviewed": "Snapshot out_test/council9, 2026-11-30",
+ "summary": "13 of 18 each, not accepted: the pit counter read from the iso back views but not from the level back view, and the front counter's props showing through crowded it",
+ "author_check": "Held: the front counter's props show through the open stall at the pit counter's height, and the pit props were small next to them. Partly a camera artefact: the level orthographic back view can never show a counter top; a player on the pit pad looks down at it from a third-person camera. Fixed after this round: a light lip along the pit edge (the cloth now hangs from under it), one hero prop per pit counter (a small anvil; a bunny), and a new review view, player_back, from the pit pad a little above, as players see it. V8 and V9 were provisional in this round (the seat did not open stands.json or the compare sheets).",
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 1,
+      "V9": 1
+     },
+     "total": 13,
+     "accept": false,
+     "extra": {
+      "pit_side_reads": 6,
+      "front_unchanged": 9
+     },
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_back_big, bottom counter",
+       "what": "Plank top is edge-on, so the counter reads as a cloth banner. Gear and hammer are small next to the anvil and forge showing through.",
+       "fix": "Raise or thicken the counter lip and enlarge one hero prop on the pit side."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_back_big, left and right of the counter",
+       "what": "The anvil, forge ghost and lantern of the front counter show at the same height and clutter the pit counter.",
+       "fix": "Add a back panel behind the front props or lower the pit counter."
+      },
+      {
+       "severity": "low",
+       "where": "check_glb.log",
+       "what": "There is no Studio proof of pit-pad reach, collision or pivot.",
+       "fix": "Import, then test with a 5-stud avatar on the pit pad."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 1,
+      "V9": 1
+     },
+     "total": 13,
+     "accept": false,
+     "extra": {
+      "pit_side_reads": 6,
+      "front_unchanged": 9
+     },
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "SellHub_back_big and SellHub_iso_back_big, lower shelf area",
+       "what": "The bunny, pet carrier and chest of the front counter overlap the pit counter's coins and bowl, so the counter is hard to parse.",
+       "fix": "Make the pit counter items bigger and clear of the front props."
+      },
+      {
+       "severity": "low",
+       "where": "check_glb.log",
+       "what": "There is no Studio proof of pit-pad reach, collision or pivot.",
+       "fix": "Test in Studio before accepting."
+      }
+     ]
+    }
+   ],
+   "summary": "13 of 18 each, not accepted: the pit counter read from the iso back views but not from the level back view, and the front counter's props showing through crowded it",
+   "verdict": "Not accepted at 13/18 each. Import for a play test, but make one more pass on the pit counter first.",
+   "confidence": "medium"
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:141: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  gm = bpy.data.materials.new('GroundMat'); gm.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:04.796  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\BonbonRed.png'
+00:05.015  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\BonbonMint.png'
+00:05.265  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\BonbonBlue.png'
+00:05.453  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\ChocBar.png'
+00:05.750  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\CandyJar.png'
+00:06.046  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\Cupcake.png'
+00:06.296  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\MacaronStack.png'
+00:06.562  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\LollipopRed.png'
+00:06.812  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\LollipopMint.png'
+00:07.062  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\LollipopBlue.png'
+00:07.328  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\ShopFront.png'
+00:07.578  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\SprinkleHeap.png'
+00:07.828  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\RockCandy.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:309: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pm = bpy.data.materials.new('PlayerMat'); pm.use_nodes = True
+00:08.250  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome3\render\lineup.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+03:23:52 | INFO: Starting glTF 2.0 export
+03:23:52 | INFO: Extracting primitive: BonbonBlue_pop
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: BonbonBlue_sugar
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: BonbonMint_mint
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: BonbonMint_sugar
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: BonbonRed_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: BonbonRed_sugar
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: CandyJar_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: CandyJar_candyRedNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: CandyJar_lemonNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: CandyJar_milkChoc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: CandyJar_mintNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: CandyJar_oreNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: CandyJar_skyLight
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ChocBar_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ChocBar_choc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ChocBar_milkChoc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_biscuit
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_caramel
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_choc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_icingWarm
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_lemonCandy
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_mint
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: Cupcake_pop
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopBlue_milkChoc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopBlue_pop
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopBlue_sugar
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopMint_milkChoc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopMint_mint
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopMint_sugar
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopRed_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopRed_milkChoc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: LollipopRed_sugar
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: MacaronStack_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: MacaronStack_mint
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: MacaronStack_pop
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: MacaronStack_vanilla
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: RockCandy_milkChoc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: RockCandy_oreNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: RockCandy_pop
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: RockCandy_popLight
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_biscuit
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_candyRedNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_caramel
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_choc
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_mint
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_mintNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_oreNeon
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_pop
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_skyLight
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: ShopFront_sugar
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: SprinkleHeap_candyRed
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: SprinkleHeap_lemonCandy
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: SprinkleHeap_mint
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Extracting primitive: SprinkleHeap_pop
+03:23:52 | INFO: Primitives created: 1
+03:23:52 | INFO: Finished glTF 2.0 export in 0.0683145523071289 s
+
+Info: Saved as "WaferCliffs.blend"
+BUILD_OK 13 props 1768 tris out=D:/roblox obs/dig-for-animals/art/world/props_stud/out/biome3
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

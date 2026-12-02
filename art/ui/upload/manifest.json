@@ -1,0 +1,1039 @@
+{
+ "files": {
+  "atlas_animals": {
+   "file": "dfa_ui_atlas_animals.png",
+   "images": 29,
+   "size": [
+    960,
+    800
+   ]
+  },
+  "atlas_banners": {
+   "file": "dfa_ui_atlas_banners.png",
+   "images": 10,
+   "size": [
+    960,
+    360
+   ]
+  },
+  "atlas_boulders": {
+   "file": "dfa_ui_atlas_boulders.png",
+   "images": 12,
+   "size": [
+    960,
+    320
+   ]
+  },
+  "atlas_decor": {
+   "file": "dfa_ui_atlas_decor.png",
+   "images": 20,
+   "size": [
+    1024,
+    384
+   ]
+  },
+  "atlas_icons": {
+   "file": "dfa_ui_atlas_icons.png",
+   "images": 30,
+   "size": [
+    1024,
+    512
+   ]
+  },
+  "atlas_shovels": {
+   "file": "dfa_ui_atlas_shovels.png",
+   "images": 24,
+   "size": [
+    960,
+    960
+   ]
+  },
+  "glow": {
+   "file": "dfa_ui_glow.png",
+   "size": [
+    256,
+    256
+   ]
+  },
+  "paper": {
+   "file": "dfa_ui_paper.png",
+   "size": [
+    256,
+    256
+   ]
+  },
+  "pattern_dig": {
+   "file": "dfa_ui_pattern_dig.png",
+   "size": [
+    128,
+    128
+   ]
+  },
+  "soil": {
+   "file": "dfa_ui_soil.png",
+   "size": [
+    128,
+    128
+   ]
+  },
+  "stitch": {
+   "file": "dfa_ui_stitch.png",
+   "size": [
+    32,
+    8
+   ]
+  },
+  "stripes": {
+   "file": "dfa_ui_stripes.png",
+   "size": [
+    64,
+    64
+   ]
+  },
+  "stud": {
+   "file": "dfa_ui_stud.png",
+   "size": [
+    64,
+    64
+   ]
+  },
+  "sunburst": {
+   "file": "dfa_ui_sunburst.png",
+   "size": [
+    512,
+    512
+   ]
+  },
+  "tape": {
+   "file": "dfa_ui_tape.png",
+   "size": [
+    160,
+    44
+   ]
+  },
+  "turf": {
+   "file": "dfa_ui_turf.png",
+   "size": [
+    192,
+    56
+   ]
+  },
+  "wood": {
+   "file": "dfa_ui_wood.png",
+   "size": [
+    256,
+    64
+   ]
+  }
+ },
+ "images": {
+  "animal_AlbinoCrocodile": {
+   "h": 121,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 2,
+   "y": 19
+  },
+  "animal_Armadillo": {
+   "h": 135,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 162,
+   "y": 12
+  },
+  "animal_Axolotl": {
+   "h": 100,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 322,
+   "y": 30
+  },
+  "animal_Bat": {
+   "h": 108,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 482,
+   "y": 26
+  },
+  "animal_Bunny": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 116,
+   "x": 662,
+   "y": 2
+  },
+  "animal_CaveBear": {
+   "h": 152,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 802,
+   "y": 4
+  },
+  "animal_CaveFrog": {
+   "h": 127,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 2,
+   "y": 176
+  },
+  "animal_CoreDragon": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 136,
+   "x": 172,
+   "y": 162
+  },
+  "animal_CrystalDeer": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 120,
+   "x": 340,
+   "y": 162
+  },
+  "animal_DiamondRhino": {
+   "h": 155,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 482,
+   "y": 162
+  },
+  "animal_EmberFox": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 151,
+   "x": 644,
+   "y": 162
+  },
+  "animal_Fox": {
+   "h": 139,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 802,
+   "y": 170
+  },
+  "animal_GemTortoise": {
+   "h": 137,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 2,
+   "y": 331
+  },
+  "animal_GoldenHamster": {
+   "h": 143,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 162,
+   "y": 328
+  },
+  "animal_Hedgehog": {
+   "h": 142,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 322,
+   "y": 329
+  },
+  "animal_HoneyBadger": {
+   "h": 127,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 482,
+   "y": 336
+  },
+  "animal_LavaSalamander": {
+   "h": 101,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 642,
+   "y": 349
+  },
+  "animal_MagmaBear": {
+   "h": 145,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 802,
+   "y": 327
+  },
+  "animal_Meerkat": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 101,
+   "x": 29,
+   "y": 482
+  },
+  "animal_Mole": {
+   "h": 120,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 162,
+   "y": 500
+  },
+  "animal_Pangolin": {
+   "h": 128,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 322,
+   "y": 496
+  },
+  "animal_Phoenix": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 109,
+   "x": 505,
+   "y": 482
+  },
+  "animal_Platypus": {
+   "h": 110,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 642,
+   "y": 505
+  },
+  "animal_QuartzLizard": {
+   "h": 136,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 802,
+   "y": 492
+  },
+  "animal_Raccoon": {
+   "h": 123,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 2,
+   "y": 658
+  },
+  "animal_Raptor": {
+   "h": 122,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 162,
+   "y": 659
+  },
+  "animal_Stegosaurus": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 151,
+   "x": 324,
+   "y": 642
+  },
+  "animal_TRex": {
+   "h": 122,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 482,
+   "y": 659
+  },
+  "animal_Triceratops": {
+   "h": 156,
+   "sheet": "atlas_animals",
+   "w": 156,
+   "x": 642,
+   "y": 642
+  },
+  "banner_BlossomValley": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 0,
+   "y": 0
+  },
+  "banner_CheddarMoon": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 320,
+   "y": 0
+  },
+  "banner_CrystalFalls": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 640,
+   "y": 0
+  },
+  "banner_EmberCore": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 0,
+   "y": 90
+  },
+  "banner_GlowCircuit": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 320,
+   "y": 90
+  },
+  "banner_StarSide": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 640,
+   "y": 90
+  },
+  "banner_SudsySprings": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 0,
+   "y": 180
+  },
+  "banner_UpsideOutback": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 320,
+   "y": 180
+  },
+  "banner_VoidIsles": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 640,
+   "y": 180
+  },
+  "banner_WaferCliffs": {
+   "h": 90,
+   "sheet": "atlas_banners",
+   "w": 320,
+   "x": 0,
+   "y": 270
+  },
+  "boulder_Basalt": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 2,
+   "y": 2
+  },
+  "boulder_Chalk": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 162,
+   "y": 2
+  },
+  "boulder_Clod": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 322,
+   "y": 2
+  },
+  "boulder_Comet": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 482,
+   "y": 2
+  },
+  "boulder_Granite": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 642,
+   "y": 2
+  },
+  "boulder_Jade": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 802,
+   "y": 2
+  },
+  "boulder_Marble": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 2,
+   "y": 162
+  },
+  "boulder_Meteorite": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 162,
+   "y": 162
+  },
+  "boulder_Nebula": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 322,
+   "y": 162
+  },
+  "boulder_Obsidian": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 482,
+   "y": 162
+  },
+  "boulder_Pebbles": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 642,
+   "y": 162
+  },
+  "boulder_Starfall": {
+   "h": 156,
+   "sheet": "atlas_boulders",
+   "w": 156,
+   "x": 802,
+   "y": 162
+  },
+  "decor_bone": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 2,
+   "y": 2
+  },
+  "decor_clod1": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 130,
+   "y": 2
+  },
+  "decor_clod2": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 258,
+   "y": 2
+  },
+  "decor_clod3": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 386,
+   "y": 2
+  },
+  "decor_flower": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 514,
+   "y": 2
+  },
+  "decor_gem_blue": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 642,
+   "y": 2
+  },
+  "decor_gem_gold": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 770,
+   "y": 2
+  },
+  "decor_gem_green": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 898,
+   "y": 2
+  },
+  "decor_gem_purple": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 2,
+   "y": 130
+  },
+  "decor_gem_red": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 130,
+   "y": 130
+  },
+  "decor_mushroom": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 258,
+   "y": 130
+  },
+  "decor_pile": {
+   "h": 62,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 386,
+   "y": 161
+  },
+  "decor_rock1": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 514,
+   "y": 130
+  },
+  "decor_rock2": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 642,
+   "y": 130
+  },
+  "decor_roots_l": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 770,
+   "y": 130
+  },
+  "decor_roots_r": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 898,
+   "y": 130
+  },
+  "decor_sparkle": {
+   "h": 64,
+   "sheet": "atlas_decor",
+   "w": 64,
+   "x": 32,
+   "y": 288
+  },
+  "decor_tuft1": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 130,
+   "y": 258
+  },
+  "decor_tuft2": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 258,
+   "y": 258
+  },
+  "decor_tuft3": {
+   "h": 124,
+   "sheet": "atlas_decor",
+   "w": 124,
+   "x": 386,
+   "y": 258
+  },
+  "glow": {
+   "sheet": "glow"
+  },
+  "icon_book": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 2,
+   "y": 2
+  },
+  "icon_box": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
+   "y": 2
+  },
+  "icon_cage": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 258,
+   "y": 2
+  },
+  "icon_calendar": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 2
+  },
+  "icon_check": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 2
+  },
+  "icon_chest": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 642,
+   "y": 2
+  },
+  "icon_clover": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 770,
+   "y": 2
+  },
+  "icon_coin": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 898,
+   "y": 2
+  },
+  "icon_fence": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 2,
+   "y": 130
+  },
+  "icon_gear": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
+   "y": 130
+  },
+  "icon_gift": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 258,
+   "y": 130
+  },
+  "icon_hammer": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 130
+  },
+  "icon_hand": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 130
+  },
+  "icon_lantern": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 642,
+   "y": 130
+  },
+  "icon_lock": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 770,
+   "y": 130
+  },
+  "icon_magnifier": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 898,
+   "y": 130
+  },
+  "icon_paw": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 2,
+   "y": 258
+  },
+  "icon_rebirth": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
+   "y": 258
+  },
+  "icon_rope": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 258,
+   "y": 258
+  },
+  "icon_scroll": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 258
+  },
+  "icon_upgrade": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 258
+  },
+  "paper": {
+   "sheet": "paper"
+  },
+  "pattern_dig": {
+   "sheet": "pattern_dig"
+  },
+  "ring": {
+   "h": 112,
+   "sheet": "atlas_icons",
+   "w": 56,
+   "x": 676,
+   "y": 264
+  },
+  "rivet": {
+   "h": 64,
+   "sheet": "atlas_icons",
+   "w": 64,
+   "x": 800,
+   "y": 288
+  },
+  "shovel_BeaverPaddle": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 143,
+   "x": 24,
+   "y": 2
+  },
+  "shovel_BoneDigger": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 139,
+   "x": 218,
+   "y": 2
+  },
+  "shovel_BumbleDipper": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 133,
+   "x": 413,
+   "y": 2
+  },
+  "shovel_CarrotDigger": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 134,
+   "x": 605,
+   "y": 2
+  },
+  "shovel_DragonsHoard": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 155,
+   "x": 786,
+   "y": 2
+  },
+  "shovel_DuckBill": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 140,
+   "x": 26,
+   "y": 194
+  },
+  "shovel_FieldSpade": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 146,
+   "x": 215,
+   "y": 194
+  },
+  "shovel_Flamingo": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 154,
+   "x": 403,
+   "y": 194
+  },
+  "shovel_FrostFang": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 142,
+   "x": 601,
+   "y": 194
+  },
+  "shovel_GriffinWing": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 140,
+   "x": 794,
+   "y": 194
+  },
+  "shovel_KrakensGrasp": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 142,
+   "x": 25,
+   "y": 386
+  },
+  "shovel_LionsMane": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 145,
+   "x": 215,
+   "y": 386
+  },
+  "shovel_MammothTusk": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 144,
+   "x": 408,
+   "y": 386
+  },
+  "shovel_MoleClaw": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 133,
+   "x": 605,
+   "y": 386
+  },
+  "shovel_PandaBamboo": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 141,
+   "x": 793,
+   "y": 386
+  },
+  "shovel_RustySpade": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 139,
+   "x": 26,
+   "y": 578
+  },
+  "shovel_SandboxScoop": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 136,
+   "x": 220,
+   "y": 578
+  },
+  "shovel_SharkBite": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 151,
+   "x": 404,
+   "y": 578
+  },
+  "shovel_StagAntler": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 145,
+   "x": 599,
+   "y": 578
+  },
+  "shovel_Thunderbird": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 153,
+   "x": 787,
+   "y": 578
+  },
+  "shovel_TreasureChomper": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 135,
+   "x": 28,
+   "y": 770
+  },
+  "shovel_TurtleShell": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 141,
+   "x": 217,
+   "y": 770
+  },
+  "shovel_UnicornHorn": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 130,
+   "x": 415,
+   "y": 770
+  },
+  "shovel_WildCrown": {
+   "h": 188,
+   "sheet": "atlas_shovels",
+   "w": 136,
+   "x": 604,
+   "y": 770
+  },
+  "snack_Berries": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 898,
+   "y": 258
+  },
+  "snack_BugMix": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 2,
+   "y": 386
+  },
+  "snack_Carrot": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
+   "y": 386
+  },
+  "snack_CrystalCandy": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 258,
+   "y": 386
+  },
+  "snack_Fish": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 386
+  },
+  "snack_GoldenTruffle": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 386
+  },
+  "snack_Steak": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 642,
+   "y": 386
+  },
+  "soil": {
+   "sheet": "soil"
+  },
+  "stitch": {
+   "sheet": "stitch"
+  },
+  "stripes": {
+   "sheet": "stripes"
+  },
+  "stud": {
+   "sheet": "stud"
+  },
+  "sunburst": {
+   "sheet": "sunburst"
+  },
+  "tape": {
+   "sheet": "tape"
+  },
+  "turf": {
+   "sheet": "turf"
+  },
+  "wood": {
+   "sheet": "wood"
+  }
+ }
+}

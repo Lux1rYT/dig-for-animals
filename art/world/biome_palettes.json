@@ -1,0 +1,275 @@
+[
+ {
+  "name": "Blossom Valley",
+  "cliff": "#E6A9B6",
+  "tile": "soft",
+  "cap": "#B0DE96",
+  "accent": "#F2286E",
+  "glow": "#FFC65A",
+  "backdrop": [
+   "#FFF1CF",
+   "#FFE0B0",
+   "#FBC3A8",
+   "#E7A0B4",
+   "#B584B8"
+  ],
+  "glow_neon": {
+   "scale": 0.5,
+   "rendered": "#E68F00"
+  },
+  "dig": {
+   "base": "#796266",
+   "ore": "#7EE0B0",
+   "ore_neon": {
+    "scale": 0.65,
+    "rendered": "#44FEBF"
+   }
+  }
+ },
+ {
+  "name": "Crystal Falls",
+  "cliff": "#1C5A55",
+  "tile": "strong",
+  "cap": "#2FA88E",
+  "accent": "#C9A6FF",
+  "glow": "#4CF0B8",
+  "backdrop": [
+   "#B9A8EC",
+   "#6E93B4",
+   "#2C7480",
+   "#18525E",
+   "#0E3640"
+  ],
+  "glow_neon": {
+   "scale": 0.65,
+   "rendered": "#00FFD1"
+  },
+  "dig": {
+   "base": "#293836",
+   "ore": "#C9A6FF",
+   "ore_neon": {
+    "scale": 0.65,
+    "rendered": "#E6A7FF"
+   }
+  }
+ },
+ {
+  "name": "Wafer Cliffs",
+  "cliff": "#F3CC8E",
+  "tile": "soft",
+  "cap": "#F3E6D4",
+  "accent": "#2F7BFF",
+  "glow": "#9A5CFF",
+  "backdrop": [
+   "#FFF8E8",
+   "#FFEBC8",
+   "#FFD9A8",
+   "#F5BE8A",
+   "#D99A6A"
+  ],
+  "glow_neon": {
+   "scale": 0.65,
+   "rendered": "#9D0CFF"
+  },
+  "dig": {
+   "base": "#916F59",
+   "ore": "#2F7BFF",
+   "ore_neon": {
+    "scale": 0.8,
+    "rendered": "#0194FE"
+   }
+  }
+ },
+ {
+  "name": "Glow Circuit",
+  "cliff": "#22366A",
+  "tile": "strong",
+  "cap": "#9FB8D8",
+  "accent": "#FFA022",
+  "glow": "#29E6FF",
+  "backdrop": [
+   "#0A1022",
+   "#0F1A38",
+   "#152650",
+   "#1C3470",
+   "#2A4C9A"
+  ],
+  "glow_neon": {
+   "scale": 0.5,
+   "rendered": "#00CBEB"
+  },
+  "dig": {
+   "base": "#1D2434",
+   "ore": "#29E6FF",
+   "ore_neon": {
+    "scale": 1.0,
+    "rendered": "#01FFFF"
+   }
+  },
+  "motif": "cyan glow lines along edges every two tiles, amber lit windows"
+ },
+ {
+  "name": "Giant's Garden",
+  "cliff": "#6BC25A",
+  "tile": "soft",
+  "cap": "#B2EC64",
+  "accent": "#9B4FC8",
+  "glow": "#C8F03C",
+  "backdrop": [
+   "#DFF7FF",
+   "#BEEBD2",
+   "#8ED6A0",
+   "#5DB57A",
+   "#3E8E62"
+  ],
+  "glow_neon": {
+   "scale": 0.5,
+   "rendered": "#93D400"
+  },
+  "dig": {
+   "base": "#6D594A",
+   "ore": "#F2DC1A",
+   "ore_neon": {
+    "scale": 1.0,
+    "rendered": "#FFFE01"
+   }
+  }
+ },
+ {
+  "name": "Ember Core",
+  "cliff": "#4A3436",
+  "tile": "strong",
+  "cap": "#7A5446",
+  "accent": "#FF4A1F",
+  "glow": "#FF5A0A",
+  "backdrop": [
+   "#3A1512",
+   "#6E2414",
+   "#A8401A",
+   "#D9641E",
+   "#F29A3A"
+  ],
+  "glow_neon": {
+   "scale": 1.0,
+   "rendered": "#FF6D00"
+  },
+  "dig": {
+   "base": "#261F20",
+   "ore": "#FF4A1F",
+   "ore_neon": {
+    "scale": 1.0,
+    "rendered": "#FF3300"
+   }
+  },
+  "motif": "glowing stepped cracks in the walls"
+ },
+ {
+  "name": "Jelly Sea",
+  "cliff": "#3FC6D8",
+  "tile": "soft",
+  "cap": "#C8F8EE",
+  "accent": "#4CDB3E",
+  "glow": "#5B3DFF",
+  "backdrop": [
+   "#E6FFFA",
+   "#A6F0EA",
+   "#6FD8E0",
+   "#3FB0D0",
+   "#2A7FB8"
+  ],
+  "glow_neon": {
+   "scale": 0.8,
+   "rendered": "#3601FF"
+  },
+  "dig": {
+   "base": "#D9D0B5",
+   "ore": "#2E7FD6",
+   "ore_neon": {
+    "scale": 0.8,
+    "rendered": "#009EFF"
+   }
+  }
+ },
+ {
+  "name": "Star Side",
+  "cliff": "#3F4C8F",
+  "tile": "strong",
+  "cap": "#D6DAEC",
+  "accent": "#FFD84A",
+  "glow": "#FFC233",
+  "backdrop": [
+   "#070A1C",
+   "#0B1030",
+   "#131A4A",
+   "#1F2A6E",
+   "#33408F"
+  ],
+  "glow_neon": {
+   "scale": 0.58,
+   "rendered": "#FFB900"
+  },
+  "dig": {
+   "base": "#31374C",
+   "ore": "#FFD84A",
+   "ore_neon": {
+    "scale": 0.65,
+    "rendered": "#FEF200"
+   }
+  }
+ },
+ {
+  "name": "Nebula Nest",
+  "cliff": "#E8CBA2",
+  "tile": "soft",
+  "cap": "#FFFFFF",
+  "accent": "#3FC8FF",
+  "glow": "#3FC8FF",
+  "backdrop": [
+   "#FFF4E0",
+   "#FFE3C4",
+   "#FFD0A8",
+   "#F6B58C",
+   "#E59A82"
+  ],
+  "glow_neon": {
+   "scale": 0.5,
+   "rendered": "#009CEE"
+  },
+  "dig": {
+   "base": "#887059",
+   "ore": "#3FC8FF",
+   "ore_neon": {
+    "scale": 0.5,
+    "rendered": "#019CEE"
+   }
+  }
+ },
+ {
+  "name": "Void Isles",
+  "cliff": "#4E2E7C",
+  "tile": "strong",
+  "cap": "#7656B8",
+  "accent": "#D93CFF",
+  "glow": "#C64CFF",
+  "backdrop": [
+   "#0F0A24",
+   "#2A1250",
+   "#5A1E7C",
+   "#7A2E96",
+   "#A04AA8"
+  ],
+  "glow_neon": {
+   "scale": 0.5,
+   "rendered": "#9C00F2"
+  },
+  "dig": {
+   "base": "#342B44",
+   "ore": "#D93CFF",
+   "ore_neon": {
+    "scale": 0.5,
+    "rendered": "#BC01F2"
+   }
+  },
+  "motif": "glowing violet-magenta specks on walls and obelisks"
+ }
+]

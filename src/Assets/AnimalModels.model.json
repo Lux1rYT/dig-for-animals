@@ -1,0 +1,962 @@
+{
+ "ClassName": "Folder",
+ "Children": [
+  {
+   "Name": "AlbinoCrocodile",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://140325497081225",
+    "TextureID": "rbxassetid://119395666852392",
+    "Size": [
+     1.764,
+     1.636,
+     5.372
+    ],
+    "InitialSize": [
+     1.764,
+     1.636,
+     5.372
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://119395666852392"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Armadillo",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://87841701298204",
+    "TextureID": "rbxassetid://126151874130774",
+    "Size": [
+     1.956,
+     2.432,
+     4.343
+    ],
+    "InitialSize": [
+     1.956,
+     2.432,
+     4.343
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://126151874130774"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Axolotl",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://101211450682934",
+    "TextureID": "rbxassetid://118050484673333",
+    "Size": [
+     3.446,
+     2.017,
+     4.448
+    ],
+    "InitialSize": [
+     3.446,
+     2.017,
+     4.448
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://118050484673333"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Bat",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://99732556338668",
+    "TextureID": "rbxassetid://127080759749854",
+    "Size": [
+     4.698,
+     3.021,
+     2.03
+    ],
+    "InitialSize": [
+     4.698,
+     3.021,
+     2.03
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://127080759749854"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Bunny",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://86598937381452",
+    "TextureID": "rbxassetid://83755539181713",
+    "Size": [
+     1.799,
+     3.581,
+     3.62
+    ],
+    "InitialSize": [
+     1.799,
+     3.581,
+     3.62
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://83755539181713"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "CaveBear",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://126476591885144",
+    "TextureID": "rbxassetid://129528043739426",
+    "Size": [
+     2.156,
+     2.568,
+     3.653
+    ],
+    "InitialSize": [
+     2.156,
+     2.568,
+     3.653
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://129528043739426"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "CaveFrog",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://109868378959130",
+    "TextureID": "rbxassetid://113825696134880",
+    "Size": [
+     3.23,
+     1.86,
+     2.848
+    ],
+    "InitialSize": [
+     3.23,
+     1.86,
+     2.848
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://113825696134880"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "CoreDragon",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://105826509823381",
+    "TextureID": "rbxassetid://110707639644032",
+    "Size": [
+     5.098,
+     3.188,
+     5.55
+    ],
+    "InitialSize": [
+     5.098,
+     3.188,
+     5.55
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://110707639644032"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "CrystalDeer",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://106766710298550",
+    "TextureID": "rbxassetid://74596710363655",
+    "Size": [
+     2.333,
+     3.585,
+     3.477
+    ],
+    "InitialSize": [
+     2.333,
+     3.585,
+     3.477
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://74596710363655"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "DiamondRhino",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://113848796376711",
+    "TextureID": "rbxassetid://105420358398323",
+    "Size": [
+     2.16,
+     2.45,
+     4.175
+    ],
+    "InitialSize": [
+     2.16,
+     2.45,
+     4.175
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://105420358398323"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "EmberFox",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://84067453558830",
+    "TextureID": "rbxassetid://140029208321397",
+    "Size": [
+     1.909,
+     3.022,
+     4.71
+    ],
+    "InitialSize": [
+     1.909,
+     3.022,
+     4.71
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://140029208321397"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Fox",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://133308347489568",
+    "TextureID": "rbxassetid://111285894405100",
+    "Size": [
+     1.91,
+     2.784,
+     4.674
+    ],
+    "InitialSize": [
+     1.91,
+     2.784,
+     4.674
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://111285894405100"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "GemTortoise",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://129002735724972",
+    "TextureID": "rbxassetid://139235642047508",
+    "Size": [
+     2.453,
+     2.186,
+     3.544
+    ],
+    "InitialSize": [
+     2.453,
+     2.186,
+     3.544
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://139235642047508"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "GoldenHamster",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://135446558967073",
+    "TextureID": "rbxassetid://91972329908786",
+    "Size": [
+     2.097,
+     2.304,
+     3.354
+    ],
+    "InitialSize": [
+     2.097,
+     2.304,
+     3.354
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://91972329908786"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Hedgehog",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://92329260798811",
+    "TextureID": "rbxassetid://111741946730989",
+    "Size": [
+     2.507,
+     2.286,
+     3.512
+    ],
+    "InitialSize": [
+     2.507,
+     2.286,
+     3.512
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://111741946730989"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "HoneyBadger",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://83351705933393",
+    "TextureID": "rbxassetid://106297849021552",
+    "Size": [
+     1.998,
+     1.89,
+     3.963
+    ],
+    "InitialSize": [
+     1.998,
+     1.89,
+     3.963
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://106297849021552"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "LavaSalamander",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://110467890708259",
+    "TextureID": "rbxassetid://123032340361507",
+    "Size": [
+     2.286,
+     1.39,
+     4.519
+    ],
+    "InitialSize": [
+     2.286,
+     1.39,
+     4.519
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://123032340361507"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "MagmaBear",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://126052254600156",
+    "TextureID": "rbxassetid://77121309105404",
+    "Size": [
+     2.372,
+     2.566,
+     3.905
+    ],
+    "InitialSize": [
+     2.372,
+     2.566,
+     3.905
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://77121309105404"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Meerkat",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://138881566657112",
+    "TextureID": "rbxassetid://131825276505713",
+    "Size": [
+     1.539,
+     2.796,
+     2.81
+    ],
+    "InitialSize": [
+     1.539,
+     2.796,
+     2.81
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://131825276505713"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Mole",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://128250292323925",
+    "TextureID": "rbxassetid://94128158169956",
+    "Size": [
+     2.595,
+     1.792,
+     3.824
+    ],
+    "InitialSize": [
+     2.595,
+     1.792,
+     3.824
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://94128158169956"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Pangolin",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://75924735515454",
+    "TextureID": "rbxassetid://128655836135920",
+    "Size": [
+     1.696,
+     1.937,
+     5.165
+    ],
+    "InitialSize": [
+     1.696,
+     1.937,
+     5.165
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://128655836135920"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Phoenix",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://93531390012274",
+    "TextureID": "rbxassetid://128521938093405",
+    "Size": [
+     4.776,
+     3.237,
+     4.418
+    ],
+    "InitialSize": [
+     4.776,
+     3.237,
+     4.418
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://128521938093405"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Platypus",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://112554491957225",
+    "TextureID": "rbxassetid://99105149366859",
+    "Size": [
+     2.631,
+     1.74,
+     4.974
+    ],
+    "InitialSize": [
+     2.631,
+     1.74,
+     4.974
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://99105149366859"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "QuartzLizard",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://108887888419750",
+    "TextureID": "rbxassetid://120288421233216",
+    "Size": [
+     2.273,
+     2.169,
+     4.48
+    ],
+    "InitialSize": [
+     2.273,
+     2.169,
+     4.48
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://120288421233216"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Raccoon",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://96490949826460",
+    "TextureID": "rbxassetid://92963872066345",
+    "Size": [
+     2.048,
+     2.394,
+     4.429
+    ],
+    "InitialSize": [
+     2.048,
+     2.394,
+     4.429
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://92963872066345"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Raptor",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://128090489332663",
+    "TextureID": "rbxassetid://113244862287920",
+    "Size": [
+     1.499,
+     2.885,
+     5.184
+    ],
+    "InitialSize": [
+     1.499,
+     2.885,
+     5.184
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://113244862287920"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Stegosaurus",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://120301625420644",
+    "TextureID": "rbxassetid://136660776458349",
+    "Size": [
+     1.8,
+     2.632,
+     4.487
+    ],
+    "InitialSize": [
+     1.8,
+     2.632,
+     4.487
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://136660776458349"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "TRex",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://126615494101577",
+    "TextureID": "rbxassetid://113829175326692",
+    "Size": [
+     1.916,
+     2.769,
+     4.626
+    ],
+    "InitialSize": [
+     1.916,
+     2.769,
+     4.626
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://113829175326692"
+     }
+    }
+   ]
+  },
+  {
+   "Name": "Triceratops",
+   "ClassName": "MeshPart",
+   "Properties": {
+    "MeshId": "rbxassetid://134417231036041",
+    "TextureID": "rbxassetid://84324882493242",
+    "Size": [
+     2.296,
+     2.698,
+     4.412
+    ],
+    "InitialSize": [
+     2.296,
+     2.698,
+     4.412
+    ],
+    "Anchored": true,
+    "CanCollide": false,
+    "CanQuery": false,
+    "CanTouch": false,
+    "CastShadow": false,
+    "Material": "SmoothPlastic"
+   },
+   "Children": [
+    {
+     "Name": "SurfaceAppearance",
+     "ClassName": "SurfaceAppearance",
+     "Properties": {
+      "ColorMap": "rbxassetid://84324882493242"
+     }
+    }
+   ]
+  }
+ ]
+}

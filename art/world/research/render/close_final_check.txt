@@ -1,0 +1,15 @@
+Close views, final colours (latest capture of each biome; source file in brackets)
+biome             step floor-wall ore-floor glow hue gap  source
+Blossom Valley   0.074       0.14      0.43           14  [near_darker_1.csv]
+Crystal Falls    0.097       0.16      0.64            9  [near_after_2.csv]
+Wafer Cliffs     0.075       0.14      0.34            6  [near_darker_3.csv]
+Glow Circuit     0.070       0.13      0.75            6  [near_after_4.csv]
+Giant's Garden   0.072       0.26      0.49            7  [near_after_5.csv]
+Ember Core       0.068       0.13      0.54            6  [near_after_6.csv]
+Jelly Sea        0.072       0.25      0.31            7  [near_darker_7.csv]
+Star Side        0.091       0.13      0.77            2  [near_star_glow058_8.csv]
+Nebula Nest      0.071       0.13      0.31           14  [near_darker_9.csv]
+Void Isles       0.081       0.12      0.43            8  [near_after_10.csv]
+worst: step 0.068 (rule 0.06), floor 0.12 (rule 0.10), ore 0.31 (rule 0.20), glow hue gap 14 deg (limit 15, Oklch hue)
+glows within two places alike: none
+Caps were not sampled in the close views (out of frame); see the wide-view check.

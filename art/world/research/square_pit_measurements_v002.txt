@@ -1,0 +1,135 @@
+Square pit against the round pit: additions and corrections to square_pit_measurements_v001.txt (CP1 v5), 2026-11-29
+Made after the claim check of CP1 v4 (three verifiers, research/claim_check_cp1_v4_v001.json). The v001 file is left as
+it was written; this file says which of its lines are wrong and adds the raw outputs of the runs that followed.
+Place: art/world/studio/DigForAnimals_World.rbxl, everything under Workspace.World._Test. Generators: art/world/gen
+(Layout v5b, HubTests v2, View v3, BiomeBlockout v3b, WorldConfig with Config.square(side?)). Computed numbers:
+research/square_pit_numbers.py v2 and square_pit_numbers_v002.txt; routes: square_pit_routes_v002.json.
+Nothing below is an estimate unless it says so.
+
+== A. Corrections to statements in the v001 file ==
+v001 line 80 ("reproduces the 2026-11-27 numbers"): one value differs. With 8 plots the camera at the spawns of plots 1
+  and 8 reads 4 rows (line 85), where the 2026-11-27 run read 5. See section F below.
+v001 line 89 ("The ring variants here still had two spare masts"): all five builds of that table had them, the "none"
+  build included; that is why its spawn camera reads 10 at plots 1 and 6, and 11 on the hub as it stands.
+v001 line 101 ("walker's centre kept 2 studs from every obstacle"): 2 studs from the stalls and the tower's legs,
+  1 stud from the plot fences and from the stair band.
+v001 line 103 (R64, 6 plots, nearest sell stand, 6.02 s by the pit side): that route was 1.5 studs longer than the
+  path-side one; the script chose it through a comparison bug. Walked again by the path side in section E.
+v001 line 124 ("1349 parts in the 3-band stack"): 1,333 from the generator and a 16-part scale dummy (section G).
+v001 lines 157 and 161 (round 48: 14.63 s and 13.43 s) and line 168 (the failed walk) with lines 172-173: computed for
+  stalls at 15 + 30k degrees. At radius 48 the generator leaves the tower's sector without stalls and puts them at
+  40, 60, 80, 105, 135, 165, 195, 220, 240, 260, 285 and 315 degrees. The planned route ran into the stall at 60
+  degrees. With the real layout: 13.74 s from either side, 15.10 s from the path side only (Computed), and walked in
+  section E. The route in round_pit_routes_v001.json for radius 48 is for the wrong layout.
+v001 section 6 (view shares): the "whole band" columns are counted in samples and weight the rings differently in the
+  two shapes; they cannot be set side by side. Both countings are in section D. Every percentage in v001 sections 6
+  and 9 was cut to a whole number, not rounded (a %d format on a fraction).
+v001 line 203 ("SQ112_palette_BlossomValley: 137 parts"): the generator's parts. The scene also holds a test floor and
+  a 16-part scale dummy added by hand for the captures (154 parts, section G).
+
+== B. Computed again (research/square_pit_numbers.py v2; full output in square_pit_numbers_v002.txt) ==
+dig cells, round 24 sides, radius 64: 748 whole cells and 108 cut by the wall (12.6% of the 856 cells on a layer; the cut
+  cells hold 974 sq studs of the pit, 9.0 of 16 each on average). v1 printed 132 of 880: 24 cells only touch the wall.
+round, radius 64, 6 plots: nearest sell stand 6.08 s (plot 4 to slot 6, path side, 97.3 studs). v1 printed 6.18 s.
+round, radius 48, 6 plots: farthest 13.74 s (219.9 studs, plot 5 to slot 3, pit side); path side only 15.10 s; nearest
+  sell stand with the config's slots [2, 6, 10]: 7.32 s (plot 6 to slot 10, pit side); best three slots [2, 7, 11]:
+  5.35 s; the tower's sector has no stalls; FAULT: slots 1, 3, 8 and 10 reach 1.72 studs into the paths of plots 1, 2,
+  4 and 5.
+round, radius 48, 8 plots: farthest 13.67 s; path side only 14.94 s; nearest sell 6.45 s; FAULT: ten stalls reach
+  0.19 studs into plot paths.
+round, radius 80, 6 plots: farthest 18.80 s; path side only 19.80 s; nearest sell 6.83 s (plot 4 to slot 6, path side).
+round, radius 80, 8 plots: farthest 19.13 s; path side only 20.14 s; nearest sell 8.02 s (plot 8 to slot 10, pit side).
+square, side 96: FAULT: two plot masts stand 1.41 studs apart (the plot paths end at the pit's corners; plotOffset 48
+  needs a side of at least 108).
+Routes v2 against the routes that were walked (v1): the same waypoints for every hub and route, except round 64 with
+  6 plots, nearest sell stand (v1: pit side, 98.8 studs; v2: path side, 97.3 studs).
+
+== C. The hub checks again (HubTests v2: overlaps with decor included, stalls in plot paths, the tower's footing, Layout.faults) ==
+Self-test of the overlap check (a decor part placed inside stall 1's sign of SQ112_6plots, both with CanQuery off):
+  1 [Masts/SelfTestDecor x Station1_Index/Sign]; sign.CanQuery after the test: false. After removing it: 0.
+R64_identity: 1138 parts, 1384 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0; stall parts in a plot path 0; tower foot points without ground 3 of 20 [Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]; layout faults 1 [stairway 23 lies under a leg of the Dig Tower]; plots identical true (largest difference 0.0039); budget warnings none
+R64_8plots_identity: 1232 parts, 1488 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0; stall parts in a plot path 0; tower foot points without ground 3 of 20 [Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]; layout faults 1 [stairway 23 lies under a leg of the Dig Tower]; plots identical true (largest difference 0.0059); budget warnings none
+SQ112_6plots: 623 parts, 869 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0; stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0016); budget warnings none
+SQ112_8plots: 693 parts, 949 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0; stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0004); budget warnings none
+SQ128_6plots: 623 parts, 869 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0; stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0016); budget warnings none
+R48_identity: 1121 parts, 1367 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0; stall parts in a plot path 8 [Station10_Sell3/Platform in Path5; Station10_Sell3/Post in Path5; Station1_Index/Platform in Path1; Station1_Index/Post in Path1; Station3_Gear/Platform in Path2; Station3_Gear/Post in Path2; Station8_Pets/Platform in Path4; Station8_Pets/Post in Path4]; tower foot points without ground 5 of 20 [Stair23_Step5 5.0 studs below; Stair23_Step6 6.0 studs below; Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]; layout faults 5 [stairway 23 lies under a leg of the Dig Tower; stall slot 1 stands in plot 1's path; stall slot 10 stands in plot 5's path; stall slot 3 stands in plot 2's path; stall slot 8 stands in plot 4's path]; plots identical false (largest difference 0.0119); budget warnings none
+R80_identity: 1153 parts, 1399 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0; stall parts in a plot path 0; tower foot points without ground 2 of 20 [Stair23_Step8 8.0 studs below]; layout faults 1 [stairway 23 lies under a leg of the Dig Tower]; plots identical true (largest difference 0.0044); budget warnings none
+(Workspace.World.Surface is an empty folder: no hub is built outside _Test.)
+Layout.faults from the config alone:
+  round 48, 6 plots: 5 [stairway 23 lies under a leg of the Dig Tower; stall slot 1 stands in plot 1's path; stall slot 10 stands in plot 5's path; stall slot 3 stands in plot 2's path; stall slot 8 stands in plot 4's path]
+  round 48, 8 plots: 11 [stairway 23 lies under a leg of the Dig Tower; stall slots 1, 2, 4, 5, 6, 7, 9, 10, 11 and 12 each stand in a plot path]
+  round 64, 6 plots: 1; round 64, 8 plots: 1; round 80, 6 plots: 1; round 80, 8 plots: 1 [each: stairway 23 lies under a leg of the Dig Tower]
+  square 112, 6 plots: 0; square 112, 8 plots: 0; square 120, 6 plots: 0; square 128, 6 plots: 0; square 128, 8 plots: 0
+Refused configs:
+  Layout.surface for a square of side 96: refused: Config.Square.plotOffset puts the plot paths past the pit's corners: use a smaller offset or a longer side
+  Layout.surface with PIT_SHAPE square alone: refused: a square pit needs PIT_SIDES = 4 and PIT_RADIUS = half its side: build the config with Config.square()
+  Config.square(110): refused: a square pit's side must be a whole number of dig cells
+  Config.square() PIT_RADIUS: 56
+
+== D. What a digger sees, both countings (View v3; three dummy bands of 128 studs, band 2; eye 6.5 studs above the test floor) ==
+round, radius 64 (H128): 1349 parts in the 3-band stack, 1392 view samples on band 2, 98726 sq studs of pit-facing faces; props on band 2: 24
+  backdrop 432 samples, 48532 sq studs (49%); cliff1 144 samples, 4853 sq studs (5%); cliff2 288 samples, 16080 sq studs (16%); cliff3 288 samples, 21516 sq studs (22%); flow 96 samples, 1344 sq studs (1%); hero 72 samples, 5632 sq studs (6%); prop 72 samples, 767 sq studs (1%)
+  seen % of: cliff1 cliff2 cliff3 backdrop hero flow prop (by samples | by face area) | whole band counted in samples: seen / level / raised | whole band by face area: seen / level / raised | band above by samples, by area
+  top    floor  -168  centre                               0   0   0  41  33   0   0 |   0   0   0  41  33   0   0 |  14.7% /  14.7% /  14.7% |  22.4% /  22.4% /  22.4% |  35%,  29%
+  top    floor  -168  8 studs from the south wall          0   0   4  57  63   6   0 |   0   0   4  57  63   6   0 |  22.5% /  22.0% /  22.0% |  32.9% /  32.6% /  32.6% |  32%,  26%
+  middle floor  -212  centre                               0   0  47  83 100  37   0 |   0   0  47  83 100  37   0 |  43.4% /  43.4% /  43.4% |  57.5% /  57.5% /  57.5% |  13%,   8%
+  middle floor  -212  8 studs from the south wall          0   0  58  80 100  40   0 |   0   0  58  80 100  40   0 |  45.0% /  44.8% /  44.8% |  58.6% /  58.5% /  58.5% |  17%,  13%
+  bottom floor  -268  centre                              50  63  47  54 100  50 100 |  50  63  47  54 100  50 100 |  58.9% /  57.2% /  58.9% |  57.2% /  55.3% /  57.2% |  10%,   4%
+  bottom floor  -268  8 studs from the south wall         50  50  30  42 100  56  95 |  50  50  30  42 100  56  95 |  49.3% /  44.8% /  49.3% |  45.6% /  39.7% /  45.6% |  11%,   6%
+square, side 112 (SQ112_H128): 325 parts in the 3-band stack, 1292 view samples on band 2, 115627 sq studs of pit-facing faces; props on band 2: 28
+  backdrop 528 samples, 58368 sq studs (50%); cliff1 64 samples, 5376 sq studs (5%); cliff2 192 samples, 18565 sq studs (16%); cliff3 256 samples, 25446 sq studs (22%); flow 96 samples, 1344 sq studs (1%); hero 72 samples, 5632 sq studs (5%); prop 84 samples, 895 sq studs (1%)
+  top    floor  -168  centre                               0   0   0  40  50   0   0 |   0   0   0  40  49   0   0 |  19.5% /  19.5% /  19.5% |  23.1% /  23.1% /  23.1% |  30%,  25%
+  top    floor  -168  8 studs from the south wall          0   0  13  54  75   6   0 |   0   0  13  54  74   6   0 |  29.7% /  29.0% /  29.0% |  34.4% /  33.8% /  33.8% |  26%,  22%
+  top    floor  -168  8 studs from the south-east corner   0   0  25  62  83  12   0 |   0   0  25  62  83  12   0 |  36.4% /  35.4% /  35.4% |  41.6% /  40.6% /  40.6% |  23%,  19%
+  middle floor  -212  centre                               0   0  50  81 100  37   0 |   0   0  50  81 100  37   0 |  51.7% /  51.7% /  51.7% |  57.6% /  57.6% /  57.6% |   5%,   4%
+  middle floor  -212  8 studs from the south wall          0   0  58  81 100  40   0 |   0   0  58  81 100  40   0 |  53.6% /  53.4% /  53.4% |  59.5% /  59.5% /  59.5% |   9%,   9%
+  middle floor  -212  8 studs from the south-east corner   0   0  64  79 100  43   0 |   0   0  64  79 100  43   0 |  54.2% /  54.2% /  54.2% |  59.8% /  59.8% /  59.8% |  12%,  12%
+  bottom floor  -268  centre                              50  66  50  40  83  50 100 |  50  66  50  40  83  50 100 |  53.9% /  53.9% /  53.9% |  50.1% /  50.1% /  50.1% |   4%,   4%
+  bottom floor  -268  8 studs from the south wall         50  51  35  37  80  56  75 |  50  51  35  37  80  56  75 |  46.1% /  44.2% /  46.1% |  42.5% /  40.4% /  42.5% |   4%,   4%
+  bottom floor  -268  8 studs from the south-east corner  50  34  23  32  79  50  50 |  50  34  23  32  79  50  50 |  36.9% /  34.0% /  36.9% |  34.3% /  31.0% /  34.3% |   5%,   4%
+(The element columns and the "band above" columns are still cut to whole percents; the whole-band columns have one decimal.)
+prop rule v3b on the square band: wall 127.99999999999999 studs, every 16: 7 per wall (28 per band, as built with v3)
+First sight, from the pit centre (band 128, second terrace profile):
+round, radius 64 (H128_firstSight): 1557 view samples on band 2, 103574 sq studs of pit-facing faces   seen % of: hanging floating lead hero backdrop | whole band counted in samples: seen / level | by face area: seen / level
+  top    floor  -168  pit centre    88.9   0.0  18.2  66.7  80.6 |  23.0% /  23.0% |  25.6% /  25.6%
+  middle floor  -212  pit centre   100.0 100.0  63.6 100.0  59.4 |  43.7% /  43.7% |  45.8% /  45.8%
+  bottom floor  -268  pit centre    88.9 100.0 100.0 100.0  19.1 |  64.4% /  56.5% |  60.5% /  56.7%
+square, side 112 (SQ112_H128_firstSight): 1501 view samples on band 2, 121233 sq studs of pit-facing faces
+  top    floor  -168  pit centre   100.0   0.0  18.2 100.0  68.2 |  26.0% /  26.0% |  23.2% /  23.2%
+  middle floor  -212  pit centre    88.9  95.8  69.7 100.0  52.8 |  44.6% /  44.6% |  43.5% /  43.5%
+  bottom floor  -268  pit centre    77.8  95.8 100.0  77.8  17.3 |  61.3% /  57.6% |  57.8% /  56.7%
+
+== E. Walks in play mode (client, Humanoid:MoveTo along the computed shortest routes of square_pit_routes_v002.json, WalkSpeed 16) ==
+R64_6plots_nearest_sell_worst_plot4_to_slot6_pathside                5.90 s  walked   94.6 studs (planned 97.3); ended at y 2.7
+R80_6plots_nearest_sell_worst_plot4_to_slot6_pathside                6.63 s  walked  106.0 studs (planned 109.2); ended at y 2.7
+R48_6plots_farthest_plot5_to_slot3_pitside                          13.53 s  walked  216.5 studs (planned 219.9); ended at y 2.7
+R48_6plots_nearest_sell_worst_plot6_to_slot10_pitside                7.13 s  walked  114.0 studs (planned 117.2); ended at y 2.7
+R48_6plots_farthest_path_side_only_plot5_to_slot3_pathside          14.82 s  walked  236.9 studs (planned 241.6); ended at y 2.7
+(Two walks a call, then one. The world points are in the attribute RoutesJsonV6 of Workspace.World._Test.)
+
+== F. The biome map again (HubTests.mapSight reworked to share the query switch; rows of 11 clear, plots in order) ==
+R64_8plots_identity spawn: head 4 9 10 9 9 2 7 4 | camera 4 11 10 10 10 5 11 4
+R64_8plots_identity rim:   head 0 10 8 7 7 8 10 0 | camera 2 10 10 9 9 10 10 2
+R64_identity spawn: head 10 5 10 10 7 10 | camera 11 9 10 10 10 11
+R64_identity rim:   head 3 10 8 8 10 3 | camera 6 11 9 9 11 6
+SQ112_6plots spawn: head 11 8 11 11 8 11 | camera 11 11 11 11 11 11
+SQ112_6plots rim:   head 11 11 11 11 11 11 | camera 11 11 11 11 11 11
+(The same rows as in v001.)
+The camera at plots 1 and 8 with 8 plots, 4 rows where the 2026-11-27 run read 5:
+Plot1 spawn pad: centre y 0.150, size y 0.30 (the ground point the test uses is y 0)
+head 4.50 above the ground point: spawn of plot 1, camera: 4 of 11 rows clear; least-seen row 0%; steepest row 67 deg off-axis
+head 4.50 above the ground point: spawn of plot 8, camera: 4 of 11 rows clear; least-seen row 0%; steepest row 67 deg off-axis
+head 4.65 above the ground point: spawn of plot 1, camera: 5 of 11 rows clear; least-seen row 0%; steepest row 67 deg off-axis
+head 4.65 above the ground point: spawn of plot 8, camera: 5 of 11 rows clear; least-seen row 0%; steepest row 67 deg off-axis
+(From head height the count is 4 at both eye heights.)
+
+== G. What stands in the test scenes ==
+H128: 1349 parts: Band1 (Folder) 420, Band2 (Folder) 420, Band3 (Folder) 420, Dummy (Model) 16, SurfaceStub (Folder) 72, TestFloor (Part) 1
+SQ112_H128: 325 parts: Band1 (Folder) 104, Band2 (Folder) 104, Band3 (Folder) 104, SurfaceStub (Folder) 12, TestFloor (Part) 1
+SQ112_palette_BlossomValley: 154 parts: Band1 (Folder) 125, Dummy (Model) 16, SurfaceStub (Folder) 12, TestFloor (Part) 1
+palette band TestFloor: yes, top at -140.0, colour 0.666667, 0.333333, 0.411765
+
+== H. Not done ==
+Three captures timed out (the screenshot tool, four tries after the last play test; the window was in front and scripts
+ran): a high overview of SQ112_6plots without bunting, and gate and rim views of SQ128_6plots. No picture was added.
+The round hub's stairway under the tower leg and the radius-48 stalls in plot paths are reported, not fixed.

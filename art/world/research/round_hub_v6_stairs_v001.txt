@@ -1,0 +1,96 @@
+The round hub after Max's decision (round pit, radius 64): the stairways mirrored about the tower's axis. Raw outputs, 2026-11-30
+Place: art/world/studio/DigForAnimals_World.rbxl. New test hubs: Workspace.World._Test.SizeTests.R64_6plots_v6 at origin
+(-4000, 0, 0) and R64_8plots_v6 at (-8000, 0, 0), built with HubTests.build and the biome map's ten rows. Generators:
+art/world/gen (WorldConfig with Surface.stairSides = { 3, 7, 11 }, Layout v6, SurfaceBlockout v6, HubTests v2c).
+Nothing below is an estimate.
+
+== 1. The layout (Layout.surface and Layout.faults from the config alone) ==
+round 64, 6 plots: stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 0
+round 64, 8 plots: stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 0
+round 48, 6 plots: stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 4 [stall slot 1 stands in plot 1's path; stall slot 10 stands in plot 5's path; stall slot 3 stands in plot 2's path; stall slot 8 stands in plot 4's path]
+round 80, 6 plots: stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 0
+square 112, 6 plots: stair sides (none: the square hub lists its stairways by offset); layout faults 0
+(Side i is centred on i x 15 degrees: the stairways stand at 45, 105, 165, 195, 255 and 315 degrees. Until v5: sides 3 7 11 15 19 23.)
+
+== 2. What the change moved (fresh builds, never parented, against the hubs that stand; every part as a text row) ==
+square 112, 6 plots, fresh build against SQ112_6plots: 623 rows now, 623 standing, 0 differences
+round 64, 6 plots, fresh v6 build against R64_identity (v4 layout): 1138 rows now, 1138 standing, 78 row differences: gone Ground.RimInnerTop_# x3; gone Ground.RimInnerWall_# x3; gone PitRim.Lip_# x3; gone PitRim.Lip_#_L x3; gone PitRim.Lip_#_R x3; gone PitRim.Stair15_Step# x8; gone PitRim.Stair19_Step# x8; gone PitRim.Stair23_Step# x8; new Ground.RimInnerTop_# x3; new Ground.RimInnerWall_# x3; new PitRim.Lip_# x3; new PitRim.Lip_#_L x3; new PitRim.Lip_#_R x3; new PitRim.Stair13_Step# x8; new PitRim.Stair17_Step# x8; new PitRim.Stair21_Step# x8
+round 64, 8 plots, fresh v6 build against R64_8plots_identity (v4 layout): 1232 rows now, 1232 standing, 78 row differences: the same list
+(39 rows gone and 39 new: three stairways of 8 steps each, and the rim top, rim wall and lip pieces of the three sides
+they left and the three they took.)
+(A first run of this comparison built the fresh hubs without the biome map's ten rows and showed 33 and 111 differing
+rows, 27 of them the missing map parts on each hub. It is not a result; the lines above are the run with the rows.)
+
+== 3. The new hubs through every check (HubTests.check) ==
+R64_6plots_v6: 1138 parts, 1384 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 2.01 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0010); budget warnings none
+R64_8plots_v6: 1232 parts, 1488 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 0.75 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0012); budget warnings none
+
+== 4. The biome map from every plot (HubTests.mapSight; rows of 11 clear, plots in order; bunting across the pit as on the v4 hubs) ==
+R64_6plots_v6 spawn: head 10 5 10 10 7 10 | camera 11 9 10 10 10 11
+R64_6plots_v6 rim:   head 3 10 8 8 10 3 | camera 6 11 9 9 11 6
+R64_8plots_v6 spawn: head 4 9 10 9 9 2 7 4 | camera 4 11 10 10 10 5 11 4
+R64_8plots_v6 rim:   head 0 10 8 7 7 8 10 0 | camera 2 10 10 9 9 10 10 2
+(The same rows as on the v4 hubs: square_pit_measurements_v002.txt section F.)
+
+== 5. Walks in play mode on R64_6plots_v6 (client, Humanoid:MoveTo, WalkSpeed 16; arrival within 2.5 studs) ==
+Stairway routes: spawn pad, the rim point on the plot's path, the rim beside the stairway's top, the top step, the
+bottom step, 6 studs out on the dig floor; "back up" is the same route the other way. Plot 1 uses the east stairway on
+side 3 (down clockwise); plot 6 uses the west stairway on side 21, its mirror image (down the other way).
+R64v6_first_dig_plot1_spawn_by_the_east_stairway_side3                       5.08 s  walked   80.8 studs (planned 88.4); y 2.7 to -5.3
+R64v6_back_up_floor_to_plot1_spawn_by_the_east_stairway_side3                5.13 s  walked   81.8 studs (planned 88.4); y -5.3 to 2.7
+R64v6_first_dig_plot6_spawn_by_the_west_stairway_side21_mirrored             5.08 s  walked   80.9 studs (planned 88.4); y 2.7 to -5.3
+R64v6_back_up_floor_to_plot6_spawn_by_the_west_stairway_side21_mirrored      5.12 s  walked   81.7 studs (planned 88.4); y -5.3 to 2.7
+The farthest stall on the shortest route of research/square_pit_routes_v002.json (round64_6.farthest):
+R64v6_6plots_farthest_plot2_to_slot10_pitside                               15.90 s  walked  254.1 studs (planned 257.4); y 2.7 to 2.7
+(On the v4 hub the same route took 15.90 s. The world points are in the attribute RoutesJsonV7 of Workspace.World._Test.)
+
+== 6. Captures ==
+WCP1_round64_v6_plan.jpg   R64_6plots_v6 from straight above, north up: camera (-4000, 330, 1), look (-4000, 0, 0)
+WCP1_round64_v6_rim.jpg    from the rim in front of plot 4's path, the v4 rim shot: camera (-4040, 7.7, 69.3), look (-4014, 4.5, 24.2)
+screens/cp1 now holds 114 files.
+
+== 7. Not done ==
+Radius 48 still puts four stalls into plot paths (not a size anyone chose). The v4-layout hubs R64_identity,
+R64_8plots_identity, R48_identity, R80_identity and the v1 hubs still stand, with the stairway under the tower leg, as
+the record of what was measured before. The nearest sell stand and the path-side-only routes were not walked again on
+the new hub: they do not touch the stair band, and the generators' rows outside the six stair sides are unchanged.
+
+== 8. After the check of this change (same day): stairway sides by plot count, and plot paths against stairways ==
+The check (research/claim_check_cp1_v7_v001.json) found that with 8 plots four plot paths ended on a stairway. Generators:
+WorldConfig with Surface.stairSides = { [6] = { 3, 7, 11 }, [8] = { 3, 6, 9 } }, Layout v6b, HubTests v2d.
+round 64, 6 plots: stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 0
+round 64, 8 plots: stair sides 3 6 9 15 18 21; reversed 15 18 21; layout faults 0
+round 64, 8 plots with the 6-plot sides (the first v6 build): stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 4 [plot 3's path ends on stairway 7; plot 4's path ends on stairway 11; plot 5's path ends on stairway 13; plot 6's path ends on stairway 17]
+round 48, 6 plots: stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 4 [the four stalls in plot paths, as in section 1]
+round 48, 8 plots: stair sides 3 6 9 15 18 21; reversed 15 18 21; layout faults 10 [ten stalls in plot paths]
+round 80, 6 plots: stair sides 3 7 11 13 17 21; reversed 13 17 21; layout faults 0
+round 80, 8 plots: stair sides 3 6 9 15 18 21; reversed 15 18 21; layout faults 0
+square 112, 6 plots: layout faults 0; square 112, 8 plots: 0; square 128, 6 plots: 0; square 128, 8 plots: 0
+stairSides with a west side listed: refused: Surface.stairSides takes whole side numbers east of the tower's axis (1 to PIT_SIDES / 2)
+stairSides with a side past the half: refused (the same message); with side 0: refused (the same message)
+PLOT_COUNT 7: refused: Config.Surface.stairSides has no entry for this PLOT_COUNT
+round 64, 6 plots, fresh build against R64_6plots_v6: 0 differences
+square 112, 6 plots, fresh build against SQ112_6plots: 0 differences
+Plot path stripes over a stairway, on the hubs that stand (HubTests.pathsOnStairs):
+R64_identity: 0
+R64_8plots_identity: 4 [PathStripe3 over Stair7_Step8; PathStripe4 over Stair11_Step1; PathStripe7 over Stair19_Step8; PathStripe8 over Stair23_Step1]
+R64_6plots_v6: 0
+R64_8plots_v6: 4 [PathStripe3 over Stair7_Step8; PathStripe4 over Stair11_Step1; PathStripe5 over Stair13_Step1; PathStripe6 over Stair17_Step8]
+SQ112_6plots: 0; SQ112_8plots: 0; SQ128_6plots: 0; R48_identity: 0; R80_identity: 0
+R64: 0; R64_8plots: 0 (the v1 hubs have no stripe parts, so this reads 0 by absence)
+The new 8-plot hub, SizeTests.R64_8plots_v7 at origin (-12000, 0, 0):
+R64_8plots_v7: 1232 parts, 1488 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 11.34 studs from a mast in plan); stall parts in a plot path 0; plot path stripes over a stairway 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0024); budget warnings none
+R64_8plots_v7 spawn: head 4 9 10 9 9 2 7 4 | camera 4 11 10 10 10 5 11 4
+R64_8plots_v7 rim:   head 0 10 8 7 7 8 10 0 | camera 2 10 10 9 9 10 10 2
+round 64, 8 plots, fresh build against R64_8plots_identity (v4 layout): 1232 rows now, 1232 standing, 120 row differences: gone Ground.RimInnerTop_# x4; gone Ground.RimInnerWall_# x4; gone PitRim.Lip_# x4; gone PitRim.Lip_#_L x4; gone PitRim.Lip_#_R x4; gone PitRim.Stair11_Step# x8; gone PitRim.Stair15_Step# x8; gone PitRim.Stair19_Step# x8; gone PitRim.Stair23_Step# x8; gone PitRim.Stair7_Step# x8; new Ground.RimInnerTop_# x4; new Ground.RimInnerWall_# x4; new PitRim.Lip_# x4; new PitRim.Lip_#_L x4; new PitRim.Lip_#_R x4; new PitRim.Stair15_Step# x8; new PitRim.Stair18_Step# x8; new PitRim.Stair21_Step# x8; new PitRim.Stair6_Step# x8; new PitRim.Stair9_Step# x8
+(Side 15 keeps a stairway, now going down the other way, so its eight steps differ; four sides lose one and four gain one.)
+The 6-plot hub's check line with the new field:
+R64_6plots_v6: 1138 parts, 1384 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 2.01 studs from a mast in plan); stall parts in a plot path 0; plot path stripes over a stairway 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0010); budget warnings none
+Walks in play mode on R64_8plots_v7 (the stairway route as in section 5, from plot 1, whose path is at 22.5 degrees; the farthest stall on the shortest route round64_8.farthest):
+R64v7_8plots_first_dig_plot1_spawn_by_the_stairway_side3                 5.68 s  walked   90.3 studs (planned 98.1); y 2.7 to -5.3
+R64v7_8plots_back_up_floor_to_plot1_spawn_by_the_stairway_side3          5.73 s  walked   91.2 studs (planned 98.1); y -5.3 to 2.7
+R64v7_8plots_farthest_plot3_to_slot11_pitside                           16.20 s  walked  258.8 studs (planned 262.0); y 2.7 to 2.7
+(On the v4 hub the farthest route took 16.20 s. No walk was made on R64_8plots_v6.)
+The waypoints of the stairway routes of sections 5 and 8 are in research/round_hub_v6_stair_routes_v001.json.
+Capture: WCP1_round64_v7_8plots_plan.jpg, R64_8plots_v7 from straight above: camera (-12000, 330, 1), look (-12000, 0, 0). screens/cp1 now holds 115 files.
+R64_8plots_v6 is kept as the record of the first build; its Note attribute says it is superseded.

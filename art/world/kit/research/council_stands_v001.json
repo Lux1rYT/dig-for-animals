@@ -1,0 +1,561 @@
+{
+ "council:player": {
+  "lens": "Player Advocate: 10-year-old on a phone, 30 to 60 studs",
+  "models": [
+   {
+    "model": "UpgradeStand",
+    "V": {
+     "V1": 1,
+     "V2": 1,
+     "V3": 2,
+     "V4": 2,
+     "V5": 2,
+     "V6": 1,
+     "V7": 1,
+     "V8": 2,
+     "V9": 1
+    },
+    "total": 13,
+    "accept": false,
+    "extra": {
+     "likeness": 8,
+     "says_what_it_does": 6
+    },
+    "best": "The purple counter cloth, forge glow, anvil, gears and crossed pickaxes make a readable blacksmith up close (UpgradeHub_player_big), a clear upgrade metaphor and a faithful take on the sheet (Upgrade_compare).",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "hub_overview.png, stall at far distance",
+      "what": "At 30 to 60 studs the stall is a brown block with a small purple roof. The two stalls differ only by roof colour; the forge glow and anvil are too small to read. The 10-year-old cannot tell Upgrade from Sell, or from the 10 other stations.",
+      "fix": "Add a tall silhouette marker on the roof ridge or a post (giant anvil, hammer or up-arrow in purple), plus a big sign board with an icon. Make the counter cloth and the forge glow bigger."
+     },
+     {
+      "item": "",
+      "severity": "high",
+      "where": "UpgradeHub_player_big.png, front of the stall",
+      "what": "The 13-stud approach side is covered with crates, skull box, rock pile and wheelbarrow, and the avatar overlaps the pickaxes and crates. Nothing says where to stand. The prop pile is clutter exactly where the player goes.",
+      "fix": "Keep the front 8x5 pad area clear. Move the wheelbarrow, crates and bones to the sides or back. Paint a pad or footprint decal in the group colour in front of the counter."
+     },
+     {
+      "severity": "medium",
+      "where": "Props texture, shelf (Upgrade_iso_front), about 23 px per stud",
+      "what": "Shelf clutter (gears, chest, books, gems, bunny) is tiny and low contrast brown-on-brown. A bunny and cage on an upgrade stall also muddles the message.",
+      "fix": "Use the lighter dressing (about 14,100 triangles): cut the shelf clutter, enlarge 3 or 4 hero props, remove the animal items."
+     },
+     {
+      "severity": "medium",
+      "where": "Triangles 16,935 of 17,000",
+      "what": "Budget is nearly spent on detail that is invisible at game distance. Twelve stalls at this cost are a mobile risk.",
+      "fix": "Take the lighter dressing, then check the 12-stall total against the Art Budgets note."
+     },
+     {
+      "severity": "medium",
+      "where": "Upgrade_compare.png, side and back views",
+      "what": "The sheet's firepit with flame, water bucket, vice and the back-side workshop are missing, so the back looks emptier than the sheet.",
+      "fix": "Add the firepit with a Neon flame (a bright landmark) at the front corner, which also helps recognition at range."
+     },
+     {
+      "severity": "low",
+      "where": "Roof, mud patches and dangling cloth, UpgradeHub_iso_front_big.png",
+      "what": "Mud patches and torn cloth edges read as dirt or noise on the bright roof from far away.",
+      "fix": "Keep one patch, or leave them out."
+     },
+     {
+      "severity": "low",
+      "where": "V9, stands.json",
+      "what": "No visible prompt or pad anchor on the model, and the outline is one extra mesh per stand.",
+      "fix": "Add a socket for the prompt and an in-Studio check that the collision boxes keep the 13-stud approach clear."
+     }
+    ]
+   },
+   {
+    "model": "SellStand",
+    "V": {
+     "V1": 1,
+     "V2": 1,
+     "V3": 2,
+     "V4": 2,
+     "V5": 2,
+     "V6": 1,
+     "V7": 1,
+     "V8": 2,
+     "V9": 1
+    },
+    "total": 13,
+    "accept": false,
+    "extra": {
+     "likeness": 8,
+     "says_what_it_does": 5
+    },
+    "best": "The pet carrier, bear, bunny cage and lanterns read as 'animals here' up close (SellHub_player_big), and the warm lanterns add friendly glow points.",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "SellHub_iso_front_big.png and hub_sell1_approach.png",
+      "what": "It reads as a pet shop (buy animals), not 'sell for coins'. There is no coin, sack, scale or price sign. The two stalls also share the same brown body, so only the roof colour tells them apart at range.",
+      "fix": "Add a coin-stack or money-sack hero prop, a big coin sign on top, and a scale on the counter. Move the pet carrier to the side."
+     },
+     {
+      "severity": "high",
+      "where": "Group colours, hub_sell1_approach.png",
+      "what": "The yellow-and-cream awning sits against a tan path and a pale green ground. Value contrast is low, so the roof loses its pop at 30 to 60 studs. The cream stripe nearly vanishes.",
+      "fix": "Darken the cream to white, or use a deeper orange-gold with a dark band on the roof edge. Keep the 242,190,40 yellow on the counter cloth."
+     },
+     {
+      "severity": "high",
+      "where": "Front of the stall, SellHub_player_big.png",
+      "what": "Crates, bear, skull box, bones and wheelbarrow crowd the approach, and the player's spot is not marked.",
+      "fix": "Clear the front, put props on the sides, and add a pad decal."
+     },
+     {
+      "severity": "medium",
+      "where": "Counter and shelf, Props texture, about 23 px per stud",
+      "what": "Cluttered shelf of small props (hay, bowls, bone) is unreadable at range, and brown dominates.",
+      "fix": "Use the lighter dressing (about 13,700 triangles) and enlarge 3 hero props."
+     },
+     {
+      "severity": "medium",
+      "where": "16,366 triangles against a 17,000 budget",
+      "what": "Too much cost for the clutter. Shelf and back-side detail is not seen by the player.",
+      "fix": "Cut the back-of-stall props."
+     },
+     {
+      "severity": "low",
+      "where": "Sell_compare.png",
+      "what": "Sheet details (stacked gold bars, signs with price tag, extra rabbits) are missing, so the stall loses its 'trade' feel.",
+      "fix": "Bring back the gold bars and a price tag as hero props."
+     }
+    ]
+   },
+   {
+    "model": "RebirthLandmark",
+    "V": {
+     "V1": 2,
+     "V2": 2,
+     "V3": 2,
+     "V4": 2,
+     "V5": 2,
+     "V6": 1,
+     "V7": 2,
+     "V8": 1,
+     "V9": 1
+    },
+    "total": 15,
+    "accept": true,
+    "extra": {
+     "reads_as_rebirth": 8,
+     "fits_hub": 6
+    },
+    "best": "The giant G-shaped go-again arrow with the gold up-arrow inside is the strongest silhouette in the set. It reads from 60 studs and says 'again, but up' (RebirthLandmark_iso_front_big, player_big).",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "hub_rebirth_approach.png",
+      "what": "The ring is the same purple as the Upgrade stall (power group), so a kid can mistake it for an upgrade station. It also sits right beside the red Dig Tower, where the red and purple fight.",
+      "fix": "Give the ring its own accent, with a gold-dominant frame and a darker purple, or confirm that the group colour is meant to be shared. Move it off the tower's shadow."
+     },
+     {
+      "severity": "high",
+      "where": "RebirthLandmark_state_count0.png against count10",
+      "what": "At zero rebirths the inlays are dull grey-purple, so the ring looks dead and offers no pull to press. The button, a small pink dome low on the mound, is hidden behind the rock and brick pile from some angles.",
+      "fix": "Keep a faint pulse or a lit hint on the first inlay and the button, and make the button larger and brighter, with a tall light pillar or an arrow on the pad."
+     },
+     {
+      "severity": "high",
+      "where": "Pad, RebirthLandmark_iso_front_big.png",
+      "what": "The standing pad is a small purple disc at the front edge of the plinth. The footprints (small dark in, big gold out) are 4 tiny dots and are unreadable at 30 studs, and the button sits behind the rope posts.",
+      "fix": "Make the pad larger and add big gold footprints. Align the pad with the 8x5 prompt pad and open the rope gap in front of it."
+     },
+     {
+      "severity": "medium",
+      "where": "RebirthLandmark_front_big.png",
+      "what": "The text does not say 'rebirth'. Nothing tells the kid it costs coins or that it restarts. The ten-inlay count is readable only from the front.",
+      "fix": "Add a Billboard sign with the rebirth count and cost, and use the star for 10."
+     },
+     {
+      "severity": "medium",
+      "where": "Player view, player_big.png",
+      "what": "The pit of dirt, bricks, ropes, shovel and pennants at the base is busy and brown, and it competes with the ring.",
+      "fix": "Cut half the dirt blocks and keep one shovel and two pennants."
+     },
+     {
+      "severity": "low",
+      "where": "The arrowhead at the ring's end",
+      "what": "The loop is open at the top right, and from the back the open end reads as a 'G' or a 'C', not a cycle.",
+      "fix": "Check the back and side views and make the arrowhead bigger. Keep the star on top."
+     },
+     {
+      "severity": "low",
+      "where": "landmark.json",
+      "what": "3,993 triangles is well under budget, so there is room to enlarge the pad and add the button glow.",
+      "fix": "Spend the spare triangles on pad and button."
+     }
+    ]
+   }
+  ],
+  "group_colours": "Purple works as well as the sheet green, with strong value contrast against the brown frame and the green ground (UpgradeHub_player_big, hub_overview). Yellow is weaker. In hub_sell1_approach and hub_overview the yellow and cream roof blends into the tan path and the pale ground, and the cream stripe nearly vanishes. Fix with white stripes and a darker yellow edge. Purple is shared by the Upgrade stall and the rebirth ring, which can confuse the two.",
+  "verdict": "Import the rebirth ring after fixing the button and pad. Do not import the two stands as they are: at 30 to 60 studs they do not tell Upgrade from Sell, and the approach is cluttered. Both stands need a big hero marker and a clear standing pad first.",
+  "confidence": "Medium. I judged still renders only. I could not see a real phone view or the exact Neon inlay lighting in the game.",
+  "would_change_my_mind": "A Studio screenshot at phone resolution from 40 studs showing the two stalls and the ring told apart in two seconds. A play test with kids saying what each stall does. A hub render with signs and the prompt pad drawn in place."
+ },
+ "council:art": {
+  "lens": "Art Director: visual quality, readability, cohesion with stud-brick hub and Max's concept look",
+  "models": [
+   {
+    "model": "UpgradeStand",
+    "V": {
+     "V1": 1,
+     "V2": 2,
+     "V3": 2,
+     "V4": 2,
+     "V5": 1,
+     "V6": 2,
+     "V7": 1,
+     "V8": 2,
+     "V9": 1
+    },
+    "total": 14,
+    "accept": true,
+    "extra": {
+     "likeness": 8,
+     "says_what_it_does": 7
+    },
+    "best": "Upgrade_compare.png: the model reproduces the sheet's structure, with the striped brick awning, posts with cap bricks, vines, forge glow, crossed pickaxes on the counter cloth and wheelbarrow at right. In hub_upgrade_approach.png it reads as a Max prop beside the plain hub blocks.",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "UpgradeHub_player_big.png, Props texture: the shelf items (gears, blue scrolls, toolbox, crystals, cage)",
+      "what": "At about 23 px per stud, the shelf items are the small tier and are tiny and low-contrast against the dark brown back. At 30 to 60 studs only the forge glow and the anvil read, and the shelves look like noise.",
+      "fix": "Enlarge 3 or 4 hero props (anvil, forge, gear, scroll) by about 1.3x and cut the small shelf filler. Raise their value contrast with a lighter back panel or brighter metal."
+     },
+     {
+      "severity": "high",
+      "where": "Upgrade_compare.png and UpgradeHub_player_big.png: ground clutter",
+      "what": "Crates, skull box, wheelbarrow, bone pile, grass and shovel crowd the front and hide the counter base. Props sit at 16.9k triangles against a 17k budget, which is heavy for a mobile build repeated 12 times.",
+      "fix": "Ship the lighter dressing (about 14.1k), keeping the wheelbarrow and one crate pair. The 12 stalls are a repeated, mobile-first build."
+     },
+     {
+      "severity": "medium",
+      "where": "UpgradeHub_player_big.png, roof front row",
+      "what": "White seam lines between stripe bricks and the thin white outline gaps look like artefacts. The roof shows stud rings only, with no shading variation.",
+      "fix": "Remove the gaps between the roof bricks and bake a slight ambient-occlusion gradient on the roof faces."
+     },
+     {
+      "severity": "medium",
+      "where": "hub_upgrade_approach.png",
+      "what": "Seen from the front the stall interior is a dark brown mass behind the shelves. Silhouette interest comes only from the roof and the cap bricks.",
+      "fix": "Open up the back wall or lighten the shelf backboard so the props form a readable second value layer."
+     },
+     {
+      "severity": "low",
+      "where": "UpgradeHub_player_big.png",
+      "what": "The ground contact is flat. The stall sits on a plain grey slab with no dirt or grass transition to the hub.",
+      "fix": "Add a dirt lip or grass tufts at the platform edge in the hub."
+     }
+    ]
+   },
+   {
+    "model": "SellStand",
+    "V": {
+     "V1": 1,
+     "V2": 2,
+     "V3": 2,
+     "V4": 2,
+     "V5": 1,
+     "V6": 1,
+     "V7": 1,
+     "V8": 2,
+     "V9": 1
+    },
+    "total": 13,
+    "accept": false,
+    "extra": {
+     "likeness": 8,
+     "says_what_it_does": 6
+    },
+    "best": "Sell_compare.png and SellHub_iso_front_big.png: the animal-shop props match the sheet, with the pet carrier on the counter, teddy on a crate, lanterns, paw prints on the counter front, hay bale and bone skull crate. The set reads as a pet stall.",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "SellHub_iso_front_big.png: roof, counter cloth and hay bale",
+      "what": "The yellow and white (cream) roof stripes have little value contrast, so the roof looks washed out and the white stripes blow out. The counter cloth is also saturated yellow, and the hay bale adds a third yellow, so the whole stall is yellow-on-yellow at distance.",
+      "fix": "Use a deeper amber for the roof stripe (about 225,160,20), keep the white stripes cooler, and make the counter cloth a darker orange or a contrast shade. Remove or recolour the hay bale to a muted straw."
+     },
+     {
+      "severity": "high",
+      "where": "SellHub_iso_front_big.png, counter",
+      "what": "The selling cue is weak. The carrier and the bear are small, and the lanterns are the brightest element, so the stall reads as a generic market stall. From 30 to 60 studs 'buys animals' is not clear.",
+      "fix": "Enlarge the carrier and teddy by about 1.4x, put the teddy on the counter or rooftop at the front, and keep one Neon coin or animal sign above the roof."
+     },
+     {
+      "severity": "medium",
+      "where": "Sell vs Upgrade in hub_overview.png",
+      "what": "The two stalls share the same brown frame and striped roof, so only the colour tells them apart. Prop silhouettes should differ.",
+      "fix": "Add one tall unique silhouette per stand above the roofline (an anvil sign for Upgrade and a pet-carrier or bone sign for Sell)."
+     },
+     {
+      "severity": "medium",
+      "where": "SellHub_iso_front_big.png, left of the counter",
+      "what": "The roof-edge patches of mud have a dark outline that is too thin, and the awning back row is hidden. Crates stack inconsistently and the outline weight varies.",
+      "fix": "Standardise the outline shell thickness and trim the clutter, as for the Upgrade stand."
+     },
+     {
+      "severity": "low",
+      "where": "Sell_compare.png",
+      "what": "Prop texel density (about 23 px per stud) is lower than the frame (38). The stall is slightly soft up close.",
+      "fix": "Raise the Props texture share a little for the hero props."
+     }
+    ]
+   },
+   {
+    "model": "RebirthLandmark",
+    "V": {
+     "V1": 2,
+     "V2": 2,
+     "V3": 2,
+     "V4": 1,
+     "V5": 1,
+     "V6": 2,
+     "V7": 2,
+     "V8": 1,
+     "V9": 1
+    },
+    "total": 14,
+    "accept": true,
+    "extra": {
+     "reads_as_rebirth": 8,
+     "fits_hub": 7
+    },
+    "best": "RebirthLandmark_iso_front_big.png and hub_rebirth_approach.png: the chunky purple ring with its gold inlays and a gold up-arrow inside reads as 'go again, but higher' from 30 to 60 studs. The silhouette is unique and the colour is hub-saturated.",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "RebirthLandmark_iso_front_big.png: arrowhead and the cream-capped tail end",
+      "what": "From the front-iso angle the arrowhead is a slab with the triangle face turned sideways and reads as a cube. The tail end with its cream top looks like an unfinished block, so the arrow of the loop is not clear.",
+      "fix": "Turn the head so its triangular face points toward the front or rotate the whole ring a few degrees. Round the head's edges to match the ring and give the tail end the same purple cap."
+     },
+     {
+      "severity": "high",
+      "where": "RebirthLandmark_state_count0.png vs count10",
+      "what": "The big gold up-arrow in the loop is flat-colour, unshaded and has no stud texture on the cap. It is the brightest, plainest element and overpowers the inlays. At count 0 the ring is a muted grey-purple with no yellow, so the only gold is a permanent block.",
+      "fix": "Bake a bevel and stud texture on the pyramid cap and shift the arrow to a slightly darker gold so inlays stay the brightest. Show the first slot as a small dim outline so count 0 still reads as 'waiting'."
+     },
+     {
+      "severity": "medium",
+      "where": "hub_rebirth_approach.png",
+      "what": "The ring's smooth torus sheen and its stud-bump texture differ from the brick hub and the sharp-edged stands. The ring is rounded, the plinth is bricks, and the outline is thinner than on the stands.",
+      "fix": "Add a hard bevel row or brick seams to the ring surface and match the outline thickness."
+     },
+     {
+      "severity": "medium",
+      "where": "RebirthLandmark_iso_front_big.png, button",
+      "what": "The pink button is small and sits behind a brick, partly hidden. The prompt pad with its footprints is a separate disc with tiny footprints that do not read.",
+      "fix": "Move the button forward and larger on the pad, and enlarge the footprints about 2x."
+     },
+     {
+      "severity": "low",
+      "where": "hub_rebirth_approach.png",
+      "what": "The ring faces one way, with a flat grey slab and the Dig Tower behind it. Rope and pennants are weak.",
+      "fix": "Add dirt or grass edges at the slab and thicker rope posts."
+     }
+    ]
+   }
+  ],
+  "group_colours": "The purple and lavender Upgrade works about as well as the sheet green, since the lavender stripes give good value contrast against the saturated purple, and it ties in with the ring. The yellow and cream Sell works worse than the sheet red and white, because the yellow and cream stripes have little contrast and the counter cloth and hay merge into the roof. Darken the yellow stripe or the cloth and the group colour is fine.",
+  "verdict": "The Upgrade stand and the ring pass at 14 of 18 and can be imported once the high fixes are made. The Sell stand misses at 13 because of its yellow-on-yellow value and weak selling cue.",
+  "confidence": "Medium",
+  "would_change_my_mind": "Renders at game scale (about 30 to 60 studs) on a mobile screen at 64 px showing the Sell stall reading clearly as a pet shop, and a revised Sell palette with distinct stripe values. I did not open the back, top, Coilstone or manifest files, so my scores rest on the front, iso and hub views."
+ },
+ "council:skeptic": {
+  "lens": "Skeptic",
+  "models": [
+   {
+    "model": "UpgradeStand",
+    "V": {
+     "V1": 1,
+     "V2": 2,
+     "V3": 2,
+     "V4": 2,
+     "V5": 1,
+     "V6": 2,
+     "V7": 1,
+     "V8": 1,
+     "V9": 1
+    },
+    "total": 13,
+    "accept": false,
+    "extra": {
+     "likeness": 7,
+     "says_what_it_does": 5
+    },
+    "best": "Anvil, forge, scrolls and gears on a stud-brick frame with a dark outline: the Upgrade_compare sheet match is close and the chunky silhouette holds up in UpgradeHub_player_big.png.",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "stands.json: 16,935 tris, four 1024 textures, 12 stations in the hub",
+      "what": "The budget is met per stand but not for the hub. 12 stalls come to about 200k triangles plus 48 textures, and the stand uses 99.6% of its 17,000 with no margin for mobile.",
+      "fix": "Ship the lighter dressing (about 14,100) for the game build, or split the stand into near and far versions. Keep the full build as a showcase only."
+     },
+     {
+      "severity": "high",
+      "where": "hub_upgrade_approach.png and UpgradeHub_player_big.png, shelves and counter",
+      "what": "Upgrade reads only through the props, which are small: gears, scrolls and a toolbox at about 23 px/stud against 38 on the frame. At 30 to 60 studs the stall is a brown box with a purple roof. The forge and anvil are the only readable signs.",
+      "fix": "Enlarge 3 to 4 hero props 1.5 times (anvil, gear, up-arrow or hammer) and cut the shelf clutter. Raise Props to 30 px/stud or more. Add a readable sign or banner."
+     },
+     {
+      "severity": "medium",
+      "where": "UpgradeHub_player_big.png, front of counter",
+      "what": "The pickaxes, the dirt mound, the crates, the skull, the fish skeleton and the wheelbarrow sit on the approach side. At eye height a 5-stud figure (hub_upgrade_approach.png) stands in them and hides the apron. The wheelbarrow and crates stick out of the 16-stud slot footprint.",
+      "fix": "Keep the front 6 studs clear around the prompt line. Move the wheelbarrow and crates to the sides or back. Check the footprint against the 16x16 slot."
+     },
+     {
+      "severity": "medium",
+      "where": "Upgrade_iso_front_big.png and Upgrade_back_big.png",
+      "what": "Props are low-poly with smeared texture detail (gears, toolbox, bunny). The back view has the frame lit flat and the back-shelf props unlit.",
+      "fix": "Rebake the Props texture at higher density, or give the key props their own small texture. Check the bake for smears on flat faces."
+     },
+     {
+      "severity": "medium",
+      "where": "Upgrade_top_big.png and the iso views, roof",
+      "what": "The roof pitch is lower than the sheet's, the side view differs, and the sheet's brazier and bucket are missing. Seam lines between the stripe bricks look doubled where the outline shell shows through.",
+      "fix": "Match the roof angle to the sheet. Check the outline shell for doubled lines in Studio."
+     },
+     {
+      "severity": "medium",
+      "where": "Studio: outline shell and collision",
+      "what": "The inside-out outline needs CanCollide=false, CanQuery=false and CastShadow=false. Without explicit collision boxes, the pickaxes and wheelbarrow become invisible walls or are walkable through.",
+      "fix": "Use the manifest boxes only (frame, counter). Add an IMPORT.md checklist step to verify the outline flags."
+     },
+     {
+      "severity": "low",
+      "where": "Overall look",
+      "what": "The toy-brick roof is the main identity, and it is generic. Palette: brown dominates (about 60% of the screen) and the group colour is only on the roof and apron.",
+      "fix": "Bring the purple down into the frame (trim, post caps) so the group reads at distance."
+     }
+    ]
+   },
+   {
+    "model": "SellStand",
+    "V": {
+     "V1": 1,
+     "V2": 2,
+     "V3": 2,
+     "V4": 2,
+     "V5": 1,
+     "V6": 1,
+     "V7": 1,
+     "V8": 1,
+     "V9": 1
+    },
+    "total": 12,
+    "accept": false,
+    "extra": {
+     "likeness": 7,
+     "says_what_it_does": 5
+    },
+    "best": "Lanterns, carriers, a bear and a bunny make a friendly pet-market feel that matches the Sell_compare sheet well.",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "stands.json: 16,366 tris, 4 textures",
+      "what": "Same hub-scale cost as the Upgrade stand, and the animals are the smallest props in the scene.",
+      "fix": "Ship the lighter build (about 13,700) and enlarge the animals and cages."
+     },
+     {
+      "severity": "high",
+      "where": "SellHub_player_big.png and hub_sell1_approach.png",
+      "what": "It says 'buys animals' only at close range. Pet carriers and hay are small and tan on brown. The bear, the best sign, sits low behind the crate and is hidden from the front by the player. Nothing reads as 'coins' or 'sell'.",
+      "fix": "Put a big coin or a price board on the counter edge, move the bear and cage up to counter height, and add a coin stack as a Neon or yellow hero prop."
+     },
+     {
+      "severity": "medium",
+      "where": "SellHub_iso_front_big.png",
+      "what": "Yellow awning plus a light wood frame and ochre counter: the whole stall is one warm band with low value contrast. The counter apron is a flat yellow slab with no cloth shading.",
+      "fix": "Make the counter apron darker or purple-free cream, and darken the frame behind the shelves."
+     },
+     {
+      "severity": "medium",
+      "where": "hub_sell1_approach.png",
+      "what": "The yellow roof sits against beige sand and green ground, and the stall almost merges with the path at distance.",
+      "fix": "Add a thin dark roof fringe or a contrast trim, and test on the sand ground in-game."
+     },
+     {
+      "severity": "medium",
+      "where": "Sell_compare.png bottom row",
+      "what": "Likeness: the model drops the sheet's gold bars, the hay-bale crate, the second shelf and the crate-stack groups on the right. Lantern placement is changed.",
+      "fix": "Restore the gold bars (the sell cue) and the right-hand crate stack."
+     },
+     {
+      "severity": "low",
+      "where": "Studio",
+      "what": "The two stands share the same frame, so the 12-station hub risks looking cloned. Only the roof colour and a few props change.",
+      "fix": "Add one silhouette-changing prop per stand group (a flag, a sign shape) so each reads at 64 px."
+     }
+    ]
+   },
+   {
+    "model": "RebirthLandmark",
+    "V": {
+     "V1": 2,
+     "V2": 2,
+     "V3": 1,
+     "V4": 2,
+     "V5": 1,
+     "V6": 2,
+     "V7": 2,
+     "V8": 1,
+     "V9": 1
+    },
+    "total": 14,
+    "accept": true,
+    "extra": {
+     "reads_as_rebirth": 7,
+     "fits_hub": 6
+    },
+    "best": "The 15-stud purple ring with a gold inlay count, a gold up-arrow and a star is a readable silhouette, and RebirthLandmark_front_big.png reads from far away.",
+    "issues": [
+     {
+      "severity": "high",
+      "where": "RebirthLandmark_iso_front_big.png and hub_rebirth_approach.png",
+      "what": "The circular arrow is the standard reload or refresh icon. A player will read 'refresh/loop', not 'rebirth/stronger'. Only the gold arrow inside and the star say 'up'. The gold arrow head is a flat pyramid slab that looks like a roof, not an arrow.",
+      "fix": "Make the inner arrow a real, chunky 3D arrowhead and bigger. Add the multiplier mark (x2 or a count of ten) on the plinth."
+     },
+     {
+      "severity": "high",
+      "where": "RebirthLandmark_player_big.png, button and pad",
+      "what": "The pink button looks like an ice-cream scoop on a brick, not purple, and it sits behind the brick wall. The footprints on the pad are tiny dark ellipses and unreadable. In-game the prompt target is unclear.",
+      "fix": "Make the button the purple of the ring (matching GlowButton colour in landmark.json), at the front, raised and lit. Enlarge the footprints, or drop them."
+     },
+     {
+      "severity": "medium",
+      "where": "RebirthLandmark_back_big.png",
+      "what": "The back has the ten rib marks but no inlays; the arrowhead is a flat triangle floating off the ring end. The ring is a single slab with a 3-stud thick body, fine from the front but empty from behind.",
+      "fix": "Connect the head to the ring or reshape it as a wedge. Put a plain plate or mirror inlays on the back if players pass behind."
+     },
+     {
+      "severity": "medium",
+      "where": "landmark.json: 13 Neon parts and a 15x15x3 Ring box",
+      "what": "Ten Neon inlays plus the arrowhead plus the star is fine for cost. Neon only glows with Future or Bloom lighting, and a 15x15 solid Ring box blocks the hole and any run-through.",
+      "fix": "Check the glow in Studio lighting on mobile. Use a thin collision box on the ring, or leave the loop passable."
+     },
+     {
+      "severity": "medium",
+      "where": "hub_rebirth_approach.png",
+      "what": "The ring (about 15 studs wide, very tall) dominates the view and crops at the top. It reads as bigger than the 96-stud Dig Tower base and clashes with the tower for attention. The brown plinth bricks mix several browns and look like a sandcastle.",
+      "fix": "Lower the plinth and unify the brown. Place it so the tower is not behind it."
+     },
+     {
+      "severity": "low",
+      "where": "RebirthLandmark_state_count0/3/10.png",
+      "what": "The empty state (count 0) is a ring of dead purple with no inlays: it looks unfinished, not 'ready'.",
+      "fix": "Show dim outlined slots at 0 so the ten steps read from the start."
+     }
+    ]
+   }
+  ],
+  "group_colours": "Purple works about as well as the sheet green: the lavender and white stripes have clear value contrast, and the group reads at distance. Yellow works less well. Yellow plus cream, with a warm wood frame, loses value contrast. In hub_sell1_approach.png the awning merges with the sand path, and the sell group looks ochre. Fix: a darker trim and a contrasting frame accent.",
+  "verdict": "Not ready as built: the ring passes narrowly (14/18), and both stands (13 and 12) fail on cost, prop scale and readability. Fix the budget and the prop readability, then import.",
+  "confidence": "Medium",
+  "would_change_my_mind": "An in-Studio mobile test of 12 stalls in the group colours (triangles, memory, draw calls, frame time), with the lighter dressing at 30 to 60 studs showing that the props read. A player-view test showing the prompt target is clear. A reading test by 9 to 14 year olds that the ring says 'rebirth'."
+ }
+}

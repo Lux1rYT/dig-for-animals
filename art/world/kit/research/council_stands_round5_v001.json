@@ -1,0 +1,594 @@
+{
+ "round": 5,
+ "tier": "Standard (three fresh blind council-member seats: Art Director, Player Advocate, Skeptic)",
+ "build_reviewed": "The build after the round-4 fixes and the footprint re-layout (snapshot out_test/council5), 2026-11-30",
+ "seats": [
+  {
+   "seat": "art",
+   "lens": "Art Director: visual quality, cohesion with hub and Max's concepts, silhouette and value structure, stand/ring consistency",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 15,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 8
+     },
+     "best": "Cohesive purple/lavender awning over a chunky stud-brick wood frame; anvil topper gives a clear 'upgrade' silhouette.",
+     "fixed": [
+      "Shovel grip now wood, reads as a shovel (iso_front, player view right).",
+      "Front-right corner is calmer: the wheelbarrow with dirt, skull and gem egg replaces the crate and bone box.",
+      "Sign no longer cuts the roof stripes from the back (UpgradeHub_back_big: slab sits behind the roof edge).",
+      "Shelf clutter reads as grouped silhouettes (cage, gears, scroll, toolbox) in player view."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "hub_overview.png, Upgrade stall",
+       "what": "At hub camera distance the stall is a tiny purple/white awning. The detail (shelves, forge) is lost, and Studio's name label sits on the sign.",
+       "fix": "Judge in the Studio first play test, not Blender. If it still muddies, drop the 1024 detail on the shelves, not the awning."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_big, counter and shelves",
+       "what": "Counter, forge, anvil and cloth are dark grey/brown on dark brown. The dark-on-dark middle band is muddy; only the lit forge and the purple cloth pop.",
+       "fix": "Lift the interior value in the texture (lighter back wall or shelf boards) so the tools separate from the frame."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_player_big, anvil topper",
+       "what": "Grey anvil and the small purple plinth have weak contrast with the purple sign frame; the anvil's hammer handle is a thin spike at 64 px.",
+       "fix": "Thicken the handle or drop it."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_back_big",
+       "what": "The back is a flat tan slab above a plain awning underside, and the lower back is very dark. It is acceptable for the pit-side pad.",
+       "fix": "Optional: a painted sign-back motif."
+      },
+      {
+       "severity": "low",
+       "where": "Cost",
+       "what": "13.7k triangles and four 1024 textures, times 12 stalls.",
+       "fix": "Plan the shared frame texture before scaling past the first test."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 15,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 8
+     },
+     "best": "The coin emblem is the clearest silhouette of the three models; with the bear, bunnies and carrier it reads as an animal shop at once.",
+     "fixed": [
+      "Coin is no longer a spike; it reads as a paw disc (iso_front, player view).",
+      "Bear is now tan with a red scarf and separates from the crate.",
+      "Upper shelf shows under the awning, with a bunny and a cage visible from the player's eye.",
+      "White stripes are a calm off-white, not blooming.",
+      "Cloth is now a deeper red-orange, distinct from the amber awning.",
+      "Hay bale behind is anchored to the post."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "SellHub_back_big, bunny at upper left near the diagonal brace",
+       "what": "A bunny head pokes up in front of the brace and the awning underside, so it reads as clipping or cut off. This is the pit-side view, where players stand on a pad.",
+       "fix": "Move or lower that bunny so it clears the brace, or turn it to face the front."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_back_big, bottom-right",
+       "what": "The bear is cropped at the edge and sits behind the post. The back hay bale on the floor is a loose yellow rectangle.",
+       "fix": "Check both are inside the 16x16 slot (the numbers say yes) and shift the hay slightly inward and against the post."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_big, awning, cloth and coin",
+       "what": "Three orange-yellows still sit in one hue family. Awning amber and coin gold are nearly the same value, so the emblem competes with the roof.",
+       "fix": "Make the coin a lighter, yellower gold than the awning amber, or add a darker rim."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_big, shelves",
+       "what": "Items are small and low-contrast against the dark shelves (hay, coins, carrier in similar tan).",
+       "fix": "Raise their value or drop one tan item."
+      },
+      {
+       "severity": "low",
+       "where": "Concept sheet comparison",
+       "what": "The sheet has a red-white awning; the game amber is a deliberate group colour. Stand-wise there is no mismatch, but red cloth with an amber awning reads as an odd pair.",
+       "fix": "None needed for the test."
+      }
+     ]
+    },
+    {
+     "model": "RebirthLandmark",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 1,
+      "V5": 1,
+      "V6": 2,
+      "V7": 2,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 15,
+     "accept": true,
+     "extra": {
+      "reads_as_rebirth": 8,
+      "fits_hub": 6
+     },
+     "best": "Strongest silhouette: a loop with a gold arrowhead, a central up-arrow and a star. Gold lit slots on purple give the best value contrast of the three, and earned state reads (state_count3).",
+     "fixed": [
+      "Lit inlays, star and arrowhead are one warm gold; they are now the brightest thing.",
+      "Unearned slots are a deep purple-grey and read clearly as off in state_count3.",
+      "Tail end cap is set back and outlined (RebirthLandmark_back_big, left end).",
+      "The arrow is darker amber with no glow, and no longer clashes (iso_front, player view).",
+      "The button collar takes the loop's purple, with a gold top."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "hub_overview.png, rebirth slot beside the Dig Tower",
+       "what": "The 96-stud red tower dwarfs and partly occludes the 20-stud ring. The ring is nearly unreadable, which is the brief's own fits_hub concern.",
+       "fix": "Swap the slot as proposed to Max before the first test, or accept a weak showing there for the test."
+      },
+      {
+       "severity": "medium",
+       "where": "RebirthLandmark_player_big vs the stands",
+       "what": "The ring is smooth and glossy purple with only faint studs and thin brown plinth bricks. The stands are heavy wood brick, so it reads as a different kit. The plinth bricks and rope fence help.",
+       "fix": "Strengthen the stud texture on the loop, or thicken the outline to match the stands."
+      },
+      {
+       "severity": "medium",
+       "where": "RebirthLandmark_back_big, arrow",
+       "what": "The arrow's back face is dark brown. The up-arrow is flat and low-contrast against the grey sky, so its glow/value does not read from behind.",
+       "fix": "Lift the back-face value, or paint the arrow with a lighter bevel."
+      },
+      {
+       "severity": "low",
+       "where": "RebirthLandmark_player_big, button",
+       "what": "The gold top looks the same as a lit inlay, so the button seems already earned.",
+       "fix": "Use a slightly different button gold, or a red-orange top."
+      },
+      {
+       "severity": "low",
+       "where": "RebirthLandmark_iso_front",
+       "what": "The rope and flags run beyond the plinth; the rope's weight is thin at distance.",
+       "fix": "Optional: thicken the rope or drop it."
+      }
+     ]
+    }
+   ],
+   "verdict": "All three models pass 14 of 18 with no zero, so import them for the first play test. Fix the Sell back-view bunny and the ring/tower slot conflict first, if you can.",
+   "confidence": "Medium",
+   "would_change_my_mind": "Studio screenshots at a mobile camera showing the stands read as dark mud, or the ring invisible against the tower. Then the slot swap or a value lift becomes a blocker."
+  },
+  {
+   "seat": "player",
+   "lens": "Player Advocate: a 10-year-old on a phone at 30 to 60 studs",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 16,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 7
+     },
+     "best": "Purple striped awning plus anvil on the sign: group colour and a 'make stronger' icon read instantly, clearly different from the amber Sell stall (hub_upgrade_approach vs hub_sell1_approach).",
+     "fixed": [
+      "Shelf clutter now reads as three tiers (gems/cage, gears/scroll, anvil/furnace) with a visible lit furnace; hub_upgrade_approach shows the shelves under the awning",
+      "Sign no longer cuts roof stripes badly from front (UpgradeHub_player_big)",
+      "Shovel grip wood, front right now a wheelbarrow, the busy corner is calmer",
+      "Footprint 7.98 and height 20.24 within limits"
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "hub_upgrade_approach: front-left crate + bone box + shovel/pickaxe + wheelbarrow",
+       "what": "Four brown/grey props cover the lower front. The wheelbarrow and crates sit at the standing spot and compete with the counter, which is where the kid should look. They read as junk at 40 studs.",
+       "fix": "Drop the plain crate or merge crate and bone box into one prop; keep wheelbarrow only. Keep the lower front quiet so the purple cloth reads as the counter."
+      },
+      {
+       "severity": "medium",
+       "where": "hub_upgrade_approach: sign slab",
+       "what": "The blank cream sign is the biggest flat shape; the icon sits tiny above it. Until Studio's name and floating icon are verified, the stall is unlabelled; three markers (anvil, floating icon, name) is redundant.",
+       "fix": "Import, check the name label is legible on the cream slab at 40 studs on a phone, then drop the floating icon or the anvil (ask Max)."
+      },
+      {
+       "severity": "medium",
+       "where": "Whole stall, hub view",
+       "what": "Brown posts, shelves and ground-level brown dominate; the purple is only the roof and cloth. Cost: 13.7k tris and four 1024 textures times 12 stalls.",
+       "fix": "Test one stall in Studio on a low-end phone before placing 12; move to the shared frame texture if memory is tight."
+      },
+      {
+       "severity": "low",
+       "where": "Pad placement vs stall",
+       "what": "The yellow pad sits right where the wheelbarrow/pickaxe stand, so the avatar overlaps the counter in the render (hub_upgrade_approach figure); the stall then looks cluttered behind the player.",
+       "fix": "Fine for play test; check in Studio that the avatar does not hide the cloth and prompt."
+      },
+      {
+       "severity": "low",
+       "where": "Roof back",
+       "what": "Roof is lavender and white stripes; at distance lavender and white merge into a pale band.",
+       "fix": "Darken the white stripe slightly if it blooms in Studio lighting."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 16,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 8
+     },
+     "best": "Amber and white roof with a big gold paw coin on top and animals (bunnies, bear, carrier, cage) visible on the shelves: 'animals go here for coins' reads at once and is distinct from Upgrade by hue (hub overview and SellHub_player_big).",
+     "fixed": [
+      "Upper shelf now shows under the awning with a bunny and cage",
+      "Bear is a lighter tan with a red scarf and sits on a crate; no longer brown on brown",
+      "Coin emblem turned, reads as a disc with a paw",
+      "Cloth is deeper red-orange, clearly different from the awning",
+      "Hay bale is on the shelf, not loose behind"
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "SellHub_player_big: animals",
+       "what": "Bunnies are pale pink and about 2-3 studs; at 50 studs they are small dots against brown. The 'animals' part is carried by the paw coin alone.",
+       "fix": "Enlarge the two bunnies about 25 percent or put a saturated colour behind them (cloth on shelf back); keep within footprint."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_big: front-left crate, bone box and wheelbarrow",
+       "what": "Same lower-front clutter as Upgrade; 'sell' stall carries digging props and pickaxes, which suggests tools, not selling animals. The bear on the crate is the only counter-side animal.",
+       "fix": "Remove the bone box and pickaxe cross on Sell, or swap for a coin sack; keep bear and crate."
+      },
+      {
+       "severity": "medium",
+       "where": "hub_sell1_approach: amber roof against the yellow pad and gold hub paths",
+       "what": "Amber roof, gold coin and the yellow pad are all the same family. Player may read the stall and the pad as one thing; and Sell and the ring's gold inlays look alike from afar.",
+       "fix": "Check in Studio. If it merges, shift the roof to a deeper orange or have the pad carry a ring/edge in a colour the stall does not use."
+      },
+      {
+       "severity": "low",
+       "where": "Same as Upgrade",
+       "what": "Stall has one counter side but both sides get prompt pads; the pit-side pad faces the back of the stall (4.42 reach: back is open).",
+       "fix": "Ask Max; for the test play, check the back pad still prompts properly and the back view does not look broken (SellHub_back_big)."
+      },
+      {
+       "severity": "low",
+       "where": "Cost",
+       "what": "14.9k tris and four textures each, up to 12 stalls.",
+       "fix": "Profile on a phone in Studio first."
+      }
+     ]
+    },
+    {
+     "model": "RebirthLandmark",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 2,
+      "V7": 2,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 16,
+     "accept": true,
+     "extra": {
+      "reads_as_rebirth": 8,
+      "fits_hub": 6
+     },
+     "best": "A big purple loop with an arrowhead says 'go again'; the upward amber arrow inside says 'stronger'; the gold button at the foot invites pressing; it is the tallest, most readable shape in the hub apart from the tower (hub_rebirth_approach, RebirthLandmark_player_big).",
+     "fixed": [
+      "Lit inlays, star, arrowhead and button top are one warm gold; earned reads brightest (state_count3: three gold at the tail, rest dull)",
+      "Unearned slots are a clear deep purple-grey, not near the loop's colour (state_count3)",
+      "Button has its own gold top and a purple collar, so it stands out from the loop",
+      "Tail cap is set back, with outline",
+      "Height 20.54 and reach 7.82 within limits"
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "high",
+       "where": "hub_rebirth_approach: red Dig Tower at left",
+       "what": "The 96-stud red tower fills a third of the frame next to the ring and pulls the eye; the ring is secondary. A kid will walk to the tower first.",
+       "fix": "Take Max up on the slot swap before the play test, or at minimum move the ring's slot one position away from the tower."
+      },
+      {
+       "severity": "medium",
+       "where": "hub_rebirth_approach: button and pad",
+       "what": "The button is small (about 4 studs) at the bottom, off-centre front-right of the plinth, partly in front of the dirt mound; the yellow pad sits far in the foreground at the frame edge. It is not obvious that standing on the pad lets you press the button.",
+       "fix": "Centre the button on the pad line and enlarge it about 30 percent, or add a faint gold ring on the ground at the pad. Check the button's prompt alignment in Studio."
+      },
+      {
+       "severity": "medium",
+       "where": "RebirthLandmark_player_big: whole ring",
+       "what": "The ring is purple like Upgrade stalls, so the group reads as 'upgrade'; with 0 rebirths the ring has no lit gold (check state_count0) and the arrow's dull amber is the only warm item, so it looks like a dead sign.",
+       "fix": "Keep one small always-lit gold (button top already is); confirm state_count0 and add a one-slot idle pulse via Studio."
+      },
+      {
+       "severity": "medium",
+       "where": "state_count3 (iso): unearned slots",
+       "what": "Unearned inlays are dull but still glossy-lilac around; at 40+ studs on a phone the 3/10 versus 7/10 count is hard to count.",
+       "fix": "Show the count on the button or sign with a BillboardGui ('Rebirths 3/10'); do not rely only on the inlays."
+      },
+      {
+       "severity": "low",
+       "where": "RebirthLandmark_player_big: rope posts, shovel, bones",
+       "what": "Rope and flags add small clutter at the base, partly hidden in the hub view, and add no read.",
+       "fix": "Optional: drop the rope; keep shovel as the dig hint."
+      },
+      {
+       "severity": "low",
+       "where": "Dark arrow",
+       "what": "The amber arrow and the gold are two different golds; a kid might think the arrow is a thing to press.",
+       "fix": "Acceptable; keep the arrow unlit and the prompt on the button only."
+      }
+     ]
+    }
+   ],
+   "verdict": "Import all three for the first play test: each scores 16/18 with no zero and the stalls plainly differ (purple anvil versus amber paw coin). Fix first: the ring beside the red tower, and the ring's button and pad cue; the lower-front clutter on both stalls can follow.",
+   "confidence": "Medium",
+   "would_change_my_mind": "A phone-sized Studio screenshot at 40 studs showing the ring's button or pad invisible, the Upgrade and Sell stalls indistinguishable, or the name labels unreadable on the cream sign; or the RebirthLandmark_state_count0 picture showing no gold at all."
+  },
+  {
+   "seat": "skeptic",
+   "lens": "Skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 1,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 14,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 8
+     },
+     "best": "Front reads clearly as a purple-roofed forge stall under an anvil; the sign now sits on the roof instead of sinking into it, and the stripes are clean in UpgradeHub_player_big.",
+     "fixed": [
+      "Sign slab no longer cuts the roof stripes: in UpgradeHub_back_big the slab sits on top of the roof and does not poke through it (still a flat tan slab).",
+      "Shelves are lower and visible under the awning in UpgradeHub_player_big (cage, gems, gears, toolbox).",
+      "Shovel grip is wood in UpgradeHub_player_big at the front right."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "high",
+       "where": "UpgradeHub_player_big, front right at the wheelbarrow",
+       "what": "The shovel's red-brown blade/handle runs straight through the wheelbarrow's side. This is the one piece the front re-lay created: it looks like a part passing through another. The shovel's ring head also floats above the barrow.",
+       "fix": "Lean the shovel against the post, or move it clear of the barrow. Check that nothing intersects in the top view."
+      },
+      {
+       "severity": "high",
+       "where": "stands.json reach: front 7.98 of 8",
+       "what": "There is 0.02 stud of margin. Studio import rounding, the outline shell or any pivot offset can push the wheelbarrow or crates outside the 16 x 16 footprint, which the hub's path test checks.",
+       "fix": "Pull the front props back about 0.3 to 0.5 stud so the front reaches about 7.5. Re-run the footprint check on the file as imported in Studio, not only in Blender."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_back_big, the sign slab (centre top)",
+       "what": "The back of the sign is a large blank tan rectangle with no outline detail, sitting under the anvil. Studio's name text will not be on it, so the back looks unfinished. The roof's underside also shows an X-brace and a lavender/purple checker with hard seams.",
+       "fix": "Add a back face for the sign or put the name on both sides. Leave the roof underside plain."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_big, whole stall",
+       "what": "Brown covers about 70% of the image. The purple roof is the only saturated area. The shelf props are small, and the forge, anvil and gears blur into the brown at 64 px.",
+       "fix": "Lighten the post wood about one value step or make the counter cloth brighter. Reduce the number of small props on the shelves."
+      },
+      {
+       "severity": "medium",
+       "where": "Stand cost",
+       "what": "13.7k triangles and 4 x 1024 textures. For 12 stalls that is about 165k triangles and up to 48 textures, which is heavy for mobile. Three markers per stall (emblem, floating icon, sign name) add visual noise.",
+       "fix": "Share the frame texture, or use StreamingEnabled and distance-hide the clutter for the first test. Ask Max which marker to drop."
+      },
+      {
+       "severity": "low",
+       "where": "Concept sheet vs UpgradeHub_player_big",
+       "what": "The sheet's side-lit, rich-brown wood and its glowing brazier are only partly kept. The game build drops the sheet's bench and vice.",
+       "fix": "Fine for the playtest; note it as a known gap."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 1,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 14,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 8
+     },
+     "best": "The paw-coin disc on top is readable from the front and from the side in the iso-back view, and the animals now show on both shelves and the counter, so it says 'sell animals'.",
+     "fixed": [
+      "The bear is now tan with a red scarf and stands out against the brown crate in SellHub_player_big (bottom left).",
+      "The coin emblem now reads as a disc from the side in SellHub_iso_back_big.",
+      "The upper shelf is visible under the awning, with a bunny and a cage, in SellHub_player_big.",
+      "The counter cloth is now clearly red-orange against the amber awning in SellHub_player_big.",
+      "The white stripes no longer bloom in SellHub_player_big."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "high",
+       "where": "SellHub_iso_back_big, middle shelf area (~790,710 and ~910,720)",
+       "what": "A bunny head is jammed against the cage with a dark band over its face, which reads as a black patch. The second bunny shows only ears and head above the shelf edge. The carrier on the left shelf is cut off by the post (also at ~600,760 in the player view). The back view is cluttered with overlapping props.",
+       "fix": "Move the bunnies clear of the cage and posts, and give each prop its own spot on the shelf."
+      },
+      {
+       "severity": "high",
+       "where": "SellHub_player_big, front right at the wheelbarrow",
+       "what": "The same shovel-through-barrow overlap as the Upgrade stand. The shovel handle crosses the barrow at about (1050-1170, 1020-1050).",
+       "fix": "Same as Upgrade: lean the shovel on the post."
+      },
+      {
+       "severity": "high",
+       "where": "stands.json reach: front 7.98 of 8",
+       "what": "There is 0.02 stud of margin before the footprint limit (same as Upgrade).",
+       "fix": "Pull the front props back about 0.4 stud."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_iso_back_big, hay bale at the bottom (~770,1090)",
+       "what": "The hay bale is still loose. It sits on the ground in front of the back-right post with a gap, rather than touching it, so it looks dropped there. It also pushes the stand's back reach out.",
+       "fix": "Push it against the post so it touches, or put it on the lower shelf."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_big, awning, sign, cloth and coin",
+       "what": "The awning is yellow-orange, the sign is amber, the coin is amber and the cloth is red-orange: four warm tones. The awning and sign still merge at 64 px. The sign is a blank cream rectangle.",
+       "fix": "Make the awning's coloured stripe a deeper amber and keep the coin brighter, so the coin is the only bright gold."
+      },
+      {
+       "severity": "low",
+       "where": "Cost",
+       "what": "14.9k triangles and 4 textures per stand.",
+       "fix": "Same as Upgrade."
+      }
+     ]
+    },
+    {
+     "model": "RebirthLandmark",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 2,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 15,
+     "accept": true,
+     "extra": {
+      "reads_as_rebirth": 8,
+      "fits_hub": 6
+     },
+     "best": "The ring plus up-arrow reads as 'go again / upgrade' at once, and the earned gold slots clearly outshine the deep purple-grey unearned ones in RebirthLandmark_state_count3.",
+     "fixed": [
+      "Earned inlays are now one warm gold with the star and the arrowhead inlay in RebirthLandmark_player_big; the lemon-against-orange clash is gone.",
+      "The tail cap now has its own outline in RebirthLandmark_back_big (the dark notch is gone).",
+      "Unearned slots are now distinctly dull in RebirthLandmark_state_count3.",
+      "The button's collar is purple against the gold top in RebirthLandmark_player_big."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "high",
+       "where": "hub_rebirth_approach.png, left",
+       "what": "The 96-stud red Dig Tower base fills the left third of the view and sits right next to the ring. Its red clashes with the ring's purple and gold, and the tower beams nearly touch the ring's left edge.",
+       "fix": "Swap the Rebirth slot with one farther from the tower, as already proposed to Max. Do this before the playtest if easy."
+      },
+      {
+       "severity": "medium",
+       "where": "RebirthLandmark_back_big, up-arrow",
+       "what": "From the back the up-arrow reads as muddy dark brown. It is the darkest object in the ring and looks like a stain rather than lit amber. In the front view it is fine.",
+       "fix": "Brighten the back arrow's face slightly, or leave it and check how it reads in Studio lighting."
+      },
+      {
+       "severity": "medium",
+       "where": "RebirthLandmark_player_big, tail cap (upper right of the ring end)",
+       "what": "A visible light crease runs across the cap near its top, with hex faceting in RebirthLandmark_state_count3. It reads as a seam, not a clean rounded end.",
+       "fix": "Soften the cap's normals or smooth it a little."
+      },
+      {
+       "severity": "medium",
+       "where": "stands.json / landmark.json reach: back 7.82 of 8",
+       "what": "The back reach is close to the limit (the rope posts and shovel). The unearned slots are now much dimmer, so a new player's ring reads as mostly dark.",
+       "fix": "Pull the rope posts in about 0.3 stud. Check in Studio that the Neon inlays (20 meshes) all light as intended."
+      },
+      {
+       "severity": "low",
+       "where": "RebirthLandmark_player_big, plinth and mound",
+       "what": "The brown plinth, dirt mound and rope are the same brown as the stalls, so the ring's base merges with the stands. The tiny bones and shovel add little.",
+       "fix": "Leave for the playtest, or tint the mound slightly."
+      },
+      {
+       "severity": "low",
+       "where": "RebirthLandmark_player_big, button",
+       "what": "The button is the same gold as the lit slots, so a first-time player may read it as an earned slot rather than the prompt.",
+       "fix": "Add a short label or a pulse in Studio."
+      }
+     ]
+    }
+   ],
+   "verdict": "All three clear 14/18 and none scores a zero, so they are acceptable for a first playtest import, but only after the shovel-through-barrow overlap and the 0.02-stud front margin are fixed. The pictures confirm most of the earlier findings are fixed, and two things are new: the shovel pierces the wheelbarrow on both stands, and the bunny and cage props in the Sell stand clip together from behind.",
+   "confidence": "Medium",
+   "would_change_my_mind": "An in-Studio footprint check of the imported stands showing the front props within 8 studs with real margin, and a top-view picture showing the shovel clear of the wheelbarrow. A hub frame showing the Dig Tower's red does not crowd the ring from the player's usual approach would lift the ring's fits_hub."
+  }
+ ]
+}

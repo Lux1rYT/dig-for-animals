@@ -1,0 +1,190 @@
+{
+ "about": "Fixed camera shots (WORLD_BRIEF section 14), so every checkpoint uses the same angles. Positions are in studs relative to the origin of the thing shot: for the surface, the pit centre at ground level; for a biome, the pit centre at the surface (ORIGIN). Angles: 0 = north (-Z), clockwise. Capture each in the editor at 16:9 and at phone size (device simulator, iPhone 7, 667 x 375, landscape). Park the camera at the view for about a second before capturing (the first capture of a new area can come back dark). v002, 2026-11-27 (added the close palette views, the Neon chart, the lead silhouettes and the two-player mock for CP1 v3).",
+ "player_camera": {
+  "about": "The default Roblox camera: 12.5 studs from the head, 15 degrees above it, behind the character. head = feet + (0, 4.5, 0). camera = head - forward * 12.07 + (0, 3.24, 0). Level look: head + forward * 40. Raised look: the same plus (0, 28, 0) (about 35 degrees up).",
+  "zoom": 12.5,
+  "pitch_degrees": 15,
+  "head_height": 4.5
+ },
+ "surface": {
+  "gate": {
+   "about": "Plot 4's spawn pad looking at the pit (radius 64 hub)",
+   "camera": [
+    -67.5,
+    7.7,
+    117.0
+   ],
+   "look": [
+    -41.5,
+    4.5,
+    71.9
+   ],
+   "used_at": "CP1 (WCP1_size_R64_gate, WCP1_identity_gate, phone versions); CP1 v3 hub v4 at origin (20000, 0, 0): camera (19932.5, 7.7, 117), look (19958.5, 4.5, 71.9) (WCP1_hub_v4_gate, _phone)"
+  },
+  "rim": {
+   "about": "At the rim in front of plot 4's path",
+   "camera": [
+    -40.0,
+    7.7,
+    69.3
+   ],
+   "look": [
+    -14.0,
+    4.5,
+    24.2
+   ],
+   "used_at": "CP1 (WCP1_size_R64_rim, WCP1_identity_rim); CP1 v3 hub v4: camera (19960, 7.7, 69.3), look (19986, 4.5, 24.2) (WCP1_hub_v4_rim, _phone)"
+  },
+  "overview": {
+   "about": "From the south-east, high",
+   "camera": [
+    120,
+    250,
+    340
+   ],
+   "look": [
+    0,
+    0,
+    -10
+   ],
+   "used_at": "CP1 (WCP1_size_R64_overview)"
+  },
+  "plan": {
+   "about": "Straight down, north up",
+   "camera": [
+    0,
+    520,
+    40
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
+   "used_at": "CP1 (WCP1_plan_*)"
+  },
+  "thumbnail": {
+   "about": "Planned for CP2: three-quarter view over the rim with the Dig Tower and the pit in frame",
+   "camera": [
+    150,
+    90,
+    210
+   ],
+   "look": [
+    0,
+    20,
+    0
+   ],
+   "used_at": "not captured yet"
+  }
+ },
+ "biome": {
+  "about": "For each biome band (top, middle and bottom of its open height). Floors: top = ceiling - 16, middle = halfway between ceiling and bottom (rounded to 4), bottom = band bottom + 4. The test floor (_Test.TestFloor) is moved to the floor height and an R15 dummy stands at the pit centre.",
+  "centre_level": {
+   "about": "Player camera from the pit centre, level look, facing N, E, S and W (forward = 0, 90, 180, 270); CP1 used forward 22.5 for the band tests",
+   "forward_angles": [
+    0,
+    90,
+    180,
+    270
+   ]
+  },
+  "centre_raised": {
+   "about": "The same with the raised look (about 35 degrees up)",
+   "forward_angles": [
+    0,
+    90,
+    180,
+    270
+   ]
+  },
+  "close_up": {
+   "about": "8 studs from the pit-edge wall at angle 180, eye height, looking at the wall",
+   "distance_from_wall": 8
+  },
+  "straight_up": {
+   "about": "From the pit centre, eye height, looking straight up"
+  },
+  "rim_down": {
+   "about": "From the surface rim at angle 180, looking down into the pit at 60 degrees"
+  },
+  "used_at": "CP1 band tests used centre_level and centre_raised at forward 22.5 (WCP1_band_*, WCP1_firstsight_*, WCP1_phone_balcony_bottom)",
+  "two_player_mock": {
+   "about": "TwoPlayerMock at ORIGIN (28000, 0, 0), 128-stud bands: behind and above player A (floor at -120) looking up at player B (floor at -80)",
+   "camera": [
+    27987.69,
+    -110.99,
+    33.83
+   ],
+   "look": [
+    28008.21,
+    -66.99,
+    -22.55
+   ],
+   "used_at": "CP1 v3 (WCP1_twoplayer_*)"
+  }
+ },
+ "swatch": {
+  "palette_walls_left": {
+   "about": "Biomes 1 to 6 of Swatch_PaletteWalls built at (0, 0, 11400)",
+   "camera": [
+    -75,
+    18,
+    11478
+   ],
+   "look": [
+    -75,
+    13,
+    11390
+   ]
+  },
+  "palette_walls_right": {
+   "about": "Biomes 5 to 10",
+   "camera": [
+    75,
+    18,
+    11478
+   ],
+   "look": [
+    75,
+    13,
+    11390
+   ]
+  },
+  "joint": {
+   "about": "One ring joint at angle 7.5, 14 studs in front of the wall on ring R: camera = dir(7.5) * (R - 14) + (0, 13, 0), look = dir(7.5) * R + (0, 15, 0)"
+  },
+  "palette_near": {
+   "about": "One biome's wall, floor, ore, accent and glow from a player's camera height: for biome i (1 to 10), x0 = (i - 5.5) * 30; camera (x0, 9, 11416), look (x0, 4, 11396). Used for the rendered colour check (research/render_check_v001.md)",
+   "used_at": "CP1 v3 (WCP1_palette_near_<biome>_v001 / _v002)"
+  },
+  "neon_chart": {
+   "about": "NeonCalibration chart (every glow and ore at x1.0, 0.8, 0.65, 0.5), built at (0, 80, 11400) and later lifted by 120 studs",
+   "camera": [
+    0,
+    80,
+    11495
+   ],
+   "look": [
+    0,
+    80,
+    11400
+   ],
+   "used_at": "CP1 v3 (WCP1_neon_calibration)"
+  },
+  "lead_silhouettes": {
+   "about": "LeadSilhouettes row built at (36000, 600, 0); camera field of view 7 degrees, nearly orthographic; set it back to 70 afterwards",
+   "camera": [
+    36000,
+    572.5,
+    2600
+   ],
+   "look": [
+    36000,
+    572.5,
+    0
+   ],
+   "used_at": "CP1 v3 (WCP1_lead_silhouettes)"
+  }
+ }
+}

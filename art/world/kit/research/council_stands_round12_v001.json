@@ -1,0 +1,400 @@
+{
+ "round": 12,
+ "tier": "Standard (three fresh blind council-member seats: Art Director, Player Advocate, Skeptic), both sides",
+ "build_reviewed": "The final two-sided game stands (snapshot out_test/council12), 2026-11-30",
+ "seats": [
+  {
+   "seat": "art",
+   "lens": "Art Director",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 2,
+      "V3": 2,
+      "V4": 1,
+      "V5": 1,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 14,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 7,
+      "pit_side_reads": 6,
+      "front_reads": 8
+     },
+     "best": "Path side: purple/white brick awning, crossed pickaxes and a clear dark-anvil emblem above the sign give a strong big/medium/small read and match the sheet's stud-brick, dark-outline look.",
+     "fixed": [
+      "Counter now has a visible light plank top, a coloured lip and a pointed drape like the front (UpgradeHub_player_back_big.png, lower third).",
+      "Props are larger: anvil and hammer now read as objects on the counter.",
+      "The panel closes the shelf goods off, so the counter no longer looks like the bottom rack shelf."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "high",
+       "where": "UpgradeHub_player_back_big.png, pit counter: dark anvil and hammer on the dark gap and dark-brown base",
+       "what": "Dark props sit on a dark backdrop, so the counter's contents have almost no value contrast. The light plank top is thin.",
+       "fix": "Give the gap behind the counter a lighter value, such as light plank or purple, or use a lighter prop colour such as steel grey or a purple-lit anvil. Thicken the light counter top."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, the panel (about 40% of the back view)",
+       "what": "A flat, empty brown slab with a faint seam. It is the biggest shape from the pit and carries no interest. Together with the dark brown base it forms one brown mass.",
+       "fix": "Paint a stud-brick or plank pattern with a darker frame and a few rivets. Add a purple emblem, tool silhouette or chalk shapes low on the panel. Make the panel wood lighter than the posts."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, left of the stall",
+       "what": "Brazier, lantern and wheelbarrow clutter the left corner, while the right side is bare. The brazier reads as stronger than the counter.",
+       "fix": "Move the brazier or lantern off the counter's side, or add a matching pit-side prop on the right."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, front and back posts and base",
+       "what": "Dark brown posts, base and panel are all similar in value. The silhouette merges into a brown block at 64 px.",
+       "fix": "Add a lighter highlight bevel on the post tops and edges, or give the panel a contrasting lighter wood."
+      },
+      {
+       "severity": "low",
+       "where": "hub_overview.png at ring distance",
+       "what": "The stall is small. The purple awning carries the read, and the pit side shows little purple because the awning is seen from behind.",
+       "fix": "Let the panel's top band and the counter drape stay saturated purple, and check that the Studio icon sits above the anvil."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 2,
+      "V3": 2,
+      "V4": 1,
+      "V5": 1,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 14,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 8,
+      "pit_side_reads": 7,
+      "front_reads": 9
+     },
+     "best": "Path side: the amber/white awning, the gold paw coin, the bear and bunnies on the counter and the red-orange drape make it obvious this is the place to sell animals.",
+     "fixed": [
+      "The pit counter has a light plank top and a red-orange drape that matches the front (SellHub_player_back_big.png).",
+      "The gold coin stack and bowl are bright and readable against the dark gap.",
+      "The panel's amber band echoes the roof."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big.png, the panel",
+       "what": "A large flat brown slab with no pattern. The red-orange drape reads, but the area above it is dead.",
+       "fix": "Add a painted detail to the panel: a paw or coin emblem, a plank frame or a price-board shape."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big.png, counter props",
+       "what": "The coins and bowl are still small against the stall. The counter is a thin strip below a huge slab.",
+       "fix": "Enlarge the coin stack and add one more tall prop, for example a chest or crate in amber, on the counter."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_back_big.png, base",
+       "what": "The dark brick base merges with the posts and drape edge, so the counter's lower edge is hard to see.",
+       "fix": "Add a light base trim or a brighter lower brick course."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_back_big.png, left side",
+       "what": "The hay bale and the wheelbarrow on the left are the only visible decor; the stall's right side is bare.",
+       "fix": "Balance with a prop on the right, or accept it."
+      }
+     ]
+    }
+   ],
+   "verdict": "Both stands are good enough to import for a first play test. The path sides read well and match Max's sheets. The pit side works as a counter but is weaker: dark props on dark brown (Upgrade) and a flat brown panel (both). Fix the contrast and the panel before a final pass, but none of it blocks import.",
+   "confidence": "Medium",
+   "would_change_my_mind": "A phone-size render of the pit pad view at a 64 px thumbnail showing that the counter is invisible, or the hub render showing the pit side hidden by the Dig Tower or ring props."
+  },
+  {
+   "seat": "player",
+   "lens": "Player Advocate (10-year-old on a phone), path side and pit side",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 16,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 8,
+      "pit_side_reads": 6,
+      "front_reads": 9
+     },
+     "best": "Path side: the anvil topper, the hanging purple cloth with the anvil and hammer on it, the furnace glow and the shelves of gears, crystals and a scroll all say 'upgrade'. The view is a clean match to Max's sheet (UpgradeHub_player_big.png, hub_upgrade_approach.png).",
+     "fixed": [
+      "Pit counter now has a light plank top, a purple lip and a pointed purple drape, so it separates from the dark wall below (UpgradeHub_player_back_big.png, lower middle).",
+      "The back panel has a purple band on top, so the back is no longer a pure dark slab.",
+      "The attendant gap under the lower shelf is open, which reads as a service window."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, whole middle: the wood panel",
+       "what": "The panel is a huge plain brown rectangle, about 55% of the visible back, with only a faint seam. The counter is a thin strip at the very bottom, so a child sees a wall first and a counter second. The shelf goods are hidden, so the back says nothing about upgrades except the small anvil.",
+       "fix": "Add a painted upgrade emblem or a big anvil or hammer decal in white and purple on the panel (texture only), or lower the panel top so the window gets taller. Painting into the existing panel texture is enough."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, pit counter props (anvil about x 900, y 890)",
+       "what": "The anvil and hammer are dark grey on a dark-brown wall and are partly hidden behind the lower shelf edge. The counter top is a thin sliver, so 'walk up here' is weak.",
+       "fix": "Raise the props, scale them up about 1.5x, and make the anvil a lighter steel colour. Also deepen the counter top so more plank shows from a camera above and behind the player."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, the left and right posts and the side beams",
+       "what": "The back is dark brown on brown with the black outline. Posts, wall, base and drape all sit at nearly the same value, so at 30 to 60 studs the pit side is one mass (hurts V1, V6 and V8 on this side).",
+       "fix": "Lighten the base bricks under the counter, or give the drape a white or pale trim line. Lighten the panel a step."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_player_back_big.png, left: stool with fire, wheelbarrow, skeleton",
+       "what": "Clutter at the left foot draws the eye away from the counter and sits near the pad edge.",
+       "fix": "Move the focal prop to the counter, or make the foot props smaller or darker."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_player_big.png, sign board",
+       "what": "The sign face is empty cream (Studio adds text), and the top anvil is far bigger than the sign, so it sits at the top of the hub silhouette. It reads from far away, but check the icon and the topper do not fight when the icon is added at 30 studs.",
+       "fix": "In Studio, test the icon above the anvil topper and shrink the topper if they clash."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 16,
+     "accept": true,
+     "extra": {
+      "likeness": 8,
+      "says_what_it_does": 9,
+      "pit_side_reads": 6,
+      "front_reads": 10
+     },
+     "best": "Path side: the gold paw coin emblem, the bunnies, the bear on the crate, the carrier cage, the coin stacks and the orange cloth read as 'animal shop' at once. The counter and the pad position are obvious (SellHub_player_big.png).",
+     "fixed": [
+      "Pit counter now has a light plank top, a red drape and coins and a bowl, and the coin stacks catch the eye (SellHub_player_back_big.png).",
+      "The panel band is amber, which ties it to the stall."
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big.png, whole middle: the panel",
+       "what": "A giant plain wood slab hides every animal. The pit side has a coin emblem on top and coins and a bowl on the counter, but no animal, so 'sell animals' is weak. The bowl is tiny and grey.",
+       "fix": "Paint a bunny or paw plate or a coin decal on the panel, or put a bunny on the pit counter and make the bowl bigger."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big.png, counter top at y 900 to 940",
+       "what": "The plank top is a narrow band and the red drape is hidden under it. The window is short, so the counter looks like a small shelf in a wall.",
+       "fix": "Make the pit top deeper or the window taller, or move the panel up by about 0.5 studs, if the height limit of 20.75 allows it."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_back_big.png, whole back",
+       "what": "The dark brown posts and base merge with the panel, so the stall reads as a box from behind and loses the sheet's look.",
+       "fix": "Lighten the base bricks, or add an amber trim along the base."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_back_big.png, bottom left: hay bale",
+       "what": "The hay bale sits at the stall's foot, and from behind it covers the corner. Check it clears the pit pad.",
+       "fix": "Move it a little toward the side, and confirm the pad (8 x 5 studs, 11 studs behind) is still free."
+      }
+     ],
+     "model_as_returned": "SellHub_player"
+    }
+   ],
+   "verdict": "Both stands are good enough to import for a first play test: the path side is strong and the pit side now reads as a counter, though a weak one. Neither pit side is polished.",
+   "confidence": "Medium",
+   "would_change_my_mind": "An in-Studio phone screenshot from the pit pad showing the counter lost against the pit wall (or the icon at 30 studs clashing with the topper). Or reading the hidden *_back_big and *_iso_back_big pictures, which I did not open, and finding the panel looks different from the player-back view."
+  },
+  {
+   "seat": "skeptic",
+   "lens": "Skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 2,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 14,
+     "accept": true,
+     "extra": {
+      "likeness": 7,
+      "says_what_it_does": 7,
+      "pit_side_reads": 5,
+      "front_reads": 8
+     },
+     "best": "Path side (UpgradeHub_player_big.png) reads as a smithy: big anvil on the sign, striped purple awning, forge and shelves, shape clear at distance.",
+     "fixed": [
+      "Shelf goods no longer show above the pit counter",
+      "Pit counter has a light plank top and purple drape",
+      "Panel gives the back a defined edge and the purple band ties it to the roof"
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "high",
+       "where": "UpgradeHub_player_back_big.png, counter at about x650-1070, y880-960",
+       "what": "Pit counter props (dark anvil, grey hammer) are small and sit against the dark gap behind and the dark brown base. From the pit pad the counter reads as a thin ledge under a large wall, not a service window. The anvil is near-black on near-black.",
+       "fix": "Lighten or paint a pale back wall in the gap behind the counter. Enlarge the props about 1.5x or add a bright item (blue plan, glowing forge ember or purple gem). Raise the counter top so it is above the pit player's eye line."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, panel at x645-1075, y590-870",
+       "what": "The panel is a big flat brown slab, about 40 percent of the back, with a seam line at y~770. It has no detail and low value contrast with the posts. This is the flat-slab problem the earlier round flagged, only softened by the purple band.",
+       "fix": "Break the slab: plank gaps, a small painted sign or shelf hooks, a paw or anvil emblem, a purple trim at the lower edge. Or lower the panel top so the counter takes more of the height."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, left side x390-470, y880-1010",
+       "what": "A thin wire-frame shape (the wheelbarrow handles seen from behind) with a lone wheel reads as a stray line artefact, not a prop. The skull and bone at y~885 float on the post top.",
+       "fix": "Rotate or move the wheelbarrow so the pit side shows its tray. Delete the loose skull from the left corner."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big.png, gap above the counter at x960-1070, y860-880",
+       "what": "A black patch shows in the opening between the panel and the counter, with no shading or colour inside the dark gap.",
+       "fix": "Bake a lighter interior or ambient gradient in that gap."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_player_big.png, awning mud patches at x490-590 and x1010-1140, y450-500",
+       "what": "The brown mud patches look like stickers sitting on the awning. They add noise at 64 px.",
+       "fix": "Lessen them or darken them into the cloth."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_player_big.png, counter at y900-950",
+       "what": "The anvil and tool shapes crowd the counter, and the grey forge sits partly behind the right post.",
+       "fix": "Spread the counter props apart."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 2,
+      "V7": 2,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 15,
+     "accept": true,
+     "extra": {
+      "likeness": 7,
+      "says_what_it_does": 8,
+      "pit_side_reads": 6,
+      "front_reads": 9
+     },
+     "best": "Front (SellHub_player_big.png) is strong: the gold paw coin, the red-orange cloth with crates, and the bunnies and bear carry the sell idea at distance. Pit side has bright coin stacks and a red drape on a light plank top, which reads best.",
+     "fixed": [
+      "Pit counter now has visible coins and bowl in warm colours",
+      "Light top and red drape stand out against the brown base"
+     ],
+     "not_fixed_or_new": [
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big.png, panel at x645-1075, y580-870",
+       "what": "The back is still a large blank brown wall. There is no animal, coin or sign cue on it. The counter is only about 25 percent of the visible face and sits low in the frame.",
+       "fix": "Add a painted coin or paw emblem or hanging price board on the panel. Shorten the panel or raise the counter."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big.png, left corner x380-470, y870-1010",
+       "what": "A wire-frame wheelbarrow handle and loose wheel read as stray lines. The skull and bone float over the post top.",
+       "fix": "Turn the barrow or hide it on the pit side. Remove the loose skull from the left corner."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big.png, bowl at x735-790, y900-930",
+       "what": "The bowl is tiny and grey, low contrast. The coin stacks are good, but the first read is a gold blob and the bowl is lost.",
+       "fix": "Make the bowl larger and a bright colour, or replace it with a larger bunny or gem."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_back_big.png, hay bale at x565-640, y1060-1130",
+       "what": "The hay bale at the front-left corner partly overlaps the post foot and the fire stool. This risks an intersection and reads as clutter in the footprint.",
+       "fix": "Move it inward slightly and check it against the 7.70 side reach."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_big.png, bear at x520-620, y920-1030",
+       "what": "The bear on its crate sits close to the pickaxe and the front-left corner of the footprint. At 7.69 front reach there is no slack.",
+       "fix": "Keep the crate and bear inside the limit when the file is imported. Verify that no decor collides with the path pad."
+      },
+      {
+       "severity": "low",
+       "where": "hub_overview.png, Sell1 at x1260-1310, y570-640 and Upgrade at x870-940, y790-870",
+       "what": "At hub distance the stalls are small against the huge Dig Tower, and the Studio labels overlap the sign.",
+       "fix": "Rely on the 30-stud floating icon. Confirm the label position in Studio."
+      }
+     ]
+    }
+   ],
+   "verdict": "Both stands pass for a first play test import, with Sell stronger. They are not finished on the pit side. Fix the pit-side prop contrast on Upgrade, the stray wheelbarrow-handle shape and the blank back panel before art sign-off, but none of this blocks the import.",
+   "confidence": "Medium",
+   "would_change_my_mind": "A pit-pad view in Studio at in-game camera height. It would show whether the low counter and thin props read as a place to walk up to. If that view is much clearer, the pit-side marks go up. The path-side views and the triangle and reach numbers raise no problem for import."
+  }
+ ],
+ "summary": "all three fresh seats accept both stands for a first play test (Upgrade 14 / 16 / 14, Sell 14 / 16 / 15); the pit side reads as a counter, if a plain one (6 / 6 / 5 and 7 / 6 / 6 of 10), the front strongly (8 to 10 of 10)",
+ "open_for_a_later_pass": [
+  "the big plain back panel from the pit side: a painted emblem (anvil; paw or coin) or a taller service window",
+  "Upgrade's dark pit anvil against the dark gap: a lighter steel or a brighter prop",
+  "posts, base and panel close in value from behind: a lighter base course or a trim along the base",
+  "from behind, the wheelbarrow's handles read as stray lines and its skull seems to sit on the post top"
+ ]
+}

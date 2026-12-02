@@ -1,0 +1,494 @@
+[
+ {
+  "checked": "I recomputed or traced every number in CP2_REPORT.md against cp2_measurements_v001.txt, WorldConfig.luau, BiomeAmbience.luau, BiomePalette.luau, the generators (Biome01, Biome02, BiomeBuild, HubBuild, PlayTests, PlayTestsClient), the council raw and evidence files, the picture review, the CP1 sources and the screenshot folder; both the report and the measurements file changed while I was checking, and these findings are against their latest versions (report with 10 crowns and 19 lanterns placed, measurements with section 7c); the rubric scores (5.0, 7.5, 5.8; median 5.8), the per-area budget rows and the walk, lighting, scene, view-share, partly-dug, map-sight and streaming tables all match their sources, as do the ambience values and most config values.",
+  "findings": [
+   {
+    "claim": "5 per biome, range 40 to 56",
+    "where": "7. Numbers that want your eye, Lights row",
+    "problem": "The range leaves out three of the configured lights. In Blossom Valley the Moon Bridge Gate light has range 36 and the Waterwheel House light range 30. The fifth light in each biome is the landing's light (range 34), which comes from Config.Shared.landingLight, not from a `<landmark>.light`. The real span is 30 to 56 (Blossom Valley 30 to 46, Crystal Falls 34 to 56).",
+    "evidence": "WorldConfig.luau line 1083 (B01.gate.light range = 36), line 1104 (B01.mill.light range = 30), line 898 (Shared.landingLight range = 34, built in each biome by BiomeBuild.luau lines 261-264). The other ranges are 46 and 40 (lines 1051, 1066) and 56, 44, 44 and 40 (lines 1379, 1399, 1412, 1426). BiomeBuild.luau line 319 sets Range = spec.range with no scaling.",
+    "severity": "wrong",
+    "fix": "\"4 landmark lights plus the landing light per biome, range 30 to 56\", and add Shared.landingLight to the Where column."
+   },
+   {
+    "claim": "2 to 6 a second per emitter",
+    "where": "7. Numbers that want your eye, Particle rates row",
+    "problem": "Blossom Valley's waterfall drop emitters (B01.fall.drops) run at 7 a second, which is outside the stated range.",
+    "evidence": "WorldConfig.luau line 1124: `drops = { rate = 7, ...}` in B01.fall. Biome01.luau lines 233-236 clone F.drops for each sheet's Drops emitter and change only the lifetime. BiomeBuild.luau line 384 sets `e.Rate = E.rate`. The other rates are 5 and 5 (lines 1123, 1178), 4, 6 and 2 (lines 1444-1446) and 4 (line 1510).",
+    "severity": "wrong",
+    "fix": "\"2 to 7 a second per emitter\""
+   },
+   {
+    "claim": "decided at CP1; the others are 42 to 65",
+    "where": "7. Numbers that want your eye, Landmark sizes row",
+    "problem": "Computed from the config and the generators, the Waterwheel House is 35 studs tall and the Crystal Organ 66.6 studs (64 without its glowing tip). The non-lead landmarks therefore span about 35 to 67, not 42 to 65. The others are the Lantern Pagoda 56, the Moon Bridge Gate 47.6, the Twin Falls Arch about 50 and the Geode Hall 42.",
+    "evidence": "WorldConfig.luau lines 1088-1090: mill base 6 + body 20 + three 3-stud roofs = 35. Biome01.luau lines 176-186 stack them, and the wheel's top is at 23.5. WorldConfig.luau lines 1416, 1419, 1420 and 1423: organ plinth 3 + top 1 + tallest pipe 60 + tip 2.6 = 66.6 (Biome02.luau lines 363-374). BIOME_BIBLE.md lines 100-102 and 165-167 give design heights of 45 to 60, so the stated range matches neither the built sizes nor the bible's.",
+    "severity": "wrong",
+    "fix": "\"the others are 35 to 67 (Waterwheel House 35, Crystal Organ 67 with its tip)\""
+   },
+   {
+    "claim": "Before the council, five blind reviewers read all 98 pictures (93 findings, `research/cp2_review_v001.md`)",
+    "where": "11. The review",
+    "problem": "The review file says shots 91 to 98 did not exist yet when the reviewers read, because the capture run stopped at 90. Each reviewer also read only one area's pictures, and they list the later shots as missing.",
+    "evidence": "research/cp2_review_v001.md line 3: \"Shots 91 to 98 did not exist yet when they read (the capture run stopped at 90; they were taken afterwards)\". The \"Missing:\" lines are 9, 34, 58, 90 and 114.",
+    "severity": "wrong",
+    "fix": "\"five blind reviewers, one area each, read the 90 shots that existed then (93 findings); shots 91 to 98 were taken afterwards\""
+   },
+   {
+    "claim": "a character simulated by that client walked at 9.5 studs a second",
+    "where": "4. What passed, Walk times",
+    "problem": "The raw output gives 9.3 studs/s for that run. The other client-owned walk (299.8 studs in 30.62 s) works out to 9.8. Neither run gives 9.5.",
+    "evidence": "cp2_measurements_v001.txt lines 62-63: \"plot 1 gate to rim 7.40 s over 69.1 studs (9.3 studs/s), farthest 30.62 s over 299.8 studs\"",
+    "severity": "wrong",
+    "fix": "\"walked at 9.3 to 9.8 studs a second\""
+   },
+   {
+    "claim": "the test objects under `World._Test` (CP1's test scenes, 43,000 instances, and this phase's test floor and dummy; never part of the handoff)",
+    "where": "2. What was built (repeated in 9. Decisions for you, item 7)",
+    "problem": "No count of World._Test exists in the raw measurements or anywhere else in the project, so the number has no source. Decision 7 relies on it.",
+    "evidence": "A search of art/ for 43,000 or 43000 finds it only in CP2_REPORT.md lines 25 and 213. cp2_measurements_v001.txt has no _Test count; lines 84-90 give only InstanceCount 114767, and that covers the whole Studio session.",
+    "severity": "unsupported",
+    "fix": "Count World._Test's descendants in Studio and add the output to cp2_measurements_v001.txt, or drop the number."
+   },
+   {
+    "claim": "meshes would replace the busiest part groups (1,023 stall parts would become 12 meshes)",
+    "where": "8. What I would change, item 7",
+    "problem": "The only stall-part count in the raw output is 1,043. It is the Stations group of the post-crash rebuild, before the review fixes, and no per-group count was printed for the final hub. 1,023 equals 1,043 minus the hub's total drop of 20 parts (3,634 to 3,614), which would mean every removed part was a stall part.",
+    "evidence": "cp2_measurements_v001.txt line 33: \"Stations 1043/1231\". Line 179: final Surface 3614 parts. 1,023 appears nowhere else in art/.",
+    "severity": "unsupported",
+    "fix": "Measure Surface.Stations on the final build and quote that number, or write \"about 1,040 stall parts (1,043 before the review fixes)\"."
+   },
+   {
+    "claim": "CP1's greybox gave 15.90 s for the farthest stall; the built hub's props and stalls add up to 1.8 s.",
+    "where": "4. What passed, Walk times",
+    "problem": "The 1.8 s compares CP2's worst plot (plot 6, 17.68 s; the report says the path came from PathfindingService, with a server-owned character) with CP1's worst plot (plot 2 to slot 10, 15.90 s; a precomputed shortest route walked by the client with Humanoid:MoveTo). The plot, the target stall and the route planner all differ, so nothing shows the gap comes from props and stalls. For plot 2 itself, the built hub's farthest walk is 16.67 s (+0.77 s), to a different stall.",
+    "evidence": "research/round_hub_v6_stairs_v001.txt line 35 (\"client, Humanoid:MoveTo\") and lines 43-44 (\"the shortest route of research/square_pit_routes_v002.json ... plot2_to_slot10_pitside 15.90 s\"). cp2_measurements_v001.txt line 39 (server-owned), line 45 (plot 2: 16.67 s, Station9_Event) and line 57 (plot 6: 17.68 s).",
+    "severity": "unsupported",
+    "fix": "State it as two different methods: the worst route was 15.90 s on CP1's greybox and 17.68 s on the built hub. Do not put the 1.8 s down to props and stalls."
+   },
+   {
+    "claim": "I measured it afterwards: no decoration collides anywhere, and CanTouch is off on every part (collision audit in `research/cp2_measurements_v001.txt`, section 7b).",
+    "where": "11. The review",
+    "problem": "The audit covered 7,998 parts (Biomes 4,326), which is the build before the landing change. The final world has 8,002 parts (Biomes 4,330). The 4 parts added for the landing's tiled underside and glowing edge were never audited. The final run in section 9 does not repeat the audit, although section 11 says every check was re-run.",
+    "evidence": "cp2_measurements_v001.txt lines 134, 139 and 142 (Surface 3614, Biomes 4326, Shared 58 parts) against lines 180 and 182 (Biomes 4330; built world 8002 parts). Section 9 (lines 177-206) contains no collision audit.",
+    "severity": "unsupported",
+    "fix": "Re-run the collision audit on the final build and quote it, or write \"on every part of the build before the landing change (7,998 of 8,002)\"."
+   },
+   {
+    "claim": "34 overlapping pairs in the first build of Blossom Valley, 12 findings in the first build of Crystal Falls",
+    "where": "4. What passed",
+    "problem": "Neither count is in cp2_measurements_v001.txt, which section 13 calls \"the raw Studio output behind every number\". That file shows only the later failure with 3 overlapping pairs. The only other mention is the author's own summary in ART_LOG.md.",
+    "evidence": "cp2_measurements_v001.txt lines 29-30 contain only \"FAIL B02_CrystalFalls props against each other ... 3 [...]\". ART_LOG.md line 100 repeats 34 and 12 without any output.",
+    "severity": "unsupported",
+    "fix": "Add the output of those check runs to cp2_measurements_v001.txt, or label the two counts as taken from the build log."
+   },
+   {
+    "claim": "the default minimum radius (64) loses the far wall of the band a player is in",
+    "where": "4. What passed, Streaming",
+    "problem": "The default setting was never tested. The place's default was minimum 64 with target 1024, but run A set both radii to 64. With a 1024 target the far wall, about 110 to 210 studs from the character, is inside the target radius. Run A shows what a 64-stud target loses, not what the default minimum loses on its own. Decision 6 builds on this sentence.",
+    "evidence": "cp2_measurements_v001.txt line 160: \"Before the test the place had ... min 64, target 1024\". Line 165: \"A (min 64, target 64): ... B02_CrystalFalls 846 (shell 38, backdrop 2)\". The character stood at (0, -265, 50), and the far wall is on ring 160 (WorldConfig.luau line 1212).",
+    "severity": "misleading",
+    "fix": "\"with both radii at 64 the far wall was lost (2 of 120 parts); the default 64 / 1024 was not run\". Or run 64 / 1024 and report the result."
+   },
+   {
+    "claim": "| **The built world** | **8,002** | **9,755** | | | | |",
+    "where": "2. What was built, table",
+    "problem": "The instance rows add up to 9,753 (4,375 + 2,304 + 3,006 + 68), not 9,755. The 9,755 is the raw whole-world count, which also counts the two biome folders themselves (Biomes 5,312 against 2,304 + 3,006 = 5,310). The parts column adds up correctly (8,002).",
+    "evidence": "cp2_measurements_v001.txt line 180 (Biomes: 4330 parts, 5312 instances), line 182 (8002 parts, 9755 instances), and lines 188, 192, 204 and 205 (the per-area budget instance counts).",
+    "severity": "minor",
+    "fix": "Add a note that the total includes the two biome folder instances, or print 9,753 as the sum of the rows."
+   },
+   {
+    "claim": "Measured before the review fixes, which changed the part counts by less than 2%.",
+    "where": "4. What passed, Scene numbers",
+    "problem": "Recomputed, the review fixes took Blossom Valley from 1,902 parts to 1,863, a change of 2.05%. It is under 2% (1.95%) only when compared with the final build (1,865 parts, after the landing change).",
+    "evidence": "cp2_measurements_v001.txt line 35 (1902 parts before the fixes), line 16 (1863 after the review fixes) and line 188 (1865 final).",
+    "severity": "minor",
+    "fix": "\"which changed the part counts by about 2% at most (Blossom Valley 1,902 to 1,865)\""
+   },
+   {
+    "claim": "Walk times on the built hub (Measured, `gen/PlayTests.luau`)",
+    "where": "4. What passed, Walk times (and the \"All 18 timed walks\" in section 1)",
+    "problem": "The walks ran on the hub as it was before the review fixes. The report does not say so here, though it does for the scene numbers, and this sits in a section that opens \"All Measured in Studio on the final build\". The raw output notes that the fixes changed no walkable surface, but the walks were not re-run.",
+    "evidence": "cp2_measurements_v001.txt lines 58-59: \"Walked on the hub as it stood before the review fixes; the fixes changed no walkable surface ...\"",
+    "severity": "minor",
+    "fix": "Add \"(on the hub before the review fixes; they changed no walkable surface)\" to the heading."
+   },
+   {
+    "claim": "Every one is a value in `gen/WorldConfig.luau` or `gen/BiomeAmbience.luau`; change it and re-run the generator.",
+    "where": "7. Numbers that want your eye",
+    "problem": "This is not true for every row. The bible's Neon scales (0.5, 0.65) are baked into gen/BiomePalette.luau, which is generated from bible_data_v002.json and marked \"Do not edit by hand\". \"Seen within 110 studs\" is Config.Surface.iconDistance, not Hub.icon. The fifth light per biome is Config.Shared.landingLight.",
+    "evidence": "BiomePalette.luau line 2 (\"GENERATED by art/world/bible_build.py from bible_data_v002.json. Do not edit by hand.\") and the glowPart/orePart values at lines 18-19 and 34-35. WorldConfig.luau line 152 (iconDistance = 110), used by HubBuild.luau line 441 (gui.MaxDistance = S.iconDistance). WorldConfig.luau line 898 (landingLight).",
+    "severity": "minor",
+    "fix": "Name the real sources: BiomePalette.luau (edit bible_data_v002.json and re-run bible_build.py) for the bible rows, Surface.iconDistance for the icon distance, and Shared.landingLight for the fifth light."
+   }
+  ]
+ },
+ {
+  "checked": "I checked D:\\roblox obs\\dig-for-animals\\art\\world\\screens\\cp2\\ against the report. The folder holds 100 files: 98 shots and 2 swatches. Every file the report names exists, there are 13 phone pictures at 1000 x 562 and 9 scale pictures, and the cp2 section of shots.json lists the same 98 files with no extras. I opened, cropped and pixel-sampled the pictures described in sections 2, 3, 4, 5, 11 and 12, and compared them with the generator code (gen/), the first review and the council files.",
+  "findings": [
+   {
+    "claim": "Before the council, five blind reviewers read all 98 pictures (93 findings, `research/cp2_review_v001.md`) and the fixes in section 12 were built and re-shot; the council saw the fixed pictures.",
+    "where": "11. The review (How it was scored)",
+    "problem": "The reviewers did not read all 98 pictures. Eight of the nine scale pictures (shots 91 to 98) did not exist when they read, and each reviewer covered only one area. The count of 93 findings is correct.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_review_v001.md line 3: \"Shots 91 to 98 did not exist yet when they read (the capture run stopped at 90; they were taken afterwards), so the reviewers list them as missing.\" The 'Missing' lines (9, 34, 58, 90, 114) name all eight: WCP2_scale_hub_rim, _hub_stall_sell, _b01_top_level_S, _b01_bottom_raised_S, _b01_bottom_edge_E, _b02_top_level_S, _b02_bottom_raised_S, _b02_bottom_edge_E.",
+    "severity": "wrong",
+    "fix": "Write: \"five blind reviewers, one area each, read the 90 pictures that existed then (93 findings); the eight scale shots 91 to 98 were taken afterwards and never had a picture review.\""
+   },
+   {
+    "claim": "Two shots moved: the rim-down view to 135 degrees (at 180 it stood over a diving board)",
+    "where": "12. The review fixes; also the 3. Key screenshots row \"The rim with Blossom Valley open below | ... from above: `WCP2_hub_rimdown_SE_v001.jpg`\"",
+    "problem": "Moving the shot did not fix what the review flagged. At 135 degrees the camera stands just behind a rim rail, so the picture is again mostly rim. Blossom Valley appears only in the top 26% of the frame, the same strip the review called the worst hub picture. The report still lists the shot as a fix and as a key view of the biome \"from above\".",
+    "evidence": "In WCP2_hub_rimdown_SE_v001.jpg, rows 0 to about 195 of 753 show the pit. Rows about 195 to 275 are the yellow and black lip. Rows about 275 to 487 are a red bar (FF3B21 / A80D09) on cream posts (F1F0EB at x 1250, y 490 to 560), which covers 25% of the frame by pixel count. Rows about 487 to 753 are rim planks. In gen\\HubBuild.luau lines 183 to 193, a 'rail' side gets a C.towerRed bar on cream posts 3 studs behind the pit wall. Side 9 (135 degrees) is not a stair side (3/7/11/13/17/21), a path, a tower side or a board side (60/180/300), so it gets a rail. research\\cp2_review_v001.md line 11 (the old 180-degree shot): \"Biome 1 shows only in a 190 px strip at the top\".",
+    "severity": "misleading",
+    "fix": "Re-shoot from a side with no rail, or with the camera pushed out over the pit or raised. Otherwise, state in sections 3 and 12 that the moved shot is still about three quarters rim (a rim rail fills a quarter of it) and that the review finding is still open."
+   },
+   {
+    "claim": "**Picture review findings I did not fix** (93 findings in `research/cp2_review_v001.md`; the ones fixed are listed in section 12): the rim masts stand beside each plot path where players stop ... the tower's crown is cut off at the top of the gate view.",
+    "where": "5. What did not pass, or was not run",
+    "problem": "The text presents the 93 findings as split between section 12 (fixed) and these 7 items (not fixed). The two lists do not cover all 93. Several review findings that appear in neither list are still plainly visible in the current pictures.",
+    "evidence": "In the current pictures, each of these matches a review finding missing from both lists. WCP2_hub_gate_v001.jpg: the spawn square is still RGB 254,253,248 at (680,650) (review line 22, #FFFFF7), and the TOP pill is still pale grey, RGB 202,212,222 at (900,150) (line 24). WCP2_hub_overview_v001.jpg: the box x 650-975, y 600-753 is still 70% near-white cloud over the south-east plot (line 27). WCP2_b01_bottom_up_v001.jpg: the sun sits at the centre at RGB 237,243,243, the review's exact value (line 130). WCP2_hub_rim_v001.jpg: '...mal Index Board' is still cut by the tower's leg (line 25). WCP2_b02_top_level_S_v001.jpg: the neon ring at x 300, y 252-264 is RGB 0,255,224, still clipped (line 68).",
+    "severity": "misleading",
+    "fix": "Say that the 7 items are examples, give the true number of findings still open, and mark each finding in cp2_review_v001.md as fixed or not fixed (or add the missing ones to this list)."
+   },
+   {
+    "claim": "Crystal Falls: no near-black colours",
+    "where": "12. The review fixes",
+    "problem": "Crystal Falls' nameplate colour is still near-black, and its nameplates and landing signs render black in every picture where they appear. Reviewer 2 had already flagged the sign as \"an unreadable black chip\".",
+    "evidence": "gen\\WorldConfig.luau line 1220 (Crystal Falls colors): plate = Color3.fromRGB(10, 34, 40). That is darker than the old trunkA (44,58,70) and rockDark (26,50,56), which the same file (lines 1235, 1238) says 'rendered near-black'. In WCP2_b02_top_level_S_v001.jpg the CRYSTAL FALLS plate samples RGB 1,0,4 / 0,0,4 / 0,0,0 (x 625-735, y 235-282). The landing signs in WCP2_b02_bottom_raised_N_v001.jpg sample RGB 0,5,11 / 0,0,4. See also research\\cp2_review_v001.md line 47.",
+    "severity": "misleading",
+    "fix": "Write \"no near-black colours except the nameplate plates (10, 34, 40), which still render black\", or lighten the plate and re-shoot."
+   },
+   {
+    "claim": "After the council I added the collision evidence and the landing's tiled underside with a glowing edge (the reviewers' \"nothing says where the lift is\"), re-ran every check and re-shot the 18 views that show a landing.",
+    "where": "11. The review (After the council)",
+    "problem": "The 18 re-shot files are the north-facing and straight-up views, not the views that show a landing; 3 of them show no landing. Two of them also overwrite, under the same v001 names, pictures the council scored. The quoted words appear in neither the review nor the council's answers.",
+    "evidence": "Only 18 files are dated after 14:30:58 (14:39:45 to 14:42:43). WCP2_b01_top_up_v001.jpg shows only sky, the tower's top and clouds. WCP2_b01_bottom_level_N_v001.jpg and WCP2_b02_bottom_level_N_v001.jpg show the rail and the 128/256 plate, with the deck above the frame (review line 40 notes the level-N crop misses the landing). WCP2_b01_bottom_raised_N and WCP2_b02_bottom_raised_N are council pictures (research\\cp2_council_evidence_v001.md lines 54 and 61). \"where the lift\" appears only in CP2_REPORT.md; the nearest review wording is \"nothing says to stop here\" (cp2_review_v001.md line 121).",
+    "severity": "minor",
+    "fix": "Write \"re-shot the 18 north-facing and straight-up views (15 show a landing; two of them replace pictures the council saw)\", and either quote the review exactly or drop the quotation marks."
+   },
+   {
+    "claim": "each given only `research/cp2_council_evidence_v001.md` (the question, the world rubric with its four hard gates, 31 named pictures and the measured numbers as claims to doubt)",
+    "where": "11. The review (How it was scored)",
+    "problem": "The sheet given to the seats calls the phone pictures 667 x 375, but they are 1000 x 562, as section 3 itself says. Text in them looks about 1.5 times larger than on the phone the seats thought they were seeing. The report does not mention this. The Player Advocate's W1 = 2 partly rests on the phone frames, though the median score is unchanged.",
+    "evidence": "research\\cp2_council_evidence_v001.md lines 37-38: \"Pictures whose name starts with `WCP2_phone_` are 667 x 375 (a small phone)\". All 13 WCP2_phone_* files measure 1000 x 562. research\\cp2_council_v001_raw.txt line 28 (seat 2, 7.5): \"they hold up on the small phone frames\".",
+    "severity": "minor",
+    "fix": "Add one sentence: the council's sheet gave the phone pictures as 667 x 375, but they are 1000 x 562, so the council's judgement of phone legibility is optimistic (the W1 median stays 1)."
+   }
+  ]
+ },
+ {
+  "checked": "I compared the current CP2_REPORT.md (rewritten at 14:52) with five sources: the ART_LOG Phase 2 entry, the BIOME_BIBLE As-built notes, the council evidence sheet, the council answers and picture review, and the raw measurements, shots.json, the 100 screenshot files (pixel sizes) and the place-file and autosave timestamps; I also checked it against WORLD_BRIEF.md sections 13 to 16, all under D:\\roblox obs\\dig-for-animals\\.",
+  "findings": [
+   {
+    "claim": "I rebuilt it from the repo (identical counts, every check passed) and saved it; since then the place is saved after every build pass.",
+    "where": "12. What I changed in the place (The crash)",
+    "problem": "The place file the report gives Max was last written at 14:02:17. The council evidence sheet, written at 14:04:30, still has the counts from before the landing change. The landing change came after the council, and the final checks and section 2's 8,002 / 9,755 describe the build after it. That final build was never saved to the file: it exists only in the open Studio session, which Studio autosaved at 14:58:41. The file on disk is the build from before the landing change.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\studio\\DigForAnimals_World.rbxl LastWriteTime 2026-11-30 14:02:17.564 (608,095 bytes); D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_council_evidence_v001.md written 14:04:30, line 72 'Blossom Valley 1,863 / 2,299; Crystal Falls 2,463 / 3,001'; cp2_council_v001_raw.txt written 14:34:01; CP2_REPORT.md:252 'After the council I added ... the landing's tiled underside'; cp2_measurements_v001.txt:177-178 'Final checks before saving ... after the landing change (the last change to the world)'; the 18 landing views were re-shot 14:39:45-14:42:43; %LOCALAPPDATA%\\Roblox\\RobloxStudio\\AutoSaves\\DigForAnimals_World_AutoRecovery_1.rbxl 14:58:41 (608,490 bytes).",
+    "severity": "wrong",
+    "fix": "Save the world place from the open Studio window and confirm the saved file has 8,002 parts and 9,755 instances. Otherwise, say in sections 5 and 12 that the file on disk is from before the landing change."
+   },
+   {
+    "claim": "Before the council, five blind reviewers read all 98 pictures (93 findings, `research/cp2_review_v001.md`)",
+    "where": "11. The review (How it was scored)",
+    "problem": "The review record says each reviewer read only one area's pictures. It also says shots 91 to 98 did not exist when they read (the capture run stopped at 90), and every reviewer lists the scale shots as missing. So no reviewer read all 98 pictures, and the eight scale shots were never picture-reviewed. The ART_LOG repeats the claim.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_review_v001.md:3 ('Each reviewer read one area's pictures ... Shots 91 to 98 did not exist yet when they read (the capture run stopped at 90 ...)'); 'Missing:' lines 9, 34, 58, 90, 114 list WCP2_scale_* files; D:\\roblox obs\\dig-for-animals\\art\\ART_LOG.md:104 ('All 98 shots were then taken again by a workflow') and :107 ('five blind reviewers read all 98 pictures').",
+    "severity": "wrong",
+    "fix": "Write that five blind reviewers, one area each, read the first 90 pictures, and that the 8 scale shots (91-98) were taken later and not reviewed. Correct ART_LOG lines 104 and 107 the same way."
+   },
+   {
+    "claim": "The bible's design (five flat crowns widening upward) reads as stacked slabs to every reviewer.",
+    "where": "9. Decisions for you, decision 4",
+    "problem": "Only the Art Director seat said the tree reads as slabs, and the report's own section 11 marks that point '(Art Director)'. The Player Advocate called the tree clearly the main thing in its views, and the Skeptic does not mention it. Both picture reviewers of Blossom Valley picked a view of the tree as the best frame. The sentence overstates the case for a decision Max is asked to make.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_council_v001_raw.txt:7 (seat 1: 'a stack of near-flat pink slabs') vs :28 (seat 2: 'The giant pink tree in Blossom Valley ... clearly the main thing in their views'); seat 3 (lines 44-63) never mentions it; CP2_REPORT.md:248 '(Art Director)'; D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_review_v001.md:88 and :112 (best frames are views of the tree).",
+    "severity": "wrong",
+    "fix": "Say it reads as stacked slabs to the Art Director seat, and that one picture reviewer saw its top crown as an edge-on bar from the top floor. Add that the Player Advocate found the tree a clear hero."
+   },
+   {
+    "claim": "It is half of every level view, and every reviewer read it as empty, too saturated and too coarse.",
+    "where": "8. What I would change, item 1",
+    "problem": "Not every reviewer said this. The Player Advocate judged the biome floor tile's size fine. Crystal Falls' floor was read as very dark or near-black, not saturated. The hub picture reviewer never saw a dig floor.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_council_v001_raw.txt:33 (seat 2: 'The biome floor tile is about torso size, which looks fine.'), :52 (seat 3: 'The Crystal Falls floor is very dark'), :10 (seat 1: 'a murky dark teal floor'); D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_review_v001.md:60 ('empty near-black dig floor').",
+    "severity": "misleading",
+    "fix": "Say all three seats read the floor as empty and two of three as too coarse. Blossom Valley's floor read as too saturated, Crystal Falls' as too dark."
+   },
+   {
+    "claim": "| **The built world** | **8,002** | **9,755** |",
+    "where": "2. What was built",
+    "problem": "The ART_LOG's Phase 2 entry gives different 'Built ... (Measured)' counts for the same areas. They are the counts from the rebuild after the crash, before the review fixes, and the log does not say so. The log and the report therefore disagree on what was built: hub 3,634 vs 3,614 parts, Blossom Valley 1,902 vs 1,865, Crystal Falls 2,436 vs 2,465, and 8,030 / 9,727 vs 8,002 / 9,755 in all.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\ART_LOG.md:95 'hub 3,634 parts / 4,391 instances; Blossom Valley 1,902 / 2,315; Crystal Falls 2,436 / 2,951; shared 58 / 68; 8,030 / 9,727 in all (Measured)', which matches the crash rebuild 'about 12:55' in D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_measurements_v001.txt:33-36; the final counts are at :179-192.",
+    "severity": "wrong",
+    "fix": "Put the final counts in the log's 'Built' line, or label the current line 'after the crash rebuild, before the review fixes'."
+   },
+   {
+    "claim": "| Blossom Valley (`World.Biomes.B01_BlossomValley`) | 1,865 | 2,304 | 5 | 16 | 197 | none |",
+    "where": "2. What was built (and the Crystal Falls row, 2,465 / 3,006)",
+    "problem": "Section 13 points Max to the bible's 'As built' notes, but they still give the counts from before the landing change: Blossom Valley 1,863 parts / 2,299 instances and Crystal Falls 2,463 / 3,001. The report gives 1,865 / 2,304 and 2,465 / 3,006.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\BIOME_BIBLE.md:95 ('1,863 parts, 2,299 instances') and :160 ('2,463 parts, 3,001 instances'); D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_measurements_v001.txt:188 and :192 (final counts).",
+    "severity": "minor",
+    "fix": "Update both As-built notes to the final counts, or date them 'before the landing change'."
+   },
+   {
+    "claim": "every automatic check passes, including seven planted failures the checks must find",
+    "where": "1. In short (and 4. What passed)",
+    "problem": "At CP2 the real hub was also built and checked with 8 plots, because the brief says the layout must also work with 8. That check failed its audit: the Dig Tower floats 0.40 studs above its support, marked 'Not investigated further'. The report never mentions the 8-plot run. The ART_LOG says it 'passes every hub check' while naming the same audit flag, so it marks a failed check as passed.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_measurements_v001.txt:170-175 ('auditWorld (whole hub) 1 [floating 1]' ... 'Not investigated further'); D:\\roblox obs\\dig-for-animals\\art\\ART_LOG.md:110; D:\\roblox obs\\dig-for-animals\\art\\WORLD_BRIEF.md:138 ('The layout must also work with 8.'); CP2_REPORT.md never mentions 8 plots.",
+    "severity": "misleading",
+    "fix": "List the 8-plot hub check in section 5 as not passing (audit 1: Dig Tower 0.40 studs above its support, cause not found). Correct the log's 'passes every hub check'."
+   },
+   {
+    "claim": "each given only `research/cp2_council_evidence_v001.md` (the question, the world rubric with its four hard gates, 31 named pictures and the measured numbers as claims to doubt) and the picture folder",
+    "where": "11. The review (How it was scored)",
+    "problem": "That evidence sheet told the seats the phone pictures are 667 x 375. The files and the report's own note say they are saved at 1000 x 562, and all five picture reviewers had already flagged this. The Player Advocate's W1 = 2 rests partly on the heroes holding 'up on the small phone frames'. The report does not say the council judged phone legibility from a wrong picture size.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_council_evidence_v001.md:37-38 ('WCP2_phone_ are 667 x 375 (a small phone)'); all 13 WCP2_phone_* files measure 1000 x 562; CP2_REPORT.md:58; cp2_review_v001.md:12, :52, :70, :94, :131; cp2_council_v001_raw.txt:28.",
+    "severity": "misleading",
+    "fix": "Say in section 11 that the seats were told 667 x 375 while the files are 1000 x 562, so text on a real small phone is a third smaller. Correct the evidence sheet before any re-score."
+   },
+   {
+    "claim": "The partly dug test and the phone-size shots are done.",
+    "where": "1. In short; 3. Key screenshots (The partly dug test)",
+    "problem": "The brief asks to 'Capture what a player sees in each' hole, to show how much of the walls survives. Both pictures look straight up and show only a flat red plane with a sky disc, with no shaft wall. The Skeptic wrote that the hole-12 picture 'shows only flat red, so the partly dug state is unverified' and asked for a re-capture. The report does not mention this, and the pictures were not taken again.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\screens\\cp2\\WCP2_partlydug_hole12_up_v001.jpg (10,871 bytes) and WCP2_partlydug_hole40_up_v001.jpg (22,881 bytes): each is a uniform red frame with a central disc; cp2_council_v001_raw.txt:49 and :59; D:\\roblox obs\\dig-for-animals\\art\\WORLD_BRIEF.md:405.",
+    "severity": "misleading",
+    "fix": "Add the Skeptic's finding to section 5. Then either capture the player's view from inside each hole, or say the pictures show only the opening."
+   },
+   {
+    "claim": "**Picture review findings I did not fix** (93 findings in `research/cp2_review_v001.md`; the ones fixed are listed in section 12)",
+    "where": "5. What did not pass, or was not run",
+    "problem": "Read with section 12's fix list, this looks like it accounts for all 93 findings, but many are in neither list. Examples: the near-white spawn square, the awning seam, the untextured backdrop hills, the chandelier washing out at quality 1, falls cut off by the dig floor, Blossom Valley's untextured lime middle-terrace ground, the test floor's crescent gap at the round wall, the untextured moon-gate pillars and the sun blob in the straight-up view.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_review_v001.md:22, :23, :26, :39, :73, :102, :126, :128, :130; CP2_REPORT.md:162 (7 unfixed items) and :266 (the fix list).",
+    "severity": "misleading",
+    "fix": "List every unfixed finding, or give the count and point to a file that lists them, so 'what didn't pass' is complete."
+   },
+   {
+    "claim": "**Not run:** anything on a real phone (frame time, memory, heat, how text reads); the ambient effects' sleep when far (needs a second runtime script, see section 6); sound.",
+    "where": "5. What did not pass, or was not run",
+    "problem": "The brief requires `roblox-performance-audit` at every checkpoint. No CP2 document records running it, and this Not-run list does not name it, so Max cannot tell it was skipped.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\WORLD_BRIEF.md:394 ('roblox-performance-audit at every checkpoint'); a search of D:\\roblox obs\\dig-for-animals\\art for 'performance-audit' or 'performance audit' finds only WORLD_BRIEF.md and ART_BRIEF.md, and nothing in CP2_REPORT.md, ART_LOG.md or the CP2 research files.",
+    "severity": "misleading",
+    "fix": "Run the audit and report the result, or add it to Not run with the reason."
+   },
+   {
+    "claim": "a streaming test settled the radii (320 / 1024)",
+    "where": "1. In short; 4. Streaming",
+    "problem": "The brief's second streaming condition is that the biomes directly above and below load before the player reaches them. The only test stood the character at one point, the bottom floor of Crystal Falls. That covers the far wall and the band above. The band below (is Crystal Falls loaded while standing in Blossom Valley?) and loading during a descent were never tested, and the 'Not measured' line does not say so.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\WORLD_BRIEF.md:389-393; D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_measurements_v001.txt:162-168 (one teleport, to (0, -265, 50)); CP2_REPORT.md:147 and :155.",
+    "severity": "unsupported",
+    "fix": "Repeat the part count from Blossom Valley's floors and during a descent, or add 'the band below, and loading while moving' to Not measured."
+   },
+   {
+    "claim": "CP1's greybox gave 15.90 s for the farthest stall; the built hub's props and stalls add up to 1.8 s.",
+    "where": "4. Walk times on the built hub",
+    "problem": "The two times come from different methods. CP1's 15.90 s is a script walking computed shortest routes on the greybox. CP2's 17.68 s comes from PathfindingService paths to each stall's nearer prompt pad. So nothing shows that the 1.8 s comes from props and stalls.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\CP1_TESTS.md:19, :34 ('On computed shortest routes ... 15.90 s'), :553; CP2_REPORT.md:83.",
+    "severity": "unsupported",
+    "fix": "Write '1.8 s more than CP1's greybox walk, which used computed shortest routes instead of pathfinding'."
+   },
+   {
+    "claim": "| Phone size (iPhone 7 in Studio's device simulator) | the 13 files `WCP2_phone_*` |",
+    "where": "3. Key screenshots",
+    "problem": "The brief asks for 'phone-aspect shots' ('Capture in 16:9 and in phone aspect'). All 13 phone files are 16:9 (1000 x 562), the same aspect as the other 85 fixed shots (1358 x 753). So no shot shows a phone aspect other than 16:9, although the project's own research gives 19.5:9 for a phone held sideways. Also, shots.json says to capture each shot at 16:9 and at phone size, but only 13 of the 85 other shots have a phone version: there are no east or west views, close-ups, straight-up views or partly dug views.",
+    "evidence": "Pixel sizes in D:\\roblox obs\\dig-for-animals\\art\\world\\screens\\cp2 (13 files at 1000x562, 87 at 1358x753); D:\\roblox obs\\dig-for-animals\\art\\world\\shots.json 'about' ('Capture each in the editor at 16:9 and at phone size') and cp2 shots 77-89; D:\\roblox obs\\dig-for-animals\\art\\research\\world-study.md:643; WORLD_BRIEF.md:402 and :436.",
+    "severity": "minor",
+    "fix": "Say the phone set covers 13 key views at the iPhone 7's 16:9 only, or add the missing views and a wider phone aspect."
+   },
+   {
+    "claim": "5. **Biome names and themes.** Approve Blossom Valley and Crystal Falls as built, or send frames 3 to 5 and I check them for closeness to the reference game. / Delete them, or move them to ServerStorage? I will not touch them without your yes.",
+    "where": "9. Decisions for you, decisions 5 and 7",
+    "problem": "The brief asks for a recommendation with each checkpoint's decisions. Decisions 5 and 7 have none. Decisions 4 and 6 have one only by implication (section 8 item 3, and section 4's 'Chosen'). The bible already recommends not approving names until the reference frames are checked.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\WORLD_BRIEF.md:453-457; CP2_REPORT.md:210-213; D:\\roblox obs\\dig-for-animals\\art\\world\\BIOME_BIBLE.md:9.",
+    "severity": "minor",
+    "fix": "Add a 'Recommendation:' line to decisions 4 to 7."
+   },
+   {
+    "claim": "A real character at WalkSpeed 16, on paths computed by Roblox's PathfindingService without jumps, from each plot's gate",
+    "where": "4. Walk times on the built hub",
+    "problem": "The brief says to measure the timing targets with `character_navigation`. At CP1 the report said a walker script was used instead and checked it against the tool once. The CP2 report neither runs the tool nor says it was replaced.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\WORLD_BRIEF.md:203; D:\\roblox obs\\dig-for-animals\\art\\world\\CP1_TESTS.md:19 and :522; CP2_REPORT.md never mentions character_navigation.",
+    "severity": "minor",
+    "fix": "Say the walks used PathfindingService instead of character_navigation, and ideally check one route with the tool on the built hub."
+   },
+   {
+    "claim": "the Skeptic marked \"decoration without collision\" as failed because the evidence did not show it (\"unproven rather than shown to fail\") ... (the reviewers' \"nothing says where the lift is\") ... The seats' full answers are in `research/cp2_council_v001_raw.txt`.",
+    "where": "11. The review",
+    "problem": "Neither quoted phrase appears in the council answers or the picture review. The Skeptic wrote 'the collision gate is unproven' and 'Collision of decoration is not evidenced'. The lift point comes from picture reviewer 5 ('nothing says to stop here'), while two council seats named the elevator rail as the one cue. The raw file is also not the full answers: seat 1's W1 and W3 reasons stop mid-sentence at exactly 430 characters.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_council_v001_raw.txt:44 and :58 (Skeptic), :8 and :29 (rail as the cue), :7 ending 'b02_top_level_S: about 50%' and :9 ending 'belongs on the hero' (both 430 characters); D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_review_v001.md:121.",
+    "severity": "minor",
+    "fix": "Quote the actual words or drop the quotation marks. Attribute the lift point to the picture review. Call the raw file condensed, or save the full answers."
+   },
+   {
+    "claim": "**The test dig floor, the plug and the dummy** are under `World._Test` and are not part of the world.",
+    "where": "6. What is stubbed",
+    "problem": "Section 12 lists only TestFloor and Dummy under World._Test, section 2 says 'this phase's test floor and dummy', and the log says the plug was there only 'while testing'. The documents disagree on whether the plug is still in the place.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\CP2_REPORT.md:175 vs :264 and :25; D:\\roblox obs\\dig-for-animals\\art\\ART_LOG.md:105.",
+    "severity": "minor",
+    "fix": "Say whether the plug was removed, and make sections 2, 6 and 12 agree."
+   },
+   {
+    "claim": "| The rim with Blossom Valley open below | `WCP2_hub_rim_deep_v001.jpg`, from above: `WCP2_hub_rimdown_SE_v001.jpg` |",
+    "where": "3. Key screenshots (shot list)",
+    "problem": "The brief's fixed shots for each biome include one 'from the rim looking down'. Only Blossom Valley has one (test floor at -140). No CP2 shot looks down from the rim into Crystal Falls, and the report does not list it as missing.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\WORLD_BRIEF.md:403; in D:\\roblox obs\\dig-for-animals\\art\\world\\shots.json, cp2 shot 14 (WCP2_hub_rimdown_SE_v001, testFloorTop -140) is the only rim-down shot, and no rim shot has the floor at -268.",
+    "severity": "minor",
+    "fix": "Add a rim-down shot with the pit open through Crystal Falls, or list it as not taken."
+   },
+   {
+    "claim": "| Our tile as a custom material, beside the Texture overlay | `WCP2_material_swatch_front_v001.jpg`, `WCP2_material_swatch_top_v001.jpg` |",
+    "where": "3. Key screenshots",
+    "problem": "The report shows the custom-material test's pictures but never gives its result. It also does not say the test swatch and its two MaterialVariants were lost in the crash. The log records both: the MaterialVariant multiplies the part colour, draws on wedges and cannot be offset, so the Texture overlay was kept. An open choice from CP1 is settled without appearing under what passed or what didn't.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\ART_LOG.md:102; CP2_REPORT.md never mentions MaterialVariant.",
+    "severity": "minor",
+    "fix": "Add the material test's result to section 4 or 5, and say the swatch no longer exists in the place."
+   },
+   {
+    "claim": "a character simulated by that client walked at 9.5 studs a second",
+    "where": "4. Walk times on the built hub",
+    "problem": "The raw output gives 9.3 studs a second for that run (69.1 studs in 7.40 s) and 299.8 studs in 30.62 s (about 9.8) for the long walk. 9.5 matches neither.",
+    "evidence": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\cp2_measurements_v001.txt:62-63.",
+    "severity": "minor",
+    "fix": "Write 'about 9.3 to 9.8 studs a second'."
+   }
+  ]
+ },
+ {
+  "checked": "I read the report (version of 14:52:47) and the 12 named generators against WorldConfig, and checked every Status line against file write times and the measurements file. I also parsed art/world/studio/DigForAnimals_World.rbxl (last written 14:02:17, unchanged at 15:14) and Studio's AutoRecovery_1.rbxl autosave (14:58) read-only, to compare their generator sources, counts and settings with the repo and the report.",
+  "findings": [
+   {
+    "claim": "I rebuilt it from the repo (identical counts, every check passed) and saved it; since then the place is saved after every build pass.",
+    "where": "12. The crash (also the Place line at the top and the counts in section 2)",
+    "problem": "The place file was not saved after the last two build passes. It still holds the 14:02:17 state, so the world the report counts and describes (8,002 parts / 9,755 instances, dark map text on light rows, landing tiles and glow) exists only in the open Studio session.",
+    "evidence": "DigForAnimals_World.rbxl was last written at 14:02:17.564 (still so at 15:14). HubBuild.luau was written at 14:02:45, and BiomeBuild.luau and WorldConfig.luau at 14:36:39. The file holds: Surface 4,399 instances / 3,614 parts; B01 1,863 parts and B02 2,463 parts, with 0 DeckGlow parts and 0 Tile_Bottom textures under either Landing; built world 7,998 / 9,769 (the counts of measurements section 1, not section 9); 44 UIStrokes on the Dig Tower (old white stroked text on every row). Its ServerStorage.WorldGen copies of HubBuild, BiomeBuild, WorldConfig and ShotList lack the map-text, landing and tower-camera code. Studio's AutoRecovery_1.rbxl (14:58:41) has the reported 8,002 / 9,755 and 2 DeckGlow per biome, with HttpEnabled = true.",
+    "severity": "wrong",
+    "fix": "Run Dev.run(\"httpOff\") first: Dev.load sets HttpEnabled on and never turns it off (Dev.luau:22). Then save the place and re-read its counts from the file. Until then, say that the reported state is unsaved."
+   },
+   {
+    "claim": "Chosen and left in the world place: minimum 320, target 1024, Opportunistic stream-out, PauseOutsideLoadedArea.",
+    "where": "4. Streaming (also 12. Settings: \"streaming switched on with the values in section 4 (it was off)\"; 9. decision 6: \"now set in the world place\")",
+    "problem": "The saved world place still has streaming off with the old values. The chosen settings exist only in the unsaved session.",
+    "evidence": "Workspace in DigForAnimals_World.rbxl (14:02:17): StreamingEnabled false, StreamingMinRadius 64, StreamingTargetRadius 1024, StreamOutBehavior 0 (Default), StreamingIntegrityMode 0 (Default). That is exactly the 'Before the test' state in measurements section 8. Studio's 14:58:41 autosave has true / 320 / 1024 / 2 (Opportunistic) / 3 (PauseOutsideLoadedArea).",
+    "severity": "wrong",
+    "fix": "Save the place (after httpOff) and re-read the five properties from the file, or state that they are set in the open session only."
+   },
+   {
+    "claim": "All were fixed in the config, not waved through.",
+    "where": "4. What passed, the paragraph after the deliberate exceptions",
+    "problem": "The same sentence lists 'three two-level models read as buried, which are now flagged as deliberate'. Those three findings were cleared by exemption attributes in the generator that switch the audit tests off, not by config changes.",
+    "evidence": "Biome02.luau:163-164 (both waterfalls) and 269-270 (Twin Falls Arch) set LF_AllowFloat and LF_AllowBury. LihFolkWorld.luau:600 and 620 skip the floating and buried tests for any unit that carries them.",
+    "severity": "wrong",
+    "fix": "Say that 9 of the 12 Crystal Falls findings were fixed in the config and 3 were exempted in Biome02.luau."
+   },
+   {
+    "claim": "-- Status: run in Studio 2026-11-30 (Phase 2); the CP2 review fixes of the same day: reviewed, not run.",
+    "where": "gen/Biome01.luau:11 and gen/Biome02.luau:13; also gen/BiomeBuild.luau:9 ('the ceiling tile (CP2 review): reviewed, not run')",
+    "problem": "These status lines say the review fixes never ran, while the report says they were built, checked and re-shot. The files show the code did run, so the status lines are stale and contradict the report.",
+    "evidence": "The place saved at 14:02:17 contains Biome01, Biome02 and BiomeBuild sources identical to the repo's (Biome01/02 unchanged since 14:00:03 and 14:00:34, status lines included). It also contains what they build: B01 1,863 and B02 2,463 parts (the after-fix counts of measurements section 1, against 1,902 and 2,436 before) and 23 Tile_Bottom ceiling textures in each biome's Shell. Section 9 rebuilt both biomes again after the landing change, and Dev.run reloads every module from the repo first (Dev.luau:21-42, 289-296).",
+    "severity": "misleading",
+    "fix": "Change these status lines to 'run in Studio 2026-11-30 (Phase 2, CP2 review fixes and the landing change included)'."
+   },
+   {
+    "claim": "-- Status: reviewed, not run.",
+    "where": "gen/PlayTests.luau:17, gen/PlayTestsClient.luau:11, gen/BiomeAmbiencePreview.client.luau:10, against the report's section 4 (Walk times 'Measured, gen/PlayTests.luau'; lighting preview, scene numbers and streaming 'Measured')",
+    "problem": "The report labels results from these three files Measured, while each file says it never ran. PlayTestsClient and the preview script demonstrably ran after their last change, so their statuses are stale. For PlayTests, nothing shows whether the walks ran before or after its last write.",
+    "evidence": "PlayTestsClient.luau was created at 13:02:20 and last written at 13:02:33, so every run in measurements sections 4, 5 and 8 (ambience, perf, counts) came after its last change. BiomeAmbiencePreview.client.luau (last written 04:09:55) is what that section 4 play test measured. PlayTests.luau was last written at 13:54:41, and section 3 gives no run time.",
+    "severity": "misleading",
+    "fix": "Update the two stale statuses to 'run in Studio 2026-11-30 (play test)'. For PlayTests, re-run the walks on the current file, or say which version produced the 18 times."
+   },
+   {
+    "claim": "the three diving boards and three two-level models (two waterfalls and the Twin Falls Arch in Crystal Falls) carry `LF_AllowBury`",
+    "where": "4. What passed, Deliberate exceptions",
+    "problem": "The two waterfalls and the Twin Falls Arch also carry LF_AllowFloat, so the audit checks neither whether they float nor whether they are buried. The arch is a standing hero landmark, not one of the 'hanging and wall-mounted pieces' the report gives as the LF_AllowFloat case, and that line has no comment. 'Audit 0' for Crystal Falls therefore says nothing about the arch's or the falls' ground contact.",
+    "evidence": "Biome02.luau:163 and :269 set LF_AllowFloat (no comment) next to :164 and :270 (LF_AllowBury). LihFolkWorld.luau:600 and :620 skip the floating and buried tests when these attributes are set.",
+    "severity": "misleading",
+    "fix": "Say that these three models are exempt from both ground tests, and check their contact another way (for example per-part ground rays) or report it as unchecked."
+   },
+   {
+    "claim": "Deliberate exceptions, each with a comment in the generator: ... rails on their posts, prompt pads, light bulbs and unseen emitter plates carry `LF_AllowOverlap`.",
+    "where": "4. What passed, Deliberate exceptions",
+    "problem": "The list of overlap exemptions is incomplete, and many exemption lines carry no comment. Several visible parts are exempt without being listed: mast feet, landing hang posts, the elevator-stop and vendor pads, the opaque terrace animal-spot pads, and footbridge decks and posts. The prop-overlap check and the audit skip all of them.",
+    "evidence": "LF_AllowOverlap with no comment at HubBuild.luau:220 (MastFoot), BiomeBuild.luau:216 (HangPost), :233 (rail posts), :251 (ElevatorStop), :257 (VendorSpot), Biome01.luau:437 and Biome02.luau:531 (AnimalSpot_Terrace), and Biome01.luau:475 and Biome02.luau:569 (bulbs). Footbridge rows have overlap = true (WorldConfig.luau:995-997). LF_AllowFloat with no comment at HubBuild.luau:222 and BiomeBuild.luau:210, :227 and :244. WorldChecks.luau:142-154 and LihFolkWorld.luau:631/648 skip these parts.",
+    "severity": "misleading",
+    "fix": "List every exemption (or count them per area) and add the missing comments, or drop 'each with a comment'."
+   },
+   {
+    "claim": "decided at CP1; the others are 42 to 65",
+    "where": "7. Numbers that want your eye, Landmark sizes",
+    "problem": "The Waterwheel House is 35 studs tall and the Crystal Organ about 66.6, so the other landmarks span about 35 to 67.",
+    "evidence": "Mill: base 6 + body 20 + three 3-stud roofs = 35 (WorldConfig.luau:1088-1090; Biome01.luau:176-186; the wheel's top is at 23.5). Organ: plinth 3 + top 1 + tallest pipe 60 + 2.6 tip cube = 66.6 (WorldConfig.luau:1416-1423; Biome02.luau:363-374). Pagoda 56, gate 47.6, arch about 50, geode 42.",
+    "severity": "wrong",
+    "fix": "'the others are 35 to 67 (the Waterwheel House is 35)'."
+   },
+   {
+    "claim": "5 per biome, range 40 to 56",
+    "where": "7. Numbers that want your eye, Lights",
+    "problem": "Three of the ten lights have a range below 40, so the ranges are 30 to 56.",
+    "evidence": "B01.gate.light.range = 36 (WorldConfig.luau:1083), B01.mill.light.range = 30 (:1104), and Shared.landingLight.range = 34 in both biomes (:898).",
+    "severity": "wrong",
+    "fix": "'range 30 to 56'."
+   },
+   {
+    "claim": "2 to 6 a second per emitter",
+    "where": "7. Numbers that want your eye, Particle rates",
+    "problem": "Blossom Valley's six drop emitters run at 7 a second.",
+    "evidence": "B01.fall.drops.rate = 7 (WorldConfig.luau:1124), used for two plates per waterfall by Biome01.luau:231-236.",
+    "severity": "wrong",
+    "fix": "'2 to 7 a second'."
+   },
+   {
+    "claim": "-- Every stud and colour comes from WorldConfig (Shared, B01, B02, ...) and BiomePalette (generated from the bible).",
+    "where": "gen/BiomeBuild.luau:8 (same claim in Biome01.luau:9 and Biome02.luau:10); Max's rule that every dimension lives in WorldConfig",
+    "problem": "Three stud dimensions are written inline in the generators, with no config value.",
+    "evidence": "BiomeBuild.luau:317 `Kit.box(parent, \"LightBulb\", Vector3.new(1, 1, 1), ...)` is the visible 1-stud Neon cube of all 8 landmark lights. Biome01.luau:232 `Vector3.new(F.width - 1, F.dropPlate, F.sheet)` and Biome02.luau:59 `Vector3.new(width - 1, F.dropPlate, F.sheet)` make the drop plate 1 stud narrower than the sheet. HubBuild.luau has no raw stud literal.",
+    "severity": "wrong",
+    "fix": "Add values such as Shared.lightBulb = 1 and fall.dropInset = 1 to WorldConfig and use them."
+   },
+   {
+    "claim": "no lantern longer than 14 studs",
+    "where": "12. The review fixes, Blossom Valley (also 4. View shares: 'shortened the longest strings to 14 studs')",
+    "problem": "One of the Great Blossom Tree's own paper lanterns hangs on a 16-stud string, and it counts as 'hanging' in the view shares. Only the ceiling lanterns stop at 14.",
+    "evidence": "WorldConfig.luau:1049 lead.lanterns `{ 5, -6, 14, 16 }` (a 16-stud string). Biome01.luau:81-84 builds it with paperLantern, which tags the body Element 'hanging' (:27). Measurements section 7c checked only the 'ceiling lantern string'.",
+    "severity": "minor",
+    "fix": "Say 'no ceiling lantern longer than 14 studs', or shorten the tree lantern's 16-stud string."
+   },
+   {
+    "claim": "Crystal Falls: no near-black colours",
+    "where": "12. The review fixes, Crystal Falls",
+    "problem": "The nameplate colour is darker than the dig colour (#0C302D) that the report itself calls near-black in section 5.",
+    "evidence": "B02.colors.plate = (10, 34, 40) (WorldConfig.luau:1220) is used on the 3 band nameplates and the 2 landing name signs (BiomeBuild.luau:110, :243). The dig colour #0C302D = (12, 48, 45).",
+    "severity": "minor",
+    "fix": "Say 'no near-black colours except the nameplate backs (10, 34, 40)', or lighten them."
+   },
+   {
+    "claim": "13 crystal strands down to 16 studs above the terrace",
+    "where": "2. What was built, Crystal Falls",
+    "problem": "The glowing point under each strand tip hangs below the 16-stud mark. The lowest strand ends about 13.6 studs above the lower terrace.",
+    "evidence": "The ceiling is 112 studs above the lower terrace (-152 and -264). Strand {0, 0, 96, 3.4} ends 96 studs under the ceiling, and StrandGlow hangs a 3.4 x 0.7 = 2.38-stud cube below that (Biome02.luau:244; WorldConfig.luau:1357, 1371).",
+    "severity": "minor",
+    "fix": "'down to about 14 studs above the terrace'."
+   },
+   {
+    "claim": "compared with the presets and the zone heights by a separate implementation (`gen/PlayTestsClient.luau`): every value as expected at every height, largest difference 0.03 colour steps.",
+    "where": "4. What passed, The lighting preview",
+    "problem": "The 'separate implementation' is a copy of the preview's own algorithm, so it confirms the script applied its formula, not that the formula is right. The 0.03 is not in colour steps: the metric mixes colour channels x255 with numbers x100. Missing effect instances and unreadable keys are skipped silently.",
+    "evidence": "PlayTestsClient.luau:28-64 and 75-82 repeat BiomeAmbiencePreview.client.luau:29-46, 66-73 and 87-100: the same preset merge, zone loop, smoothstep t*t*(3-2t) and boolean switch at t<0.5. difference() at :66-73 returns |a-b|/0.02*2 for numbers, and the largest value at :120 is taken over both kinds. Lines :110-125 skip a nil instance or a failed read. Measurements section 4 prints the 0.03 with no unit.",
+    "severity": "minor",
+    "fix": "Say 'checked against a copy of the same blend formula', and drop 'colour steps' or report colour and number differences separately."
+   },
+   {
+    "claim": "-- Status: starting values from the brief; run in Studio 2026-11-27 for the CP1 size tests. Nothing is tuned.",
+    "where": "gen/WorldConfig.luau:6 (the Status line at the top of the file)",
+    "problem": "The top-of-file status is stale: many values in the file were tuned from captures and reviews on 2026-11-30. The Phase 2 status is 388 lines further down.",
+    "evidence": "WorldConfig.luau:1140 '14 (was 20)'; :1144 'none longer than 14 ... longer strings ended behind its edge'; :1235 and :1238 '(was ...: rendered near-black)'; :1250 waterNeon 'dimmer than glowNeon'; :410 neonScale from a measured chart. The Phase 2 status is at :394.",
+    "severity": "minor",
+    "fix": "Rewrite line 6 to cover both sections: CP1 values run 2026-11-27; Phase 2 values tuned and run 2026-11-30."
+   },
+   {
+    "claim": "-- Every stud and colour comes from WorldConfig (Surface, HubParts, Hub, Shared, StationGroups, Stations).",
+    "where": "gen/HubBuild.luau:8 (and the similar headers in Biome01 and Biome02); Max's WorldConfig rule",
+    "problem": "These are not stud literals, but fixed factors written in the generators set distances that have no config value. This is lower-weight than the 1-stud literals.",
+    "evidence": "HubBuild.luau:773 `L.boundary - H.wallThickness / 8` (invisible wall pulled in 0.5 stud); :595 and :598 scaffold at `T.post * 2` and `T.post * 4`; :578 `V.leaf.X / 4`; :690 cables at `cage.X / 4`. Biome01.luau:178 mill door at `-T.base.X / 4`; :217 `F.foam.Y / 4`; :226 `F.rock.X / 4`; :255 `((k * 7) % 5) * V.ragged` (vine strips up to 10 studs short); :260 `V.strip.X / 4`. Biome02.luau:99 `F.foam.Y / 4`; :115 `F.rock.X / 4`; :331 `((k % 3) - 1) * crack / 4`.",
+    "severity": "minor",
+    "fix": "Name these factors in WorldConfig (for example Hub.wallInset, B01.mill.doorSide, fall.rockOverlap), or state in the headers that placement fractions stay in code."
+   }
+  ]
+ }
+]

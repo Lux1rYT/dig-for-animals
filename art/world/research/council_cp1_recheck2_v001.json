@@ -1,0 +1,267 @@
+[
+ {
+  "label": "?",
+  "result": {
+   "items": [
+    {
+     "id": "open 1",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\WORLD_DESIGN.md",
+     "evidence": "WORLD_DESIGN.md line 209 (section 6) now reads \"their checker, three of their floors, two ores and one cap fell short\". Re-ran research/render/pixel_check.py on wide_pixels_L/R.csv: 11 flags (5 steps, 3 floors, ORE<0.20 for Jelly Sea 0.178 and Nebula Nest 0.193, 1 cap). A search of WORLD_DESIGN, CP1_TESTS, BIOME_BIBLE, render_check, ART_LOG and the three vault notes finds no remaining \"one ore\" count, so section 14 line 378 (\"Corrected in every document\") and vault note line 116 (\"All fixed or measured\") now hold for this count."
+    },
+    {
+     "id": "open 2",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\palette_check.py",
+     "evidence": "palette_check.py lines 37-38 now read \"Status: v3 run 2026-11-27. Colours are picked in a colour picker and checked here as a model; research/render_check_v001.md checks them on rendered pixels.\" This agrees with docstring lines 3 and 14. The \"not yet sampled under game lighting\" wording survives only in versions/ and the v001 data file bible_data.json."
+    },
+    {
+     "id": "open 3",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\BIOME_BIBLE.md",
+     "evidence": "BIOME_BIBLE.md line 730 (bible_data_v002.json palette_notes, line 35) now says \"The Neon part colours printed in each palette table are the colour times the scale, rounded to hex; `BiomePalette.luau` exports them exactly.\" research/render_check_v001.md line 67 (item 5) says the chart's readout rounded the stored colours down, so the two differ by one unit in some channels. The chart builder is committed: gen/TestScenes.luau line 34 sets Color3.new(col.R * k, col.G * k, col.B * k). Checked against data: all 80 cells of neon_chart_points.txt equal floor(colour x scale); the bible hex differs from the readout in 14 of the 19 chosen chart cells, never by more than one unit; every \"renders as\" value in the bible matches neon_rendered_v001.csv (Star Side's glow matches near_star_glow058_8.csv). A fresh build from bible_data_v002.json in the scratchpad is byte-identical to BIOME_BIBLE.md, biome_palettes.json, gen/BiomePalette.luau and the strip PNG, and gives 0 problems."
+    },
+    {
+     "id": "open 4",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\WORLD_DESIGN.md",
+     "evidence": "WORLD_DESIGN.md line 350 (section 14, second review table) now reads \"Checked on rendered pixels: 11 failures, all fixed and re-measured; six relational rules still fail on rendered colours (next palette pass)\". Re-ran research/render/render_rules.py: output identical to render_rules_final.txt, 7 lines for 6 distinct pairs. Line 377 (\"every summary now says which rules pass and which fail\") is no longer contradicted by this row."
+    },
+    {
+     "id": "open 5",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\WORLD_DESIGN.md",
+     "evidence": "WORLD_DESIGN.md line 303 (section 12) now reads \"caps were measured in the wide view only; the margins over the rules are 0.008 to 0.09\". BIOME_BIBLE.md line 730 (section 3) reads \"with small margins (0.008 to 0.09; caps measured in the wide view only)\". Section 6 (line 209) and CP1_TESTS.md lines 275 and 319 state both caveats, and the margins table is at render_check_v001.md lines 73-81, so the row at line 366 is now true. Data: worst step 0.0680 (margin 0.008), worst floor 0.116 to 0.12 (0.02), worst ore 0.2926 (0.09), worst cap +0.0659 (0.016), from the final close and wide CSVs."
+    },
+    {
+     "id": "open 6",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\WORLD_DESIGN.md",
+     "evidence": "WORLD_DESIGN.md line 26 (section 1) now ends its reasons with \"This holds for the current ten; for the swaps only the main wall colours were checked, for brightness and temperature.\" Vault note \"Dig for Animals - World CP1 (vertical biome world).md\" line 102 reads \"their two main colours keep the chain's brightness and temperature order (only that was checked: their accents, glows, floors and full entries are not written yet)\". Recomputed with palette_check's key() and temperature() on both listed colours of each swap (all 8 combinations): bright and dark alternate at every border (smallest dL 0.35) and no three warm or cool in a row."
+    },
+    {
+     "id": "open 7",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\render_check_v001.md",
+     "evidence": "render_check_v001.md line 65 now reads \"(cap margin: +0.023 before the changes, +0.020 in the second wide capture after the stronger tile, then +0.053 at `#EED2A8`, then +0.066)\". Data: wide_pixels_L/R +0.0235, wide_v2_L/R +0.0199, wide_test_nebula_wall.csv +0.053, wide_final_L/R +0.0659. The table row at line 21 gives the same starting value (+0.023)."
+    },
+    {
+     "id": "new 1",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\roblox\\Projects\\Dig for Animals\\Dig for Animals - World CP1 (vertical biome world).md",
+     "evidence": "Vault note line 90 now lists \"the Blossom Valley and Ember Core accents (0.08 apart), Crystal Falls' accent against Blossom Valley's wall, Jelly Sea's and Star Side's accents, Nebula Nest's accent against Star Side's cap and its own wall, and the Star Side and Void Isles walls\": six items, the same six as render_rules_final.txt (recomputed: 0.084, 0.091, 0.183, 0.125, 0.187, hue gap 23.7). The old phrase \"two accent pairs that are not neighbours or close\" is gone."
+    },
+    {
+     "id": "new 2",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\CP1_TESTS.md",
+     "evidence": "CP1_TESTS.md line 319 now reads \"0 failures after the changes; before them 11 on step, floor, ore and cap, and on the Neon glows eight collapsed, six of them over the 15° target, one pair alike.\" Recomputed from near_before_1..10.csv: eight glows rendered yellow, cyan or magenta; six are over 15° (28.4, 29.0, 31.2, 26.4, 35.0, 15.5); one alike pair (Crystal Falls / Glow Circuit); the magenta rule was not broken before (hues 327.9 and 328.2, under its 330 limit). After the changes close_final_check.txt and wide_final_check.txt show no failure."
+    },
+    {
+     "id": "new 3",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\CP1_TESTS.md",
+     "evidence": "All three places are narrowed. CP1_TESTS.md line 273: \"for the per-biome rules (checker, floor, ore, cap) the colour model held for the five dark biomes but not for the five bright ones\". BIOME_BIBLE.md line 730 (bible_data palette_notes): the same wording. WORLD_DESIGN.md line 209: \"for the per-biome rules (checker, floor, ore, cap) the model was right for the dark biomes and too kind to the bright ones\". Data: in both before captures the five dark biomes pass step (0.068 to 0.098), floor, ore and cap."
+    },
+    {
+     "id": "new 4",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\research\\render\\render_rules.py",
+     "evidence": "render_rules.py lines 22-23 now say step, floor, ore and cap are measured by pixel_check.py and \"rule 2 (wall luminance for the tile) is a threshold on part colours and is not applied to rendered colours (the measured checker step stands in for it)\". render_check_v001.md line 83 carries the same sentence. An unfiltered run of the rules on the rendered colours confirms what the filter hides: rule 2 would flag Glow Circuit (0.029) and Ember Core (0.028) against 0.035, while their measured checker steps are 0.070 and 0.068."
+    },
+    {
+     "id": "new 5",
+     "status": "fixed",
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\WORLD_DESIGN.md",
+     "evidence": "All three places carry the corrected mechanism. WORLD_DESIGN.md line 211 and render_check_v001.md line 28: \"the strongest channels rise about 1.4 to 1.9 times and clip at 255, and at lower scales the weakest falls to zero; colours with two strong channels land on yellow, cyan or magenta, and pale colours go white\". BIOME_BIBLE.md line 730 has the same first half and no longer gives it as the cause (\"so\") of the eight collapsed glows. Chart data supports it: unclipped strongest channels rise 1.74 to 1.96 times, a strong second channel 1.4 to 1.9; the weakest channel is at 0 or 1 in 9 of 20 cells at x1.0 and 18 of 20 at x0.5; the pale ores at x1.0 render white or near white."
+    }
+   ],
+   "new_problems": [
+    {
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\CP1_TESTS.md",
+     "quote": "Every other pair is outside both top-eight lists (a dash means outside that list).",
+     "problem": "Not a colour item, but a new error in an edited passage (line 295). The scaled top-eight list in research/hub_v4_measurements_v001.txt (Round 3, line 188) ends with \"0.329 Great Crucible / Launch Rocket\". That pair has no row in the table, which holds nine rows: the eight real-size pairs plus Great Blossom Tree / Great Crucible. So one pair inside a top-eight list is left out and the sentence is false.",
+     "fix": "Add the row \"Great Crucible / Launch Rocket | – | 0.33\" to the table."
+    },
+    {
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\CP1_TESTS.md",
+     "quote": "the bunting across the pit hides two or three rows from the far plots (6 plots: plots 3 and 4, 8 of 11 rows clear from the head, 9 from the camera; 8 plots: 7 to 8 of 11 from plots 3 to 6)",
+     "problem": "Minor, not a colour item (line 132). 7 of 11 clear means four rows are not clear: the raw output has \"rim of plot 4 head: 7/11 clear\" and \"rim of plot 5 head: 7/11 clear\" for the 8-plot hub. \"Two or three rows\" is right only for the 6-plot hub. The same phrase is repeated in WORLD_DESIGN.md line 380, ART_LOG.md line 56, the vault CP1 note (lines 74 and 137), the hub log (line 104) and the memory note (line 39).",
+     "fix": "In CP1_TESTS write \"two or three rows with 6 plots, up to four with 8 plots (head height)\". In the summaries write \"two to four rows\" or add \"with 6 plots\"."
+    },
+    {
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\bible_data_v002.json",
+     "quote": "The 17 animals, several of which match pets in the Roblox animal game Catch And Tame, a genre neighbour worth watching.",
+     "problem": "Minor, not a colour item. The edit that added the Cinder Newt clause left this sentence without a verb (intro notes, \"Name check\"; BIOME_BIBLE.md line 25). The facts are right: name_check_v001.json has 4 high and 4 medium place flags and 18 animal flags, which matches the names listed.",
+     "fix": "Write \"Several of the 17 animals match pets in the Roblox animal game Catch And Tame, a genre neighbour worth watching.\" and rebuild the bible."
+    },
+    {
+     "file": "D:\\roblox obs\\dig-for-animals\\art\\world\\gen\\Swatch.luau",
+     "quote": "Swatch.DARKEN = 0.115 -- the overlay's darker squares, as a share of black (same number as make_tile.py)",
+     "problem": "Minor and older than the round-3 edits (the file is outside the touched list), found while checking the tile strength. textures/make_tile.py v002 uses 0.15 for the soft tile (DARK_SQUARE = 0.15, line 38), so the comment is false, and the \"Parts\" swatch option would be drawn lighter than the overlay if rebuilt.",
+     "fix": "Set Swatch.DARKEN to 0.15, or reword the comment to say it is the v001 soft tile's value."
+    }
+   ]
+  }
+ },
+ {
+  "label": "?",
+  "result": {
+   "items": [
+    {
+     "id": "open 1",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+     "evidence": "WORLD_DESIGN.md line 209 (section 6) now reads 'their checker, three of their floors, two ores and one cap fell short'. I re-ran research/render/pixel_check.py on wide_pixels_L/R.csv (read-only, no bytecode written): 5 STEP, 3 FLOOR, 2 ORE (Jelly Sea 0.18, Nebula Nest 0.19) and 1 CAP flag, 11 in all. A search of WORLD_DESIGN, CP1_TESTS, the bible, render_check and the three vault notes finds no remaining 'one ore' count, so section 14's 'Corrected in every document' now holds for the ore count."
+    },
+    {
+     "id": "open 2",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "evidence": "CP1_TESTS.md line 153 now labels the old numbers 'v1/v2 layout' (4.5 studs 'at a stall's side midpoint') and adds the v4b layout: no stalls flank the tower, sectors 1 to 7 hold 2, 1, 2, 2, 1, 2, 2 stalls, closest stall corner 2.9 studs from a plot path (8.5 with 6 plots). Layout.luau gives exactly that split (12 stalls over 7 sectors), and the raw stall angles match (hub_v4_measurements_v001.txt line 84, 'tower sector has stalls: false'). My geometry from WorldConfig: 2.93 studs (8 plots), 8.53 (6 plots), 4.49 at the side midpoint. WORLD_DESIGN section 1 gives the same 2.9 and 8.5, so the two documents agree."
+    },
+    {
+     "id": "open 3",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/ART_LOG.md",
+     "evidence": "ART_LOG.md line 54 now reads 'with collidable parts only nothing blocks it ... with every part in the rays stall signs hide rows, see the next bullet'. Line 55 gives the result: 'from two spawns per hub a stall's sign hides the lower rows from head height: 6 plots, plot 2 at 5 of 11 rows clear and plot 5 at 7; 8 plots, plot 6 at 2 and plot 7 at 7'. These match hub_v4_measurements_v001.txt lines 100, 106, 121 and 123."
+    },
+    {
+     "id": "open 4",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/gen/BiomeBlockout.luau",
+     "evidence": "The header (lines 4-5) now says every world dimension comes from WorldConfig (Biome, HubParts, OtherFloor). The inline numbers are gone: lines 54, 63, 69, 87, 95 and 100 read B.heroCeilingGap, B.flowThickness, B.flowInset, B.propOut, F.hangOffset, F.floatOffset and F.leadCeilingGap, which WorldConfig.luau lines 237-255 define with the old values (4, 1, 0.6, 8, 7.5, 15, 4). Raw Round 3, line 165: 'bands (BiomeBlockout v2) against the snapshot: 955 parts, 0 differences'. The memory note now reads 'every world dimension is in WorldConfig.luau (the silhouette diagram and the test scenes keep their own drawing numbers)', which matches the code."
+    },
+    {
+     "id": "open 5",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+     "evidence": "WORLD_DESIGN.md section 12, line 303: '...caps were measured in the wide view only; the margins over the rules are 0.008 to 0.09'. BIOME_BIBLE.md line 730 (bible_data_v002.json palette_notes): 'with small margins (0.008 to 0.09; caps measured in the wide view only)'. The numbers match close_final_check.txt and wide_final_check.txt: worst step 0.068 (margin 0.008), floor 0.12 (0.02), ore 0.29 (0.09), cap +0.066 (0.016). The section 14 cell 'Stated in sections 6 and 12, the bible's section 3 and the test record' is now true."
+    },
+    {
+     "id": "open 6",
+     "status": "partly",
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "evidence": "CP1_TESTS.md lines 283-295: the table now has nine pairs, including the two that were missing (Great Blossom Tree / Glimmer Crown 0.34, Great Blossom Tree / Layer Cake Tower 0.31), and the sentence reads 'Every other pair is outside both top-eight lists'. That is still wrong for one pair: the Round 3 scaled top eight ends with '0.329  Great Crucible / Launch Rocket' (hub_v4_measurements_v001.txt line 188), and the table leaves it out. Every value that is printed matches the raw lists. My own recomputation from LeadSilhouettes.luau reproduces both lists and confirms the missing pair is eighth when scaled (real size 0.18, sixteenth).",
+     "fix": "In CP1_TESTS.md add the table row 'Great Crucible / Launch Rocket | – | 0.33'. Alternatively change the sentence to 'Every other pair is outside the real-size top eight and the scaled top seven'."
+    },
+    {
+     "id": "open 7",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/gen/LeadSilhouettes.luau",
+     "evidence": "Line 66 is now 'box(0, 12, 4, 82) -- the lava fall, from the bowl down the black wall onto the crust at +12': the fall runs from the bowl's bottom (94) to +12, as the bible's lead entry says (BIOME_BIBLE.md line 408). The overlaps were re-run (raw lines 170-189): Great Blossom Tree / Great Crucible scaled 0.550, second. CP1_TESTS line 286 prints 0.55, and WCP1_lead_silhouettes.jpg (also the vault copy, same hash) shows the fall ending above the floor line. My recomputation from the code gives the same eight scaled values with a 32-cell box, and 0.523 with the old fall. See new problems for a caveat on the box size."
+    },
+    {
+     "id": "open 8",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/BIOME_BIBLE.md",
+     "evidence": "BIOME_BIBLE.md line 415 now reads 'Flow features: the crucible's lava fall, from the bowl down the black wall to the crust; three lava falls down the black wall; two heavy chains from the ceiling to the crust'. bible_data_v002.json (Ember Core, flow_features) has the same text. It agrees with the lead line (408, 'onto the crust (+12)') and the cross-section (crust +12, black wall +12 to +60)."
+    },
+    {
+     "id": "open 9",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/gen/LeadSilhouettes.luau",
+     "evidence": "The code still has 'local DIAGRAM_BIOME_HEIGHT = 128' (line 19), but the three overstatements are gone. Header lines 9-10: 'The diagram is drawn for a 128-stud band: only the trim height comes from the config, and the shapes use absolute heights that assume that band (120 open studs)'. ART_LOG.md line 55: 'drawn for a 128-stud band, only the trim height from the config'. WORLD_DESIGN.md line 383: 'The diagram is drawn for a 128-stud band; only its trim height comes from the config'."
+    },
+    {
+     "id": "open 10",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+     "evidence": "Line 104 now reads 'visible only within 110 studs of the camera (the edit-mode captures do not apply this cut-off reliably: on the v4 gate capture an icon about 145 studs away still showed; to check in play mode)'. WCP1_hub_v4_gate.jpg shows five icons (EVENT, PETS, TOP, SELL, UPGRADE). From the shots.json gate camera (-67.5, 7.7, 117) the UPGRADE icon is 144.9 studs away; the mirror SELL stall at 285 degrees is equally far and shows none. The contradiction is now disclosed and marked as unchecked. WCP1_hub_v4_rim.jpg shows the same effect (SOON and CODES, both about 140 studs from the camera)."
+    },
+    {
+     "id": "open 11",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "evidence": "D:/roblox obs/dig-for-animals/art/world/gen/TestScenes.luau now exists with neonChart and twoPlayerMock builders. CP1_TESTS.md line 210 says the mock is 'built by gen/TestScenes.luau', and render_check_v001.md line 12 says so for both scenes. Raw Round 3, line 192: 'NeonCalibration rebuilt, 81 parts (backdrop + 80 blocks); TwoPlayerMock rebuilt, 1060 parts'. Both counts follow from the code: 20 colours x 4 scales + 1, and 955 (stub, two bands, first-sight stand-ins, own floor) + 73 (other floor) + 32 (two dummies). The earlier 988 was the same scene with a one-part other floor."
+    },
+    {
+     "id": "open 12",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/ART_LOG.md",
+     "evidence": "Line 44 now reads 'renames (new names Glow Circuit, Glimmer Shard, Sky Drop, Comet Nugget, Origami Chick, Jam Hippo; Sky Drop replaced v001's Mint Crystal, and the Forge Spire was removed; the later name checks renamed some of these again, so the current names are in the bible)'. bible_data.json (v001) has Sugar Stacks' ore as Mint Crystal and a Forge Spire in Ember Core. name_check_v001.json flags Sky Drop as the Sugar Stacks ore; it is Cobalt Candy in bible_data_v002.json. The other five names are still current in the bible, and the bible's own note (line 17) lists the same renames and the Forge Spire removal."
+    },
+    {
+     "id": "new 1",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+     "evidence": "The 'a fourth sell stand brings the worst case to 4.58 s' claim is gone. WORLD_DESIGN lines 15, 20, 95, 122, 282, 308 and 381, CP1_TESTS line 321, ART_LOG line 55, the vault note, the hub log and the memory note all say: 8.37 s with three; four stands spread one per pair of plots put every plot within 33.75 degrees (that route timed at 4.58 s); one more added to the current three leaves one plot 56 degrees away. I brute-forced the v4b stall angles: the best worst case is 56.25 degrees with three stands and 33.75 with four (only the one-per-pair sets); the current three plus any one slot stays at 56.25. Raw lines 134-136 give 8.37 s, 4.58 s and the 56.25 note."
+    },
+    {
+     "id": "new 2",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "evidence": "Line 87 now reads 'With 6 plots the flanking stalls' platforms clear the tower by 1.5 studs (their roof edges by 0.3 studs, no overlap) and the layout is unchanged; the clearance test uses the platform'. My geometry from WorldConfig and Layout.luau: the platform corner is 1.53 studs from the tower's footprint, and the 18-stud roof corner is 0.31 studs from the outer leg. The whole-hub overlap check is 0 (raw line 87)."
+    },
+    {
+     "id": "new 3",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "evidence": "Line 348 now reads 'the v4 rim view captured before the masts moved off the path line (saved later)'. By the settled session record the capture predates the mast edit, so the reverifier's 're-staged' claim was wrong and the text stands. Not re-checked further; the image does show a mast on the path's centre line."
+    },
+    {
+     "id": "new 4",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "evidence": "The 'a player walking to the rim sees the whole map' claim is gone. Line 132 adds Run 3 (from each plot's rim point, every part in the rays) and reports its limits: the bunting hides rows from the far plots, and the map is too steep from the rims nearest the tower (6 plots: 3 of 11 rows from the head, 6 from the camera; 8 plots: 0 and 2). These numbers match raw lines 197-226. One wording slip in the same sentence is listed under new problems."
+    },
+    {
+     "id": "new 5",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "evidence": "Line 96 now reads 'none (two stall-leg overlaps before the layout fix)'. Raw line 80 lists four entries that are two overlaps counted in both directions (the Station1_Index and Station12_Rebirth platforms against a tower leg)."
+    },
+    {
+     "id": "new 6",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/BIOME_BIBLE.md",
+     "evidence": "Line 25 (bible_data_v002.json, intro note 10) now lists the Prism Spire, says 'Cinder Newt kept its name with a new look (ember freckles)', and cites both research/name_check_v001.json and research/name_recheck_v001.json. It matches the first-pass record: 8 place and item names rated high or medium (Void Shard, Blue Pearl, Coral Castle, Sky Drop, Sugar Stacks, Sun Seed, Prism Spire, Lollipop Grove) and 18 animals (17 renamed plus Cinder Newt). None of the old names remains in the biome entries. The second pass has 31 names, 27 low and 4 medium, as stated. The edit left one broken sentence (see new problems)."
+    },
+    {
+     "id": "new 7",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/world/gen/SurfaceBlockout.luau",
+     "evidence": "Lines 230-231 now read 'local riser = S.stairRiser' and derive the step count from DIG_START_DEPTH. WorldConfig.luau line 62 has 'stairRiser = 1'. The header (lines 3-5) says the riser moved to Surface.stairRiser in v4b. Raw Round 3, line 168: '6-plot hub (stair riser from the config) against the v4b snapshot: 1138 parts, 0 differences'."
+    },
+    {
+     "id": "new 8",
+     "status": "fixed",
+     "file": "D:/roblox obs/dig-for-animals/art/ART_LOG.md",
+     "evidence": "Line 50 now ends 'the rules measured on rendered pixels then passed; six relational rules fail (below)'. render_rules_final.txt prints seven lines that are six distinct failures (the Jelly Sea / Star Side accent pair appears in both directions)."
+    }
+   ],
+   "new_problems": [
+    {
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "quote": "the bunting across the pit hides two or three rows from the far plots",
+     "problem": "The same sentence gives '8 plots: 7 to 8 of 11 from plots 3 to 6'. 7 of 11 clear means four rows are not clear. Raw Round 3 has the rims of plots 4 and 5 at 7/11 from the head (9/11 from the camera), so with 8 plots the loss is one to four rows. 'Two or three' is the 6-plot result only (8/11 head, 9/11 camera). The same phrase is in WORLD_DESIGN.md line 380, ART_LOG.md line 56, the vault CP1 note (lines 74 and 137), the hub log (line 104) and the memory note (line 39).",
+     "fix": "In CP1_TESTS.md write 'hides two or three rows from the far plots with 6 plots and up to four with 8 plots (from head height)'. In the summaries write 'two to four rows'."
+    },
+    {
+     "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+     "quote": "on a small phone its names read from the rim, its colours from wherever they are in view",
+     "problem": "Run 3 shows the map does not read from every rim: from the rims beside the tower only 3 of 11 rows are within 60 degrees with 6 plots and none with 8, and the bunting hides rows from the far rims. Section 14 and the vault note's 'Not done, not tested' list say so, but WORLD_DESIGN section 12 has no line about the map. The Hero line (section 2) and the default in section 11 ('readable from the rim but not from the gates') still read as true for every rim. The memory note already lists this as an open resume step, so it is known but not done.",
+     "fix": "Add a bullet to section 12: 'From two spawns per hub a stall's sign hides the map's lower rows; from the rims beside the tower the map is too steep to read (3 of 11 rows with 6 plots, none with 8); the bunting hides two to four rows from the far rims.' In the Hero line and the section 11 default write 'from the rims away from the tower'."
+    },
+    {
+     "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+     "quote": "which made the tree and the crucible the second most alike pair when scaled",
+     "problem": "The scaled overlap depends on the box size passed to Silhouettes.iou, and no document or raw record states it. The Round 3 values reproduce exactly with a 32-cell box. With that box the pair is second (0.550 against 0.532). Recomputed from the same code at 48, 64, 100 and 128 cells it is 0.52, 0.49, 0.48 and 0.475, third behind Layer Cake Tower / Launch Rocket (about 0.52); at 40 and 80 cells it is fourth. So 'now second (0.55)' in WORLD_DESIGN.md line 383 and ART_LOG.md line 56 holds only for that grid. The closest pair (cake and egg clutch, 0.61 scaled, 0.58 at real size) holds at every size, and the real-size list does not depend on the box.",
+     "fix": "State the box size (32 x 32 cells) in CP1_TESTS.md and in the raw file. In CP1_TESTS.md, WORLD_DESIGN.md section 14 and ART_LOG.md write 'among the three most alike when scaled (0.48 to 0.55, depending on the grid)', or re-run at a finer box and report that result."
+    },
+    {
+     "file": "D:/roblox obs/dig-for-animals/art/ART_LOG.md",
+     "quote": "11 failures in the bright biomes and the Neon glows",
+     "problem": "Minor and partly a matter of reading. The 11 are 5 checker steps, 3 floors, 2 ores and 1 cap, all in bright biomes (render_check_v001.md line 24; confirmed with pixel_check.py). The Neon glows are extra: eight collapsed, six over the hue target. As worded, line 50 reads as if the 11 included the glows; the hub log in the vault (line 102, 'found 11 failures in the bright biomes and Neon glows') reads the same way. CP1_TESTS, the bible and the vault CP1 note give the split correctly.",
+     "fix": "Write '11 failures in the bright biomes (checker, floors, ores, one cap), and eight of ten Neon glows collapsed' in ART_LOG.md line 50 and in the hub log entry."
+    },
+    {
+     "file": "D:/roblox obs/dig-for-animals/art/world/BIOME_BIBLE.md",
+     "quote": "The 17 animals, several of which match pets in the Roblox animal game Catch And Tame, a genre neighbour worth watching.",
+     "problem": "Minor. The name-check edit left this as a sentence with no verb (line 25, from bible_data_v002.json intro note 10). The facts around it are right.",
+     "fix": "In bible_data_v002.json rejoin it, for example: 'Several of the 17 animals matched pets in the Roblox animal game Catch And Tame, a genre neighbour worth watching.' Then rebuild the bible."
+    }
+   ]
+  }
+ }
+]

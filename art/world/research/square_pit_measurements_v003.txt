@@ -1,0 +1,180 @@
+Square pit against the round pit: raw outputs of the CP1 v6 runs, 2026-11-30
+Made after the re-check of CP1 v5 (three verifiers, research/claim_check_cp1_v5_v001.json). The v001 and v002 files are
+left as written; this file adds the runs that followed and says which lines of v002 are wrong.
+Place: art/world/studio/DigForAnimals_World.rbxl, everything under Workspace.World._Test. Generators: art/world/gen
+(View v4, HubTests v2b, Layout v5b with corrected comments, WorldConfig with corrected comments).
+Nothing below is an estimate unless it says so.
+
+== A. Corrections to statements in the v002 file ==
+v002 lines 44-45 ("the same waypoints for every hub and route, except round 64 with 6 plots, nearest sell stand"): two
+  more walked routes do not have the same waypoints in the v2 route file, which lists their mirror images, the same
+  length: round 80 with 6 plots, farthest (walked plot 1 to slot 8; v2 lists plot 6 to slot 5, 300.8 studs both) and
+  round 64 with 6 plots, farthest from the path side only (walked plot 2 to slot 10; v2 lists plot 5 to slot 3,
+  274.8 studs both). Every walked route is still a shortest one.
+v002 section D, square band, top rows: the landmarks read 50 by samples and 49 by face area (and 75 against 74). The
+  four landmark parts are one size, so the two shares are equal (50.0 and 75.0); the cut of the decimals made 49 and 74.
+v002 section D as a whole: measured on the default grid (rows 8 studs apart). One backdrop row decides the bottom-centre
+  difference between the two bands; see section C below for the fine grid.
+v002 line "masts within 0.5 of a stairway or the lip 0" (every hub): the check that printed it could not see a
+  stairway (its box kept the mast's height, from the rim upward; the steps lie below the rim). Run again in section B.
+
+== B. The hub checks again (HubTests v2b: masts against stairways with a box that reaches down; overlaps by part) ==
+Self-test of the mast check (a mast-sized part named Mast99 stood on the rim over the east stairway of SQ112_6plots,
+  foot at the rim, steps 1 to 8 studs below): masts near stairs 2; nearest step in plan 0.00.
+  After removing it: 0; nearest step in plan 28.85.
+R64_identity: 1138 parts, 1384 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 2.01 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 3 of 20 [Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]; layout faults 1 [stairway 23 lies under a leg of the Dig Tower]; plots identical true (largest difference 0.0039); budget warnings none
+R64_8plots_identity: 1232 parts, 1488 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 0.75 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 3 of 20 [Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]; layout faults 1 [stairway 23 lies under a leg of the Dig Tower]; plots identical true (largest difference 0.0059); budget warnings none
+SQ112_6plots: 623 parts, 869 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 28.85 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0016); budget warnings none
+SQ112_8plots: 693 parts, 949 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 15.41 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0004); budget warnings none
+SQ128_6plots: 623 parts, 869 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 31.40 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0016); budget warnings none
+R48_identity: 1121 parts, 1367 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 0.67 studs from a mast in plan); stall parts in a plot path 8 [Station10_Sell3/Platform in Path5; Station10_Sell3/Post in Path5; Station1_Index/Platform in Path1; Station1_Index/Post in Path1; Station3_Gear/Platform in Path2; Station3_Gear/Post in Path2; Station8_Pets/Platform in Path4; Station8_Pets/Post in Path4]; tower foot points without ground 5 of 20 [Stair23_Step5 5.0 studs below; Stair23_Step6 6.0 studs below; Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]; layout faults 5 [stairway 23 lies under a leg of the Dig Tower; stall slot 1 stands in plot 1's path; stall slot 10 stands in plot 5's path; stall slot 3 stands in plot 2's path; stall slot 8 stands in plot 4's path]; plots identical false (largest difference 0.0119); budget warnings none
+R80_identity: 1153 parts, 1399 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 4.04 studs from a mast in plan); stall parts in a plot path 0; tower foot points without ground 2 of 20 [Stair23_Step8 8.0 studs below]; layout faults 1 [stairway 23 lies under a leg of the Dig Tower]; plots identical true (largest difference 0.0044); budget warnings none
+The v1 hubs (first builds of 2026-11-27, still in SizeTests): does the tower stand over a stairway there too?
+v1 hub R48: tower found (BiomeMapSign 1, Head 1, Leg 4, Wheel 1), parts named Leg 4; stair sides 3 7 11 15 19 23; footing: 5 of 20 foot points without ground [Stair23_Step6 6.0 studs below; Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]
+v1 hub R64: tower found (BiomeMapSign 1, Head 1, Leg 4, Wheel 1), parts named Leg 4; stair sides 3 7 11 15 19 23; footing: 3 of 20 foot points without ground [Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]
+v1 hub R80: tower found (BiomeMapSign 1, Head 1, Leg 4, Wheel 1), parts named Leg 4; stair sides 3 7 11 15 19 23; footing: 1 of 20 foot points without ground [Stair23_Step8 8.0 studs below]
+v1 hub R64_8plots: tower found (BiomeMapSign 1, Head 1, Leg 4, Wheel 1), parts named Leg 4; stair sides 3 7 11 15 19 23; footing: 3 of 20 foot points without ground [Stair23_Step7 7.0 studs below; Stair23_Step8 8.0 studs below]
+
+== C. What a digger sees on finer grids (View v4; three dummy bands of 128 studs, band 2; eye 6.5 studs above the test floor) ==
+Columns: seen % by face area of cliff1 cliff2 cliff3 backdrop hero flow prop | whole band by face area: seen / level / raised | counted in samples: seen / level
+round, radius 64 (H128), default grid (rows 8, three columns or one per 14): 1392 samples, 98726 sq studs
+  top    floor  -168  centre                               0.0   0.0   0.0  41.7  33.3   0.0   0.0 |  22.4% /  22.4% /  22.4% |  14.7% /  14.7%
+  top    floor  -168  8 studs from the south wall          0.0   0.0   4.9  57.2  63.9   6.2   0.0 |  32.9% /  32.6% /  32.6% |  22.5% /  22.0%
+  middle floor  -212  centre                               0.0   0.0  47.2  83.3 100.0  37.5   0.0 |  57.5% /  57.5% /  57.5% |  43.4% /  43.4%
+  middle floor  -212  8 studs from the south wall          0.0   0.0  58.3  80.6 100.0  40.6   0.0 |  58.6% /  58.5% /  58.5% |  45.0% /  44.8%
+  bottom floor  -268  centre                              50.0  63.9  47.2  54.6 100.0  50.0 100.0 |  57.2% /  55.3% /  57.2% |  58.9% /  57.2%
+  bottom floor  -268  8 studs from the south wall         50.0  50.7  30.6  42.8 100.0  56.2  95.8 |  45.6% /  39.7% /  45.6% |  49.3% /  44.8%
+round, radius 64 (H128), fine grid (rows 1, columns 2): 49184 samples, 98726 sq studs
+  top    floor  -168  centre                               0.0   0.0   0.0  45.8  40.9   0.0   0.0 |  24.9% /  24.9% /  24.9% |  24.9% /  24.9%
+  top    floor  -168  8 studs from the south wall          0.0   0.0   5.2  57.8  65.3   7.1   0.0 |  33.3% /  32.8% /  32.8% |  33.4% /  32.9%
+  middle floor  -212  centre                               0.0   0.0  47.9  79.9 100.0  32.1   0.0 |  55.8% /  55.8% /  55.8% |  55.9% /  55.9%
+  middle floor  -212  8 studs from the south wall          0.0   0.6  60.0  78.1 100.0  39.1   0.0 |  57.8% /  57.7% /  57.7% |  57.9% /  57.8%
+  bottom floor  -268  centre                              66.7  69.2  44.5  50.3  95.5  58.9  87.5 |  55.9% /  53.6% /  55.9% |  55.9% /  53.6%
+  bottom floor  -268  8 studs from the south wall         66.7  51.8  33.7  43.5  96.6  55.7  88.5 |  47.4% /  41.1% /  47.4% |  47.4% /  41.1%
+square, side 112 (SQ112_H128), default grid (rows 8, three columns or one per 14): 1292 samples, 115627 sq studs
+  top    floor  -168  centre                               0.0   0.0   0.0  40.9  50.0   0.0   0.0 |  23.1% /  23.1% /  23.1% |  19.5% /  19.5%
+  top    floor  -168  8 studs from the south wall          0.0   0.0  13.3  54.9  75.0   6.2   0.0 |  34.4% /  33.8% /  33.8% |  29.7% /  29.0%
+  top    floor  -168  8 studs from the south-east corner   0.0   0.0  25.8  62.9  83.3  12.5   0.0 |  41.6% /  40.6% /  40.6% |  36.4% /  35.4%
+  middle floor  -212  centre                               0.0   0.0  50.0  81.8 100.0  37.5   0.0 |  57.6% /  57.6% /  57.6% |  51.7% /  51.7%
+  middle floor  -212  8 studs from the south wall          0.0   0.0  58.6  81.8 100.0  40.6   0.0 |  59.5% /  59.5% /  59.5% |  53.6% /  53.4%
+  middle floor  -212  8 studs from the south-east corner   0.0   0.0  64.8  79.5 100.0  43.8   0.0 |  59.8% /  59.8% /  59.8% |  54.2% /  54.2%
+  bottom floor  -268  centre                              50.0  66.7  50.0  40.9  83.3  50.0 100.0 |  50.1% /  50.1% /  50.1% |  53.9% /  53.9%
+  bottom floor  -268  8 studs from the south wall         50.0  51.0  35.9  37.5  80.6  56.2  75.0 |  42.5% /  40.4% /  42.5% |  46.1% /  44.2%
+  bottom floor  -268  8 studs from the south-east corner  50.0  34.4  23.4  32.6  79.2  50.0  50.0 |  34.3% /  31.0% /  34.3% |  36.9% /  34.0%
+square, side 112 (SQ112_H128), fine grid (rows 1, columns 2): 57872 samples, 115627 sq studs
+  top    floor  -168  centre                               0.0   0.0   0.0  47.7  46.3   0.0   0.0 |  26.3% /  26.3% /  26.3% |  26.3% /  26.3%
+  top    floor  -168  8 studs from the south wall          0.0   0.0  11.1  57.6  72.4   7.1   0.0 |  35.1% /  34.7% /  34.7% |  35.1% /  34.7%
+  top    floor  -168  8 studs from the south-east corner   0.0   0.0  21.6  64.5  84.4  14.3   0.0 |  41.6% /  40.8% /  40.8% |  41.6% /  40.7%
+  middle floor  -212  centre                               0.0   0.0  51.7  79.4  98.3  33.9   0.0 |  56.7% /  56.7% /  56.7% |  56.6% /  56.6%
+  middle floor  -212  8 studs from the south wall          0.0   2.6  60.5  79.1  98.2  39.3   0.0 |  58.9% /  58.8% /  58.8% |  58.9% /  58.8%
+  middle floor  -212  8 studs from the south-east corner   0.0   5.1  66.9  78.2  98.2  44.6   0.0 |  60.3% /  60.1% /  60.1% |  60.3% /  60.1%
+  bottom floor  -268  centre                              66.7  61.6  41.4  46.6  83.5  55.4  87.5 |  51.0% /  50.5% /  51.0% |  51.0% /  50.5%
+  bottom floor  -268  8 studs from the south wall         66.7  47.2  33.3  41.1  80.3  54.0  81.2 |  43.9% /  41.4% /  43.9% |  43.9% /  41.4%
+  bottom floor  -268  8 studs from the south-east corner  66.7  35.7  26.1  35.6  77.0  50.9  75.0 |  37.5% /  33.3% /  37.5% |  37.5% /  33.3%
+Finer grid (rows 0.5, columns 1). Columns: whole band by face area: seen / level / raised | backdrop seen
+round, radius 64 (H128): 197312 samples
+  top    floor  -168  centre                              25.2% /  25.2% /  25.2% |  46.4%
+  top    floor  -168  8 studs from the south wall         33.3% /  32.8% /  32.8% |  57.7%
+  middle floor  -212  centre                              56.7% /  56.7% /  56.7% |  81.5%
+  middle floor  -212  8 studs from the south wall         57.8% /  57.6% /  57.6% |  77.9%
+  bottom floor  -268  centre                              55.1% /  52.8% /  55.1% |  49.9%
+  bottom floor  -268  8 studs from the south wall         47.2% /  41.0% /  47.2% |  43.1%
+square, side 112 (SQ112_H128): 231264 samples
+  top    floor  -168  centre                              26.3% /  26.3% /  26.3% |  47.7%
+  top    floor  -168  8 studs from the south wall         35.0% /  34.6% /  34.6% |  57.2%
+  top    floor  -168  8 studs from the south-east corner  41.9% /  41.0% /  41.0% |  64.7%
+  middle floor  -212  centre                              56.3% /  56.3% /  56.3% |  79.4%
+  middle floor  -212  8 studs from the south wall         58.3% /  58.2% /  58.2% |  78.4%
+  middle floor  -212  8 studs from the south-east corner  60.0% /  59.8% /  59.8% |  78.1%
+  bottom floor  -268  centre                              51.2% /  50.7% /  51.2% |  46.6%
+  bottom floor  -268  8 studs from the south wall         43.8% /  41.4% /  43.8% |  41.1%
+  bottom floor  -268  8 studs from the south-east corner  37.6% /  33.5% /  37.6% |  36.1%
+(The default-grid rows equal v002 section D. Processor time: 0.7 s and 1.1 s for the first two blocks, 5.4 s for the finer grid.)
+
+== D. First sight on the finer grid (rows 0.5, columns 1; band 128, second terrace profile; from the pit centre) ==
+Columns: seen % by face area of hanging floating lead hero backdrop | whole band by face area: seen / level / raised
+round, radius 64 (H128_firstSight): 207648 samples
+  top    floor  -168  pit centre    93.3   0.0  17.7  70.2  69.6 |  22.8% /  22.8% /  22.8%
+  middle floor  -212  pit centre    95.3 100.0  67.5  94.9  57.8 |  47.3% /  47.3% /  47.3%
+  bottom floor  -268  pit centre    85.0 100.0  99.1  96.9  19.2 |  61.1% /  57.3% /  61.1%
+square, side 112 (SQ112_H128_firstSight): 242464 samples
+  top    floor  -168  pit centre    96.9   0.0  18.6  86.1  72.5 |  24.0% /  24.0% /  24.0%
+  middle floor  -212  pit centre    91.8  94.6  68.6  90.9  56.4 |  47.6% /  47.6% /  47.6%
+  bottom floor  -268  pit centre    73.8  94.6  98.9  70.8  17.1 |  58.4% /  56.7% /  58.4%
+
+== E. Band heights on both grids (round, radius 64; the stacks with landmarks scaled to the band, at z 16000) ==
+Where the stacks stand: H128_scaledLandmarks origin (4000, 0, 16000), landmarks 4 of 32 x 44 x 32; H192_scaledLandmarks (8000, 0, 16000), 32 x 68 x 32;
+H256_scaledLandmarks (12000, 0, 16000), 32 x 96 x 32; 24 props each. (The plain stacks H128, H192, H256 stand at z 6000 with landmarks 44, 64 and 64 tall.)
+Columns: landmarks seen | whole band by face area: seen / level / raised | counted in samples: seen / level
+band height 128, default grid: 1392 samples
+  top    floor  -168  centre                        33.3 |  22.4% /  22.4% /  22.4% |  14.7% /  14.7%
+  top    floor  -168  8 studs from the south wall   63.9 |  32.9% /  32.6% /  32.6% |  22.5% /  22.0%
+  middle floor  -212  centre                       100.0 |  57.5% /  57.5% /  57.5% |  43.4% /  43.4%
+  middle floor  -212  8 studs from the south wall  100.0 |  58.6% /  58.5% /  58.5% |  45.0% /  44.8%
+  bottom floor  -268  centre                       100.0 |  57.2% /  55.3% /  57.2% |  58.9% /  57.2%
+  bottom floor  -268  8 studs from the south wall  100.0 |  45.6% /  39.7% /  45.6% |  49.3% /  44.8%
+band height 128, finer grid (rows 0.5, columns 1): 197312 samples
+  top    floor  -168  centre                        41.4 |  25.2% /  25.2% /  25.2% |  25.1% /  25.1%
+  top    floor  -168  8 studs from the south wall   65.3 |  33.3% /  32.8% /  32.8% |  33.3% /  32.7%
+  middle floor  -212  centre                       100.0 |  56.7% /  56.7% /  56.7% |  56.7% /  56.7%
+  middle floor  -212  8 studs from the south wall  100.0 |  57.8% /  57.6% /  57.6% |  57.7% /  57.6%
+  bottom floor  -268  centre                        96.6 |  55.1% /  52.8% /  55.1% |  55.1% /  52.8%
+  bottom floor  -268  8 studs from the south wall   96.0 |  47.2% /  41.0% /  47.2% |  47.3% /  41.0%
+band height 192, default grid: 2052 samples
+  top    floor  -232  centre                        22.2 |  14.6% /  14.6% /  14.6% |   9.9% /   9.9%
+  top    floor  -232  8 studs from the south wall   42.6 |  24.1% /  24.1% /  24.1% |  16.5% /  16.5%
+  middle floor  -308  centre                       100.0 |  52.3% /  52.3% /  52.3% |  40.9% /  40.9%
+  middle floor  -308  8 studs from the south wall  100.0 |  55.9% /  54.1% /  55.9% |  44.2% /  42.9%
+  bottom floor  -396  centre                       100.0 |  55.0% /  19.7% /  55.0% |  59.1% /  31.4%
+  bottom floor  -396  8 studs from the south wall   94.4 |  44.4% /  23.9% /  44.4% |  48.4% /  32.7%
+band height 192, finer grid (rows 0.5, columns 1): 302912 samples
+  top    floor  -232  centre                        26.8 |  16.4% /  16.4% /  16.4% |  16.4% /  16.4%
+  top    floor  -232  8 studs from the south wall   42.7 |  24.5% /  24.5% /  24.5% |  24.4% /  24.4%
+  middle floor  -308  centre                        99.3 |  54.8% /  54.8% /  54.8% |  54.7% /  54.7%
+  middle floor  -308  8 studs from the south wall   99.3 |  56.2% /  54.4% /  56.2% |  56.2% /  54.3%
+  bottom floor  -396  centre                        96.3 |  55.4% /  21.2% /  55.4% |  55.4% /  21.3%
+  bottom floor  -396  8 studs from the south wall   95.6 |  45.7% /  24.7% /  45.6% |  45.7% /  24.8%
+band height 256, default grid: 2712 samples
+  top    floor  -296  centre                        16.7 |  10.4% /  10.4% /  10.4% |   7.5% /   7.5%
+  top    floor  -296  8 studs from the south wall   30.6 |  19.3% /  18.7% /  18.7% |  14.0% /  13.6%
+  middle floor  -404  centre                       100.0 |  51.7% /  47.1% /  51.7% |  41.2% /  37.6%
+  middle floor  -404  8 studs from the south wall  100.0 |  55.2% /  48.7% /  55.2% |  45.1% /  40.2%
+  bottom floor  -524  centre                       100.0 |  55.4% /  14.6% /  55.4% |  60.2% /  24.2%
+  bottom floor  -524  8 studs from the south wall   95.8 |  48.0% /  16.4% /  47.9% |  52.1% /  25.3%
+band height 256, finer grid (rows 0.5, columns 1): 414336 samples
+  top    floor  -296  centre                        19.0 |  12.0% /  12.0% /  12.0% |  12.0% /  12.0%
+  top    floor  -296  8 studs from the south wall   30.3 |  19.7% /  19.1% /  19.1% |  19.7% /  19.0%
+  middle floor  -404  centre                        99.5 |  54.4% /  50.6% /  54.4% |  54.3% /  50.5%
+  middle floor  -404  8 studs from the south wall   99.5 |  55.9% /  49.4% /  55.9% |  55.8% /  49.3%
+  bottom floor  -524  centre                        96.4 |  57.2% /  14.4% /  57.2% |  57.2% /  14.5%
+  bottom floor  -524  8 studs from the south wall   95.8 |  47.6% /  15.8% /  47.6% |  47.7% /  15.9%
+(Counted in samples on the default grid these are the numbers of CP1_TESTS.md section 2, there cut to whole percents.)
+
+== F. Captures taken (the screenshot tool worked again) ==
+WCP1_square112_overview.jpg   SizeTests.SQ112_6plots as it stands, camera (44120, 250, 340), look (44000, 0, -10)
+WCP1_square128_gate.jpg       SizeTests.SQ128_6plots, plot 4's spawn: camera (39947.64, 7.7, 134.18), look (39966.54, 4.5, 85.74)
+WCP1_square128_rim.jpg        SizeTests.SQ128_6plots, the rim in front of plot 4's path: camera (39945.59, 7.7, 86.15), look (39973.36, 4.5, 42.18)
+screens/cp1 now holds 112 files.
+
+== G. Not done ==
+The round hub's stairway under the tower leg and the radius-48 stalls in plot paths are reported, not fixed.
+Two numbers in CP1_TESTS.md v6 come from the re-check's own computation, not from a run here: the backdrop row that
+lies 0.6 studs above and 0.8 studs below a shadow line, and the 0.4 studs between a mast and a stairway if the round
+hub's stairways started one side earlier. Both are marked Computed there.
+
+== H. After the final check of v6 (same day): HubTests v2c counts masts, not mast-and-part pairs; View.from prints one decimal ==
+self-test (one mast-sized part over the east stairway): masts near stairs 1; nearest step in plan 0.00
+after removing it: 0
+masts within 0.5 of a stairway or the lip (nearest step in plan): R64_identity 0 (2.01); R64_8plots_identity 0 (0.75); SQ112_6plots 0 (28.85); SQ112_8plots 0 (15.41); SQ128_6plots 0 (31.40); R48_identity 0 (0.67); R80_identity 0 (4.04)
+(The margin is a box of 0.5 studs a side, so off a mast's corner it reaches 0.71 studs: the count can take in a step that far away, and cannot miss one nearer than 0.5.)
+View.from, round H128, default grid, bottom centre (test floor at -268):
+  backdrop  seen  54.6%  in a level view  54.6%  with the camera raised  54.6%  elevation +27 to +33 deg
+  cliff1    seen  50.0%  in a level view  50.0%  with the camera raised  50.0%  elevation -1 to -1 deg
+  cliff2    seen  63.9%  in a level view  63.9%  with the camera raised  63.9%  elevation +7 to +16 deg
+  cliff3    seen  47.2%  in a level view  47.2%  with the camera raised  47.2%  elevation +21 to +24 deg
+  flow      seen  50.0%  in a level view  50.0%  with the camera raised  50.0%  elevation +14 to +26 deg
+  hero      seen 100.0%  in a level view  66.7%  with the camera raised 100.0%  elevation +27 to +39 deg
+  prop      seen 100.0%  in a level view 100.0%  with the camera raised 100.0%  elevation +8 to +8 deg
+  ALL       seen  58.9%  in a level view  57.2%  with the camera raised  58.9%  (counted in samples)
+  ALL       seen  57.2%  in a level view  55.3%  with the camera raised  57.2%  (by face area)
+Correction to section B's self-test line above: HubTests v2b counted mast-and-part pairs, so one planted mast over two steps printed 2.

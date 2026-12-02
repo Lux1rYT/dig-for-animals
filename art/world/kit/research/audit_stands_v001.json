@@ -1,0 +1,276 @@
+{
+ "what": "Sheet-fidelity audit of the stands against Max's sheets 13 and 14 (one auditor agent, workflow wf_3d6ab022-c5f, label audit:sheets).",
+ "build_audited": "The round-1 build of 2026-11-30 at about 13:05 (snapshot out_test/audit/snap_1305). Council rounds 2 and 3 changed the stands after it, so its 'wrong' list is history: check each item against the current renders before acting on it.",
+ "saved": "2026-11-30",
+ "audit": {
+  "stands": [
+   {
+    "stand": "Upgrade stand (sheet 13, green and white sheet-colour build; same geometry as the purple 'power' group build)",
+    "likeness": 7,
+    "right": [
+     "Frame (all four panels): four chunky 2x2 brown studded posts. The back pair runs up through the roof to 2x2 studded caps, the front pair stands on the counter, and every visible face has studs. Post centres are 17 brick studs apart (sheet about 16.8), and the awning overhangs them about 1 stud on each side.",
+     "Awning (all panels): 7 stripes, green-white-green-white-green-white-green, 3 studs each (21 across) with green at both ends. Studs cover the whole top, a 2-row studded valance faces the customer, and the roof steps down toward the customer. The tilted shingle bricks rising to the back post match the SIDE panel. Valance bottom is at 10.56 studs = 15.8 brick studs (sheet 15.9).",
+     "Awning patches sit in the FRONT panel's four places: upper left across stripes 1-2, right across 6-7 at the tier break, a small one on stripe 5, and the round blob on stripe 7's valance.",
+     "Counter (FRONT): dark-brown studded counter with a cap beam and a recessed panel near each end. It is lowered to 3.67 studs (5.5 brick studs), as the spec recommends, so a 5-stud avatar can see over it.",
+     "Green cloth (FRONT reading): lies on the counter between the front posts and hangs in a symmetric V that points at the stall centre. #40A52D in the render, which is the sheet's #349124 brightened.",
+     "Counter dressing in the FRONT panel's order. Left: anvil with a clean face, horn, waist and foot. Middle: blueprint as a rolled tube plus an open blue sheet with pale line work (the iso version the spec prefers). Then the hammer between blueprint and forge, and at the right end the stone forge with chimney, arched glowing mouth and coals.",
+     "Forge glow uses Neon-ready meshes in the sheet's hues: rim #FF8A2A and core #FFD95A against the sheet's #FC822C and #FEF574 (must_keep 2).",
+     "Two back shelves sit just in front of the back posts (the spec's reading, not the ISO BACK table). They carry the FRONT panel set: pet carrier, pink bunny, mint crystal and straw cage on top; toolbox, gear pile and plate stack below. The ISO FRONT purple crystal and standing blueprint rolls are added.",
+     "Digging gear (FRONT): two pickaxes crossed in an X, centred on the counter front under the cloth, and one shovel at the counter's right end, as recommended.",
+     "Front ground dressing (FRONT): X-braced crate at the far left, slatted crate with a skull and bone at the front-left corner, slatted crate with bones plus a pink and a teal gem right of centre, dirt mound, ribcage skeleton and grass tufts.",
+     "Right side wall (both iso panels, the spec's choice over the SIDE workbench): dark studded wall with 2 cream paw prints, 2 bones, and a small sign with a pickaxe pictogram in place of the pseudo-text.",
+     "Back-right cluster where the SIDE panel draws it: brazier (dark staved iron bowl, flame, sparks), water bucket with blue water, and a wire roll, all behind the right wall by the back post. It is visible from the side, the back and ISO FRONT (must_keep 7).",
+     "Vines spiral up the front-left post and climb the back-right post, with leaves (FRONT, SIDE, iso panels).",
+     "Style: studs are painted and blank, no stud breaks a silhouette (as measured on the sheet), and every form has a dark outline. Front faces are the sheet's colours brightened about x1.3 (valance green #49B230 vs #358B22, posts #6A5235 vs #53452E), as the spec's style notes suggest.",
+     "Overall size in brick studs: 21 wide and about 23.3 to the cap tops (sheet 21 x 23 to 24)."
+    ],
+    "wrong": [
+     {
+      "feature": "Wheelbarrow placement (the deliberate move to the front right)",
+      "problem": "It is not inside the slot. Its parts span x 2.9 to 7.5 and y -8.4 to -11.0, entirely in front of the 16 x 16 slot's front edge at y -8. build_hub_scene.py places the model at the slot centre on the 1-stud platform, so the barrow hangs in the air past the platform edge; in out/hub/renders/hub_upgrade_approach.png its shadow falls on the grass. Its grips (x 3.1 to 4.0, y -10.5 to -11.0) reach the back-right corner of the 8 x 5 prompt pad (y -10.5 to -15.5). In the FRONT, player and ISO FRONT views it also hides most of the bones-and-gems crate (must_keep 9) and the skeleton's skull. The 13:21 rebuild pulled it back to y -10.3, but it still overhangs by 2.3, and the front-left dirt mound now reaches y -9.2.",
+      "fix": "Keep every prop inside -8 < y < 8. Option 1: swap the right slatted crate for the barrow, set along the counter front at about x 2 to 7, y -5.2 to -7.8, with the crate's bones and pink and teal gems in its tray. Option 2: drop the barrow, which only ISO FRONT draws, and keep the crate. Then check every prop's bounds against the slot and the pad.",
+      "importance": "high"
+     },
+     {
+      "feature": "Torn fringe on the valance (FRONT, white stripes 4 and 6)",
+      "problem": "It is inverted. The model adds white tabs that hang below the green valance bottom (10.56): a V point under stripe 4 that reaches z 10.00 and a ragged tab under stripe 6 that reaches 10.17. On the sheet the hem is torn away: stripe 4's left half ends 0.9 stud above its green neighbours with a diagonal step, and stripe 6 ends 0.3 short with a nick. The tabs read as bunting, not wear (must_keep 10), and they hang in front of the upper shelf (the bunny's ears, the cage top).",
+      "fix": "Delete the tabs and cut the white stripes' bottom edge upward instead: a ragged step about 0.6 stud deep across the left half of stripe 4, and 0.2 to 0.3 stud off stripe 6 with one notch. Paint and outline the torn edge.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Front lintel under the valance (FRONT, player view)",
+      "problem": "The shared frame has a 10-wide studded beam between the front posts at z 9.87 to 10.53 (y -3.67 to -3.00) that no panel draws; the specs say the side beams hide behind the valance and no front lintel exists. In the front views it shows as a dark studded band under the fringe. It lowers the top of the opening by 0.7 stud and hides everything on the upper shelf above z 9.87.",
+      "fix": "Delete it or raise it behind the valance (bottom at or above 10.6); the side beams already carry the roof.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Upper back shelf and its props (FRONT, Upgrade_front.png, Upgrade_player_big.png, ISO FRONT)",
+      "problem": "The shelves sit at 6.67 and 8.8 studs (10.0 and 13.2 brick studs). That is 1.9 brick studs higher above the counter than the sheet's 9.25 and 12.5 over a 6.7 counter, and 0.7 higher in absolute terms. The lintel, the tabs and the valance cut off the tops of the carrier (lid to z 10.4), crystal, cage (to 10.4) and the bunny's ears (to 10.5). Without its ears the pink bunny reads as a pig face. In the ISO FRONT render neither shelf shows; the open bay shows a back crate. On the sheet both shelves read fully under the fringe with about 1 stud of headroom (must_keep 11: crystal, gear pile, cage or carrier).",
+      "fix": "Remove the lintel and the tabs (items above), then lower both shelves about 1.3 studs (to about z 5.4 and 7.5). That restores the sheet's 2.5 and 5.8 brick studs over the counter top. The forge and anvil sit at the counter front, so nothing clashes. At the very least lower them 0.5 stud (the sheet's absolute heights), or move the cage, carrier and mint crystal to the lower shelf.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Awning top faces (ISO FRONT, ISO BACK, top view; the in-game camera looks down on them)",
+      "problem": "The lit top step is painted as a blend toward white. Green tops are pastel mint (#8EC981 is a main colour of UpgradeStand_Roof.png, #94D485 in Upgrade_iso_front_big.png), while the fronts stay saturated (#2E941A to #48B52E). On the sheet the tops are the same saturated green one step lighter (#45AD31 over #338C22 fronts). From above, the awning reads mint and white with far less contrast than the sheet's green and white (must_keep 1).",
+      "fix": "Make the top step a value lift that keeps saturation, about x1.2 to 1.3 of the front colour (green top about #55C23C). Keep the white stripes' tops a warm light grey rather than pure white. Apply the same rule in the group-colour painter.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Roof and frame depth (SIDE, iso panels, top view)",
+      "problem": "The awning is 3 tiers of 4 studs = 12 brick studs deep (y -5.27 to 3.20). The side beams are 12 long and the posts are 10.5 apart outer to outer. The spec's reading is 15 deep (3 level terraces of 5), and the SIDE panel draws 4 roof bricks on a 15-stud beam with the posts 13 apart. So the side view shows 3 roof bricks instead of 4 and a narrower, taller frame, and the 3/4 view shows a shallower canopy. The 12-degree tier tilt itself follows the SIDE panel and reads fine.",
+      "fix": "Deepen the shared frame about 2 studs toward the back: tiers of 5 brick studs, or add the SIDE panel's level 4th brick fixed to the back posts; beams 15 brick studs; back posts to about y 4.3. Pay for it by dropping the two back crates, so the brazier, bucket and wire roll stay inside y < 8.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Bench vise (the deliberate move onto the left wall)",
+      "problem": "It is built as two tall upright grey slabs, taller than the anvil, with no body, base or screw bar. In the FRONT and player views it is a dark block behind the vine; in ISO FRONT it looks like a pair of bookends. The sheet's vise (FRONT, ISO FRONT) is squat, with jaws on a body and a T-bar screw handle, so the move costs it its read.",
+      "fix": "Rebuild it squat, about 1.5 long x 1 high: body, jaws on top, a long T-bar handle pointing at the customer, and lighter top planes as on the sheet.",
+      "importance": "low"
+     },
+     {
+      "feature": "Brazier (the deliberate move behind the right wall)",
+      "problem": "From the FRONT and player views only the flame tips show beside the right post, so the front loses the sheet's second warm accent; it still reads from the side, back and ISO FRONT. The bowl stands on a wooden stool, not the ISO BACK iron stub legs on a brick ring that the spec recommends. The flame is mostly yellow petals, where the sheet's is orange #EC7D24 with a yellow core.",
+      "fix": "Give it iron stub legs, and use the orange glow for the outer flame with yellow only in the core.",
+      "importance": "low"
+     },
+     {
+      "feature": "Side beam ends (FRONT, player view)",
+      "problem": "The side beams sit at z 9.67 to 11.0, so their front ends hang about 0.9 stud below the valance, outside the posts. In the player view they show as big brown blocks at both upper corners; in the FRONT panel the beams are hidden behind the valance.",
+      "fix": "Raise the beams so their underside is at the valance bottom (about 10.6), or round and shorten their front ends behind the valance.",
+      "importance": "low"
+     },
+     {
+      "feature": "Post caps (all panels)",
+      "problem": "Each cap sits on a wider collar plate with about 0.8 stud of post showing above the roof, so it reads as a top hat. The sheet's caps are plain 2x2 studded bricks sitting on the awning's back corners, 0.6 to 1 stud proud.",
+      "fix": "Drop the collar plate and set the cap on the back tier.",
+      "importance": "low"
+     },
+     {
+      "feature": "Awning patches (FRONT, ISO FRONT)",
+      "problem": "All four patches are flat, irregular mud splats. On the sheet, patches (a) upper left and (b) right are raised brown brick plates with their own 2 to 6 studs and an outline; only (c) and (d) are plain.",
+      "fix": "Give (a) and (b) about 0.15 stud of thickness, a squarer plate outline and painted studs.",
+      "importance": "low"
+     },
+     {
+      "feature": "Shovel grip and wheelbarrow grips",
+      "problem": "The shovel's D-grip is a bright red octagonal ring (#994835 to #C77363 in the player render) and the barrow grips are red-brown. It reads like a sign or a valve wheel. The sheet paints both in handle wood (#675243, #6C5444) and draws the grip as a D.",
+      "fix": "Paint both in handle wood and shape the shovel grip as a D.",
+      "importance": "low"
+     },
+     {
+      "feature": "Wire roll behind the right wall",
+      "problem": "It is a smooth dark cylinder with an octagonal hole and reads as a pipe or tyre. The sheet's rolls show light strands on dark (#2C2D2A with #73726D).",
+      "fix": "Paint a light crossed-strand mesh on the faces and coil rings on the ends.",
+      "importance": "low"
+     },
+     {
+      "feature": "Dirt mounds (FRONT, iso panels)",
+      "problem": "They are smooth, faceted boulders about 1.6 studs tall. The sheet's are low, lumpy piles of tan dirt with pale pebbles and bone bits.",
+      "fix": "Use a flatter, lumpier outline and paint pebbles and a bone chip.",
+      "importance": "low"
+     },
+     {
+      "feature": "Crossed pickaxes (FRONT)",
+      "problem": "The heads meet at the top in front of the cloth and the handles cross halfway down. On the sheet the heads sit far apart, tucked under the cloth's V edges, and the handles cross just above the ground.",
+      "fix": "Optional: spread the heads under the cloth edges and cross the handles low.",
+      "importance": "low"
+     }
+    ],
+    "missing": [
+     {
+      "feature": "Glow on the mint crystal (FRONT; must_keep 11 says 'glowing mint crystal')",
+      "importance": "low",
+      "note": "The crystals are plain painted props. The sheet gives the mint one a soft halo and the sheet's brightest colour (#84F9AD). A small mint Neon part would add the stand's only cool glow, once the shelf is visible."
+     },
+     {
+      "feature": "Paw-print fossil on the back-right post (SIDE)",
+      "importance": "low",
+      "note": "Only the SIDE panel draws it; optional."
+     },
+     {
+      "feature": "Small nicks: notch over the left post in stripe 1 and nick in stripe 6 (FRONT valance); dart-shaped nick in the cloth at X 13.5",
+      "importance": "low",
+      "note": "can_simplify allows dropping the valance ones. The cloth nick costs only paint."
+     },
+     {
+      "feature": "Counter wear (ISO FRONT): chipped bottom edge, tan mud blotches, thin cracks",
+      "importance": "low",
+      "note": "Paint only."
+     },
+     {
+      "feature": "Rust-brown lower half of the wheelbarrow tray (ISO FRONT)",
+      "importance": "low",
+      "note": "Paint only, if the barrow stays."
+     }
+    ]
+   },
+   {
+    "stand": "Sell stand (sheet 14, red and white sheet-colour build; same geometry as the yellow 'sell' group build)",
+    "likeness": 6.5,
+    "right": [
+     "Frame (shared with the Upgrade) matches the Sell sheet's panels: four chunky 2x2 studded posts, the back pair through the roof to 2x2 studded caps, the front pair standing on the counter, studded side beams, and a lowered dark-brown studded counter with recessed end panels.",
+     "Awning (all panels): 7 stripes, red-white-red-white-red-white-red, 3 studs each with red at both ends, studded tops and a 2-row studded valance, stepping down to the customer. Valance fronts #BF3D34 red and #E3DFD5 white are the sheet's #812721 and #A2A29E brightened about x1.3, as its style notes ask.",
+     "Red cloth (FRONT reading): over the counter between the front posts with a symmetric V over the front. #9E3630 against the sheet's #80241F.",
+     "Two warm lights where the FRONT panel puts them. One lantern hangs from the front of the roof 3.9 studs left of centre with its light at about 8 studs up (the sheet: 5.7 left and 11.7 up in brick studs). One stands on the cloth at the right end, where all four panels agree. Both have a dark frame, four glass sides, a pyramid cap and a top ring, as drawn. A third lantern on the right wall top is a harmless extra.",
+     "Cream-lidded pet carrier with its barred door facing the customer, on a red-brown riser box at the counter's left end (FRONT, ISO FRONT).",
+     "Blocky plush animals as drawn (box head, upright ears, dot eyes): the bear sitting on the X-braced crate at the front-left corner (FRONT), a bunny on the wire cage's roof (FRONT), and more bunnies on crates behind (ISO BACK).",
+     "Wire cage with yellow straw at the right end of a back shelf (FRONT).",
+     "Front ground dressing (FRONT): X-braced crate at the left corner, slatted crate with a skull and a bone, slatted crate with three bones and a pink and a teal gem, ribcage skeleton, dirt mound and grass tufts.",
+     "Dig cues: two pickaxes crossed on the counter front, a shovel at the counter's front-right corner (the spec's reading), and a wheelbarrow loaded with dirt, bones and a skull.",
+     "Right side wall (SIDE, ISO BACK): dark studded wall with 2 cream bones and 2 paw prints, and a plaque at its front top with a paw pictogram in place of the pseudo-text.",
+     "Worn look, in part: brown patches in the FRONT panel's places (upper left, right at the tier break, a small smear, a blob on the red 4 valance) and vines up the front-left and back-right posts.",
+     "Behind the stall (ISO BACK): a hay bale, a crate with a bunny on it and a loose brown brick, thinned out as the spec suggests.",
+     "Style: painted, blank studs with clean silhouettes and a dark outline on every form, matching the sheet's style notes. The counter is lowered to 3.67 studs, as the spec suggests."
+    ],
+    "wrong": [
+     {
+      "feature": "Animal cues on the shelf line (FRONT; must_keep 5)",
+      "problem": "The shared frame's second shelf pushed them up. The straw cage stands on the upper shelf (z 9.0 to 10.4, behind the stripe-6 tab and the front lintel). The plush bunny on its roof (z 10.45 to 12.0) is fully behind the valance from the front at any camera height. The second bunny on that shelf loses its ears behind the stripe-4 tab and reads as a pig face. The shelf carrier is at the sheet's spot on the lower shelf, next to the hanging lantern, but turned 90 degrees: vents face the customer and the barred door is hidden; in the player view the lantern also covers it. In the ISO FRONT render no shelf shows. On the sheet a single shelf at 10.4 brick studs (2.6 above the counter) shows the carrier door-forward and the cage with the bunny's ears clear under a high fringe.",
+      "fix": "Make the lower shelf the sheet's shelf (today z 6.67 = 10.0 brick studs; about 5.4 after the shared-frame shelf fix). Turn the carrier so its barred door faces the customer, and put the cage, with the bunny on its roof, at the right end of that shelf. Move the hay bale, bowls and plank to the upper shelf or drop them. Also apply the shared fixes: delete the front lintel, remove the tabs, lower the shelves.",
+      "importance": "high"
+     },
+     {
+      "feature": "Awning top faces (ISO FRONT, ISO BACK; the in-game camera looks down on them)",
+      "problem": "The red tops are painted pastel pink (#D38982 is a main colour of SellStand_Roof.png, #E09088 in Sell_iso_front_big.png), against saturated fronts (#A6241D to #C23D33). From above the awning reads pink and white, not the sheet's red and white: its lit top #AC3C35 has the same saturation as the #802620 fronts and is just one step lighter. This is the stand's identity colour at distance (must_keep 1).",
+      "fix": "Same rule as the Upgrade: make the top step a value lift of about x1.2 to 1.3 that keeps saturation (red top about #C8453C). Keep the white tops a warm light grey.",
+      "importance": "high"
+     },
+     {
+      "feature": "Wheelbarrow placement (the deliberate move to the front right)",
+      "problem": "Same placement as the Upgrade: x 2.9 to 7.5, y -8.4 to -11.0, entirely in front of the slot's front edge (y -8). In the hub it hangs past the 1-stud platform edge over the grass, and its grips reach the prompt pad's back-right corner (pad y -10.5 to -15.5, x -4 to 4). On the sheet the barrow is the biggest prop: parallel to the right wall with the wheel forward in three panels, and in profile at the right end in FRONT. Here it sits across the front right and covers the bones-and-gems crate in the FRONT, player and ISO FRONT views.",
+      "fix": "Keep every prop inside -8 < y < 8. Either put the barrow where the right slatted crate is, along the counter front at about y -5.2 to -7.8, with the crate's bones and gems as its load, or drop it.",
+      "importance": "high"
+     },
+     {
+      "feature": "Torn white hems on the valance (FRONT, white stripes 2 and 3 in the Sell spec's count)",
+      "problem": "Same as the Upgrade: white tabs hang below the red valance (to z 10.00 and 10.17), where the sheet bites 0.9 stud out of the centre white and 0.2 to 0.45 out of the right white with one 0.6 notch. The tabs read as bunting and cover the cage and bunny behind them.",
+      "fix": "Delete the tabs and cut ragged bites up into the two white stripes' bottom edge.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Front lintel under the valance (FRONT, player view)",
+      "problem": "An extra studded beam between the front posts at z 9.87 to 10.53, part of the shared frame; the Sell spec says no front or back lintel is drawn. It shows as a dark band under the fringe and hides the upper shelf above z 9.87.",
+      "fix": "Delete it, or raise it to a bottom at or above 10.6 behind the valance.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Roof profile and depth (SIDE, iso panels)",
+      "problem": "The model has 3 tilted tiers of 4 studs: 12 brick studs deep, with 12-stud beams and posts 10.5 apart. The spec recommends the SIDE panel's true section: 4 flat tiers of 4, each 1.25 to 1.33 higher, 16 deep, with a 15-stud beam. So the side view shows 3 red bricks instead of 4 and a narrower, taller frame.",
+      "fix": "This is the shared frame: deepen it about 2 studs toward the back (add the 4th, level brick at the back posts; beams 15 brick studs; back posts to about y 4.3), and drop a back crate to stay inside y < 8.",
+      "importance": "medium"
+     },
+     {
+      "feature": "Shelving (shared frame) against the Sell sheet's single shelf",
+      "problem": "There are two shelves (z 6.67 and 8.8) and no back table. The Sell sheet has one shelf 2.6 brick studs over the counter and an airy opening (38 percent of the height, mostly empty above the shelf). With props on both shelves and on the counter, the bay is busier than drawn. This follows the owner's one-stall choice.",
+      "fix": "Keep the frame. Load one shelf as above and keep the other nearly empty, so the opening reads as open as the sheet's.",
+      "importance": "low"
+     },
+     {
+      "feature": "Lantern glass colour (all panels; must_keep 7 'warm amber')",
+      "problem": "The glass is pale lemon in the renders (#FFFF9A). It uses Neon #FFD95A, the same colour as the Upgrade's forge core. The sheet's glass is warm amber #D6A45F.",
+      "fix": "Give the lanterns their own amber Neon colour, about #FFB04A.",
+      "importance": "low"
+     },
+     {
+      "feature": "Side beam ends (FRONT, player view)",
+      "problem": "As on the Upgrade, the beams at z 9.67 to 11.0 show as brown blocks below the valance at both upper corners, where the sheet hides them behind the valance.",
+      "fix": "Raise the beams to the valance line, or tuck their ends behind it.",
+      "importance": "low"
+     },
+     {
+      "feature": "Post caps (all panels)",
+      "problem": "Each cap sits on a collar plate with post showing above the roof, so it reads as a top hat. The sheet's caps are plain 2x2 studded bricks on the roof corners.",
+      "fix": "Drop the collar plate and set the cap on the back tier.",
+      "importance": "low"
+     },
+     {
+      "feature": "Awning patches (FRONT, ISO FRONT)",
+      "problem": "They are flat mud splats; on the sheet, plates (a) and (b) are raised brown brick plates with 3 studs each.",
+      "fix": "Give them about 0.15 stud of thickness, a plate outline and painted studs.",
+      "importance": "low"
+     },
+     {
+      "feature": "Dirt and sand piles (FRONT, iso panels)",
+      "problem": "They are smooth brown boulders. The spec recommends light sand (#836A46) with pale pebbles, so the piles separate from the dark counter.",
+      "fix": "Flatter, lumpier piles in light sand with painted pebbles.",
+      "importance": "low"
+     },
+     {
+      "feature": "Shovel grip and wheelbarrow grips",
+      "problem": "The shovel has a bright red octagonal ring grip and the barrow has red-brown grips; the sheet uses handle-wood browns (D-grip #482F28, barrow grips #543D2E).",
+      "fix": "Paint both in handle wood and shape the shovel grip as a D.",
+      "importance": "low"
+     }
+    ],
+    "missing": [
+     {
+      "feature": "Animal behind the bars of the pet carrier (FRONT: a red-brown animal in the shelf carrier)",
+      "importance": "medium",
+      "note": "Both carriers are empty. A common-tier animal face behind the counter carrier's bars would be the strongest 'sell animals' cue the customer sees, and costs a few hundred triangles."
+     },
+     {
+      "feature": "Torn notch in the cloth (FRONT: 0.7 stud deep, 2.9 right of centre)",
+      "importance": "low",
+      "note": "Cheap: a notch in the V flap or in paint."
+     },
+     {
+      "feature": "Hairline cracks on the counter and side wall; wood-grain streaks and drips on the plain post faces (ISO FRONT)",
+      "importance": "low",
+      "note": "Paint only."
+     },
+     {
+      "feature": "Third paw print on the back-right post (SIDE)",
+      "importance": "low",
+      "note": "The spec recommends marks on the wall only, so this is optional."
+     },
+     {
+      "feature": "Clover plant (ISO FRONT) and the barred cage-front crate behind the stall (ISO BACK)",
+      "importance": "low",
+      "note": "Both are optional; ISO BACK's crate could take the bunny that already sits on a plain crate."
+     }
+    ]
+   }
+  ],
+  "notes": "BUILD AUDITED: the 13:05 build in out/sheet. Its stands.json matches the brief: Upgrade 16,935 triangles exported with a 3,124-triangle outline, Sell 16,366 with 2,848.\n\nA rebuild then rewrote out/sheet three times while I worked. 13:21: props pulled inside 16 wide (x -7.93 to 7.93); wheelbarrow front at y -10.3; the front-left mound now reaches y -9.2; coin stacks on the Sell counter; anvil and bear larger; Sell 16,587 exported. 13:32: Upgrade 16,939, Sell 16,812 (outline 3,016). I copied the 13:05 and 13:21 sets to D:/roblox obs/dig-for-animals/art/world/kit/out_test/audit/snap_1305 and snap_1321. On the 13:21 images the main findings all remain: tabs, pastel tops, the lintel, the clipped upper shelf, the 12-deep roof, and props past the slot front. I did not audit the 13:32 build.\n\nSHARED FRAME: the Counter, Frame and Roof meshes are identical in both stands (1,224 / 1,280 / 1,360 triangles, same bounds). These fixes therefore apply to both stands and to all 12 stations at once: delete the lintel, cut the fringe instead of adding tabs, lower the shelves about 1.3 studs, change the top-face colour rule, drop the cap collar, and optionally deepen the frame.\n\nMEASURED (13:05; Roblox studs; front is -Y; origin is the slot centre):\n- Frame x ±7; side beams y -4.67 to 3.33, z 9.67 to 11.0.\n- Front lintel at z 9.87 to 10.53.\n- Shelves 6.67 and 8.8; counter top 3.67.\n- Roof y -5.27 to 3.20; green valance bottom 10.56, tab tips 10.00 and 10.17; cap tops 15.5.\n- Props x -8.32 to 7.93 (0.3 over on the left; fixed at 13:21), y -11.01 to 7.73.\n- The slot is ±8: build_hub_scene.py puts the model at the slot centre on the 1-stud platform.\n- The pad is 8 x 5 centred 13 out (y -10.5 to -15.5), per WorldConfig promptPad and stationPromptOut.\n\nDELIBERATE DIFFERENCES:\n- 2/3 brick stud: fine. Brick counts and proportions hold (21 wide, about 23.3 tall).\n- Painted studs: fine. Silhouettes stay clean, as on the sheet.\n- One-sided stall: fine. The back still looks finished.\n- Vise on the left wall: hurts a little; it is unreadable as built.\n- Brazier behind the right wall: costs the front view its second warm accent.\n- Wheelbarrow across the front right: hurts most. It hides the gem crate, sits outside the slot, floats in the hub, and touches the pad.\n\nCOLOURS (sheet sample, then render sample): valance green #358B22 -> #49B230; white #A0A09B -> #E3DFD5; green cloth #349124 -> #40A52D; red valance #812721 -> #BF3D34; red cloth #80241F -> #9E3630; posts #53452E -> #6A5235. These are the sheet brightened about x1.3; only the top faces go pastel. The group-colour builds use the same top rule: yellow tops #F5CD7E against cream #FFFDF4, purple #B593E7 against lavender #DAC9F5. They keep their hue but lose stripe contrast.\n\nThe sheets' iso panels cheat the projection: a true 30-degree view would hide the sheet's own shelves under its roof. Judge the shelf fix on the FRONT and player views. The 'player' renders are orthographic at about 6.5 degrees elevation (brickkit VIEWS).\n\nDISCREPANCY: the 13:05 stands.json texel densities are Frame 35.6, Roof 32.4, Counter 29.2 and Props 11.9 (Upgrade) / 13.5 (Sell) px per stud. The brief says about 38 / 38 / 33 / 23.\n\nSCRATCH: everything is in D:/roblox obs/dig-for-animals/art/world/kit/out_test/audit/: 2x panel crops (u_, um_, s_, sm_, n_), zooms (z_*.png), sample.py, palette.py, parts.py, roof_edges.py, inspect_blend.py, and parts_*.txt. No project file was edited."
+ }
+}

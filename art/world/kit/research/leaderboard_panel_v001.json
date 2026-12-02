@@ -1,0 +1,422 @@
+{
+ "what": "Design panel for the leaderboards (2026-12-01): four designers blocked out concepts p, q, r, s in Blender (concepts/lb_*.py, out_concepts/), three blind council seats scored them (Standard tier, lihfolk:council-member).",
+ "rubric": "readability x3, identity x2, cohesion x2, originality x2, fit_cost x2 (each 0-10, max 110)",
+ "result": "All three seats ranked S (The Dig Cup) first, P second, R third, Q fourth; built as leaderboard_cup.py with the seats' grafts.",
+ "designs": [
+  {
+   "id": "p",
+   "concept_name": "The Prize Stall",
+   "pitch": "One more stall on the hub's ring, built from the Upgrade and Sell stalls' own parts: 2 x 2 brick posts with collars and caps, a 14-stud, seven-stripe red and white stepped awning with mud and torn fringe, dark brick walls with bands, pointed cloth drapes, and a gold prize cup standing on top. Where the other stalls have a counter, this one stands open like half a hexagon. Three framed parchment boards fold round the reader: Diggers in the middle under the awning, Money and Playtime swung 60 degrees forward like opened shutters. From across the hub it is a stall; up close it is where the best players are listed.",
+   "arrangement": "Half hexagon. The Diggers board fills the opening between the front posts. Its face middle is at (0, -0.13, 7.47), facing -Y, 1.2 studs under the awning's flap. The Money and Playtime boards stand on brick walls swung 60 degrees forward round the front posts. Their face middles are at (-5.19 / +5.19, -4.02, 7.47), normals (+0.87 / -0.87, -0.50). Why: each list face needs about 13 letters across, so at least 6.3 studs. A flat row of three needs 22 studs, but the slot gives 15.5. Stacked tiers leave no room under 20.75 for the awning and the emblem. Back to back hides one board from the path. Every face looks toward the path and none toward the pit. Face feet sit at 2.97, so the last row and the footer clear a reader's own head from 4 to 5 studs. Behind the middle board is the stall body: back posts at x +-5.67, y 4.0, with collars and caps; low side walls; a pit counter with a window where the attendant shows; a back panel with the PanelWord plate, a flat gold cup emblem and a short striped hood. The awning is 7 stripes (14 studs) in 2 tiers with the cup on top. Envelope with the outline: 15.26 wide, 14.89 deep, 20.49 high once lifted. All three faces are 6.72 x 9.0 with 6.72 x 1.1 title plates. Row letter 0.438 is 14 px at 16.1 studs, so the player stands about 4 studs away. From the front pad camera (25 studs) the rows are about 9 px and the titles about 14 px.",
+   "boards": [
+    {
+     "key": "Money",
+     "colour": "#F2C230 (gold; drape #D99B1E) on top cap, trim bar and drape",
+     "emblem": "three gold coin stacks (7, 5, 3 coins) rising toward the left wing's outer end, on a dark block on its top cap; title Coin Hoard (title letter 0.68)",
+     "face_width": 6.72,
+     "face_height": 9,
+     "row_letter": 0.438,
+     "distance_for_14px": 16.1
+    },
+    {
+     "key": "Diggers",
+     "colour": "#C23D33 (the stall's own red; drape #96302A) on top cap, trim bar and drape",
+     "emblem": "crossed shovels under its drape's point (as the stalls cross two pickaxes); the stall's gold prize cup with a red ribbon stands on the awning above it; title Top Diggers (title letter 0.68)",
+     "face_width": 6.72,
+     "face_height": 9,
+     "row_letter": 0.438,
+     "distance_for_14px": 16.1
+    },
+    {
+     "key": "Playtime",
+     "colour": "#20A39E (teal; drape #178A85) on top cap, trim bar and drape",
+     "emblem": "the dive lantern (props_common.lantern x1.5, GlowYellow, socket Light_lantern_1) on a dark block on the right wing's top cap; title Lantern Keepers (title letter 0.52)",
+     "face_width": 6.72,
+     "face_height": 9,
+     "row_letter": 0.438,
+     "distance_for_14px": 16.1
+    }
+   ],
+   "triangles": 10240,
+   "slot_line": "[landmark] slot (outline counted): 7.63 sideways, 7.46 to the front, 7.43 to the back, 20.49 high once lifted 0.09, 0 vertices on a pad",
+   "gate_failures": 0,
+   "spec_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\p_concept.md",
+   "module_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\lb_p.py",
+   "renders": [
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_player_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_iso_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_eye_pad.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_eye_read.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_eye_far.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_eye_path45.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_eye_pit.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\p\\renders\\LbConceptP_eye_close.png"
+   ],
+   "originality": "It is not the image 2/3 marquee. There is no free-standing board, no header plaque with sloped corners, no pinched waist, no foot, no studded side pillars, no single brick colour and no white outlined title capitals. It is not the image 1 flat card either. There is no even yellow stud border, no glossy corner icon, no gloss header strip, and no navy screens or gradient pills. The boards are parchment in brown wood frames on studded brick walls, inside one stall under its awning. They fold round the reader as three sides of a hexagon instead of standing in a flat row. Colour sits only on the awning, the top caps, the trim bars and the drapes. Money is gold coins with no green and no \"$\". Playtime is teal, not purple. The working titles are Coin Hoard, Top Diggers and Lantern Keepers, none of them banned. New pieces: the half-hexagon booth, the lathe prize cup, the coin-stack hoard, a flat cup panel emblem on the pit side, and shutter braces on the wings' backs.",
+   "risks": "A low side sun lets a wing cast a shadow strip on the middle board's left third. The review key light shows it in front_big and player_big. A high game sun shrinks it; check in Studio. From the front pad the rows are about 9 px and the titles about 14 px, so rows need a walk-up to about 4 studs. Bigger faces would need a wider slot. The model uses an icon socket instead of SignFace/SignBack, so the hub's kinds entry needs iconSocket = \"Icon\". The attendant stands inside behind the middle board at (0, 2.0, 0) and is seen only from the pit side through the window. The red awning is not the info group's grey; Max picks the stall colour. Only 0.12 studs of side margin are left (7.63 of 7.75). \"Top Diggers\" repeats the slot's label, so \"Finders Keepers\" may be better. Playtime is not saved yet and needs a new server field. The wing collision is five axis-aligned boxes per wing, which leaves small notches. After the 4th run I changed one code comment, so the renders and manifest match the module's geometry. Blender's .blend1 backup is left in out_concepts/p."
+  },
+  {
+   "id": "q",
+   "concept_name": "The Shaft Head",
+   "pitch": "The timber head of a dig shaft stands on a cut block of hub ground that shows its soil layers. Its three shored faces each hold one record board. On its deck stands a winch headframe: a yellow sheave with two crossed shovels in front of it. A gold coin hoard spills from a dirt clod over the Money board, and the dive lantern stands over the Playtime board. A spoil mound, a rope fence with pennants in the board colours and two raking shores lie on the pit side. It uses the stands' 2 x 2 jittered posts with collars and caps, parchment plates, mud splats and the dark outline.",
+   "arrangement": "A convex three-faced head. Diggers faces the ring path (-Y). Money (left) and Playtime (right) are turned 74 degrees off -Y, so they look along the path at players walking in from either side, and the camera always stays outside the model. The numbers behind the choice: 0.456-stud rows need 7.0-stud faces, which is 25.7 studs of face line with posts. A straight row in 15.5 studs leaves 3.2-stud faces (rows 0.21, 14 px only within 7.5 studs). A U-bay puts the back board 29 studs from the pad camera (8 px) and traps the third-person camera between walls. Stacked tiers need over 21 studs. 74 degrees is the most the slot allows: the back post collars reach 7.59 of 7.75. Plan: front posts at (+-4.29, -4.0), back posts at (+-6.65, 4.24). List faces run from 1.6 to 11.0 up, title plates from 11.4 to 12.8, striped flaps from 13.0 to 15.0, the deck top is at 14.1 and the sheave top at 20.45. Measured from the eye shots (front rows): pad camera 20.9 studs, 11 px; a player 4 studs off, 16 px; close, 22 px. Side boards from their read shots: 16.4 studs, 14 px. Separate title plates are 7.0 x 1.4 (mock titles: COIN HOARD 0.81, TOP DIGGERS 0.73, LANTERN KEEPERS 0.54).",
+   "boards": [
+    {
+     "key": "Diggers",
+     "colour": "hazard yellow #F0B429 with dark #3B2F25 stripes (the pit rim's colours); faces the ring path",
+     "emblem": "yellow winch sheave on a timber A-frame headframe, two big crossed shovels (blades up) in front of it, rope dropping into the shaft",
+     "face_width": 7,
+     "face_height": 9.4,
+     "row_letter": 0.456,
+     "distance_for_14px": 16.8
+    },
+    {
+     "key": "Money",
+     "colour": "ruby red #C9373C with white stripes; faces left along the path (74 deg)",
+     "emblem": "gold coin hoard spilling from a dug-up dirt clod: gold heap, two coin stacks, two plain coins on edge facing the Money readers (no paw print)",
+     "face_width": 7,
+     "face_height": 9.4,
+     "row_letter": 0.456,
+     "distance_for_14px": 16.8
+    },
+    {
+     "key": "Playtime",
+     "colour": "lantern teal #1E9C95 with white stripes; faces right along the path (74 deg)",
+     "emblem": "the dive lantern (props_common.lantern, Neon glass class GlowLantern) standing big on a studded brick",
+     "face_width": 7,
+     "face_height": 9.4,
+     "row_letter": 0.456,
+     "distance_for_14px": 16.8
+    }
+   ],
+   "triangles": 9614,
+   "slot_line": "[landmark] slot (outline counted): 7.59 sideways, 7.42 to the front, 7.35 to the back, 20.54 high once lifted 0.09, 0 vertices on a pad",
+   "gate_failures": 0,
+   "spec_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\q_concept.md",
+   "module_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\lb_q.py",
+   "renders": [
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_iso_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_eye_path45.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_eye_pad.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_eye_read.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_eye_readmoney.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_eye_readplay.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_eye_pit.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\q\\renders\\LbConceptQ_eye_far.png"
+   ],
+   "originality": "Against images 2 and 3: there is no free-standing marquee. No small block on top, no wide header plaque with inward-sloping corners, no pinched waist, no splayed or block foot, no one-colour brick body, no huge outlined white capitals. Instead, three faces share one timber shaft head in kit wood browns, with titles on small parchment plates under striped brick flaps. Against image 1: no flat card, no even thick yellow stud border, no glossy corner icon, no gloss streaks, no subtitle, no navy screen or gradient pills. The faces are plain parchment, and colour sits only on the flap, the trim band and the pennants. Money is red and gold coins (never green, no $ or banknotes), and playtime is teal (not purple). Titles come only from the brief's working list (Top Diggers, Coin Hoard, Lantern Keepers), none of the banned words. The new parts are the three-faced convex plan, the stepped strata plinth, the sheave headframe with crossed shovels, the clod hoard, the hazard flaps, the cribbing wall with raking shores and the depth-ruler staff.",
+   "risks": "1) The two side boards face 74 deg off the path. They cannot be read from the front pad (about 85 deg off) and must be read from the sides of the slot (14 px at 16.4 studs). 2) From the pad camera, rows are only about 11 px, so players must walk up. The plinth edge stops them 1 stud from the front face. 3) Diggers yellow may read as Sell amber (#E1A014) from far, despite the dark stripes, and the hazard flap breaks the 'colour and white' stripe rule on purpose. 4) There is no SignFace/SignBack: the hub's Leaderboards kind needs iconSocket = 'Icon'. 5) Not baked (--no-bake): painted studs, cel shading, ink lines and the parchment's bake shading are unseen. No GLB was written, so check_glb and the exported triangle count are unrun. The in-Blender total is 9,614. 6) The axis-aligned collision boxes sit inside the angled side faces, leaving slivers up to 0.6 stud. 7) The attendant at (6.3, -6.4) can hide the front end of the Playtime board from far front-right angles. 8) From the path the head reads boxy. The spoil mound, fence and shores show only from the pit side, so the dig read from the front rests on the badge, the strata plinth, the skull heap and the ruler. 9) LANTERN KEEPERS fits only 0.54-stud letters on a 7-stud plate, so a shorter title would read further. 10) stall_parts._post and _blob are private helpers reused as is, so changes to them would change this model."
+  },
+  {
+   "id": "r",
+   "concept_name": "The Open Ledger",
+   "pitch": "Two tall boards open like the pages of a book toward the path pad (Money left, Playtime right) and the third board (Diggers) faces the pit, where the digging happens. It is the only layout tested that gives every board 14 px rows on a phone from a real standing spot. Each board is the stands' sign board grown tall: coloured frame, parchment faces, a seven-stripe band and an emblem on top, a brick sill and a capped brick post behind.",
+   "arrangement": "Open book + pit board. Money and Playtime are pages turned 45 degrees in toward the middle, in a right-angled V that opens to the path. The gutter is at (0, -0.1). Each page is 10 studs long with a 9.3 x 12.2 face and reaches 7.70 of the allowed 7.75. Diggers stands flat at y = 3.4 facing the pit, with the gutter post between it and the pages. Comparison (worst board; mock_board row letter; px from its own pad camera; walked up = camera 16 studs from the face): row of three 0.29, 7.8 px, 9.2 px walked up; stack 2+1 0.38, 9.7 px, 12.1; U booth 0.41, 9.9 px at 44 deg off, 13.2; back to back 0.45, 9.3 px, 14.4; open book + pit board 0.595. In the chosen layout the pages get 14.2 px at 35 deg off from the path pad camera (21.6 studs), Diggers gets 15.6 px from the pit pad camera (19.6 studs), and all get 19.1 px walked up. Width is the limit: ten rows need a face about 13 letters wide, and three faces side by side get 4.4 studs each. Turning the pages spends the slot's depth instead.",
+   "boards": [
+    {
+     "key": "Money",
+     "colour": "#C8323C crimson (frame, band stripes with white)",
+     "emblem": "a gold heap with three big plain coins standing upright toward the reader and two coin stacks (a hoard, not the Sell paw coin)",
+     "face_width": 9.3,
+     "face_height": 12.2,
+     "row_letter": 0.595,
+     "distance_for_14px": 21.9
+    },
+    {
+     "key": "Playtime",
+     "colour": "#1F968E teal (frame, band stripes with white)",
+     "emblem": "a stout lantern (props_common.lantern scaled 2.3 wide x 1.38 tall), its glass GlowYellow, socket Light_lantern_1",
+     "face_width": 9.3,
+     "face_height": 12.2,
+     "row_letter": 0.595,
+     "distance_for_14px": 21.9
+    },
+    {
+     "key": "Diggers",
+     "colour": "#DC5C93 pink (frame, band stripes with white)",
+     "emblem": "two chunky shovels crossed, blades dug into a dirt heap, a bone sticking out",
+     "face_width": 9.3,
+     "face_height": 12.2,
+     "row_letter": 0.595,
+     "distance_for_14px": 21.9
+    }
+   ],
+   "triangles": 9924,
+   "slot_line": "[landmark] slot (outline counted): 7.70 sideways, 7.46 to the front, 7.45 to the back, 20.60 high once lifted 0.09, 0 vertices on a pad",
+   "gate_failures": 0,
+   "spec_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\r_concept.md",
+   "module_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\lb_r.py",
+   "renders": [
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_eye_pad.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_iso_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_player_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_eye_read.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_eye_pit.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_back_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_eye_path45.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\r\\renders\\LbConceptR_eye_far.png"
+   ],
+   "originality": "There is no free-standing marquee board (images 2 and 3). It has no top block, no plaque with sloped lower corners, no studded side pillars, no pinched waist, no stepped or block foot, no one-colour studded body and no overhanging white capitals. Instead there are two pages turned into an open book, plus a pit-facing board, standing on brick sills, in kit wood browns with one board colour each and parchment faces. There is no flat card with an even yellow stud border (image 1): no glossy corner icon, no header gloss streaks, no subtitle, no navy screen and no gradient pills. Emblems stand on striped bands, as on the stands. Money is crimson with gold coins, never green, with no $ and no banknotes. Its emblem is a coin heap, not the Sell stand's paw coin. Playtime is teal, not purple. Titles come from the brief's working list (Coin Hoard, Lantern Keepers, Top Diggers), with none of the banned wording. The open-book layout, the striped band, the coin heap, the chunky shovel and the back braces are new. Kit parts reused: brickkit shells and outline, props_common lantern, bone and grass, props_signs.coin_stack, props_dig.skull, the palette, and the stall_parts post recipe.",
+   "risks": "Only two boards face the path. Diggers needs a walk round or a trip to the rim, and Max may prefer all three on the path at about 10 px. The pit face looks to +Y and will bake darker; check its parchment contrast after a bake (only --no-bake runs were made, so painted studs are unchecked too). From the path pad the pages are seen 35 degrees off, so text is about 82% as wide. A player standing 4 studs from a page hides its rows 9-10 and the footer behind their own character. Collision on the turned pages is 7 stair-stepped axis-aligned boxes each, which stick out about 0.8 studs in front of the faces. Emblems have only about 3 studs above the bands under the 20.75 limit, so they read small from 60 studs. The whole thing reads more as tall signboards than as a stall, because a roof over the boards would shade them. Titles are 0.72-0.99 studs tall, too small for 60 studs, so from far only the colour and emblem identify each board. Running the prescribed command also wrote concepts/__pycache__/lb_r.cpython-313.pyc, as the other designers' modules did. Open: whether Max accepts a two-sided station, the final titles and the colours (pink for Diggers)."
+  },
+  {
+   "id": "s",
+   "concept_name": "The Dig Cup",
+   "pitch": "A hall of fame you step into. Three parchment boards stand in a U that opens to the ring path (money left, top diggers middle, playtime right). Behind the middle board a studded brick pedestal, dug into a mound, lifts a giant cup of gold bricks to the slot's height limit. The cup is built like the Go-Again Ring (thick studded plates, cream bone ribs) and its plaque carries the hub's TOP word. From 60 studs the hub shows a trophy, which says \"the best are listed here\"; up close the three lists wrap round the player.",
+   "arrangement": "A steep U. Each board is 7.33 studs wide (11 brick studs); three in a row would need 22 studs, the slot gives 15.5. The wings turn in 62 degrees, which keeps their outer corners inside the footprint with a small margin (7.62 with the outline, limit 7.75). At 45 degrees the faces would shrink to about 5.5 studs and the rows to 0.36. The middle face is at y = 0 and the wings reach y = -6.5. From the pad camera (0, -25, 8.5) the middle face is head-on and the wings are 48 degrees off-axis. From the path45 camera the far wing is 12 degrees off (nearly head-on) and the near wing is edge-on. A player facing a wing has the camera outside the U's mouth, clear of the other wing. Per board, bottom up: studded plinth (1.33), frame bar, parchment face to 10.8, a trim band in the board's dark colour with the title plate (11.0-12.8), then one striped awning band running round the whole U, mitred at the joints. Two jittered 2 x 2 posts behind the joints come up through the band. Behind the middle board stands a 5.33 x 3.33 pedestal, 13.33 tall. The cup on it is 2.4 deep and 11.3 wide; its rim tops out at 20.42 (20.51 once lifted, limit 20.75). Behind: a mound, a rope fence with pennants, a planted shovel and bones. At the mouth: two low marker stakes with pennants and heaps, kept below the faces.",
+   "boards": [
+    {
+     "key": "Money",
+     "colour": "ruby red #C7303C (trim #98222D), white stripes",
+     "emblem": "coin hoard (new): a gold heap, two coin stacks (props_signs.coin_stack) and a big plain gold coin on edge; no paw, no $",
+     "face_width": 6.833,
+     "face_height": 9.2,
+     "row_letter": 0.445,
+     "distance_for_14px": 16.3
+    },
+    {
+     "key": "Diggers",
+     "colour": "navy #2C4596 (trim #1F3170), white stripes: the blue ribbon under the gold cup",
+     "emblem": "the Dig Cup itself (giant gold-brick trophy behind and above the middle board)",
+     "face_width": 6.833,
+     "face_height": 9.2,
+     "row_letter": 0.445,
+     "distance_for_14px": 16.3
+    },
+    {
+     "key": "Playtime",
+     "colour": "teal #14968C (trim #0D7068), white stripes",
+     "emblem": "hourglass of dirt (new): wooden caps on three turned posts, pale glass, dirt heap in the lower bulb",
+     "face_width": 6.833,
+     "face_height": 9.2,
+     "row_letter": 0.445,
+     "distance_for_14px": 16.3
+    }
+   ],
+   "triangles": 7238,
+   "slot_line": "[landmark] slot (outline counted): 7.62 sideways, 7.45 to the front, 7.35 to the back, 20.51 high once lifted 0.09, 0 vertices on a pad",
+   "gate_failures": 0,
+   "spec_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\s_concept.md",
+   "module_path": "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\concepts\\lb_s.py",
+   "renders": [
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_eye_pad.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_iso_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_front_big.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_eye_read.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_eye_far.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_eye_path45.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_eye_pit.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_eye_readwing.png",
+    "D:\\roblox obs\\dig-for-animals\\art\\world\\kit\\out_concepts\\s\\renders\\LbConceptS_eye_close.png"
+   ],
+   "originality": "Not the image 2/3 marquee: no small block on top, no header plaque with inward-sloping corners, no tall screen frame with studded side pillars, no pinched waist, no stepped or block foot, and not one brick colour. It is three wood-framed parchment panels in a U on studded plinths, under a striped awning band, with a separate trophy behind. Titles sit on small parchment plates inside a coloured trim band, not huge white outlined capitals overhanging a plaque. Not image 1: no even thick yellow stud border, no glossy corner icon in a header strip, no gloss streaks or subtitle, no navy screens or gradient row pills; the faces are plain parchment for a SurfaceGui. Money is not green and has no $ or banknotes (gold coins only, no paw coin); playtime is not purple. Mock titles come from the brief's working list, none from the banned list. New pieces: the Dig Cup, the coin hoard, the hourglass of dirt, the mitred awning band and the studded floor. Reused kit: Piece bricks, plates, tubes, mounds, stud_map, coin_stack, shovel, bone, the stands' posts and caps, and the ring's plates, ribs, rope and pennants.",
+   "risks": "Rows (0.445 studs) need a walk-up: about 9 px from the pad camera, 14 px only within about 16 studs, and the wings are foreshortened 48 degrees from the pad. From a path diagonal the near wing is edge-on, so walkers see two boards at a time. The cup is a flat cut-out (2.4 deep), so from the side it is a slab, like the ring. \"TOP\" shows twice in the middle column (the cup's plaque and the mock title \"Top Diggers\"); another diggers title such as \"Finders Keepers\" would avoid it. Navy is near the shop's blue in hue and teal near the plots' green; check on the hub. The wing collision boxes are four axis-aligned steps that reach about 0.6 studs past the plinths into the U. The pit side is a plain brick tower with one label plate. The hourglass glass is opaque (no Clear class tried). Block-out only, not baked: painted studs, ink and shadow are unchecked, and the cup and joint posts may shade the middle board. The wings face 62 degrees in, so the display script must use the Aim sockets. The attendant stands behind the hall on the pit side, out of sight from the path. The prescribed Blender command also wrote Python's cache file concepts/__pycache__/lb_s.cpython-313.pyc. 4 runs used; run 1 crashed on a missing palette name before rendering."
+  }
+ ],
+ "judges": [
+  {
+   "lens": "Player Advocate (12-year-old on a phone in the hub)",
+   "scores": [
+    {
+     "concept": "S The Dig Cup",
+     "readability": 8,
+     "identity": 9,
+     "cohesion": 8,
+     "originality": 8,
+     "fit_cost": 9,
+     "best_point": "All three boards face the ring path in one row under a giant gold trophy, so from the front pad you see every list at once. Each board has its own colour (red, navy, teal), its own emblem and its own title plate, and the lists sit nearly flat on to the camera. The trophy says 'top' to a kid without any words. 7,238 triangles.",
+     "worst_flaw": "The 'Lantern Keepers' title plate is small and tight, and rows are only 0.445 letters, so about 14 px at 16 studs and thin from the far shot. The navy Diggers board is close to the shop blue. The hourglass and coin hoard are small beside the trophy, so the Money and Playtime emblems read weakly.",
+     "weighted": 92
+    },
+    {
+     "concept": "P The Prize Stall",
+     "readability": 7,
+     "identity": 8,
+     "cohesion": 9,
+     "originality": 8,
+     "fit_cost": 8,
+     "best_point": "The striped red awning, shovel pennant and dark-brown posts match the Upgrade/Sell stands best. All three lists are visible from the front, and the coin, trophy and lantern silhouettes are easy to tell apart. 10,240 triangles.",
+     "worst_flaw": "The Money and Playtime wings are angled, so their rows are skewed and shrunk at a distance (the far render is tiny). Lantern Keepers has a smaller title letter (0.52). The Diggers board is hidden-looking under the awning and the red drape, so the red board colour and the red stall blur together.",
+     "weighted": 87
+    },
+    {
+     "concept": "R The Open Ledger",
+     "readability": 8,
+     "identity": 6,
+     "cohesion": 7,
+     "originality": 8,
+     "fit_cost": 8,
+     "best_point": "The biggest faces (9.3 x 12.2, row letter 0.595) give the clearest rows of any concept, easy to read from the pad. The 'open book' shape is simple, and the red and teal boards have clear colours.",
+     "worst_flaw": "From the ring path the player sees only two boards. The pink Diggers board faces away (the pit side, back to back), so the most important stat is not visible from the path. At the 45-degree shot the Money face is edge-on and unreadable. The pink also clashes with the kit palette.",
+     "weighted": 82
+    },
+    {
+     "concept": "Q The Shaft Head",
+     "readability": 4,
+     "identity": 7,
+     "cohesion": 7,
+     "originality": 8,
+     "fit_cost": 8,
+     "best_point": "The yellow and black hazard stripes, the winch sheave with crossed shovels and the headframe make a very 'Dig for Animals' emblem. The boards turn 74 degrees toward the path so each can be read walking along it.",
+     "worst_flaw": "From the front pad only the Diggers board is readable; Money and Playtime are slivers on the sides, so a kid on the pad sees one board and has to walk around to find the others. The faces are 16.8 studs from where players stand, and the far shot is tiny. The faces form a pillar that blocks one from the other.",
+     "weighted": 72
+    }
+   ],
+   "ranking": [
+    "S The Dig Cup",
+    "P The Prize Stall",
+    "R The Open Ledger",
+    "Q The Shaft Head"
+   ],
+   "best_point_of_lowest": "Q has the strongest game identity: the winch headframe, the crossed shovels and the pit-rim hazard stripes say 'Dig for Animals' better than any trophy, and turning the side boards toward the path is a sound idea for walkers.",
+   "worst_flaw_of_highest": "S's rows are small (0.445 letters, 14 px at about 16 studs) and its titles are cramped on the side boards. The trophy is the loudest thing on the build but carries no stat, and Diggers navy sits close to the hub's shop blue.",
+   "grafts": [
+    "Build S as the base: three boards in one front-facing row, trophy on top, 7,238 triangles.",
+    "From P: the red-white striped awning, posts and shovel pennant, to match the Upgrade/Sell stands.",
+    "From R: bigger faces. Use the spare budget (about 7,000 triangles) to widen the faces towards 8 x 10.5 and raise the row letter to 0.5 or more.",
+    "Enlarge the title plates, especially Lantern Keepers, to a single-word-height band of 0.68 letters like P's.",
+    "Swap S's navy Diggers for a colour clear of shop blue (62,140,235), such as the yellow of Q's hazard stripes, and borrow Q's winch-and-shovels as the Diggers emblem.",
+    "Make the Money and Playtime emblems bigger (a hoard and an hourglass or lantern at least as tall as the cap), and keep a lantern light on the Playtime board for glow."
+   ],
+   "verdict": "Build S (The Dig Cup). A kid on the front pad sees all three lists and the trophy at once, with each board a different colour and emblem. That is exactly what the ring-path player needs, and S is the cheapest at 7,238 triangles. P is a close second and matches the stalls best, but its angled wings shrink the rows. R has the biggest text, yet the Diggers board faces the pit, so the path sees only two stats. Q hides two boards behind side-on faces. Graft P's awning and pennant for kit cohesion, R's bigger face and row size, and Q's winch-and-shovels emblem for Diggers.",
+   "confidence": "Medium"
+  },
+  {
+   "lens": "Art Director: silhouette at 60 studs, family cohesion with Upgrade/Sell stands and Go-Again Ring, shape and colour readability, originality against the references",
+   "scores": [
+    {
+     "concept": "S The Dig Cup",
+     "readability": 8,
+     "identity": 8,
+     "cohesion": 6,
+     "originality": 8,
+     "fit_cost": 9,
+     "best_point": "All three faces are visible from the pad in a shallow U. Each gets its own colour-banded awning (red, navy, teal) with the title on the band. The giant gold cup over the middle gives the only silhouette that reads as 'the leaderboard' in eye_far. 7.2k triangles.",
+     "worst_flaw": "The cup is a plain gold slab with a mock 'TOP' plate and no studs or dirt, so it feels less like the stands' chunky stud-and-mud kit. The awnings are shallow with no fringe. The navy Diggers board sits near the shop blue. Playtime and Diggers titles shrink at an angle, and the open dirt floor is empty.",
+     "weighted": 86
+    },
+    {
+     "concept": "P The Prize Stall",
+     "readability": 7,
+     "identity": 8,
+     "cohesion": 8,
+     "originality": 8,
+     "fit_cost": 8,
+     "best_point": "The red-and-white stepped awning with fringe, mud splats, brick posts and the dug mound with bones is the stands' own vocabulary, so it looks the most like family. Money, Diggers and Playtime are all on the front. Emblems are legible: three coin stacks, a cup, a lantern.",
+     "worst_flaw": "The Diggers board takes the stall's red, so the red awning merges with it. Gold Money, red Diggers and teal Playtime read apart weakly, and the Diggers title is half hidden behind the lantern in iso. Side wings are shallow and the Playtime title is smaller. At 60 studs the silhouette is a boxy stall with small emblems.",
+     "weighted": 85
+    },
+    {
+     "concept": "R The Open Ledger",
+     "readability": 6,
+     "identity": 6,
+     "cohesion": 6,
+     "originality": 8,
+     "fit_cost": 8,
+     "best_point": "The biggest faces (9.3 x 12.2, row letters 0.595). They are the most legible of the four at distance, and the coin hoard emblem is chunky and clear.",
+     "worst_flaw": "A V-fold shows only two boards from any one spot. In eye_pad and path45 the Diggers board is on the pit side and invisible, or a dark pink edge. Pink is off-palette, and the board reads as cardboard. The silhouette is a flat book with small toppers, and the studs and mud barely appear.",
+     "weighted": 74
+    },
+    {
+     "concept": "Q The Shaft Head",
+     "readability": 5,
+     "identity": 6,
+     "cohesion": 7,
+     "originality": 8,
+     "fit_cost": 8,
+     "best_point": "The most Dig-for-Animals-specific top: a winch wheel with crossed shovels, a lantern, a striped hazard rim and a dug base with a skull and bone. It is the richest set of motifs.",
+     "worst_flaw": "A triangular kiosk shows two faces at a time, with the Money and Playtime boards at 74 degrees and foreshortened. The eye_pad view reads as Diggers only. The top is busy and cluttered at 60 studs, with the wheel and shovels blending into one grey-yellow blob. Letters are 0.456, the smallest of the set, and the lantern and coins are tiny.",
+     "weighted": 73
+    }
+   ],
+   "ranking": [
+    "S",
+    "P",
+    "R",
+    "Q"
+   ],
+   "best_point_of_lowest": "Q's winch-wheel, crossed shovels, lantern and hazard-striped rim make the most game-specific top-of-stand story. It is also the most original take on the Dig Tower's winch wheel.",
+   "worst_flaw_of_highest": "S's trophy and boards are plain and unstudded, with no mud and no fringed awning, so it reads as a sports podium rather than a sibling of the studded, muddy purple and amber stands. Navy sits close to the shop blue.",
+   "grafts": [
+    "Build S's U with all three faces visible from the pad, and add P's stepped, fringed, mud-splattered awnings on each board in the three colours.",
+    "Make the S cup chunky like the Go-Again Ring: studded brick plinth, bevelled bowl, a dirt clod and a bone at its base. Drop the flat 'TOP' plate in favour of a paw or shovel emblem, since the hub writes TOP on the icon.",
+    "Take P's dug mound with bones and rope fence to fill S's empty floor, so the base matches the stands.",
+    "Move the Diggers colour off navy and off P's stall red. Use a clear third hue, such as R's pink only if tamed, or hazard yellow with dark stripes from Q. Keep gold, red and teal for Money and Playtime so all three are distinct and off sell amber, power purple and shop blue.",
+    "Use R's larger row letters (0.55 or more) on S's middle board by raising the face width, and keep the title bands the same size on all three. Playtime and Diggers currently run smaller.",
+    "Take P's lantern emblem on a dark block and Q's coin hoard with spilling clod as toppers on S's wings, plus S's hourglass. The wings are no taller than the cup, so the cup stays the silhouette."
+   ],
+   "verdict": "Build S as the frame, because a U with three faces open to the player and a cup that reads at 60 studs solves readability and identity, the heaviest-weighted needs. Graft P's awnings, posts and mound onto S so it looks like the Upgrade and Sell stands' sibling, and rework the cup and Diggers colour. P is a close second and the safer family match, but its red Diggers merges with the awning and its silhouette is blocky. R has the best letters but hides a board. Q has the best motifs but a hex kiosk shows only two faces and a busy top.",
+   "confidence": "Medium"
+  },
+  {
+   "lens": "Skeptic",
+   "scores": [
+    {
+     "concept": "P",
+     "readability": 6,
+     "identity": 7,
+     "cohesion": 9,
+     "originality": 8,
+     "fit_cost": 7,
+     "best_point": "Closest family match: the Upgrade stand's own red/white stepped awning, posts and the crossed-pickaxe-under-drape motif. Three boards face the path at about 16 studs.",
+     "worst_flaw": "Iso and eye_path45 show the Diggers title cut off under the awning and the wing board overlapping it. The board is dark-edged, and the awning is a big overhang that darkens the middle board. The Money gold and Playtime teal trim are a thin strip, so the stat colours are weak. Money coin stacks and the lantern sit at the wing tips. The lantern prop (x1.5) is a free-standing prop rather than part of the stall, so it may collide with the Attendant socket or collision boxes.",
+     "weighted": 80
+    },
+    {
+     "concept": "Q",
+     "readability": 4,
+     "identity": 7,
+     "cohesion": 6,
+     "originality": 7,
+     "fit_cost": 8,
+     "best_point": "Clearest single-board silhouette. The headframe with winch sheave and crossed shovels is a unique Dig-for-Animals read, and the hazard yellow reads apart from the hub's colours. 9,614 triangles.",
+     "worst_flaw": "It is a three-faced tower. From the ring path only the Diggers face is square on. Money and Playtime turn 74 degrees away, so a player sees about one board at a time. The eye_far render shows a tiny face and tiny stripes, so the stat colours are hard to tell apart. The row letter is 0.456 on a 7 x 9.4 face, with no more at-a-glance title than P or S, and the tall shaft body crowds the emblem with heavy brown posts. The pit rim yellow for Diggers is also near the Sell amber #E1A014.",
+     "weighted": 68
+    },
+    {
+     "concept": "R",
+     "readability": 8,
+     "identity": 6,
+     "cohesion": 6,
+     "originality": 6,
+     "fit_cost": 7,
+     "best_point": "Biggest faces by far (9.3 x 12.2, row letter 0.595, 14 px at 21.9 studs). The back_big and eye_pad renders have the most legible rows. The Diggers board has a bone-and-shovel emblem.",
+     "worst_flaw": "It is an open book of two boards facing the path. Diggers is on the BACK, facing the pit, which is the dark-baked side. A player on the ring path never sees Diggers, so only two of the three stats are visible from where players stand. The frames are plain flat colour blocks with little of the stands' awning mass, so it reads as a signboard, not a stand. Hot pink #DC5C93 is not in the game palette. A giant board with a flat top has a weaker silhouette, and the Money coin hoard sits over a frame that the shovel emblem then hides behind.",
+     "weighted": 74
+    },
+    {
+     "concept": "S",
+     "readability": 7,
+     "identity": 9,
+     "cohesion": 8,
+     "originality": 8,
+     "fit_cost": 9,
+     "best_point": "The giant gold Dig Cup is the strongest silhouette at 40+ studs in eye_far, and it makes the board read as a leaderboard (trophy) at a glance. All three boards face the front at 16.3 studs. Colours (ruby, navy, teal) read apart. The cheapest, at 7,238 triangles, with the most headroom.",
+     "worst_flaw": "The trophy, about 20.5 high, towers over the boards and hides the middle board's own awning. Its modelled TOP plate duplicates the hub's floating TOP icon, which hangs at 23.8 up. In the iso renders the side titles (COIN HOARD, TOP DIGGERS) are clipped by the awnings. The open-front U shows a dark empty floor, so nothing is behind the boards. The wing boards turn inward, and in eye_far the wing text is tiny. The navy is close to the hub's shop blue (62,140,235).",
+     "weighted": 89
+    }
+   ],
+   "ranking": [
+    "S",
+    "P",
+    "R",
+    "Q"
+   ],
+   "best_point_of_lowest": "Q: its hazard-yellow-and-timber headframe with the winch sheave is the most Dig-for-Animals-specific emblem of the four, and its yellow-black stripes read apart from every colour in use on the hub.",
+   "worst_flaw_of_highest": "S: the Dig Cup trophy is about 20.5 high and dominates the whole model. Its modelled TOP plate competes with the hub's own floating TOP icon at 23.8 up. The side-board titles are clipped under the awning stripes in the iso views, and the inward-angled wings make the Money and Playtime rows smaller than the Diggers board at a distance.",
+   "grafts": [
+    "Keep S's U layout and trophy, but lower or slim the trophy and delete the modelled TOP plate. Point the icon socket at the trophy so the hub's TOP icon sits above it without a double sign. Check the sockets (SignFace, SignBack, Attendant) before building.",
+    "Lift the title plates above the awning stripes or shorten the stripes (take P's stepped awning, not S's) so no title is clipped. Check this in iso_front_big and the eye shots.",
+    "Take R's larger row letter (0.595) for the middle Diggers board if the footprint allows, or raise S's face height. S's 0.445 letters give exactly 14 px at 16.3 studs, so any camera distance past that fails the brief's 14 px rule.",
+    "Borrow P's crossed shovels under a drape for the Diggers board and Q's headframe winch sheave as a small roof emblem, so Diggers does not rely on a plain trophy alone. Use a bone from R for the plinth.",
+    "Fix the navy: move it away from shop blue (62,140,235), or make the Diggers ribbon the gold cup's colour. Keep ruby and teal, which read well apart.",
+    "Do not copy R's pit-side Diggers board or Q's 74-degree side faces. Both hide a stat from the ring path and bake dark. Keep all three faces toward the front."
+   ],
+   "verdict": "S is the least-wrong option, not a clean winner. It is the only concept where all three boards face the ring path, the stat colours read apart, the silhouette is strong from far away, and the triangle count is lowest (7,238 against 15,000). P matches the stands best but its awning and overlapping wings cost readability. R has the best letter size, but Diggers is on the pit-facing back, so players on the ring never see one of the three stats. Q hides two boards at 74 degrees. None of the four copies a distinctive element from the reference images: no marquee body, no pinched waist, no splayed foot and no gloss header. The brief's banned titles do not appear. I found no evidence of a copy and score originality on that basis, with S and P slightly ahead because they use the stands' own awnings and prizes. S's real flaws are the trophy dominating the model, the duplicated TOP plate, clipped titles and the 14 px limit, which can all be fixed within the kit. I could not check the raw render pixel sizes against the notes, so the slot and triangle numbers are taken from the slot checks as given.",
+   "confidence": "Medium"
+  }
+ ]
+}

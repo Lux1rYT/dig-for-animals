@@ -1,0 +1,57 @@
+{
+  "name": "PropKit_Preview",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "Ground": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [600, 2, 600],
+          "Position": [0, -1, 0],
+          "Color": [0.4627, 0.7843, 0.3451],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth"
+        },
+        "Tile": {
+          "$className": "Texture",
+          "$properties": {
+            "Texture": "rbxassetid://127401899957214",
+            "Face": "Top",
+            "StudsPerTileU": 8,
+            "StudsPerTileV": 8
+          }
+        }
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Ambient": [0.431373, 0.431373, 0.490196],
+        "OutdoorAmbient": [0.588235, 0.588235, 0.627451],
+        "Brightness": 2.5,
+        "ClockTime": 13.5,
+        "GeographicLatitude": 41.7,
+        "ColorShift_Top": [1, 0.941176, 0.843137],
+        "EnvironmentDiffuseScale": 0.3,
+        "EnvironmentSpecularScale": 0,
+        "ShadowSoftness": 0.5,
+        "GlobalShadows": true
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": { "Density": 0.25, "Offset": 0.1, "Haze": 0.5, "Glare": 0, "Color": [0.784314, 0.882353, 1], "Decay": [0.470588, 0.627451, 0.823529] }
+      },
+      "ColorCorrection": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": { "Contrast": 0.08, "Saturation": 0.15, "Brightness": 0.02 }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": { "Intensity": 0.5, "Size": 24, "Threshold": 1.2 }
+      }
+    }
+  }
+}

@@ -1,0 +1,230 @@
+{
+ "round": 4,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), run because the round-3 leftovers had been polished",
+ "build_reviewed": "The polish build of 2026-11-30 after round 3 (snapshot out_test/council4), before the round-4 fixes",
+ "prompt_note": "The seat was told to assume the latest changes broke something and to call an item not fixed unless the renders clearly showed the fix; it got the 17 round-3 items as a checklist.",
+ "author_check_of_its_claims": {
+  "confirmed": [
+   "the ring's tail cap lost its outline (my polish had switched the cap's outline off): a regression",
+   "the Sell stand's upper shelf was hidden behind the awning's edge from the player's eye (the sheet-fidelity audit measured both shelves about 1.9 brick studs too high)",
+   "the coin was still thin seen straight from the side (turned 20 degrees)",
+   "the bear still read brown on brown"
+  ],
+  "not_upheld": [
+   "the arrowhead's gold triangle: it lights only at ten rebirths, as round 3 asked",
+   "the darker arrow beside gold inlays: round 3's Art seat asked for exactly that (lit things brightest); its Skeptic preferred one gold for both",
+   "the Sell white stripes: #E4E7EA is the value round 3 asked for (about 0.9)",
+   "the Upgrade's lavender stripes: the power group's second colour, on purpose",
+   "the hay bale: it stands against the back-right post (iso_back_big); it is not stacked on a crate",
+   "V7 = 0 on both stands came with no stated defect"
+  ]
+ },
+ "led_to": "The round-4 fixes: the cap's outline back (kept behind its faces), both shelves lowered to the sheets' heights (8.1 and 11.3 brick studs), the coin turned 30 degrees, a red-orange scarf on the bear, a wooden shovel grip and a shorter handle. Then a Standard round (round 5).",
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 1,
+      "V3": 1,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 0,
+      "V8": 1,
+      "V9": 1
+     },
+     "total": 9,
+     "accept": false,
+     "extra": {},
+     "best": "The anvil emblem and purple awning read clearly, and the sign slab no longer cuts the stripes.",
+     "items": [
+      {
+       "n": 13,
+       "status": "fixed",
+       "evidence": "UpgradeHub_iso_back_big: the slab sits cleanly on top of the roof"
+      },
+      {
+       "n": 14,
+       "status": "not_fixed",
+       "evidence": "iso_back_big: shelf clutter is still dense"
+      },
+      {
+       "n": 15,
+       "status": "not_fixed",
+       "evidence": "iso_front_big: shovel, barrow, crate and bone box are all still there"
+      },
+      {
+       "n": 16,
+       "status": "not_fixed",
+       "evidence": "Measured 14,309 triangles and four 1024 textures"
+      },
+      {
+       "n": 17,
+       "status": "not_fixed",
+       "evidence": "The emblem and sign are still in the model, and Studio adds its icon on top"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "iso_front_big stripes",
+       "what": "The white stripes have a lavender tint and bloom toward white",
+       "fix": "Use a mid-value off-white"
+      },
+      {
+       "severity": "medium",
+       "where": "hub_overview",
+       "what": "The stand is tiny next to the tower and its silhouette is busy",
+       "fix": "Simplify the dressing"
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 1,
+      "V3": 1,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 0,
+      "V8": 1,
+      "V9": 1
+     },
+     "total": 9,
+     "accept": false,
+     "extra": {
+      "likeness": 6,
+      "says_what_it_does": 6
+     },
+     "best": "The red counter now separates from the amber awning and the coin emblem reads from the front.",
+     "items": [
+      {
+       "n": 7,
+       "status": "not_fixed",
+       "evidence": "iso_front_big: the upper shelves are not visible and the animals are still small; they are stocked only in iso_back_big"
+      },
+      {
+       "n": 8,
+       "status": "not_fixed",
+       "evidence": "iso_back_big: the hay bale sits on the ground away from the post"
+      },
+      {
+       "n": 9,
+       "status": "not_fixed",
+       "evidence": "side: the coin is a thin spike on a stalk"
+      },
+      {
+       "n": 10,
+       "status": "fixed",
+       "evidence": "iso_front_big: the cloth is a clearly different red-orange"
+      },
+      {
+       "n": 11,
+       "status": "not_fixed",
+       "evidence": "iso_front_big: the bear is brown on a brown crate against the brown stall"
+      },
+      {
+       "n": 12,
+       "status": "not_fixed",
+       "evidence": "iso_front_big: the white stripes are still near white"
+      },
+      {
+       "n": 16,
+       "status": "not_fixed",
+       "evidence": "Measured 15,366 triangles and four 1024 textures"
+      },
+      {
+       "n": 17,
+       "status": "not_fixed",
+       "evidence": "Three markers per stall remain"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "side",
+       "what": "The coin on its stalk is a very thin silhouette",
+       "fix": "Thicken the stalk and the coin"
+      }
+     ]
+    },
+    {
+     "model": "RebirthLandmark",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 1,
+      "V6": 1,
+      "V7": 1,
+      "V8": 1,
+      "V9": 1
+     },
+     "total": 13,
+     "accept": false,
+     "extra": {
+      "reads_as_rebirth": 8,
+      "fits_hub": 4
+     },
+     "best": "The recycle-arrow silhouette is clear, and the button and unlit slots are much improved.",
+     "items": [
+      {
+       "n": 1,
+       "status": "not_fixed",
+       "evidence": "iso_front_big: the inlays are saturated yellow beside a darker orange arrow"
+      },
+      {
+       "n": 2,
+       "status": "fixed",
+       "evidence": "iso_front_big: no notch on the tail cap"
+      },
+      {
+       "n": 3,
+       "status": "fixed",
+       "evidence": "iso_front_big: the button has a gold top on a violet rim"
+      },
+      {
+       "n": 4,
+       "status": "fixed",
+       "evidence": "state_count3: unearned slots are dark violet"
+      },
+      {
+       "n": 5,
+       "status": "not_fixed",
+       "evidence": "The arrowhead still carries a gold triangle the tail lacks; back_big shows the stem as a separate lighter block"
+      },
+      {
+       "n": 6,
+       "status": "not_a_model_issue",
+       "evidence": "hub_overview: the tower hides the ring"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "back_big, tail cap",
+       "what": "The tail cap is a flat untextured blob with no outline",
+       "fix": "Texture the cap and give it the standard outline"
+      },
+      {
+       "severity": "low",
+       "where": "back_big",
+       "what": "The arrow is dark brown from behind",
+       "fix": "Light the back face"
+      }
+     ]
+    }
+   ],
+   "verdict": "No model should be imported yet. The ring is near the line and the stands are clearly below it, with most third-round items open.",
+   "confidence": "medium",
+   "would_change_my_mind": "Front-view renders showing the stocked upper shelves, a bear that contrasts with the stall, and a single gold on the ring. A Studio test at 30-60 studs."
+  }
+ ]
+}

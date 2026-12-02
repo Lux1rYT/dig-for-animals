@@ -1,0 +1,172 @@
+{
+ "what": "Council on the built leaderboard model 'The Dig Cup' (Standard tier, three blind lihfolk:council-member seats), 2026-12-01, on the first baked build (out_lb/bake, EVIDENCE.md).",
+ "rubric": "readability x3, identity x2, cohesion x2, originality x2, studio_readiness x2 (each 0-10, max 110)",
+ "seats": [
+  {
+   "lens": "Player Advocate: a 12-year-old on a phone walking the hub ring path",
+   "verdict": "ready after fixes",
+   "scores": {
+    "readability": 6,
+    "identity": 8,
+    "cohesion": 6,
+    "originality": 7,
+    "studio_readiness": 8
+   },
+   "must_fix": [
+    {
+     "issue": "Side boards are the weak spot for a phone reader. The wings turn in 66.5 degrees, so their rows look skewed and narrow. Title plates on the wings are cramped.",
+     "evidence": "eye_pad.png: 'COIN HOARD' touches both plate edges. 'LANTERN KEEPERS' is the smallest title, 0.53 studs, 13.7 px at 19.9 studs per EVIDENCE.md. eye_far.png: side rows and titles turn to grey mush while the middle board holds up.",
+     "fix": "Make the side titles at least as big as the middle one: shorten the words, for example COINS and PLAYTIME, or widen the wing plates. Set the wing row text to at least 0.5 studs. Show only the top 10 on the wings, with 'You' as a separate line in a larger size. Check on a 720-px phone at the real path distance."
+    },
+    {
+     "issue": "Which board is money, playtime or diggers is told only by the awning colour and the small roof props. The three white faces look the same, and the money and clock props sit above eye level.",
+     "evidence": "lineup_front.png and eye_pad.png: the faces are identical cream. The coin pile and hourglass only show above the awning. There is no icon on the face.",
+     "fix": "Have the display script put a big coin, a shovel and an hourglass icon beside each title, and tint the board header or the value text in the board colour (red, dark and yellow, teal). Carry the same colour into the value column."
+    },
+    {
+     "issue": "The 'You: #57' line sits inside the tenth-row block and looks like an eleventh row. It is the line the kid cares about most, and it has no highlight.",
+     "evidence": "eye_read.png: 'You: #57' is the same size as the rows and tucked under row 10, offset to the right.",
+     "fix": "Give it its own gold footer strip on every face. Make the text larger and highlight the player's own row when they are in the top 10. Reserve the strip height in the SurfaceGui layout."
+    },
+    {
+     "issue": "The shipped geometry hides the playtime light and some of the title plate from above. The awning flap covers the plate's top edge from higher camera angles.",
+     "evidence": "EVIDENCE.md: 'seen from above, the flap covers the plate's top edge'. The playtime board gets only a Neon thread (GlowSand) and no PointLight. Seen from above, as in iso_front_big.png, the wing titles are cut off.",
+     "fix": "Raise the title plate or trim the flap so the title is fully clear from at least 25 degrees above the plate. Make the SurfaceGui title lettering slightly smaller than the plate in the display script, so it never clips."
+    }
+   ],
+   "nice_to_have": [
+    "Dim the cream faces a little so the dark text keeps its contrast in the hub's bright light.",
+    "Make the gold dirt patch bigger and put a footprint or 'stand here' mark on it so the kid knows where to read from.",
+    "The back (pit side) is a bare brown brick wall with one small plate, eye_pit.png. A coin or shovel emblem would make it look finished from the pit.",
+    "Make the awning stripes bolder so they read from 30 studs, as the far view does.",
+    "Add a short row pulse or a gold highlight on rank 1 in the display script for 'I want to be on it'."
+   ],
+   "for_max": [
+    "Do you want shorter wing titles (COINS, PLAYTIME) or a wider plate? One costs a little of the grand look and the other costs slot width, which is already at 7.69 of 7.75.",
+    "Do you want one extra icon on each face, or is the colour alone enough for your players?",
+    "Is a Neon hourglass thread enough glow for playtime, or do you want a PointLight?"
+   ],
+   "strongest_point": "The silhouette. The big gold cup over the three boards with the mud-striped awnings is clear even from far away (eye_far.png). It belongs in the same family as the stands and the Go-Again Ring (lineup_iso.png), and it is the thing a kid would walk toward. The slot numbers, sockets and triangle budget (9,186 of about 15,000) are within limits.",
+   "confidence": "Medium. I looked at the renders and the evidence sheet. I did not read the code, the Luau files or the GLB check, so the studio-readiness score rests on the sheet's numbers.",
+   "weighted_of_110": 76
+  },
+  {
+   "lens": "Art Director: far silhouette, family cohesion, finish of the painted bake, originality",
+   "verdict": "ready after fixes",
+   "scores": {
+    "readability": 6,
+    "identity": 8,
+    "cohesion": 7,
+    "originality": 7,
+    "studio_readiness": 8
+   },
+   "must_fix": [
+    {
+     "issue": "Far silhouette is a small, boxy block. The cup, the hero shape, shrinks to a speck.",
+     "evidence": "eye_far.png: at distance the model is a rectangle about 150 px wide. The cup and hourglass are tiny and the boards read as a grey box. The lineup_front.png slab is also the plainest of the four.",
+     "fix": "Enlarge the cup, or lift it on a taller pedestal, so the gold shape clears the awning line by a clear margin. Check the far render again. The cup is the thing that says 'leaderboard' from the path."
+    },
+    {
+     "issue": "Title plates are clipped or hidden when seen from above. The brief calls the title the identity, and the evidence sheet itself says the flap covers the plate's top edge.",
+     "evidence": "iso_front_big.png: 'COIN HOARD' is cut by the awning, and 'TOP DIGGERS' and 'LANTERN KEEPERS' are hidden behind the tiers. EVIDENCE.md says the same for views from above. In eye_pad.png the Coin Hoard title also touches the red band.",
+     "fix": "Raise the awning or move the plates 0.3 to 0.5 studs forward and down. The slot headroom is only 0.07, so this means trimming the back tier. Do not use text size to compensate."
+    },
+    {
+     "issue": "The awning on the leaderboard does not match the stands' awning. It is a short red/white, black/yellow, teal/white fringe slab. The stands have a wide purple or orange two-tone stepped canopy with a fascia.",
+     "evidence": "lineup_iso.png and lineup_front.png: the stands have broad two-tone striped roofs. The Dig Cup has narrow stripe bricks, and the black and yellow Diggers band reads as hazard tape rather than awning.",
+     "fix": "Give each wing the stands' canopy proportion and fringe depth, and keep the three hues. Alternatively make this a deliberate step up and say so."
+    },
+    {
+     "issue": "Mud blobs and the awning mud look pasted on the stripes. The back view is bare.",
+     "evidence": "back_big.png: the brown back is mostly flat plywood, with one small plaque and big empty areas. iso_front_big.png: brown blobs on the stripe tops.",
+     "fix": "Add a little wear to the back and make the mud match the stands' mud shapes. This is optional polish, not a blocker."
+    }
+   ],
+   "nice_to_have": [
+    "The dark Diggers stripe is the dullest of the three. Its brown/black reads as dirt next to the wood, so a brighter accent would help.",
+    "Teal is new to the family palette (purple/gold/orange). It is justified for the board but is the only hue with no counterpart on the stands.",
+    "The dirt patch inside the U is plain. Add a few more bones or pebbles to match the Go-Again Ring's mound.",
+    "The hourglass glow is a Neon thread only. Check it in Studio under Future lighting and bloom.",
+    "Row text at 14 px on a phone is at the limit. Keep the row count at 10 and test it on a phone.",
+    "The wings turned in 66.5 degrees make the side boards look steep from the path at 45 degrees. Check eye_path45 in Studio."
+   ],
+   "for_max": [
+    "Is the leaderboard allowed to be a different shape from the stands (a U with a trophy, not a stall)? That decides whether the awning mismatch counts as a defect.",
+    "Should the Diggers band stay dark brown/black, or take a brighter fourth colour?",
+    "Is the 7.5-wide face enough, or should the slot be widened so rows can reach 0.5 studs?"
+   ],
+   "strongest_point": "The gold studded cup with crossed shovels is the best shape in the family. Its studs, outline and gold match the Go-Again Ring, and the U with three faces toward the path is original, clear and useful. The sockets, collision and budget in the evidence sheet are thorough: the check passes with 0 problems, 9.2k triangles, and the slot dimensions are in range.",
+   "confidence": "Medium",
+   "weighted_of_110": 78
+  },
+  {
+   "lens": "Skeptic",
+   "verdict": "ready after fixes",
+   "scores": {
+    "readability": 6,
+    "identity": 8,
+    "cohesion": 8,
+    "originality": 7,
+    "studio_readiness": 5
+   },
+   "must_fix": [
+    {
+     "issue": "Nothing in the hub or StandSetup consumes this model's board sockets. The wings are turned, and the Aim convention is not handled.",
+     "evidence": "StandSetup.luau has no match for 'Aim' or 'Board'. HubBuild standStall reads only the sockets named in Hub.stands.boards (SignFace/PanelWord style), places each text carrier at face * CFrame(0,0,out), and accepts only 'Front'/'Back'. The model's BoardMoney/BoardDiggers/BoardPlaytime and the Title and Aim sockets are used by nothing. HubTests has no LeaderboardStand case. Without Aim, a carrier on a wing would face the wrong way.",
+     "fix": "Teach StandSetup to build each Board and Title socket's CFrame from its Aim point (look-at, front = -Y). Add a Hub.stands.kinds entry for the leaderboard (iconSocket='Cup'). Add a HubTests.stands case that checks every face has Size and Aim and that its carrier normal faces the path. Write the display script against those sockets."
+    },
+    {
+     "issue": "The manifest and the evidence sheet disagree on triangle counts, and the manifest is stale.",
+     "evidence": "leaderboard.json says 9374 tris (Frame 2008, Roof 1876, Props 2330, Cup 1028). EVIDENCE.md and glb_check.json say 9186 (Frame 1914, Roof 1870, Props 2252, Cup 1018). The manifest still counts the 188 stripped faces. The out_lb/nobake copy is the same.",
+     "fix": "Regenerate or label leaderboard.json as pre-strip. Treat glb_check.json (9,186) as the number to import."
+    },
+    {
+     "issue": "The legibility numbers only cover head-on reading, and the wings are the weak case.",
+     "evidence": "The 14 px row figure comes from the h*720/(1.40*d) rule at 15.9 studs, and the sheet says rows are 0.434 against the brief's 0.5+. In LeaderboardStand_eye_pad.png and eye_path45.png the wing rows are foreshortened and visibly smaller than the middle's. In eye_far.png rows are unreadable and only the titles read. The sheet gives no px figure for the wings.",
+     "fix": "Measure and report the wing row size at the pad and at the path. Where a wing falls below the vault minimum, give the wing rows fewer lines or a bigger font. Do not claim the 14 px for the wings."
+    },
+    {
+     "issue": "There are dark silhouette shapes on the middle and wing faces in the renders. It is unclear whether they are baked.",
+     "evidence": "In eye_read.png and eye_pad.png a dark figure-shaped shadow sits on the TOP DIGGERS face, behind the rows. In iso_front_big.png a shadow crosses the wing face. If this is baked into the 1024 px texture, the SurfaceGui text will sit on a dirty patch in Studio.",
+     "fix": "Confirm it is render-time lighting only. If it is in the texture, bake the faces without cast shadow."
+    }
+   ],
+   "nice_to_have": [
+    "In iso_front_big.png the cup rim has a flat studded lid with a slot, so it reads as a toaster or teacup. Open the rim or add a bowl lip so it reads as a trophy from above.",
+    "The awning flap hides the top of the title plate from above (acknowledged in the sheet). In iso_front_big.png 'COIN HOARD' is cut off. Raise the plate or shorten the flap by a few tenths.",
+    "The wing backs facing the neighbouring stalls are plain planks with a brace, like a door. Add one prop or stud course so they match the Upgrade and Sell stands' backs.",
+    "Margins are thin: height 20.68 against 20.75, and sideways reach 7.69 against 7.75. Re-run the check after any change, and again after Studio import.",
+    "The Cup socket sits at 25.5 studs over a cup rim at 20.52. Check that the floating TOP icon does not clash with the hourglass or the cup."
+   ],
+   "for_max": [
+    "Row letters are 0.434 studs, below the brief's 0.5+. Accept that, or give up some face width or wing turn to get bigger letters?",
+    "The title plates have no icons (the reference has a paw, cash and a clover). Add icons from the display script, or leave them as plain text?",
+    "The Q winch sheave idea was dropped. Is the crossed shovels on the cup enough for 'digging'?"
+   ],
+   "strongest_point": "The model sits in the family. In lineup_iso.png the stud-grid plates, the striped, muddy, torn awnings, the dirt patch with a bone and the rope fence match the Upgrade stand, the Sell stand and the Go-Again Ring. It is also not a copy of the reference's gold-framed trio: the U layout, the cup and the awnings are its own. The slot, height, pad and GLB checks pass, with 9.2k triangles, 4 textures at 1024 px and an Attendant socket that avoids the 3 dirt-patch vertices.",
+   "confidence": "Medium",
+   "weighted_of_110": 74
+  }
+ ],
+ "applied": [
+  "awning 1.33 studs deep instead of 2.0 and the title plates 0.12 lower: the flap clears the plates up to about 32 degrees above them (19 at the torn cloth)",
+  "cup: bowl 8.2 x 4.55 (was 7.6 x 4.2), 3.33 deep with an open mouth (was 2.67, a slot from above), rim of 13 studded bricks; foot and stem shorter (hidden behind the middle awning from the path)",
+  "pit side: crossed shovels in bone over the label plate",
+  "the dark patch on the middle face: proven render lighting (the same view with the suns' shadows off shows a clean face); nothing baked",
+  "the wings' emblems moved 1.3 studs toward the wings' outer ends (more room round the cup)"
+ ],
+ "recheck": {
+  "seat": "Skeptic (Quick tier, one blind seat)",
+  "verdict": "not yet: the iso view still shows the middle title cut, now by the right wing; streaks on the wings' backs in the back view; a dark band behind the pedestal",
+  "answers": [
+   "the middle title in the high diagonal iso view is hidden by the right wing's own board and awning: geometry of the U, not fixable inside the slot; from the path pad and inside the U every title is clear (renders eye_pad, eye_read)",
+   "the streaks: the wings' trim bands seen almost edge-on in the orthographic back view; a square-on render of a wing's back (out_lb/bake/renders/wingback_left.png) is clean",
+   "the dark band behind the pedestal is the middle (Diggers) board's dark trim band, seen from the pit side: by design"
+  ]
+ },
+ "not_applied_and_why": [
+  "the stands' broad awning proportion (Art Director): the leaderboard is deliberately a board booth, not a stall; its awnings carry the family's stripes, studs, fringe and mud",
+  "rows of 0.5 studs or more: the slot's 15.5 studs and the turn of the wings cap the faces at 7.5 x 9; rows about 0.43 to 0.46 read at 14 px within about 16 studs (walk-in reading)",
+  "icons, colours, a separate 'your place' strip, shorter titles: display-script work (IMPORT.md, the leaderboards section)"
+ ]
+}

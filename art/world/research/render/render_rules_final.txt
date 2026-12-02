@@ -1,0 +1,20 @@
+Rendered colours used (wall = light checker square, close view; cap = wide view):
+  Blossom Valley  wall #CF9DB0  cap #8FC565  accent #E3005A  glow #E99000  floor #CD5178  ore #47FDC0
+  Crystal Falls   wall #0B5653  cap #088872  accent #B994E2  glow #00FFD5  floor #001C19  ore #E8AAFF
+  Wafer Cliffs    wall #D5BB83  cap #C9C4C4  accent #0268EE  glow #9D0EFE  floor #DF7136  ore #0092FF
+  Glow Circuit    wall #132972  cap #708CB1  accent #E18E00  glow #00CBEC  floor #000839  ore #00FFFF
+  Giant's Garden  wall #59BA46  cap #8EBF38  accent #9228C8  glow #93D300  floor #965118  ore #FFFF00
+  Ember Core      wall #43262C  cap #552B20  accent #E92100  glow #FF6D00  floor #150608  ore #FF3300
+  Jelly Sea       wall #1EBED0  cap #A6CAC9  accent #1ECD10  glow #3900FF  floor #E7DDAE  ore #00A2FF
+  Star Side       wall #31419B  cap #9EA1B4  accent #DCC217  glow #FFB900  floor #0B135A  ore #FEF200
+  Nebula Nest     wall #CEB99A  cap #CBCACF  accent #0DBCE9  glow #009CEF  floor #D1850C  ore #009CEF
+  Void Isles      wall #471E87  cap #5532A0  accent #CE0EED  glow #9B00F4  floor #19024A  ore #BC00F3
+
+Relational rules on rendered colours: 7 problem(s)
+  - accent Blossom Valley vs Ember Core: distance 0.08 (needs 0.10)
+  - accent Crystal Falls only 0.09 from Blossom Valley cliff
+  - accent Jelly Sea vs neighbour Star Side: hue gap 43, distance 0.18 (needs 30 and 0.20)
+  - accent Star Side vs neighbour Jelly Sea: hue gap 43, distance 0.18 (needs 30 and 0.20)
+  - accent Nebula Nest only 0.13 from Star Side cap
+  - accent Nebula Nest only 0.19 from its own wall (needs 0.20)
+  - near-duplicate walls: Star Side and Void Isles (hue gap 24, dL 0.06)

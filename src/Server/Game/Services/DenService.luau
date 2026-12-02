@@ -1,0 +1,231 @@
+--!strict
+-- Dig for Animals: DenService
+-- Install: ServerScriptService/Game/Services/DenService (ModuleScript)
+--
+-- What lives in a den. One function, computeFinals(), builds the odds for
+-- (player, layer, snack) from the layer's table and the player's effective
+-- luck. The den roll, the odds panel and the shop's before/after preview all
+-- call it, so they cannot diverge (the EggHatch pattern from LihFolk Systems;
+-- vault: Paid Random Items and Odds Disclosure in Practice).
+--   * Luck comes from EggHatch.GetEffectiveLuck: one function, one cap, paid
+--     sources excluded for restricted players. EggHatch has no eggs here; it
+--     is the luck authority only. Its sources: the shovel (registered in
+--     Main, decision Q18) and any timed boost; the dive's snack is passed in
+--     as the extra multiplier, so shovel x snack x boosts share one cap.
+--   * DenTables.finals shapes that one luck number with one rule
+--     (GameConfig.Luck: ranked or the library rule).
+--   * A roll is "paid" when the snack is paid or a paid luck source
+--     contributed. That flag travels with the animal (Inventory Paid) for the
+--     paid-trading gate.
+--   * Odds are disclosed for every snack, paid or not.
+-- Remotes: Den.GetOdds(snackId), Den.Preview()
+-- Status: run in Studio (2026-11-26, from a client): shovel luck, the ranked rule, Den.GetOdds and Den.Preview; snack luck too (the Odds panel's Carrot tab at x1.21, one Carrot dive). The x8 cap never reached.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Shared = ReplicatedStorage:WaitForChild("LihFolk")
+local GameShared = ReplicatedStorage:WaitForChild("Game")
+local Pure = GameShared:WaitForChild("Pure")
+local Lib = ServerScriptService:WaitForChild("LihFolk") :: any
+
+local Net = require(Shared:WaitForChild("Net"))
+local Odds = require(Shared:WaitForChild("Odds"))
+local DenTables = require(Pure:WaitForChild("DenTables"))
+local DigMath = require(Pure:WaitForChild("DigMath"))
+local GearMath = require(Pure:WaitForChild("GearMath"))
+local PlayerData = require(Lib.PlayerData)
+local Policy = require(Lib.Policy)
+local EggHatch = require(Lib.EggHatch)
+
+local T = Net.T
+local NONE = "None"
+
+export type Config = {
+	layers: { any },
+	snacks: { [string]: any },
+	rarities: { [string]: any },
+	rarityOrder: { string },
+	animals: { [string]: any },
+	mutations: { any },
+	sizes: { any },
+	maxLuck: number,
+	luck: any, -- GameConfig.Luck
+	shovels: { any }, -- GameConfig.Shovels (for the preview's next tier)
+	rates: any, -- GameConfig.Guards.rates
+}
+
+export type Roll = { species: string, rarity: string, paid: boolean, mutation: string, size: string, p: number }
+
+local DenService = {}
+
+local cfg: Config? = nil
+local tables: DenTables.Tables = {}
+local mutationTiers: { Odds.Tier } = {}
+local sizeTiers: { Odds.Tier } = {}
+local deepest = 1
+local rng = Random.new()
+
+local function config(): Config
+	assert(cfg, "DenService.Init has not run")
+	return cfg :: Config
+end
+
+-- The one luck number for (player, snack): shovel x snack x boosts, capped.
+-- `extra` multiplies on top (the shop preview's next-shovel step).
+local function luckFor(player: Player, snackId: string, extra: number?): (number, boolean)
+	local c = config()
+	local snack = c.snacks[snackId] or c.snacks[NONE]
+	return EggHatch.GetEffectiveLuck(player, (snack.luck or 1) * (extra or 1), snack.paid == true)
+end
+
+-- The single source of truth for (player, layer, snack).
+local function computeFinals(player: Player, layerId: string, snackId: string, extra: number?): ({ Odds.Final }, number, boolean)
+	local luck, paidLuck = luckFor(player, snackId, extra)
+	return DenTables.finals(tables[layerId], luck, config().luck), luck, paidLuck
+end
+
+-- Mutation and size are two more rolls with their own tables, shaped by the
+-- same rule at the den's luck. Nothing moves while every row has lucky = false.
+local function traitFinals(tiers: { Odds.Tier }, luck: number): { Odds.Final }
+	return DenTables.finals(tiers, luck, config().luck)
+end
+
+-- A paid snack is a paid random item: refused for restricted players, server-side.
+function DenService.CanUseSnack(player: Player, snackId: string): (boolean, string?)
+	local snack = config().snacks[snackId]
+	if not snack then
+		return false, "Invalid"
+	end
+	if snack.paid == true and not Policy.CanBuyPaidRandom(player) then
+		return false, "Restricted"
+	end
+	return true, nil
+end
+
+-- True when the layer has animals to roll.
+function DenService.HasTable(layerId: string): boolean
+	return tables[layerId] ~= nil
+end
+
+-- Rolls the animal in one den: species, then mutation, then size.
+function DenService.Roll(player: Player, layerId: string, snackId: string): Roll
+	local finals, luck, paidLuck = computeFinals(player, layerId, snackId)
+	local pick = Odds.Pick(finals, rng)
+	return {
+		species = pick.id,
+		rarity = pick.tier,
+		paid = config().snacks[snackId].paid == true or paidLuck,
+		mutation = Odds.Pick(traitFinals(mutationTiers, luck), rng).id,
+		size = Odds.Pick(traitFinals(sizeTiers, luck), rng).id,
+		p = pick.p,
+	}
+end
+
+-- What the odds panel shows for one snack: every playable layer's final
+-- outcomes at the player's current luck. Same inputs as the roll.
+function DenService.GetDisplayOdds(player: Player, snackId: string): { [string]: any }?
+	local c = config()
+	local snack = c.snacks[snackId]
+	if not snack or not PlayerData.Get(player) then
+		return nil
+	end
+	local allowed = DenService.CanUseSnack(player, snackId)
+	local luck, paidLuck = luckFor(player, snackId)
+	local baseLuck = EggHatch.GetEffectiveLuck(player) -- without the snack
+	local snackLuck = snack.luck or 1
+	local layers = {}
+	for _, layer in c.layers do
+		if tables[layer.id] then
+			local finals = computeFinals(player, layer.id, snackId)
+			local rows = Odds.Shown(finals)
+			for _, row in rows :: { any } do
+				row.name = c.animals[row.id].name
+			end
+			table.insert(layers, { id = layer.id, name = layer.name, rows = rows })
+		end
+	end
+	return {
+		snack = snackId,
+		snackName = snack.name,
+		paid = snack.paid == true,
+		allowed = allowed,
+		restrictedNote = if allowed then nil else "This snack is not available on your account. Digging without a snack still works.",
+		luck = luck,
+		baseLuck = baseLuck,
+		snackLuck = snackLuck,
+		capped = baseLuck * snackLuck > luck + 1e-9,
+		maxLuck = c.maxLuck,
+		paidLuckActive = paidLuck,
+		layers = layers,
+		-- Every den also rolls these two tables; each sums to 100% on its own.
+		mutations = Odds.Shown(traitFinals(mutationTiers, luck)),
+		sizes = Odds.Shown(traitFinals(sizeTiers, luck)),
+		disclaimer = Odds.Disclaimer,
+	}
+end
+
+-- The shop's before/after line for the next shovel: the chance of the rarest
+-- animal in the player's deepest open layer now and with the next shovel. The
+-- client sends nothing; the server reads the tiers and applies the cap.
+local function preview(player: Player): Net.Result
+	local c = config()
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return Net.fail("NotReady")
+	end
+	local gear = profile.Data.Gear
+	local snackId = if type(gear.Snack) == "string" and c.snacks[gear.Snack] and DenService.CanUseSnack(player, gear.Snack) then gear.Snack else NONE
+	local layer = c.layers[math.min(DigMath.openLayer(profile.Data.Dig.Power, c.layers), deepest)]
+	local tiers = tables[layer.id]
+	local rarest = c.animals[tiers[#tiers].items[1].id].name
+	local before, luckBefore = computeFinals(player, layer.id, snackId)
+	local now = Odds.OneIn(Odds.ChanceAtOrAbove(before, #tiers))
+	local owned = gear.Shovel
+	local tier = if type(owned) == "number" and owned == owned then math.clamp(math.floor(owned), 1, #c.shovels) else 1
+	local nextShovel = GearMath.nextTier(c.shovels, tier)
+	if not nextShovel then
+		return Net.ok({ top = true, animal = rarest, layer = layer.name, now = now })
+	end
+	local step = nextShovel.luck / GearMath.shovelLuck(c.shovels, tier)
+	local after, luckAfter = computeFinals(player, layer.id, snackId, step)
+	return Net.ok({
+		top = false,
+		animal = rarest,
+		layer = layer.name,
+		now = now,
+		after = Odds.OneIn(Odds.ChanceAtOrAbove(after, #tiers)),
+		atCap = luckAfter <= luckBefore + 1e-9,
+	})
+end
+
+function DenService.Init(newConfig: Config)
+	assert(cfg == nil, "DenService.Init called twice")
+	DenTables.validateRule(newConfig.luck)
+	tables = DenTables.build(newConfig.layers, newConfig.rarities, newConfig.rarityOrder, newConfig.animals)
+	assert(next(tables) ~= nil, "DenService: at least one layer needs tiers")
+	mutationTiers = DenTables.traits("Mutations", newConfig.mutations)
+	sizeTiers = DenTables.traits("Sizes", newConfig.sizes)
+	deepest = DigMath.deepestPlayable(newConfig.layers)
+	for id, snack in newConfig.snacks do
+		local luck = snack.luck or 1
+		assert(type(luck) == "number" and luck == luck and luck >= 1 and luck < math.huge, `DenService: snack {id} needs luck >= 1`)
+	end
+	cfg = newConfig
+
+	Net.Handle("Den.GetOdds", {
+		rate = newConfig.rates.DenGetOdds,
+		args = { T.key(newConfig.snacks) },
+		handler = function(player: Player, snackId: string): Net.Result
+			local odds = DenService.GetDisplayOdds(player, snackId)
+			return if odds then Net.ok(odds) else Net.fail("NotReady")
+		end,
+	})
+	Net.Handle("Den.Preview", {
+		rate = newConfig.rates.DenPreview,
+		args = {},
+		handler = preview,
+	})
+end
+
+return DenService

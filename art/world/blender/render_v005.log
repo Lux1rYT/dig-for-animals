@@ -1,0 +1,60 @@
+00:01.515  blend            | Read blend: "D:\roblox obs\dig-for-animals\art\world\blender\DigForAnimals_World.blend"
+00:03.093  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_gate_v001.png'
+[render] BL_WCP2_hub_gate_v001
+00:03.500  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_tower_v001.png'
+[render] BL_WCP2_hub_tower_v001
+00:03.921  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_thumbnail_deep_v001.png'
+[render] BL_WCP2_hub_thumbnail_deep_v001
+00:04.343  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_plan_v001.png'
+[render] BL_WCP2_hub_plan_v001
+00:04.765  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_stall_sell_v001.png'
+[render] BL_WCP2_hub_stall_sell_v001
+00:05.171  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_stall_upgrade_v001.png'
+[render] BL_WCP2_hub_stall_upgrade_v001
+00:05.609  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_plot_v001.png'
+[render] BL_WCP2_hub_plot_v001
+00:06.000  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_rim_deep_v001.png'
+[render] BL_WCP2_hub_rim_deep_v001
+00:06.421  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_rimdown_SE_v001.png'
+[render] BL_WCP2_hub_rimdown_SE_v001
+00:06.859  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_hub_rimdown_SE_b02_v001.png'
+[render] BL_WCP2_hub_rimdown_SE_b02_v001
+00:07.265  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_b01_top_level_S_v001.png'
+[render] BL_WCP2_b01_top_level_S_v001
+00:07.671  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_b01_middle_raised_S_v001.png'
+[render] BL_WCP2_b01_middle_raised_S_v001
+00:08.062  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_b01_bottom_raised_S_v001.png'
+[render] BL_WCP2_b01_bottom_raised_S_v001
+00:08.468  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_b02_top_level_S_v001.png'
+[render] BL_WCP2_b02_top_level_S_v001
+00:08.890  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_b02_middle_raised_S_v001.png'
+[render] BL_WCP2_b02_middle_raised_S_v001
+00:09.281  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_WCP2_b02_bottom_raised_N_v001.png'
+[render] BL_WCP2_b02_bottom_raised_N_v001
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit
+00:01.484  blend            | Read blend: "D:\roblox obs\dig-for-animals\art\world\blender\DigForAnimals_World.blend"
+00:02.812  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station12_Rebirth.png'
+[render] BL_stand_Station12_Rebirth
+00:03.234  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station12_Rebirth_pit.png'
+[render] BL_stand_Station12_Rebirth_pit
+00:03.656  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station2_Sell1.png'
+[render] BL_stand_Station2_Sell1
+00:04.047  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station2_Sell1_pit.png'
+[render] BL_stand_Station2_Sell1_pit
+00:04.468  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station6_Sell2.png'
+[render] BL_stand_Station6_Sell2
+00:04.859  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station6_Sell2_pit.png'
+[render] BL_stand_Station6_Sell2_pit
+00:05.265  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station10_Sell3.png'
+[render] BL_stand_Station10_Sell3
+00:05.672  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station10_Sell3_pit.png'
+[render] BL_stand_Station10_Sell3_pit
+00:06.062  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station5_Upgrade.png'
+[render] BL_stand_Station5_Upgrade
+00:06.484  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\blender\renders\v005\BL_stand_Station5_Upgrade_pit.png'
+[render] BL_stand_Station5_Upgrade_pit
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

@@ -1,0 +1,106 @@
+{
+  "name": "StudShovels_Preview",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "StudShovels": {
+        "$path": "roblox/StudShovels"
+      }
+    },
+    "Workspace": {
+      "$className": "Workspace",
+      "ShovelLineup": {
+        "$path": "roblox/place/ShovelLineup.model.json"
+      },
+      "Camera": {
+        "$className": "Camera",
+        "$properties": {
+          "CFrame": [
+            0.0,
+            14.0,
+            -34.0,
+            -1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.9861,
+            0.1662,
+            0.0,
+            0.1662,
+            -0.9861
+          ],
+          "Focus": [
+            0.0,
+            6.5,
+            10.5,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "FieldOfView": 60
+        }
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "ClockTime": 15,
+        "GeographicLatitude": -20,
+        "Brightness": 2.7,
+        "Ambient": [
+          0.3764705882352941,
+          0.3843137254901961,
+          0.47843137254901963
+        ],
+        "OutdoorAmbient": [
+          0.5176470588235295,
+          0.5411764705882353,
+          0.6509803921568628
+        ],
+        "ShadowSoftness": 0.15,
+        "GlobalShadows": true
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.17,
+          "Offset": 0.15,
+          "Haze": 0.6,
+          "Glare": 0.1,
+          "Color": [
+            0.8392156862745098,
+            0.8705882352941177,
+            0.9254901960784314
+          ],
+          "Decay": [
+            0.6901960784313725,
+            0.7686274509803922,
+            0.8784313725490196
+          ]
+        }
+      },
+      "Grade": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Contrast": 0.08,
+          "Saturation": 0.15,
+          "Brightness": 0.02
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.5,
+          "Size": 24,
+          "Threshold": 1.6
+        }
+      }
+    }
+  }
+}

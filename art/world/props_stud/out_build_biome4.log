@@ -1,0 +1,207 @@
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:141: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  gm = bpy.data.materials.new('GroundMat'); gm.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:05.078  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\LightPost.png'
+00:05.344  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\CablePylon.png'
+00:05.594  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\VentBlock.png'
+00:05.906  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\ScreenSign.png'
+00:06.156  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\BatteryCube.png'
+00:06.422  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\Antenna.png'
+00:06.672  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\PipeRun.png'
+00:06.922  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\HoverPad.png'
+00:07.188  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\PackStack.png'
+00:07.438  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\SatelliteDish.png'
+00:07.688  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\VendingCube.png'
+00:07.953  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\Drone.png'
+00:08.203  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\PadDrone.png'
+00:08.438  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\RoofBox.png'
+00:08.688  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\Lift.png'
+00:08.891  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\HalfDrone.png'
+00:09.094  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\PartsRack.png'
+00:09.281  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\MonitorStack.png'
+00:09.485  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\RoofPad.png'
+00:09.672  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\VentTall.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:309: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pm = bpy.data.materials.new('PlayerMat'); pm.use_nodes = True
+00:10.031  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\biome4\render\lineup.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+03:23:53 | INFO: Starting glTF 2.0 export
+03:23:53 | INFO: Extracting primitive: Antenna_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Antenna_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Antenna_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Antenna_windowNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: BatteryCube_crateB
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: BatteryCube_glass
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: BatteryCube_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: BatteryCube_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: CablePylon_cableB
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: CablePylon_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: CablePylon_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: CablePylon_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Drone_drone
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Drone_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Drone_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Drone_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: HalfDrone_drone
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: HalfDrone_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: HalfDrone_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: HalfDrone_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: HoverPad_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: HoverPad_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: HoverPad_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Lift_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Lift_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Lift_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Lift_vend
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: Lift_windowNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: LightPost_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: LightPost_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: LightPost_windowNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: MonitorStack_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: MonitorStack_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: MonitorStack_pixelNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: MonitorStack_screenOff
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PackStack_crateB
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PackStack_pack
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PackStack_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PadDrone_drone
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PadDrone_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PadDrone_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PadDrone_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PadDrone_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PartsRack_crateB
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PartsRack_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PartsRack_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PartsRack_pack
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PartsRack_vend
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PipeRun_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PipeRun_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: PipeRun_pipe
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofBox_facade
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofBox_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofBox_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofBox_windowNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofPad_drone
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofPad_facade
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofPad_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofPad_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofPad_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: RoofPad_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: SatelliteDish_dish
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: SatelliteDish_metal
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: SatelliteDish_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: SatelliteDish_metalLight
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: SatelliteDish_windowNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: ScreenSign_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: ScreenSign_screenOff
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: ScreenSign_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: ScreenSign_windowNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: VendingCube_glass
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: VendingCube_metalDark
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: VendingCube_traceNeon
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: VendingCube_vend
+03:23:53 | INFO: Primitives created: 1
+03:23:53 | INFO: Extracting primitive: VendingCube_windowNeon
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentBlock_glass
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentBlock_metal
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentBlock_metalDark
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentBlock_metalLight
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentTall_glass
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentTall_metal
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentTall_metalDark
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Extracting primitive: VentTall_metalLight
+03:23:54 | INFO: Primitives created: 1
+03:23:54 | INFO: Finished glTF 2.0 export in 0.09184622764587402 s
+
+Info: Saved as "GlowCircuit.blend"
+BUILD_OK 20 props 3162 tris out=D:/roblox obs/dig-for-animals/art/world/props_stud/out/biome4
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

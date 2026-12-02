@@ -1,0 +1,15 @@
+{
+ "source": "near views (camera 16 studs back, 9 up) of Blossom Valley, Wafer Cliffs, Jelly Sea, Nebula Nest under the hub lighting, 2026-11-27; rendered = part * gain (linear RGB), per channel, fitted through zero",
+ "faces": {
+  "wall": [
+   0.7635,
+   0.8385,
+   0.9251
+  ],
+  "top": [
+   1.3216,
+   1.4419,
+   1.6033
+  ]
+ }
+}

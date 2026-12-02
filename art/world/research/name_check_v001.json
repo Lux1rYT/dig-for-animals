@@ -1,0 +1,329 @@
+{
+ "about": "Raw outputs of the first name check (2026-11-27, two agents, web searches): places and items, and animals. The second pass is name_recheck_v001.json.",
+ "checks": [
+  {
+   "seat": "check:places",
+   "result": {
+    "checked": 63,
+    "flags": [
+     {
+      "name": "Void Shard",
+      "kind": "ore (Void Isles)",
+      "risk": "high",
+      "evidence": "Exact item or card name in several known games: a Hearthstone card (https://hearthstone.wiki.gg/wiki/Void_Shard), a Magic: The Gathering card (https://mtg.cardsrealm.com/en-gb/card/void-shard), a RuneScape item (https://runescape.wiki/w/Void_shard), an Elder Scrolls Online memento (https://app.uesp.net/wiki/Online:Void_Shard) and a Necesse material.",
+      "alternative": "Dusk Fleck (not searched)"
+     },
+     {
+      "name": "Blue Pearl",
+      "kind": "ore (Jelly Sea)",
+      "risk": "high",
+      "evidence": "A named character in Steven Universe (https://steven-universe.fandom.com/wiki/Blue_Pearl). Also an item in the mobile game My Little Universe (https://my-little-universe.fandom.com/wiki/Blue_Pearl).",
+      "alternative": "Ripple Pearl (not searched)"
+     },
+     {
+      "name": "Coral Castle",
+      "kind": "landmark (Jelly Sea)",
+      "risk": "high",
+      "evidence": "A named location in Fortnite (Chapter 2, the 'Atlantis' area: https://www.gamesradar.com/fortnites-underwater-atlantis-city-is-finally-revealed-and-its-called-coral-castle). The real Coral Castle attraction in Florida sued Epic over that name (https://www.pcgamer.com/uk/the-real-coral-castle-in-florida-sues-epic-over-the-fake-coral-castle-in-fortnite/).",
+      "alternative": "Coral Chimneys (not searched)"
+     },
+     {
+      "name": "Sky Drop",
+      "kind": "ore (Sugar Stacks)",
+      "risk": "high",
+      "evidence": "Exact name of a Pokémon move (https://pokemondb.net/move/sky-drop, https://bulbapedia.bulbagarden.net/wiki/Sky_Drop_(move)). Also a Paperclip Gaming casino slot (https://stake.com/casino/games/paperclip-sky-drop) and several small games, such as SkyDrop Arcade on iOS.",
+      "alternative": "Cobalt Candy (not searched)"
+     },
+     {
+      "name": "Sugar Stacks",
+      "kind": "biome 3",
+      "risk": "medium",
+      "evidence": "Exact title of a casino slot by RapidPlay Games, according to a search listing (https://gamingamerica.com/free-games/sugar-stacks). The page was blocked, so I did not open it. A close match is the iOS stacking app 'SugarStack' (https://apps.apple.com/fj/app/sugarstack/id6479393342). No Roblox use found.",
+      "alternative": "Wafer Cliffs (not searched)"
+     },
+     {
+      "name": "Sun Seed",
+      "kind": "ore (Giant's Garden)",
+      "risk": "medium",
+      "evidence": "Exact item in Noita (https://noita.wiki.gg/wiki/Sun_Seed). Close matches: Pikmin's 'Sunseed Berry' (https://www.pikminwiki.com/Gold_Berry) and the Xbox game 'Sunseed Island' (https://www.xbox.com/en-us/games/store/sunseed-island/9PL34QD2T400).",
+      "alternative": "Sunny Pip (not searched)"
+     },
+     {
+      "name": "Prism Spire",
+      "kind": "lead landmark (Crystal Falls)",
+      "risk": "medium",
+      "evidence": "Search found nothing exact. It is close to Pokémon's Prism Tower, the landmark tower of Lumiose City (X/Y, Legends: Z-A). That comes from my own knowledge, because the Bulbapedia page was blocked.",
+      "alternative": "Facet Spire (not searched)"
+     },
+     {
+      "name": "Lollipop Grove",
+      "kind": "landmark (Sugar Stacks)",
+      "risk": "medium",
+      "evidence": "Search found nothing exact. The closest is the browser game 'Back to Candyland 4: Lollipop Garden' (https://kiz10.com/back-to-candyland-4--lollipop-garden). Unconfirmed, from memory: the Candy Land board game has a 'Lollipop Woods'. Its Wikipedia page names only Candy Cane Forest and Gumdrop Mountain.",
+      "alternative": "Square Pop Trio (not searched)"
+     },
+     {
+      "name": "Blossom Valley",
+      "kind": "biome 1",
+      "risk": "low",
+      "evidence": "No Roblox game or zone with this name found. The closest is the itch.io game 'Terrarium: Blossom's Valley' (https://g-ratta.itch.io/terrarium). No page uses Blossom Valley, Crystal Falls and Void Isles together. The missing frames from the reference game are still unchecked.",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Crystal Falls",
+      "kind": "biome 2",
+      "risk": "low",
+      "evidence": "No Roblox use found. The only hits are an area on a fan-made Pikmin wiki (https://pikminfanon.com/wiki/Crystal_Falls) and the real US town.",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Glow Circuit",
+      "kind": "biome 4",
+      "risk": "low",
+      "evidence": "Nothing found (Roblox, games or toys).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Giant's Garden",
+      "kind": "biome 5",
+      "risk": "low",
+      "evidence": "Nothing exact. The closest is a level called 'Giant Overgrown Garden' in a Super Mario 64 fan hack (https://mario64hacks.fandom.com/wiki/File:Giant_Overgrown_Garden_Star_6.png).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Ember Core",
+      "kind": "biome 6",
+      "risk": "low",
+      "evidence": "The only hit is an unreleased itch.io project called 'EmberCore' (https://red-fire-studio.itch.io/embercore).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Jelly Sea",
+      "kind": "biome 7",
+      "risk": "low",
+      "evidence": "The only hit is a tiny browser game called 'Jelly Sea' (https://solatatech.com/en/games/jelly-sea). Stardew Valley has a 'Sea Jelly' item, the same words reversed (https://stardewvalleywiki.com/Sea_Jelly).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Star Side",
+      "kind": "biome 8",
+      "risk": "low",
+      "evidence": "Nothing exact. The only hits are 'Starside Arcade' on itch.io (https://snowski242.itch.io/starside-arcade) and the mobile game 'Starside Celebrity Island' (https://mobygames.com/game/144179/starside-celebrity-island).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Nebula Nest",
+      "kind": "biome 9",
+      "risk": "low",
+      "evidence": "No game or Roblox use found. The only hit is a hobby studio on itch.io called NebulaNest Studios (https://nebulaneststudios.itch.io/orbitrush/devlog).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Void Isles",
+      "kind": "biome 10",
+      "risk": "low",
+      "evidence": "Nothing exact on Roblox or elsewhere. The closest is 'Void Valley' in Wynncraft (https://wynncraft.wiki.gg/wiki/Void_Valley).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Petal Steps",
+      "kind": "biome alternative (Blossom Valley)",
+      "risk": "low",
+      "evidence": "Nothing found.",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Prism Falls",
+      "kind": "biome alternative (Crystal Falls)",
+      "risk": "low",
+      "evidence": "Nothing found. The closest title is 'OPUS: Prism Peak'.",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Hush Isles",
+      "kind": "biome alternative (Void Isles)",
+      "risk": "low",
+      "evidence": "Nothing found.",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Great Blossom Tree",
+      "kind": "lead landmark (Blossom Valley)",
+      "risk": "low",
+      "evidence": "Nothing exact. The closest is 'Tower of the Great Tree' in Alundra (https://alundra.fandom.com/wiki/Tower_of_the_Great_Tree).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Great Crucible",
+      "kind": "lead landmark (Ember Core)",
+      "risk": "low",
+      "evidence": "Nothing exact. The closest is the 'Crucible Spire' instance in Aion (https://aion.fandom.com/wiki/Crucible_Spire).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "The Far Tower",
+      "kind": "lead landmark (Void Isles)",
+      "risk": "low",
+      "evidence": "Nothing found.",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Obsidian Crown",
+      "kind": "landmark (Ember Core)",
+      "risk": "low",
+      "evidence": "Used only for minor items: one on a small Ultima Online server wiki (https://loresraat.org/wiki/Obsidian_Crown), plus the 'Obsidian Light Crown' skin in Guild Wars 2 (https://wiki.guildwars2.com/wiki/Obsidian_Light_Crown_(skin)).",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Glimmer Shard",
+      "kind": "ore (Crystal Falls)",
+      "risk": "low",
+      "evidence": "Nothing found.",
+      "alternative": "none needed"
+     },
+     {
+      "name": "Ember Stone",
+      "kind": "ore (Ember Core)",
+      "risk": "low",
+      "evidence": "No Roblox use found; the Roblox hits were the item 'Ember Guardia'. One result pointed to a New World guide (https://game8.co/games/New-World/archives/344141), but the page was blocked, so that use is unconfirmed.",
+      "alternative": "none needed"
+     }
+    ]
+   }
+  },
+  {
+   "seat": "check:animals",
+   "result": {
+    "checked": 50,
+    "flags": [
+     {
+      "name": "Void Ray",
+      "kind": "game unit",
+      "risk": "high",
+      "evidence": "Protoss starship in StarCraft II (https://giantbomb.com/wiki/Objects/Void_Ray). Also a Hearthstone card (https://hearthstone.wiki.gg/Void%20Ray).",
+      "alternative": "Drift Manta (not searched)"
+     },
+     {
+      "name": "Lava Crab",
+      "kind": "game enemy / battle pet",
+      "risk": "high",
+      "evidence": "Exact name of an enemy in Stardew Valley's Mines (https://wiki.stardewvalley.net/Lava_Crab) and of a World of Warcraft battle-pet critter (https://wowpedia.fandom.com/wiki/Lava_Crab).",
+      "alternative": "Ladle Crab: carries its bowl of lava and never spills it (not searched)"
+     },
+     {
+      "name": "Blossom Deer",
+      "kind": "Roblox pet (exact) + design",
+      "risk": "high",
+      "evidence": "Listed as a Mythical pet in the Roblox animal game Catch And Tame, on its own page and in its value list (https://www.game.guide/blossom-deer-catch-and-tame). It is missing from the fan wiki's March 2026 list, so it may be newer. From knowledge: a deer with blooming antlers is the look of Pokemon Sawsbuck's Spring Form.",
+      "alternative": "Bonsai Fawn: two tiny bonsai pines for antlers, with no flowers (not searched)"
+     },
+     {
+      "name": "Moss Turtle",
+      "kind": "Roblox pet (exact)",
+      "risk": "high",
+      "evidence": "Listed as an Epic pet in Catch And Tame, a Roblox animal-collecting game like ours (https://www.game.guide/moss-turtle-catch-and-tame).",
+      "alternative": "Terrace Turtle: a tiny terraced rock garden with a stone lantern on its shell (not searched)"
+     },
+     {
+      "name": "Lantern Moth",
+      "kind": "game creature (exact)",
+      "risk": "medium",
+      "evidence": "An insect you can catch in Fields of Mistria (https://deltiasgaming.com/?p=187579). Catch And Tame also has a 'Lantern Stitch-Moth' (https://www.game.guide/catch-and-tame-value-list).",
+      "alternative": "Paperglow Moth (not searched)"
+     },
+     {
+      "name": "Lantern Jelly",
+      "kind": "game pet (near)",
+      "risk": "medium",
+      "evidence": "'Lantern Jellyfish' is a pet in Cookie Run: OvenBreak (https://cookierun.fandom.com/wiki/Lantern_Jellyfish/OvenBreak). Nothing found for the exact name.",
+      "alternative": "Mood Jelly: glows brighter when it is happy (not searched)"
+     },
+     {
+      "name": "Night Kit",
+      "kind": "book character name",
+      "risk": "medium",
+      "evidence": "'Nightkit' is a kitten name in the Warriors (Warrior Cats) books: Nightsky was born Nightkit, and Leopardfoot also had a kit called Nightkit (https://warriors.fandom.com/wiki/Nightpaw_(RC)). Names ending in '-kit' are that series' house style.",
+      "alternative": "Starlit Kitten (not searched)"
+     },
+     {
+      "name": "Dotty Ladybird",
+      "kind": "book character",
+      "risk": "medium",
+      "evidence": "'Dotty' is the ladybird in the Ladybird Lane picture books from Ladybird Books (https://www.penguin.co.uk/series/LDYBRDLN/ladybird-lane) and the ladybug in DK's How to Be a Ladybug (https://www.penguinrandomhouse.com/books/781443/how-to-be-a-ladybug-by-dk/9798217130528).",
+      "alternative": "Tally Ladybird: counts its own spots (not searched)"
+     },
+     {
+      "name": "Magma Tortoise",
+      "kind": "Roblox pet (exact)",
+      "risk": "medium",
+      "evidence": "A Mythic pet in the Roblox monster-catching game Catch a Monster (fan wiki: https://catchamonsterhub.com/wiki/magma-tortoise). I could not confirm how big that game is.",
+      "alternative": "Crust Tortoise: a shell of cooled crust plates with glowing gaps (not searched)"
+     },
+     {
+      "name": "Puff Pup",
+      "kind": "Roblox pet (near)",
+      "risk": "medium",
+      "evidence": "Catch And Tame has a 'Bubble Puffer Pup', which by its name is the same puffer-puppy idea (https://www.game.guide/catch-and-tame-value-list). Nothing found for the exact name.",
+      "alternative": "Huff Puffer: no puppy ears, it just puffs up when surprised (not searched)"
+     },
+     {
+      "name": "Hedge Hog",
+      "kind": "design (Pokemon)",
+      "risk": "medium",
+      "evidence": "Name not searched; it is an everyday pun. From knowledge: a green, hedge-like hedgehog with a flower on top is close to Pokemon Shaymin (Land Forme).",
+      "alternative": "Topiary Hog: clipped into a neat cube like a garden hedge, with no flower (not searched)"
+     },
+     {
+      "name": "Cinder Newt",
+      "kind": "design (Pokemon)",
+      "risk": "medium",
+      "evidence": "Name not searched. From knowledge: a small lizard-like animal with a flame at the tip of its tail is Charmander's signature look.",
+      "alternative": "Keep the name, but give it glowing ember freckles along its back instead of a lit tail"
+     },
+     {
+      "name": "Bubble Seahorse",
+      "kind": "Roblox pet (near)",
+      "risk": "medium",
+      "evidence": "Catch And Tame has a 'Bubble Wand Seahorse' (https://www.game.guide/catch-and-tame-value-list). Nothing found for the exact name.",
+      "alternative": "Fishbowl Seahorse: rides in its own round bubble (not searched)"
+     },
+     {
+      "name": "Moon Hopper",
+      "kind": "indie game title",
+      "risk": "medium",
+      "evidence": "The title of small indie games on itch.io (https://notchrisonitch.itch.io/moon-hopper2-gdevelop-3d-jam) and Unity Play (https://play.unity.com/mg/other/moon-hopper). No Roblox game found.",
+      "alternative": "Crater Bunny (not searched)"
+     },
+     {
+      "name": "Pixel Fox",
+      "kind": "Roblox pet (near)",
+      "risk": "medium",
+      "evidence": "Catch And Tame has a 'Pixel Jackal', another member of the dog family (https://www.game.guide/catch-and-tame-value-list). 'Pixel Fox Studio' is a small itch.io label (https://pixelfoxstudio.itch.io). No game called Pixel Fox found.",
+      "alternative": "Blinktail Fox (not searched)"
+     },
+     {
+      "name": "Circuit Gecko",
+      "kind": "Roblox pet (near)",
+      "risk": "medium",
+      "evidence": "Catch And Tame has a 'Circuit Chameleon', another lizard (https://www.game.guide/catch-and-tame-value-list). Nothing found for the exact name.",
+      "alternative": "Glowline Gecko (not searched)"
+     },
+     {
+      "name": "Comet Pup",
+      "kind": "TV character (near)",
+      "risk": "medium",
+      "evidence": "Nothing found for the exact name. 'Comet the Dog' is a character in the preschool space show Astroblast! (https://www.entertainmentearth.com/product/astroblast-comet-the-dog-13inch-plush/gu4054860).",
+      "alternative": "Wishtail Pup; this also removes the second 'Comet' next to Comet Kitten (not searched)"
+     },
+     {
+      "name": "Hermit Hat Crab",
+      "kind": "Roblox pet idea (near)",
+      "risk": "medium",
+      "evidence": "Nothing found for the name. The idea of an object worn instead of a shell is close to Catch And Tame's 'Bucket Hermit Crab' and 'Football Hermit Crab' (https://www.game.guide/catch-and-tame-value-list).",
+      "alternative": "Wardrobe Crab: keeps its own shell and only swaps hats (not searched)"
+     }
+    ]
+   }
+  }
+ ]
+}

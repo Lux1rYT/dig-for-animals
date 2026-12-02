@@ -1,0 +1,298 @@
+{
+ "v2:0f4dcc8b9eb4ebe612c4a5b5f13e2b73d43bb1c1715db84bb4bcd2a4f791145d": {
+  "checked": 310,
+  "findings": [
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/WorldConfig.luau",
+    "quote": "the ring at 10.5 leaves 8 (10 for the follow camera)",
+    "problem": "Comment of Config.Square.bunting (line 50). It cites CP1_TESTS.md, \"Bunting on the square hub\", but that table gives 7 for the ring at 10.5 (rim, head height, plots 1 and 6). 8 is the run without the two spare masts, which only the v001 raw file carries. The other three numbers in the same sentence (4, 5, 8) are from the builds that had the spare masts, so the sentence mixes two builds.",
+    "evidence": "CP1_TESTS.md line 422: \"| a ring at 10.5 | 11 8 11 11 8 11 | 10 11 11 11 11 10 | 7 10 11 11 10 7 | 11 11 10 10 11 11 |\". square_pit_measurements_v001.txt line 93 (rim head 7 10 11 11 10 7) and line 95 (\"Ring at 10.5 without the spare masts: ... rim head 11 10 11 11 10 11\").",
+    "fix": "\"the ring at 10.5 leaves 7 on that table's build, which still had two spare masts on the tower's side, and 8 without them (10 for the follow camera; square_pit_measurements_v001.txt, section 4).\""
+   },
+   {
+    "severity": "BUG",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/View.luau",
+    "quote": "seen %3d%%  in a level view %3d%%  with the camera raised %3d%%  (by face area)",
+    "problem": "View.from v3 (lines 111 to 116) still prints every share with %d on a fraction, the new by-face-area line included. Luau's %d drops the decimals. CP1_TESTS.md section 6 (v5) lists exactly this as a thing that went wrong, but the code was not changed; the one-decimal numbers of v5 came from a separate driver. With area sums in floats the cut also turns an exact 50% into 49: the raw file prints the square band's landmarks as 50 by samples and 49 by face area (and 75 against 74), although the four landmark parts are identical, so the two shares are equal (36 of 72 and 54 of 72 samples). That contradicts View.luau's own header (\"Per-element shares are the same either way wherever an element's parts are all one size\"). No number in the two documents is affected.",
+    "evidence": "gen/View.luau lines 111, 115, 116. square_pit_measurements_v002.txt line 81 (\"0   0   0  40  50   0   0 |   0   0   0  40  49   0   0\"), line 82 (hero 75 | 74) and line 90 (\"The element columns ... are still cut to whole percents\"). My recomputation from BiomeBlockout and View.samples: 4 landmarks of 32 x 44, 18 samples each, 78.22 sq studs per sample.",
+    "fix": "In the three format strings of View.from replace each \"%3d%%\" by \"%5.1f%%\" (or pass math.round(share) to %d). In square_pit_measurements_v002.txt add under line 90: \"(landmarks by face area at the square's top, centre and wall: 50 and 75, printed 49 and 74 by the cut)\"."
+   },
+   {
+    "severity": "NOT_APPLIED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/WorldConfig.luau",
+    "quote": "Config.PIT_RADIUS = 64 -- TEST 48 / 64 / 80. Radius of the clear dig cylinder",
+    "problem": "The claim check's finding on Layout.luau (stalls in plot paths at radius 48) asked for an assert or a re-spread, and until then a note beside PIT_RADIUS that 48 does not build a clean hub. v5 added Layout.faults and HubTests.stallsInPaths, which report the fault, but the generator still builds four stalls into plot paths at 48 and the config still offers 48 as a TEST value with no warning (Config.Square.side got its warning for 96). The same finding said the comment above the offset line covers n = 1 and n = 2 only; Layout.luau line 213 is unchanged, although n = 3 is the case that makes the fault.",
+    "evidence": "claim_check_cp1_v4_v001.json, code verifier, finding quoting \"local offset = if n == 1 then 0 else (s - (n + 1) / 2) * sector / n\": \"The comment above the line covers n = 1 and n = 2 only\" and \"Until then note beside PIT_RADIUS that 48 does not build a clean hub\". gen/Layout.luau line 213: \"-- n stalls sit at the sector's quarter points (n = 2) or its middle (n = 1)\". My port of Layout.surface: radius 48 with 6 plots gives 3, 2, 2, 3, 2 stalls per sector and 5 layout faults, as raw section C says.",
+    "fix": "WorldConfig.luau line 13: \"Config.PIT_RADIUS = 64 -- TEST 48 / 64 / 80. Radius of the clear dig cylinder. 48 does not build a clean hub: the tower's sector is emptied and four stalls reach 1.72 studs into plot paths (Layout.faults; reported, not fixed)\". Layout.luau line 213: \"-- n stalls sit sector / n apart round the sector's middle: its middle (n = 1), its quarter points (n = 2), or its middle and a third of a sector either side (n = 3: radius 48 with 6 plots, where the outer two reach into the plot paths, see Layout.faults)\"."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/HubTests.luau",
+    "quote": "local key = if a < b then `{a} x {b}` else `{b} x {a}`",
+    "problem": "HubTests.overlaps builds its key from group and part names, not from the parts. A stall has four parts named Post and eight named Awning, the tower four named Leg. Two different overlapping pairs with the same names fall on one key, so the printed count (\"overlaps between groups, decor included %d\") counts name pairs and can be lower than the number of overlapping part pairs. The comment says \"A pair is listed once\". A zero is still a zero, so no reported result changes.",
+    "evidence": "gen/HubTests.luau lines 182 to 192. gen/SurfaceBlockout.luau: Kit.box(model, \"Post\", ...) in a 2 x 2 loop (line 198), \"Awning\" per strip (line 150), \"Leg\" four times (line 290).",
+    "fix": "Key on the instances and keep the names for the text: \"local first, second = p, q; if seen[q] and seen[q][p] then continue end; seen[p] = seen[p] or {}; if not seen[p][q] then seen[p][q] = true; table.insert(hits, key) end\". Or word the comment: \"A pair of names is listed once; several parts of one name (posts, legs, awning strips) count as one\"."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/Layout.luau",
+    "quote": "They are not the shortest way (v4 found the shortest",
+    "problem": "The rewritten comment above Layout.routes (lines 302 to 305), and header line 10, describe only one of the function's two branches. For a stall within 45 degrees of the plot the function draws the straight line from the gate to the stall's front (line 324, \"near stalls: straight along the ring path\"), and that is the shortest way: CP1_TESTS.md v5 says so itself, and the script's own shortest route to that stall is 0.5 studs longer because of its 1.5-stud gate step. \"1.3 to 3.3 s quicker\" holds for the stalls reached round the rim.",
+    "evidence": "gen/Layout.luau lines 323 to 325. CP1_TESTS.md line 384: \"with one exception: v3's walk to the nearest sell stand with 6 plots, 5.90 s, already was the straight line\". hub_v4_measurements_v001.txt: the 5.90 s walk was planned at 96.8 studs; square_pit_numbers_v002.txt line 21: 6.08 s is 97.3 studs. Differences for the long routes: 8.37 to 7.03, 17.35 to 15.90, 20.53 to 18.62, 20.07 to 17.00, 22.95 to 19.63 s.",
+    "fix": "\"-- Hand-planned walking routes of v1 to v3 (WORLD_BRIEF 6.6), as lists of ground points. To a stall within 45 degrees: the straight line from the gate to the stall's front, which is the shortest way. To any other stall: in to the rim, round the middle of the rim walkway, out again beside the stall, which is not (v4 found the shortest routes 1.3 to 3.3 s quicker); the timing targets are walked on the routes of research/square_pit_numbers.py.\" Header line 10: \"Layout.routes covers the round hub only and, beyond 45 degrees, is not the shortest way (see its comment)\"."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/research/square_pit_measurements_v002.txt",
+    "quote": "the same waypoints for every hub and route, except round 64 with",
+    "problem": "Lines 44 and 45. Two more walked routes do not have the same waypoints in the v2 file: round 80 with 6 plots, farthest (walked: plot 1 to slot 8; v2 lists plot 6 to slot 5) and round 64 with 6 plots, farthest from the path side only (walked: plot 2 to slot 10; v2 lists plot 5 to slot 3). Each v2 route is the mirror image of the walked one and the same length, so the documents' \"every route walked in v4 is still the script's shortest one\" holds. The raw sentence as written does not.",
+    "evidence": "round_pit_routes_v001.json (round80_6_farthest, round64_6_farthest_path_side_only) against square_pit_routes_v002.json (round80_6.farthest, round64_6.farthest_path_side_only): my comparison finds them equal within 0.02 studs after x is mirrored, 300.84 and 274.79 studs in both files. The model gives plot 1 to slot 8 and plot 6 to slot 5 the same 300.839 studs.",
+    "fix": "\"Routes v2 against the routes that were walked (v1): the same waypoints for every hub and route, with three exceptions. Round 64 with 6 plots, nearest sell stand: v1 pit side, 98.8 studs; v2 path side, 97.3 studs. Round 80 with 6 plots, farthest, and round 64 with 6 plots, farthest from the path side only: v2 lists the mirror image of the walked route (plot 6 to slot 5 for plot 1 to slot 8; plot 5 to slot 3 for plot 2 to slot 10), the same length.\""
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "the shortest routes are in the table above (15.90 and 16.20 s, 6.02 and 7.03 s)",
+    "problem": "Line 132 of the owner's note (outside the code lens, seen while checking the note). The table above it (line 87) and v5 give 5.90 s for the nearest sell stand with 6 plots; 6.02 s was v4's walk by the pit side, 1.5 studs longer than the shortest route. The sentence before it (\"Those routes were longer than a player's\") is also not true of the 5.90 s walk, which v5 says was already the straight line.",
+    "evidence": "Same note, line 87: \"5.90 / 7.03 s\". CP1_TESTS.md line 367 and line 384. square_pit_measurements_v002.txt line 103: \"R64_6plots_nearest_sell_worst_plot4_to_slot6_pathside 5.90 s\".",
+    "fix": "\"Those routes were longer than a player's, except the 5.90 s one, which was already the straight line; the shortest routes are in the table above (15.90 and 16.20 s, 5.90 and 7.03 s), and every target is met with three sell stands.\""
+   },
+   {
+    "severity": "NOT_APPLIED",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "and the same without the plots' expansion steps (416 wide)",
+    "problem": "Line 26 of the owner's note, and line 190 (\"it would cost the plots' expansion steps\"). The claim check found this wording in WORLD_DESIGN.md: the 416-stud top also has its park edge cut from 28 studs to 8, and with the expansion steps alone removed it is 456 wide. v5 corrected WORLD_DESIGN.md and CP1_TESTS.md; the owner's note still puts the whole gain on the expansion steps.",
+    "evidence": "claim_check_cp1_v4_v001.json, consistency and numbers verifiers, findings quoting \"Without the expansion steps it is 416 wide\". WORLD_DESIGN.md line 352 and CP1_TESTS.md line 473 carry the corrected text.",
+    "fix": "Line 26: \"and the same without the plots' expansion steps and with the park edge cut from 28 studs to 8 (416 wide; 456 with the steps alone removed), where the hub fills the top as in the picture.\" Line 190: \"(it would cost the plots' expansion steps and most of the park edge)\"."
+   }
+  ],
+  "confirmed": [
+   "square_pit_numbers.py v2, re-run with the world folder and no second argument: equal to research/square_pit_numbers_v002.txt on all 37 lines it prints; the saved file only adds the blank line and the 'wrote' line. The routes rebuilt in memory equal square_pit_routes_v002.json (14 hubs, 56 routes). Every saved route's length equals its 'studs', and on my own port of the layout (radius 48's real stalls included) no route comes nearer than 2.0 studs to a stall platform or tower leg, or 0.99 to the stair band.",
+   "cells(): my independent recount gives 748 whole cells, 108 cut, 24 that only touch the wall from outside, 12.6% of 856, 974 sq studs in the cut cells (9.0 each).",
+   "from_plot compares both sides with the gate step added and has the path_only pass. Against the v001 output only the round 64, 6 plots line changed (6.18 to 6.08 s, and its best three slots); every other common number is the same.",
+   "round_stalls equals my port of Layout.surface (the lines after '-- Stations:') for radius 48, 64 and 80 with 6 and 8 plots: the tower's sector is emptied at 48 with 6 plots and at every radius with 8; 48 with 6 plots gives 40, 60, 80, 105, 135, 165, 195, 220, 240, 260, 285, 315 degrees.",
+   "paths_blocked uses the Path part's rectangle (rim outer edge to gate line, 12 wide, with the plot's lateral offset) and the 16 x 16 platform, as SurfaceBlockout builds them. Its (slot, plot) pairs equal my port of Layout.faults on all 14 hubs; 1.72 and 0.19 studs re-derived by hand. mast_gap equals my port of mastSign (1.41 studs at side 96, 12.73 at side 112).",
+   "View.luau v3: the area is column width times row height on the part's X by Y face, and Kit.frame's +Z points at the pit, so that is the pit-facing face. Sample counts and areas re-derived from BiomeBlockout and View.samples: 1,392 samples and 98,726 sq studs (round), 1,292 and 115,627 (square), and every per-element count and area of raw section D. The counting code does not read the area, and all 15 count-based rows of raw v002 equal v001's to the cut percent.",
+   "HubTests.luau v2: boxesOverlap has the 15 axes with the shrink on the first box only; my port, tested against brute force on 1,500 random box pairs, never says 'separated' when a shared point exists. withQuery restores CanQuery after the pcall, also on error. check()'s format string has 22 specifiers and 22 arguments in the same order. No Roblox API name or property that does not exist. overlaps counts a pair once whichever group finds it (by names, see the finding).",
+   "towerFooting: the foot probes are 0.5 studs clear of the lip, and masts are not queryable outside withQuery, so neither can be hit. My port of the probes against the stair rectangles gives 5, 3 and 2 bare points of 20 at radius 48, 64 and 80 with the same step names as the raw lines, and 0 of 20 on the squares. stallsInPaths: 8 parts at radius 48 re-derived (a platform and one post per stall; the counters miss the path by 0.33 studs).",
+   "Layout.luau v5b: Layout.faults uses the same rectangles the generators build for plot paths, stairways (round: the whole side; square: the stair list) and the four legs. My port gives the raw lines: 5 and 11 faults at radius 48, 1 on every round 64 and 80 hub, 0 on the squares. The asserts pass sides 108, 112, 120 and 128 with 6 and 8 plots and refuse 96, 100 and 104; the flanking stalls clear the tower by 3 studs at any side.",
+   "WorldConfig.luau: Config.square takes the side from Config.Square.side when given none and refuses a side that is not whole cells; the three refusal messages in the code are the ones in raw section C. The band generator does not go through Layout.surface, so the refusals cover hubs only (Checks.digVolume would flag a mis-set band).",
+   "BiomeBlockout.luau v3b: the rule gives 7 props per wall on the 128-stud line (28 per band). For wall lengths 96, 112, 120, 128, 130 and 144 it gives 5, 6, 7, 7, 8 and 8 props, 16 apart, centred, the outer ones 16, 16, 12, 16, 9 and 16 studs from the corner; in a sweep from 16 to 400 studs the outer prop is always more than half a spacing from the corner.",
+   "All 19 code findings of the claim check, and the code items of the other two verifiers, were dealt with except the leftovers listed as findings. Every statement about this code that I checked in the v5 passages of CP1_TESTS.md sections 4 to 6, WORLD_DESIGN.md section 14 and ART_LOG.md's last entry matches the code and the raw files.",
+   "Disclosure: the re-run's output was redirected into two temp files in this session's scratchpad (C:\\Users\\Bruh\\AppData\\Local\\Temp\\claude\\75e86c5ecf393e74\\4fc11c65-551f-49b3-845b-1a37a3c0db23\\scratchpad\\rerun_out.txt and rerun_err.txt), and the harness saved one long diff output under C:\\Users\\Bruh\\.claude\\projects. Nothing under art/ or the vault was written, and Studio, Blender and git were not touched."
+  ]
+ },
+ "v2:534626b60711e5b0060ba3220298c3e128b202df5cf2ce771dbe9c9185472114": {
+  "checked": 330,
+  "findings": [
+   {
+    "severity": "WRONG",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "the shortest routes are in the table above (15.90 and 16.20 s, 6.02 and 7.03 s)",
+    "problem": "Line 132 still gives the withdrawn 6.02 s as the shortest walk to the round hub's nearest sell stand with 6 plots. The table it points to (the note's own line 87) says 5.90 / 7.03 s. The same sentence calls the hand-planned routes \"longer than a player's\" straight after listing 5.90 s, which was already the straight line. So the owner reads a \"shortest\" walk that is slower than the hand-planned one, which is what numbers finding 6 of the claim check was about.",
+    "evidence": "research/square_pit_measurements_v002.txt line 103: \"R64_6plots_nearest_sell_worst_plot4_to_slot6_pathside 5.90 s walked 94.6 studs (planned 97.3)\". CP1_TESTS.md line 367: \"5.90 s (v5: by the path side, the shortest way; v4 walked the pit side, 1.5 studs longer, in 6.02 s)\" and line 384: \"v3's walk to the nearest sell stand with 6 plots, 5.90 s, already was the straight line\".",
+    "fix": "\"Those routes were longer than a player's, except the 5.90 s one, which already was the straight line; the shortest routes are in the table above (15.90 and 16.20 s, 5.90 and 7.03 s), and every target is met with three sell stands.\""
+   },
+   {
+    "severity": "BUG",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/HubTests.luau",
+    "quote": "count += #workspace:GetPartBoundsInBox(m.CFrame, m.Size + Vector3.new(P.mastMargin, 0, P.mastMargin), params)",
+    "problem": "mastsNearStairs (line 301) cannot see a stairway. The query box keeps the mast's own height, y 0 to 26, and every stair step lies below the rim (tops at -1 to -8), so no step can ever be returned; only the lip (y 0 to 1) can. The rows \"Masts within 0.5 studs of a stairway or the lip: none\" (CP1_TESTS.md lines 100 and 332, raw v002 section C) are therefore not shown by the check. This is the same kind of blind spot v5 repaired in the overlap check, and v5's \"what the checks had not looked at\" does not list it. The claim check's code verifier wrongly confirmed it (\"mastsNearStairs works because its targets ... are collidable\"). The zeros themselves are true by geometry on the built hubs. But the first fix v5 offers for the tower-leg fault (\"start the stairways one side earlier\") would put all six masts 0.40 studs from a stairway, inside the 0.5 limit, and this check would still print 0.",
+    "evidence": "SurfaceBlockout.luau line 425: the mast is built at base * CFrame.new(0, S.mastHeight / 2, 0) with height mastHeight 26. Lines 237-240: \"local top = -j * riser\", step centre at \"top - height / 2\". My plan-distance computation from WorldConfig, mast footprint to nearest stairway: 0.75 studs (round 64, 8 plots, plots 4 and 7), 0.67 (round 48, 6 plots), 2.01 (round 64, 6 plots), 15 or more on the square hubs; 0.40 for all six masts with stairFirstSide = 2.",
+    "fix": "Reach down to the steps: `local reach = 40` then `count += #workspace:GetPartBoundsInBox(m.CFrame * CFrame.new(0, -reach / 2, 0), m.Size + Vector3.new(P.mastMargin, reach, P.mastMargin), params)`. Run the seven hubs again. Add a fourth item to CP1_TESTS.md \"v5: what the checks had not looked at\": \"The mast check could not see stairways (its box stopped at the rim; the steps lie below it). By construction every mast stands 1 stud outside the stair band; the nearest is 0.75 studs from a stairway in plan (round hub, 8 plots; Computed).\" Where the stairway fix is described, add: \"starting the stairways one side earlier would also leave each mast 0.4 studs from a stairway (Computed), so the masts would have to move.\""
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "| Tile | 4.213 studs wide, on four fixed rings | 4 studs, on any wall on the grid |",
+    "problem": "Decision 1's table (line 335, unchanged from v4) still carries the withdrawn \"fits only on rings 64, 96, 128 and 160\". The claim check's numbers finding 17 was fixed in CP1_TESTS.md only. The tile fits any ring at a multiple of 16 studs (seven rings from 64 to 160); it closes by itself on four. The row overstates a cost of the round pit in the table Max decides from. Line 18 has the same loose wording (\"where the tile fits\"), although line 16 of the same file has it right.",
+    "evidence": "CP1_TESTS.md line 356: \"fits a ring at any multiple of 16 studs, and closes round the ring by itself only on 64, 96, 128 and 160, where the count per side is even\" and line 303. versions/WORLD_DESIGN_v004.md line 333 is identical to the current row. BIOME_BIBLE.md line 9 has the same loose wording (\"where our tile fits the 24 sides exactly\").",
+    "fix": "Line 335: \"| Tile | 4.213 studs wide; fits any ring at a multiple of 16 studs and closes round the ring by itself on four of them (64, 96, 128, 160) | 4 studs, on any wall on the grid |\". Line 18: \"Cliffs sit on the rings 64, 96, 128 and 160, where the tile closes round the ring by itself (an even count per side; measured at 64 and 160).\""
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "On one scale the two pits show a digger the same share of a band at its top and middle",
+    "problem": "Decision 1 (line 340) quotes one of v5's two by-wall-area measurements. On the first-sight bands, measured again in the same v5 run, the square reads 2.4 and 2.3 points less at the top and middle and the same in a level view at the bottom. That is not \"the same\" by the record's own \"within about 1 point\". The same one-line summary is in section 14 (line 519), ART_LOG.md lines 60 and 67 and the owner's note lines 17 and 95. The first-sight result is in CP1_TESTS.md only, so something that counts against the square is left out of decision 1. A second item is also left out: the table's 8-plot map row is the rim row, where the square leads; from head height at their spawns the square's two tower-side plots see 2 of 11 rows against the round hub's 4.",
+    "evidence": "research/square_pit_measurements_v002.txt lines 94-100, by face area seen / level: round 25.6 / 25.6, 45.8 / 45.8, 60.5 / 56.7; square 23.2 / 23.2, 43.5 / 43.5, 57.8 / 56.7. CP1_TESTS.md line 459: \"the square 0 to 3 points lower\"; line 411: \"fewer from head height at the spawn (2 against 4)\". research/square_pit_measurements_v001.txt lines 54 and 85.",
+    "fix": "Sentence: \"On one scale the plain test bands show a digger the same share at the top and middle (within about 1 point) and the square 5 points less from the middle of the bottom; on the first-sight bands the square reads 2 points less at the top and middle (23.2 and 43.5% against 25.6 and 45.8%) and the same in a level view at the bottom (56.7%).\" Add a table row under \"The same with 8 plots\": \"| The two plots beside the tower, 8 plots, from their spawns (head / camera) | 4 / 4 | 2 / 7 |\". In the one-line summaries (ART_LOG, owner's note) add \"(2 points less at the top and middle on the first-sight bands)\"."
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "and the same without the plots' expansion steps (416 wide)",
+    "problem": "Line 26, the caption under the side-by-side picture. The 416-stud top also has its park edge cut from 28 studs to 8; with the expansion steps alone removed it is 456. The claim check's consistency finding 5 and numbers finding 11 corrected this in WORLD_DESIGN.md and CP1_TESTS.md, but the owner's note still puts the whole gain on the expansion steps. The picture's own caption says the same (\"Without expansion steps: top 416 wide\"), so the owner sees the wrong cause twice.",
+    "evidence": "WORLD_DESIGN.md line 352: \"Without the expansion steps, and with the park edge cut from 28 studs to 8, it is 416 wide (456 with the steps alone removed)\". CP1_TESTS.md line 473: \"The caption inside the side-by-side picture says only 'without expansion steps'; the park edge is cut too.\" Layout.surface: 2 x (176 + 28 + 24) = 456; 2 x (176 + 8 + 24) = 416.",
+    "fix": "\"and the same without the plots' expansion steps and with the park edge cut from 28 studs to 8 (416 wide; 456 with the steps alone removed), where the hub fills the top as in the picture. The caption inside the picture names only the expansion steps.\""
+   },
+   {
+    "severity": "NOT_APPLIED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "| Dig blocks per biome at radius 64 | 25,736 | 38,604 | 51,472 |",
+    "problem": "Consistency finding 20 of the claim check asked for a label on the section 1 row and on \"the 25,736 figures\". Only the section 1 row (line 146) got it. Line 240 here and WORLD_DESIGN.md line 293 (\"25,736 blocks per biome and 257,359 in the world (Computed)\") still give the circle's area divided by 16 as a block count with no note. For the square pit the document recommends, the figure is 25,088. This is the one finding of the 63 that is only half applied, so \"Every finding was applied or answered\" (WORLD_DESIGN.md line 512) and \"all applied or answered\" (owner's note line 177) are slightly too strong.",
+    "evidence": "world_numbers.py line 37: per = math.pi * R * R / CELL ** 2 * (H / CELL) = 804.25 x 32 = 25,736. square_pit_numbers_v002.txt line 2: 748 whole and 108 cut cells on a layer; line 4: 784 whole cells for side 112 (784 x 32 = 25,088).",
+    "fix": "CP1_TESTS.md line 240: \"| Dig blocks per biome at radius 64 (the circle's area divided by 16, times the layers: an estimate; a square pit of side 112 has 784 whole cells a layer, 25,088 a biome at height 128) | 25,736 | 38,604 | 51,472 |\". WORLD_DESIGN.md line 293: \"25,736 blocks per biome and 257,359 in the world (Computed from the circle's area divided by 16, an estimate; a square pit of side 112: 25,088 and 250,880)\"."
+   },
+   {
+    "severity": "BUG",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/View.luau",
+    "quote": "seen %3d%%  in a level view %3d%%  with the camera raised %3d%%  (by face area)",
+    "problem": "CP1_TESTS.md line 549 lists the cut percentages (\"a %d format on a fraction\") among v5's faults, but View.from in View.luau v3 (lines 111-116) still formats every share with %3d, the new by-face-area line included. Any later run through View.from cuts 44.8 to 44 again. The v5 raw table got its one decimal from a snippet that is not on file, and its element columns are still cut. CP1_TESTS.md line 445 quotes those element shares (47 and 50, 83 and 81, 37 and 37, \"40% of it against 54%\") without saying they are cut; its \"Two notes\" paragraph speaks only of the tables of v1 to v4.",
+    "evidence": "View.luau lines 111, 115 and 116. research/square_pit_measurements_v002.txt line 90: \"The element columns and the 'band above' columns are still cut to whole percents\"; lines 81-82 show the effect (hero 50 by samples, 49 by area for parts that are all one size).",
+    "fix": "In all three format strings of View.from use `%5.1f%%` in place of `%3d%%`. In CP1_TESTS.md \"Two notes on the view tables\" add: \"The element shares quoted here (47 and 50%, 83 and 81%, 37 and 37%, 40 against 54%) are still cut to whole percents.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "four stalls stand 1.7 studs inside plot paths (Measured, v5)",
+    "problem": "Line 16 labels a Computed number as Measured. Studio measured that 8 collidable stall parts stand in four plot paths. The 1.72 studs come from the route script only. Section 12 (line 379) marks only the 8-plot 0.19 as Computed, which makes the 1.72 read as measured there too.",
+    "evidence": "research/square_pit_measurements_v002.txt line 55 (Studio): \"stall parts in a plot path 8 [...]\", no distance. Lines 36-37 under \"B. Computed again\": \"slots 1, 3, 8 and 10 reach 1.72 studs into the paths\". square_pit_numbers_v002.txt line 19.",
+    "fix": "Line 16: \"four stalls stand in plot paths (Measured, v5: 8 collidable parts in four paths), 1.7 studs inside them (Computed)\". Line 379: \"four stalls stand in plot paths, 1.72 studs inside (Computed; with 8 plots ten stalls would touch paths by 0.19 studs, Computed)\"."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "the masts of two neighbouring sides would stand 1.4 studs apart",
+    "problem": "Line 382 reads as a 1.4-stud gap. The 1.41 studs are between the masts' centres; each mast is 1.2 thick, so at side 96 the two would run 0.2 studs into each other. That is the reason Layout refuses the side, and it is what the claim check's code finding 15 said (\"run into each other\").",
+    "evidence": "research/square_pit_measurements_v002.txt line 42: \"two plot masts stand 1.41 studs apart\"; centres (57, 56) and (56, 57); WorldConfig.HubParts.mastThickness = 1.2; WorldConfig.luau line 36: \"two masts would meet\".",
+    "fix": "\"and the masts of two neighbouring sides would run into each other (centres 1.4 studs apart, each mast 1.2 thick)\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "with 6 plots the biome map reads from every rim",
+    "problem": "Line 44. The ray test shows all 11 rows clear from every rim; that the names read was captured from one rim only (plot 4's). The claim check's numbers finding 14 corrected this in WORLD_DESIGN.md's hero line; the owner's note keeps the stronger wording.",
+    "evidence": "WORLD_DESIGN.md lines 55-56: \"its rows are clear from every plot's rim (names read on the one phone capture, from plot 4's rim)\". research/square_pit_measurements_v001.txt line 38: rim of plot 1, steepest row 57 deg off-axis, not captured.",
+    "fix": "\"with 6 plots all 11 rows of the biome map are clear from every rim (the names were read on one phone capture, from plot 4's rim)\""
+   },
+   {
+    "severity": "UNSUPPORTED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "It has been there since v1 and shows on `WCP1_hub_v4_rim.jpg`",
+    "problem": "This is the one part of the stairway fault's description that differs between places and has no record. \"Since v1\" stands in CP1_TESTS.md lines 341 and 548 and WORLD_DESIGN.md line 378, not in ART_LOG.md or the owner's note. No raw line carries it: the footing check first ran on 2026-11-29, the tower's legs were rebuilt chunkier in v3, the older generators are not on file, and the only capture cited is of hub v4. The v1 rim capture does look as if the stair cut already ends at the tower's left legs, but nothing measures it.",
+    "evidence": "research/square_pit_measurements_v002.txt section C holds the only footing results. WorldConfig.luau line 103: \"towerWidth = 26, -- v3: chunkier legs, braces, a bigger head and wheel\". screens/cp1/WCP1_size_R64_rim_v001.jpg (v1).",
+    "fix": "\"The stairways have stood on the same sides since v1, and the v1 rim capture (`WCP1_size_R64_rim_v001.jpg`) already shows the stair cut ending at the tower's left legs; the footing was first measured on 2026-11-29, on the hub v4 tower (`WCP1_hub_v4_rim.jpg`).\" Use the same wording in line 548 and in WORLD_DESIGN.md line 378."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/WorldConfig.luau",
+    "quote": "Config.PIT_RADIUS = 64 -- TEST 48 / 64 / 80. Radius of the clear dig cylinder",
+    "problem": "v5 treats two like faults differently. Side 96 of the square got a config comment and Layout refuses it. Radius 48 is still offered as a TEST value with no word, Layout.surface builds it silently with four stalls in plot paths, and the comment above the stall spread (Layout.luau line 213) still covers n = 1 and n = 2 only. The claim check's code finding 8 asked for a note beside PIT_RADIUS until the layout asserts or re-spreads. The note went into WORLD_DESIGN.md's PIT_RADIUS row only, and no reason is given for leaving radius 48 unfixed (the stairway fault has one).",
+    "evidence": "WorldConfig.luau lines 35-36 (side 96 comment) against line 13. Layout.luau line 66 (assert for the square) against lines 205-218 (no assert). research/square_pit_measurements_v002.txt line 55: R48_identity, 8 stall parts in four paths, 5 layout faults.",
+    "fix": "\"Config.PIT_RADIUS = 64 -- TEST 64 / 80. Radius of the clear dig cylinder. 48 does not build a clean hub: the tower's sector is emptied and four stalls stand 1.72 studs inside plot paths (Layout.faults; reported in CP1 v5, not fixed)\". In CP1_TESTS.md line 342 add the reason it was left."
+   }
+  ],
+  "confirmed": [
+   "Coverage of the 63 claim-check findings against the current files: 49 fixed as proposed, 11 fixed another way, 2 answered by reporting (code 9, the stairway under a tower leg, with a reason; code 8, the radius-48 stalls, without one), 1 half applied (consistency 20). The two that left a problem behind in another place are in the findings: numbers 17 (WORLD_DESIGN decision 1 table) and consistency 5 / numbers 11 (owner's note).",
+   "Read-only re-run of square_pit_numbers.py equals square_pit_numbers_v002.txt on every line except the 'wrote' line. Both script bugs are fixed: 0 plot-stall pairs on seven hubs where the either-side route is longer than the path-side one, and 748 whole / 108 cut cells of 856. The round stalls follow Layout's rules (radius 48: 40, 60, 80, 105, ... 315 degrees). Every route walked in v4 is still the script's shortest (same waypoints, including radius 80 and the one-sided routes, recomputed with the Hub class), except round 64 / 6 plots nearest sell.",
+   "Every v5 walk and computed time in CP1_TESTS.md, WORLD_DESIGN.md, ART_LOG.md and the owner's note matches a raw line or the script: 5.90 (6.08), 13.53 (13.74), 7.13 (7.32), 14.82 (15.10), 18.62 (18.80), 6.63 (6.83), 19.63 (19.80), 8-plot rows 13.67 / 6.45 / 14.94 and 19.13 / 8.02 / 20.14, 5.35, 17.17 to 20.11. The walks are 0.12 to 0.28 s under the computed times. I did not touch Studio; the raw files are the record.",
+   "View comparison: all 27 cells of the v5 table match raw v002 section D. Sample counts (1,392 / 1,292) and face areas (98,726 / 115,627 sq studs; backdrop 49% and 50%) re-derive from View.luau and BiomeBlockout.luau. Decision 1's 22 / 58 / 55 against 23 / 58 / 50 and 40% against 31% follow. The withdrawn 'more at the top and in the middle' is nowhere stated as true.",
+   "Hub checks: the seven check lines of raw v002 section C match both tables in CP1_TESTS.md. The tower footing results (3, 2 and 5 foot points, and which steps) re-derive from WorldConfig geometry for radius 64, 80 and 48. The 8 stall parts and the 5 faults at radius 48 are consistent with the script's 1.72 studs. The overlap self-test line is in the raw file.",
+   "WORLD_DESIGN section 11: all 16 capture names it gives exist in screens/cp1 (109 files, as section 7 says). The passed / did not pass / not run block agrees with CP1_TESTS sections 4 and 5 and with section 12; no contradiction found. The square's tower-side plots are given from the rim in the block (6) and from the spawn in section 12 (2); both are true.",
+   "The recommendation still follows: its stated reasons (whole cells, 108 of 856 cut on the round pit; the tile; 4-box rings; the picture) do not rest on the withdrawn view claim, and decision 1's text says the view advantage is withdrawn. Section 1's Pit shape row still names only the longer rim as the cost.",
+   "The stairway fault is described the same way in all 14 places (side 23 at 345 degrees, west inner leg, steps 7 and 8, 3 of 20 at radius 64, not fixed, waits for decision 1, the same two fixes). Both fix options check out arithmetically (one side earlier puts stairways at the six plot angles; 45 degrees of rim is 50 studs). Only 'since v1' has no record.",
+   "Withdrawn values (132 of 880, 6.18, 13.43, 'every size', 'hand-planned routes only', 'within 3%', 'three most alike', '2 studs from each', 8.37 / 20.53 / 20.07) appear in the current files only as superseded, apart from the two places in the findings (owner's note line 132; WORLD_DESIGN line 335).",
+   "Other checks that held: the v4 council seat attributions (7 rows) against council_cp1_v4_reviews_v001.json; 240/20, 450/24, 64/19 = 63; the square-pit additions to sections 5 and 8 (28 / 44 / 60 / 76 squares; 208, 294, 321 studs); 416 and 456; sell bearings 74 / 164 / 286 with gaps 90 / 121 / 149; Config.square(side?), the three Layout asserts, the prop rule (7 per wall), the Layout and View headers."
+  ]
+ },
+ "v2:19aadedca2ea905acd86f66c08c0e34b2563c37bd071bceb2918c201f237fe25": {
+  "checked": 520,
+  "findings": [
+   {
+    "severity": "UNSUPPORTED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "At the bottom the square shows 5 points less from the pit centre (7 if the camera may tilt up), because less of the far backdrop is in sight (40% of it against 54%)",
+    "problem": "The figures match the raw file, but the 5-point gap and its stated cause are produced by the sample grid, not by the pits. View.luau samples rows 8 studs apart and one backdrop row decides the result. The sign of the difference changes with the row spacing. v4 carried a caveat (\"not to the percent\"); v5 dropped it and prints one decimal.",
+    "evidence": "square_pit_measurements_v002.txt lines 77 and 87 carry 55.3 / 50.1 and backdrop 54 / 40. From the bottom-centre eye (y -261.5) the upper terrace's edge (top -200; 121.6 studs out on the round band, 113.6 on the square) throws its shadow line on the backdrop at y -180.60 (round) and -179.24 (square). The backdrop's sample row at y -180 is 0.60 studs above that line in the round band (56 of 72 samples seen = 6,291 sq studs = 6.4% of the band's wall area) and 0.76 studs below it in the square band (none seen). Without that row the round band reads 48.9%, below the square's 50.1%. My own model built from WorldConfig (C:/Users/Bruh/AppData/Local/Temp/claude/75e86c5ecf393e74/4fc11c65-551f-49b3-845b-1a37a3c0db23/scratchpad/viewsim.py) reproduces all 15 rows of section D to the printed digit (every element column, both countings). With it, level view by wall area at the bottom centre, round / square: ROW 8: 55.3 / 50.1; ROW 4: 50.7 / 51.4; ROW 2: 51.1 / 52.5; ROW 1: 52.6 / 50.9; rows 0.25 and columns 2 studs: 53.0 / 50.5 (tilted up 55.3 / 51.0; backdrop seen 49.4% / 47.0%). Fine grid at top and middle: round 24.8 / 32.8 / 56.0 / 57.7, square 26.5 / 34.9 / 56.7 / 58.7 (square 0.7 to 2.1 points ahead); bottom corner 33.5%.",
+    "fix": "Replace the sentence with: \"On one scale the two pits show about the same share of a band at its top and in its middle (within 1 to 2 points). At the bottom the square shows a few points less from the pit centre. On this test's grid it is 5 points (7 with the camera tilted up), but the rows are 8 studs apart and one backdrop row decides it: it lies 0.6 studs above the upper terrace's shadow line in the round band and 0.8 studs below it in the square band, and carries 6.4% of the round band's wall area. Recomputed from the config with rows 0.25 studs apart the gap is about 2.5 points (4 tilted up) and the backdrop shares are 49% and 47%, not 54% and 40% (Computed in the claim check of v5, not measured in Studio). Read every whole-band share here to about 3 points.\" Give View.samples a row-spacing argument and measure both bands again at ROW 1 (the model predicts 52.6 / 50.9 at the bottom centre). Add the same caveat to the first-sight sentence (\"the square 0 to 3 points lower\")."
+   },
+   {
+    "severity": "UNSUPPORTED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "and the square 5 points less from the middle of the bottom",
+    "problem": "Decision 1 gives the owner a 5-point difference (and the table row 22 / 58 / 55% against 23 / 58 / 50%, and decision 2's \"55% and 50%\") as a property of the two pits. It is the reading of a grid with rows 8 studs apart; one sample row makes it. The same wording is in the owner's note (lines 17, 90 and 95) and in ART_LOG.md (lines 60 and 67).",
+    "evidence": "See the finding on CP1_TESTS.md line 445. Same model, bottom centre, level view by wall area, round / square: ROW 8: 55.3 / 50.1; ROW 4: 50.7 / 51.4; ROW 2: 51.1 / 52.5; ROW 1: 52.6 / 50.9; fine rows: 53.0 / 50.5. Fine-row values for the table row: round 25 / 56 / 53%, square 27 / 57 / 51%; weakest place: round beside a wall 41%, square corner 33.5%.",
+    "fix": "Sentence: \"On one scale the two pits show a digger about the same share of a band at its top and middle, and the square a few points less from the middle of the bottom (5 on the test's sample rows, which are 8 studs apart; about 2.5 recomputed with fine rows; one sample row makes the difference)\". Table row label: add \"(sample rows 8 studs apart: read to about 3 points)\". Decision 2: \"by wall area a round band of 128 gives 55% and a square one 50% on the same coarse rows (about 53% and 51% with fine rows)\". Change \"5 points less\" the same way in the owner's note and in ART_LOG.md."
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "the shortest routes are in the table above (15.90 and 16.20 s, 6.02 and 7.03 s)",
+    "problem": "Line 132 still gives v4's 6.02 s. The table it points to (line 87) says 5.90 / 7.03 s, and the note says \"The numbers below are v5's\". The sentence before it (\"Those routes were longer than a player's\") is also not true of the 5.90 s walk, which v5 says already was the straight line.",
+    "evidence": "square_pit_measurements_v002.txt line 103: \"R64_6plots_nearest_sell_worst_plot4_to_slot6_pathside 5.90 s\"; CP1_TESTS.md line 367 (5.90 s; v4's pit-side walk 6.02 s) and line 384 (v3's 5.90 s \"already was the straight line\").",
+    "fix": "\"Those routes were longer than a player's, except the 6-plot walk to the sell stand, which already was the straight line; the shortest routes are in the table above (15.90 and 16.20 s, 5.90 and 7.03 s), and every target is met with three sell stands.\""
+   },
+   {
+    "severity": "NOT_APPLIED",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "and the same without the plots' expansion steps (416 wide)",
+    "problem": "Claim-check findings N11 and C5 (416 studs needs the park edge cut from 28 to 8 studs as well; the expansion steps alone give 456) were applied in WORLD_DESIGN.md and CP1_TESTS.md but not in the owner's note: the caption on line 26 and the request on line 190 (\"it would cost the plots' expansion steps\") still put the whole gain on the expansion steps.",
+    "evidence": "From Layout.surface at side 112: hub edge 56 + 16 + 28 + 24 + 4 + 48 + 48 + 28 + 24 = 276 (552 wide); without the two expansion steps 228 (456); with the park edge at 8 as well 208 (416). square_pit_measurements_v001.txt line 205: \"hub edge 208 studs from the centre (416 wide\". WORLD_DESIGN.md line 352 has the corrected wording.",
+    "fix": "Line 26: \"and the same without the plots' expansion steps and with the park edge cut from 28 studs to 8 (416 wide; 456 with the steps alone removed), where the hub fills the top as in the picture.\" Line 190: \"(it would cost the plots' expansion steps and 20 of the park edge's 28 studs)\"."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "four stalls stand 1.7 studs inside plot paths (Measured, v5)",
+    "problem": "The label is wrong for the number. What was measured in Studio is that 8 collidable stall parts stand in four plot paths. The depth of 1.72 studs is only in the route script's output, so it is Computed.",
+    "evidence": "square_pit_measurements_v002.txt line 55 (Studio): \"stall parts in a plot path 8 [...]\", no depth. square_pit_numbers_v002.txt line 19 (script): \"slot 1 reaches 1.72 studs into plot 1's path\". My own sum agrees: 78 x sin 10 deg = 13.55, less 8 x (cos 10 deg + sin 10 deg) = 9.27, leaves 4.28 from the centre line of a path 6 studs wide each way: 1.72.",
+    "fix": "\"four stalls stand in plot paths (Measured, v5: 8 collidable parts in four paths), 1.7 studs deep (Computed)\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "because a walk ends within 2.5 studs of its goal",
+    "problem": "The range \"0.1 to 0.3 s\" is right (0.12 to 0.28 s over all 18 walks), but the cause given explains only part of it. 2.5 studs is 0.16 s. Thirteen of the 18 walks came out more than 2.5 studs short of the planned length.",
+    "evidence": "Planned minus walked length in square_pit_measurements_v001.txt sections 5 and 8 and v002 section E: 2.3 to 4.7 studs (for example SQ112_6plots farthest 284.7 planned, 280.2 walked; R48 path side only 241.6 planned, 236.9 walked). Computed minus walked time: smallest 0.12 s (square 112, 8 plots, sell stand), largest 0.28 s (radius 48, path side only).",
+    "fix": "\"The walks have come out 0.1 to 0.3 s under the computed times throughout: a walk ends within 2.5 studs of its goal (0.16 s), and the walked lengths are 2.3 to 4.7 studs shorter than the planned ones; the rest is not accounted for.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "The leg's foot hangs over the stairway's two lowest steps with 7 and 8 studs of air under it",
+    "problem": "True at radius 64 only, but the sentence goes on to radius 80 and 48 as if it held there too. At radius 80 the foot is over the lowest step only; at radius 48 over the four lowest steps.",
+    "evidence": "square_pit_measurements_v002.txt line 56 (R80): \"2 of 20 [Stair23_Step8 8.0 studs below]\"; line 55 (R48): \"5 of 20 [Stair23_Step5 5.0 studs below; Stair23_Step6 6.0 ...; Stair23_Step7 7.0 ...; Stair23_Step8 8.0 studs below]\". My own geometry gives the same: steps 7 and 8 at radius 64 (67% of the foot over the stairway), step 8 at radius 80 (25%), steps 5 to 8 at radius 48 (98%).",
+    "fix": "\"At radius 64 the leg's foot hangs over the stairway's two lowest steps, with 7 and 8 studs of air under it, and 3 of its 5 foot points have no ground; at radius 80 it is over the lowest step and 2 points have none; at radius 48 it is over the four lowest steps (5 to 8 studs of air) and all 5 have none.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "always a whole and even number (Computed; one square band was built and tiled)",
+    "problem": "The arithmetic is right (walls of 112, 176, 240 and 304 studs hold 28, 44, 60 and 76 squares). But the square band that was built does not have cliffs on the 32- and 64-stud steps, so the build bears out 28 and 76 only. The parenthesis reads as if it showed all four.",
+    "evidence": "WorldConfig.Biome.terraces: outer shares 0.28 and 0.60 of 96 put the built band's inner cliffs 26.88 and 57.6 studs from the wall. square_pit_measurements_v002.txt line 80: cliff2 18565 sq studs = 4 x 165.76 x 28, cliff3 25446 = 4 x 227.2 x 28, so those walls are 165.76 and 227.2 studs long: 41.44 and 56.8 squares. Swatch.dressBand puts the unfitted 4-stud tile on them.",
+    "fix": "\"always a whole and even number (Computed). The square band that was built and tiled has its inner cliffs 26.88 and 57.6 studs from the wall, where a wall holds 41.44 and 56.8 squares; it shows whole squares on the pit wall (28) and the backdrop (76) only.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "(44% near the wall), against 31% at 192 and 24% at 256; at the top 14% against 9% and 7%",
+    "problem": "These shares are cut to whole percents, not rounded. v5's own raw file now shows the decimals: 44.8% and 14.7%. \"88% of hanging stand-ins\" (lines 26 and 220) is 88.9%. CP1_TESTS.md says the old tables are cut; WORLD_DESIGN.md, which the owner decides from, does not.",
+    "evidence": "square_pit_measurements_v002.txt line 78 (bottom, 8 studs from the wall: 44.8% level), line 73 (top centre: 14.7%), line 94 (first sight, top: hanging 88.9). CP1_TESTS.md line 447: \"cut each share to a whole percent instead of rounding it\".",
+    "fix": "Add to the labels paragraph (line 7): \"View shares measured before v5 are cut to whole percents, not rounded: 14% stands for 14.7%, 44% for 44.8%, 88% for 88.9%.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/research/square_pit_measurements_v002.txt",
+    "quote": "the same waypoints for every hub and route, except round 64 with",
+    "problem": "Not exact for two of the walked routes: v2 lists their mirror images. The lengths are equal, so the documents' statement that every walked route is still a shortest one holds.",
+    "evidence": "round_pit_routes_v001.json round80_6_farthest: plot 1 to slot 8, first point [76.0, -131.64], 300.84 studs; square_pit_routes_v002.json round80_6.farthest: plot 6 to slot 5, the same points with x negated, 300.84 studs. round64_6_farthest_path_side_only: walked plot 2 to slot 10; v2 lists plot 5 to slot 3; both 274.80 studs. Every route in square_pit_routes_v001.json except round64_6 sell has identical points in v002.",
+    "fix": "\"the same waypoints for every hub and route (two as mirror images of the same length: round 80 farthest, walked from plot 1 to slot 8 where v2 lists plot 6 to slot 5; round 64 path side only, walked from plot 2 to slot 10 where v2 lists plot 5 to slot 3), except round 64 with\""
+   }
+  ],
+  "confirmed": [
+   "Dig cells: my own clipping of 4-stud cells against the 24-gon of apothem 64 gives 748 whole, 108 cut, 856 in all (12.6%), cut area 973.97 sq studs (9.02 of 16 each), and 24 cells that only touch the wall (132 - 24 = 108, 880 - 24 = 856). All four files agree.",
+   "square_pit_numbers.py v2 re-run with the world folder and no second argument: output identical to square_pit_numbers_v002.txt, line for line.",
+   "Walk times: every walked time in both tables of CP1_TESTS.md section 4, the section 5 row, WORLD_DESIGN.md sections 1, 3, 10, 11, 12 and 14, ART_LOG.md's last entry and the owner's note matches square_pit_measurements_v001.txt sections 5 and 8 or v002 section E; every computed time matches square_pit_numbers_v002.txt. Only the owner's note line 132 is stale (finding).",
+   "Sentence arithmetic holds: 1.3 to 1.7 s and 3.3 s (square against round), 0.8 s to spare, 0.1 s miss at side 128 one-sided, 1.1 s saved by the pit-side counter, 69 studs = 4.31 s, computed minus walked 0.12 to 0.28 s over 18 walks.",
+   "Routes: all v1 waypoints in square_pit_routes_v001.json equal v2 except round 64 with 6 plots, sell stand. My own port of Layout's stall rule gives the same stall angles as v2 for radius 48, 64 and 80 with 6 and 8 plots, and the v2 routes keep 2.0 studs from legs, 2.3 or more from stalls and 1.0 from the stair band.",
+   "View table: all nine rows in both countings match v002 section D. Backdrop weights 31% and 41% (432 of 1392, 528 of 1292) and 49% and 50% (48,532 of 98,726; 58,368 of 115,627) are right; I re-derived the areas from the geometry. The first-sight sentence, decision 1's two rows, decision 2's 55% and 50% and section 3's 31% against 40% all match the raw file and are rounded correctly. The 22.0% and 34.0% cells are 21.98% and 33.98%, consistent with v4's cut 21% and 33%.",
+   "An independent model of the view test built from WorldConfig reproduces all 15 raw rows of section D exactly (element columns and both whole-band countings), so the Studio numbers are real for that sample grid.",
+   "Hub checks: all seven hubs in CP1_TESTS.md sections 4 and 5 and WORLD_DESIGN.md sections 1, 11, 12 and 14 match v002 section C. Recomputed from the config: foot points without ground 3, 2 and 5 of 20 at radius 64, 80 and 48; stalls 1.72 studs into paths at radius 48 with 6 plots and 0.19 with 8; Layout.faults counts 1, 1, 5 and 11.",
+   "Geometry added in v5: 15 degrees of rim = 16.8 studs and 45 degrees = 50.3 (about 17 and about 50); north stairways 24 to 40 against legs to 13 = 11 studs; sell stands at 74.41, 164.41 and 285.59 degrees with gaps 90.0, 121.2 and 148.8; square walls of 112, 176, 240 and 304 studs = 28, 44, 60 and 76 squares; streaming 208, 294.2 and 320.8; top widths 552, 456 and 416 (pit 20% and 27%); side 96 masts at (57, 56) and (56, 57), 1.41 apart; plotOffset 48 needs side 108.",
+   "Row 6 of the map at 60.0 degrees: recomputed 60.02 degrees from the camera at plot 1's spawn with 8 plots; raising the eye 0.15 studs brings it under 60, as v002 section F measured.",
+   "Claim check of v4: counts 240 / 450 / 64 claims and 20 + 24 + 19 = 63 findings match the JSON. All 24 number findings and the number-related consistency and code findings are applied in CP1_TESTS.md, WORLD_DESIGN.md, ART_LOG.md, the scripts and the raw files; the two exceptions are in the owner's note (findings).",
+   "Nothing wrong found in ART_LOG.md's last entry or in the 109-file capture count."
+  ]
+ }
+}

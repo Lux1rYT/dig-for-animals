@@ -1,0 +1,148 @@
+{
+ "what": "Council on the leaderboard model as tested in Studio (Standard tier, three blind lihfolk:council-member seats), 2026-12-02: captures leaderboards-12 to -16, the set-up log, the hub's audit and the walk test.",
+ "rubric": "readability, identity, cohesion, studio_readiness (0-10 each)",
+ "seats": [
+  {
+   "opened": [
+    "leaderboards-12-studio-pad-view.jpg",
+    "leaderboards-13-studio-reading.jpg",
+    "leaderboards-14-studio-path-45.jpg",
+    "leaderboards-15-studio-pit-side.jpg",
+    "leaderboards-16-studio-test-row.jpg",
+    "leaderboards-01-pad-view.jpg (Blender)",
+    "leaderboards-07-lineup-with-stands.jpg (Blender)"
+   ],
+   "lens": "Player Advocate: a 12-year-old on a phone on the hub ring path. Is it inviting, can they read their place and the top 10, is it clear which board is which, would they want to be on it.",
+   "verdict": "ready after fixes",
+   "scores": {
+    "readability": 7,
+    "identity": 8,
+    "cohesion": 8,
+    "studio_readiness": 8
+   },
+   "must_fix": [
+    {
+     "issue": "The pit-side plate says \"Top Diggers Board\", but the station holds three boards.",
+     "evidence": "Capture 15: the sign under the crossed-tools badge reads \"Top Diggers Board\". The front shows COINS, TOP DIGGERS and PLAYTIME. The TOP icon label is the only other name.",
+     "fix": "Change the plate to \"Leaderboards\" or \"The Dig Cup\" so it matches the three-board station."
+    },
+    {
+     "issue": "The middle board's text is the smallest of the three, and it is the board named after the cup.",
+     "evidence": "Captures 12 and 13: middle rows are about 27 px apart against about 33 px on the side boards. The middle board is narrower in the same renders. In capture 14 at 45 degrees the middle board's text is the hardest to read.",
+     "fix": "Make the middle board's face as big as the side faces, or raise its text size so the three read alike. Check on a phone-sized screenshot."
+    }
+   ],
+   "for_the_display_script": [
+    "Capture 12: from the pad camera, 20 px rows are readable but small on a phone. Bold the names, or use 22 to 24 px if the face allows.",
+    "Add a little space between row 10 and \"You: #57\". In capture 13 they nearly touch. Make the \"You\" line a different colour so a kid finds their place at once.",
+    "Say what TOP DIGGERS counts. \"18.2K\" has no unit, so a kid cannot tell if it is dug blocks, animals or depth. Use a subtitle or a unit such as \"dug\".",
+    "Keep the units on every number (B, M, K, h) as in the sample. Coins and playtime are clear at a glance.",
+    "The sample lists use the same names in the same order on all three boards. Live data will differ, so test long names and 4 to 5 digit values for clipping.",
+    "Show a sensible line when the player is unranked or the list is empty or still loading, not a blank face."
+   ],
+   "for_max": [
+    "Decide whether the middle board may be as large as the side boards. This probably needs a model change, so decide it before the hub swap.",
+    "The side boards face inward at 30 degrees, which looks inviting from the front (capture 12) and still reads at 45 degrees (capture 14). Keep that as it is.",
+    "From the pit side (capture 15) the station is a plain crate, with no list. That is fine for a back view, but confirm you want it.",
+    "In capture 16 the boards look like an open book from far away. The station is clearly a list, and the TOP icon is consistent with the other stands. It is wider than the stalls, so check the spacing to the plots again in the hub.",
+    "Walk test: the front stop is 1.00 stud from the middle and a front jump lands in front of the boards. A kid can stand close to read and cannot climb on it. That is good."
+   ],
+   "strongest_point": "Each board is easy to tell apart at a glance. Red with a coin stack, gold and black with the cup, and teal with an hourglass each have their own colour and icon. The \\\"You: #57\\\" line gives a kid their own place right on the board, so they have a reason to want to climb it. The model also matches the hub's brick look and the other stands (captures 12 and 16).",
+   "confidence": "Medium. I judged from stills, not on a real phone, and I did not open the kit notes."
+  },
+  {
+   "opened": [
+    "leaderboards-12-studio-pad-view.jpg",
+    "leaderboards-13-studio-reading.jpg",
+    "leaderboards-14-studio-path-45.jpg",
+    "leaderboards-15-studio-pit-side.jpg",
+    "leaderboards-16-studio-test-row.jpg",
+    "leaderboards-01-pad-view.jpg (Blender)",
+    "leaderboards-07-lineup-with-stands.jpg (Blender)"
+   ],
+   "lens": "Art Director: in-engine look vs Blender renders, family fit with stands and ring, silhouette near and far, finish quality.",
+   "verdict": "ready for the hub swap",
+   "scores": {
+    "readability": 8,
+    "identity": 9,
+    "cohesion": 8,
+    "studio_readiness": 8
+   },
+   "must_fix": [],
+   "for_the_display_script": [
+    "Middle board text looks smaller than the side boards in captures 12 and 13. The face is narrower and the side boards are angled toward the camera. Check on the real lists that all three read equally. Do not shrink the sides to match.",
+    "Rows are cream paper with dark text and right-aligned values. That reads well from 4 studs. From the path (capture 14) the 20 px text is small but still legible for ranks and names. Keep the first rank row and the 'You: #57' line from crowding the bottom edge. Long names and 3-digit-plus values like '9.81B' must fit without wrapping.",
+    "Use a bold rounded font for the title strips and rows so they match the stands' signs. The sample font is a clean sans. The Blender render used a serif, which Studio did not copy. Decide once and keep it.",
+    "Titles on Studio plates are COINS, TOP DIGGERS and PLAYTIME. The Blender render said COIN HOARD and LANTERN KEEPERS. Make sure the final strings fit the same plates.",
+    "Side boards are turned about 30 degrees and the text is skewed with them. Keep text inside the paper area with margin so it does not clip at the angled outer edges."
+   ],
+   "for_max": [
+    "Studio matches the Blender render closely. Colours, outline, painted studs, cup, coin stack and hourglass all carried over.",
+    "It sits well in the family. The black outline and stud texture match the stands and the ring in capture 16. Its red, gold and teal caps differ from the stands' awning stripes but stay in the same palette.",
+    "The silhouette works from afar (capture 16). It reads as an open book with a gold cup on top, clearly different from the stall and ring shapes.",
+    "From the pit side (capture 15) the back is a flat wooden crate with X braces and a small 'Top Diggers Board' plaque. It looks sturdy and a bit plain next to the front. I do not call it a defect. Decide whether you want a bit more detail there, since pit players will see it most.",
+    "From 45 degrees (capture 14) the cup reads more like a gold bin or cart than a cup. It is fine because the crossed tools and handles show from the front and back.",
+    "The station has no rope and posts like the ring. It uses a white floor outline and a mud patch with a bone instead. This is a style choice. Leave it unless you want the ring's rope on every station.",
+    "Width of 22.6 studs and the 5 studs clear of the nearest plot path are your accepted choices. The walk test shows no collision surprises: front stop at 1.00, back at 4.70, side at 5.84, and 3.3 s from path pad to pit pad."
+   ],
+   "strongest_point": "The model keeps the Blender look in the engine. The studded bricks, outline and warm palette are intact. The three-board book shape with the cup on top is readable from far away and from 4 studs, and it is clearly a leaderboard.",
+   "confidence": "Medium-High. I saw all five Studio captures and both Blender renders. I did not read the kit notes or test the live script."
+  },
+  {
+   "opened": [
+    "leaderboards-12-studio-pad-view.jpg",
+    "leaderboards-13-studio-reading.jpg",
+    "leaderboards-14-studio-path-45.jpg",
+    "leaderboards-15-studio-pit-side.jpg",
+    "leaderboards-16-studio-test-row.jpg",
+    "leaderboards-01-pad-view.jpg (Blender)",
+    "leaderboards-07-lineup-with-stands.jpg (Blender)"
+   ],
+   "lens": "Skeptic: assume not ready; check numbers against captures, floating/clipping/flicker/hidden/too small, what the hub swap could break, whether the test proves its claims.",
+   "verdict": "ready after fixes",
+   "scores": {
+    "readability": 7,
+    "identity": 9,
+    "cohesion": 8,
+    "studio_readiness": 7
+   },
+   "must_fix": [
+    {
+     "issue": "Fit in the real hub slot is not proven. The test ran in a copy, far from the world. The 5 studs clear of the nearest plot path is a measurement, but nobody walked it with the 6 plots built.",
+     "evidence": "Setup log says 22.6 wide versus a 16-stud slot. The walk test happened in the test area. Capture 16 shows the board wider than every neighbour, close to the rebirth ring.",
+     "fix": "After the swap, rerun the walk test in the real hub. Check that the side boards and the footprint do not clip a plot path or a neighbour station, and that no plot entrance is blocked."
+    },
+    {
+     "issue": "The hub's mesh budget will fail this stand alone, because the budget check counts it as an unscoped stand.",
+     "evidence": "Budget log reads '8 unique meshes for 8 MeshParts'. The hub has a scoped exception for its stands, and the note says every stand gets this alone.",
+     "fix": "Add the leaderboard stand to the budget exception list before the swap. Confirm the hub total still passes with it included."
+    },
+    {
+     "issue": "The back and sides block walking and the middle board is reachable. This is probably fine, but the user-facing result is unproven.",
+     "evidence": "Walk test: back stops at 4.70, side at 5.84, front at 1.00 from the middle. Capture 15 shows the back as a solid crate box with a plate.",
+     "fix": "Confirm in the hub that the 4.70 back stop does not trap the path or leave an odd dead gap behind the board. If it does, move the collision boxes in."
+    }
+   ],
+   "for_the_display_script": [
+    "Text is 20 px at 40 px per stud (0.50 studs). In capture 12 (game camera) it reads, but it is small. Use a bold font and keep the names short, with a name cut-off (ellipsis).",
+    "The side boards are turned 30 degrees, so rows look skewed and smaller from the front (capture 13). Test with real long names and values like 9.81B and 412h.",
+    "Keep the 'You: #57' row inside the face. It fits at 10 rows with no room to spare (captures 12 and 13).",
+    "Titles are test text. The Blender renders say COIN HOARD and LANTERN KEEPERS, the Studio test says COINS and PLAYTIME. Make the script set them from one list.",
+    "Make sure a SurfaceGui face does not z-fight with the board face. No flicker is visible in captures 12 to 16, but check after the real text is drawn."
+   ],
+   "for_max": [
+    "Approve the 22.6-stud width only after the real-hub walk test is done.",
+    "Decide whether the budget exception is wanted for this stand.",
+    "Confirm the titles COINS, TOP DIGGERS and PLAYTIME, or go back to the Blender titles."
+   ],
+   "strongest_point": "The model looks like part of the same set as the neighbouring stands (captures 12 and 16). It matches the Blender renders, the cup and the awning stripes read well at a distance, and the walk test shows no ground clipping and a short route to the pit pad (3.3 s).",
+   "confidence": "Medium. I saw the captures and the numbers given, but I did not open the kit notes or the real hub."
+  }
+ ],
+ "answers": [
+  "the middle board's smaller text in the pad captures is perspective: the side boards stand about 4 studs nearer the camera; all three faces are 7.5 x 9 studs",
+  "the hub's scoped unique-mesh exception reads the Kit attribute, which StandSetup.template sets on every kit template (StandSetup.luau line 244, HubTests.luau line 495); the test-area copy is set up without it",
+  "the fit in the real hub (paths, neighbours, walks) is checked at the swap, which waits for Max's OK",
+  "the pit-side plate shows the station's label, 'Top Diggers Board' (WorldConfig Config.Stations): a wording for Max"
+ ]
+}

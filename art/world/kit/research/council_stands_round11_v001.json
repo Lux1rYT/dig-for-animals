@@ -1,0 +1,91 @@
+{
+ "round": 11,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), both sides after the shelf back panel and the pointed pit drape",
+ "build_reviewed": "Snapshot out_test/council11, 2026-11-30",
+ "summary": "12 and 13 of 18, not accepted: the pit counter now reads (6 and 7 of 10) and the front holds (7 and 8), but the new panel made the back one flat dark-brown slab",
+ "author_check": "Held: the panel was a dark flat brown slab from the pit side and a low-contrast backdrop for Upgrade's shelf goods (round 5's Art Director had asked for a lighter back wall). Fixed after this round: the panel is a light wood with a band in the stall's roof colour along its top; the pit anvil is a size bigger. Four one-seat checks (rounds 8 to 11) swung between 12 and 15 at medium confidence, so per the council method the next verdict is a three-seat round.",
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 1,
+      "V3": 2,
+      "V4": 1,
+      "V5": 2,
+      "V6": 1,
+      "V7": 1,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 12,
+     "accept": false,
+     "extra": {
+      "pit_side_reads": 6,
+      "front_reads": 7
+     },
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big, panel and the counter back",
+       "what": "The big flat dark panel is low-contrast, and the dark anvil on the counter has weak value separation.",
+       "fix": "Lighten the panel or add a coloured trim band, and use a lighter prop colour."
+      },
+      {
+       "severity": "low",
+       "where": "UpgradeHub_player_big, shelves",
+       "what": "The shelf goods (crystals, gears, scroll) are low-contrast on the brown panel.",
+       "fix": "Add a lighter backing or accent colour behind the goods."
+      },
+      {
+       "severity": "medium",
+       "where": "check_glb.log, UpgradeHubStand_Frame",
+       "what": "The 20.24 height is close to the 20.75 limit, and the 3.78 MB GLB is heavy.",
+       "fix": "Verify the fit in Studio and reduce texture sizes."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 2,
+      "V3": 2,
+      "V4": 1,
+      "V5": 2,
+      "V6": 1,
+      "V7": 1,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 13,
+     "accept": false,
+     "extra": {
+      "pit_side_reads": 7,
+      "front_reads": 8
+     },
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big, panel and the counter back",
+       "what": "The brown panel and brick base dominate the back view, and the coins and bowl are small.",
+       "fix": "Enlarge the pit props and brighten the panel."
+      },
+      {
+       "severity": "low",
+       "where": "SellHub_player_big, bottom left",
+       "what": "The bear and crate cluster hides the base corner (cosmetic).",
+       "fix": "Leave it, or shift it slightly."
+      }
+     ]
+    }
+   ],
+   "summary": "12 and 13 of 18, not accepted: the pit counter now reads (6 and 7 of 10) and the front holds (7 and 8), but the new panel made the back one flat dark-brown slab",
+   "verdict": "Not ready for import without a quick contrast pass on the back panel and the pit props, then a Studio prompt-distance test.",
+   "confidence": "medium"
+  }
+ ]
+}

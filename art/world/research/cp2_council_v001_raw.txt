@@ -1,0 +1,63 @@
+=== seat 1
+VERDICT: The slice is a competent, cohesive blocky world with a strong hub tower and a striking Crystal Falls in the raised view, but it scores about 5.8/10, which is under the 8.5 bar. The level view that players will see most is half empty floor, and Blossom Valley is a pink-on-pink wash with a weak hero.
+  gate PASS: No floating/buried props or overlaps
+  gate PASS: Main path walkable, safe spawn
+  gate PASS: Anchored, decoration without collision
+  gate PASS: Phone budget
+  W1 = 1: The hub has one hero (the red tower) framed by two stalls and a pink path. Crystal Falls has a clear hero (the glowing crystal chandelier and falls, with the pink crystal as counterweight). Blossom Valley's hero tree is a stack of near-flat pink slabs and hard to read. The most common player view, level at the floor, is a huge empty tiled floor under a thin band of scenery (b01_top_level_S, b02_top_level_S: about 50%
+  W2 = 1: The hub is legible: the pink path, the tower and the icon tags on the stalls all lead the eye. Inside the biomes there is no path to read, which is fine, but the depth cues are weak. The elevator ruler is the only vertical guide, the biome nameplate is small, and the repeated terrace rhythm gives no landmark by direction. The tower's lower rows read as a column of identical '???' strips.
+  W3 = 1: The single tile texture and chunky block language are consistent and close to the reference's quality level. The clashes are: the hub's very busy colour set (red, pink, blue, yellow, purple and orange stalls plus saturated sky), the pale grey-white sign panels, and the saturated pink or red floor and wall tile in Blossom, where the ground carries the most saturation. The vault rule says saturation belongs on the hero
+  W4 = 1: Crystal Falls is striking in the raised view (teal glow, cyan neon, a lit chandelier). The same biome in the level view is a murky dark teal floor with low contrast. Blossom is flat, evenly pink and washed out (pink ceiling, pink wall, pink floor, almost no value separation). The hub is a default-looking bright sky. The reference has far better depth: a water and sun gradient, and a rainbow as focal sky.
+  W5 = 1: This is uneven. The terraces are dense, but the floor, which is half the frame, is empty. The hub's plots and surrounding grass in the thumbnail are large empty flats. The ceiling of Blossom is dense but busy and confusing.
+  W6 = 1: The stalls and tower read as appropriate to an R15. The avatar is dwarfed by the biome (deliberate and fine for scenery). The floor tile is about as wide as the avatar, which is a coarse unit. The hub's stall sign and icon sizes look right.
+  FIX [W1/W5] The level and low-raised views (the main play view) are about half empty floor, with the scenery squeezed into the top band. The floor tile is also too large and too saturated. => Make the floor tile finer and less saturated. Add a few low-contrast, odd-numbered story groups (rocks, mushrooms, glow pads) in the ring at the pit edge. Raise the default camera pitch so the terraces take 70% of the frame.
+  FIX [W1/W4] Blossom Valley has no strong hero and no value structure (pink on pink on pink). The central tree reads as flat slabs. => Darken or cool the walls and ceiling by 2-3 value steps so the cherry tree canopy is the lightest, most saturated object. Rebuild the hero tree as a recognisable cherry silhouette with a trunk and 3 distinct canopy blobs. Add a backlight glow behind it.
+  FIX [W4] Crystal Falls is murky at floor level and Blossom is flat. Contrast is low in the shadowless phone view. => Lift the base value of the floor and wall in Crystal Falls so the neon accents and the chandelier glow stand out. Add a value gradient, darker at the edge and brighter at the hero, to both biomes. Check the quality-1 shots first.
+  FIX [W3] The hub has about 8 saturated hues competing, and the sign panels are pale grey-white. => Limit each stall to one hue family, keep the sign panels warm cream, and save the saturated colour for the tower and the interactable icons. Use a less saturated grass.
+  FIX [W2] The biome nameplate is too small to orient by, and the terraces repeat with an even rhythm. => Enlarge the nameplate to 3x and give each biome one directional landmark (such as the waterfall side). Break the story-group rhythm on the terraces by changing the spacing and sizes.
+  ?? Motion, parallax and how the camera sweeps as a player digs
+  ?? Real phone frame time and memory
+  ?? Particle and glow behaviour in motion (falls, petals)
+  ?? How the lighting blends across the 8-stud bands between zones
+=== seat 2
+VERDICT: The slice is about 7.5 out of 10 on my scoring, under the 8.5 bar. The hub gate view and the Crystal Falls mood are strong, but the biomes lack a 'what do I do here' cue and the walls and floors are busy and uneven. All gates pass on the builder's claims, but frame time on a phone was never tested.
+  gate PASS: No floating/buried props or unintended overlaps
+  gate PASS: Main path walkable, safe spawn
+  gate PASS: Static parts anchored, decoration without collision
+  gate PASS: Within phone budget
+  W1 = 2: At the hub gate, the stalls frame a red tower, a pink path leads straight to it, and it is the tallest thing in view. The giant pink tree in Blossom Valley and the glowing crystal chandelier in Crystal Falls are each clearly the main thing in their views, and they hold up on the small phone frames.
+  W2 = 1: The route from spawn to the tower is obvious. Once I am down in a biome, nothing tells me what to look at or do next except the elevator rail and the depth numbers. The rim view has many masts, flags and small boards competing for attention. The tower rows read as 'BLOSSOM, CRYSTAL, ???' but the ??? rows give no hint of what is further down.
+  W3 = 1: Blocky shapes and a bright toy palette are the same everywhere, which is cohesive. The one tile texture is large and busy on the pink walls, and the floors are saturated red or pink and cream, which the zone notes say to avoid. Pink, red, green, orange and teal stack up in the Blossom Valley bands.
+  W4 = 2: Crystal Falls is striking: cool teal and violet with glowing cyan, and it is dark but tinted, not black. Blossom Valley is warm and soft with drifting petals. The two zones feel clearly different. The hub is a stock bright blue sky.
+  W5 = 1: There are big empty stretches of tile: the cream hub floor in the foreground, the biome floor, and the lower bands of the pit wall. The upper terraces and ceiling are crowded with props, and the pink walls are visually noisy. It is uneven.
+  W6 = 2: The dummy fits the stall counter and awning. The biome floor tile is about torso size, which looks fine. The biome props are distant scenery, so exact scale matters little.
+  FIX [W2] Inside a biome there is no clear 'dig here' or 'something is down there' cue. The tower rows say '???' and the boards beside the rim path are cluttered. => Put one glowing marker at the next biome's depth on the elevator rail. Change the '???' rows to 'Dig deeper to unlock'. Strip the rim masts and small boards down to one flag per plot path.
+  FIX [W5] The lower pit wall and floor are large empty tile areas, and the upper bands are crowded. => Spread small props (rocks, mushrooms, glints, animal-shaped silhouettes) into the lower band in groups of three or five. Remove a few from the ceiling.
+  FIX [W3] The tile texture is large and high-contrast on the walls, and the Blossom Valley floor is a saturated red. => Lower the tile contrast on walls and floors. Make floors a calmer neutral and keep the saturated colour for the hero tree and the rewards.
+  FIX [W1] The hub gate view has a large empty cream foreground. => Add a low frame on the path sides: edge planters or a few flower groups.
+  FIX [W4] The hub sky is a stock blue and the Blossom Valley floor glare is flat. => Give the hub a warm tint and a soft sun shaft toward the tower. Give Blossom Valley the same kind of warm shaft.
+  ?? How it looks in motion: petals, falls, parallax while the elevator moves.
+  ?? Real phone frame time and memory.
+  ?? Real touch-camera angles. Stills show editor captures only.
+  ?? The look at graphics quality 1 and no shadows. I did not open those pictures, and the builder's own check was done in the editor.
+=== seat 3
+VERDICT: The slice is not at the 8.5 bar: I score it 14/24, which is 5.8/10. The hub gate and Crystal Falls raised views are strong, but the level entry views are weak, the tile scale and floor saturation hurt cohesion and scale, and the collision gate is unproven.
+  gate PASS: No floating/buried props, no unintended overlaps
+  gate PASS: Main path walkable, no invisible blockers, safe spawn
+  gate FAIL: Statics anchored; decoration without collision
+  gate PASS: Within phone budget
+  W1 = 1: The hub and the raised views have a hero. The level default-camera views, which players see first on entering a biome, are half empty floor with the hero small. The 12-stud hole view shows nothing of the biome. Strong views are the picked ones.
+  W2 = 1: The hub route is obvious. Inside the biomes, what is visible from the entry floor is a minority of the walls and the landmark. The player is told little on arrival, and the nameplate is tiny (WCP2_b02_top_level_S).
+  W3 = 1: Voxel style and one texture hold it together. But saturation sits on the ground (the Blossom floor, the pink path), against the vault rule. The same oversized rounded-tile pattern covers every surface, so it reads as a repeated wallpaper.
+  W4 = 2: Biome moods are distinct and the shadowless version holds. The Crystal Falls floor is very dark (WCP2_b02_bottom_close_S, top_level_S), but it is still tinted.
+  W5 = 1: Crystal Falls is rich, Blossom Valley is sparse in its wall bands, and the hub ground is empty. Density is uneven between zones.
+  W6 = 1: Stalls and the avatar sit right in the hub. The tile texture is far larger than the avatar's body, which makes the avatar look small. The biome is scenery, so only mostly right.
+  FIX [W1/W2] The default level view on entering a biome (b01/b02_top_level_S) is mostly empty floor, with the landmark small and the nameplate tiny. => Build a hero silhouette in the top band that stays visible at the level camera: a tall landmark or arch at 30 to 50% of frame height. Scale the nameplate up about 2x, or add a bright Neon ring around it.
+  FIX [W3/W6] The single tile texture is huge relative to the avatar and covers floors and walls, and the Blossom floor is saturated red. => Halve the tile size on floors. Use a desaturated, darker floor tint so colour is saved for the hero and rewards. Use a second, smaller texture on the walls.
+  FIX [W5] Blossom Valley wall bands and the hub ground are plain. => Add odd-numbered story groups, such as 3 or 5 lanterns, petal drifts and rock clusters, in the plain tile bands, and vary the spacing. Add ground detail between hub plots.
+  FIX [Gate 3] Collision of decoration is not evidenced. => Run an audit that lists every non-path part with CanCollide, CanQuery and CanTouch on, and set them off for decoration. Include the result in the next evidence pack.
+  FIX [W2] The hole12 test picture shows only flat red, so the partly dug state is unverified, and the tower map has only 6 of 11 rows clear at the rim. => Re-capture the hole test with a camera that shows the biome through the opening. Make the tower map rows taller or face them outward.
+  ?? Frame time and memory on a real phone
+  ?? Motion, parallax and digging feel
+  ?? Sound
+  ?? Whether the real follow camera at the pit centre ever sees the floor-only framing seen in the level shots

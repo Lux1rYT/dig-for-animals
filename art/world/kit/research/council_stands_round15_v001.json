@@ -1,0 +1,110 @@
+{
+ "round": 15,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), checking round 14's two fixes",
+ "build_reviewed": "The stands after the panel moved outside the shelves' ends and the pit awning went up (snapshot out_test/council15), 2026-11-30",
+ "summary": "both fixes hold (no seam; the pit bunny clears the awning in the in-game view) and both stands pass, Upgrade 17 and Sell 16 of 18",
+ "author_check": "Its new finding, a 'second pink animal' cut off under Sell's pit awning in the level and iso back views, is the front counter's bunny seen through the open stall from behind, its head hidden by the panel's lower edge: an occlusion, not geometry passing through anything, and not in the in-game pit view. Left as it is; noted for a later pass.",
+ "open_for_a_later_pass": [
+  "seen through the stall from behind, the front counter's bunny shows cut off under Sell's pit awning in the level and iso views (not in the in-game view)",
+  "the pit counter is still a small strip under the framed panel and its awning; judge it in the game camera",
+  "from the pit, the wheelbarrow's wheel shows past the stall's side; the roof emblem's plinth reads thin",
+  "the sign's two faces and the 30-stud icon to check in Studio",
+  "cost for twelve stalls on phones (Sell at 16,719 of its 17,000-triangle budget, four 1024 textures per stand): measure, then share textures"
+ ],
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 2
+     },
+     "total": 17,
+     "accept": true,
+     "extra": {
+      "pit_side_reads": 8,
+      "front_reads": 8
+     },
+     "checks": [
+      {
+       "n": 1,
+       "status": "fixed",
+       "evidence": "UpgradeHub_player_back_big and UpgradeHub_back_big: panel and anvil emblem are continuous, with no horizontal line"
+      },
+      {
+       "n": 2,
+       "status": "not_applicable",
+       "evidence": "Check 2 applies to Sell only"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "low",
+       "where": "UpgradeHub_back_big, below the awning",
+       "what": "Bench props (hammer, blue tubes, small anvil) are cramped and dark under the awning",
+       "fix": "Spread the props out or lighten them"
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 16,
+     "accept": true,
+     "extra": {
+      "pit_side_reads": 7,
+      "front_reads": 9
+     },
+     "checks": [
+      {
+       "n": 1,
+       "status": "fixed",
+       "evidence": "SellHub_player_back_big and SellHub_back_big: paw-print panel is clean, with no seam"
+      },
+      {
+       "n": 2,
+       "status": "fixed",
+       "evidence": "SellHub_player_back_big: clear gap between the bunny's head and the awning strip. SellHub_back_big: head is close to the awning but separate"
+      }
+     ],
+     "new_defects": [
+      {
+       "severity": "medium",
+       "where": "SellHub_back_big, behind the bunny, left of centre; also SellHub_iso_back_big near the lantern",
+       "what": "A second pink animal has its top cut off by the awning underside. In the iso view the front animal shows only eyes and nose under the white awning slab.",
+       "fix": "Lower or remove the back animal, or raise the awning by about 0.3 studs"
+      },
+      {
+       "severity": "low",
+       "where": "check_glb.log, SellHubStand",
+       "what": "16,719 of 17,000 tris leaves almost no budget margin",
+       "fix": "Cut props if any more geometry is needed"
+      }
+     ]
+    }
+   ],
+   "summary": "The seam is gone on both stands, and the bunny is fixed in the main in-game view. A second animal on Sell's pit counter is now clipped by the awning in the level and iso views.",
+   "verdict": "Import both for the play test. Fix Sell's clipped back animal first if it is cheap.",
+   "confidence": "medium"
+  }
+ ]
+}

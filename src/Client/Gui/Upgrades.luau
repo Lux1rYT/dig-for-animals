@@ -1,0 +1,169 @@
+--!strict
+-- Dig for Animals: Gui/Upgrades
+-- Install: StarterPlayerScripts/Client/Gui/Upgrades (ModuleScript)
+--
+-- The Upgrade workshop (draft, round 6, 2026-12-02): the three gear ladders of the dig that the
+-- new Shop does not carry (the old ShopController sold them next to the shovels):
+--   LANTERN     seconds of light a dig (GameConfig.Lanterns: 50 to 80 s)
+--   CAGE        animals carried a dig (GameConfig.Cages: 3 to 10)
+--   PLOT SPACE  animals living on your plot (GameConfig.Burrow: 2 rooms of 3 to start, then rooms
+--               bought in order; the world brief moved the animals from burrows to fenced plots)
+-- One row each: what you have, how far up the ladder you are, the next step and what it adds,
+-- and its price. The game's gear rule: bought in order, the best one owned is always in use,
+-- nothing to equip. Opens at the hub's Upgrade workshop. Renders data handed to set(); the
+-- server sells. Not wired into the game yet.
+
+local Theme = require(script.Parent.Theme)
+local Kit = require(script.Parent.Kit)
+local Device = require(script.Parent.Device)
+local Hud = require(script.Parent.Hud)
+
+local Upgrades = {}
+
+export type Ladder = {
+	id: string, -- "Lantern" | "Cage" | "Plot"
+	title: string, -- "LANTERN"
+	icon: string,
+	color: Color3, -- the plate behind the icon
+	tier: number, -- the owned step, 1-based
+	tiers: number,
+	now: string, -- "Oil Lamp, 55 s of light"
+	next: string?, -- "Brass Lantern"; nil: nothing left to buy
+	gain: string?, -- "+5 s"
+	price: number?,
+}
+export type State = { coins: number, ladders: { Ladder } }
+export type Upgrades = {
+	root: Frame,
+	set: (State) -> (),
+	layout: (Device.Profile) -> (),
+	open: () -> (),
+	close: () -> (),
+	closeButton: TextButton,
+	pressed: BindableEvent, -- Fire(ladderId) when an affordable BUY is tapped
+}
+
+local WIDTH, HEIGHT = 800, 430
+local ROW_H = 92
+
+local function clear(container: Instance)
+	for _, child in container:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+end
+
+function Upgrades.new(gui: ScreenGui): Upgrades
+	local panel = Kit.panel({ Name = "Upgrades", Title = "UPGRADES", Icon = "icon_upgrade", Width = WIDTH, Height = HEIGHT, Body = "Dark", Parent = gui })
+	local body = panel.body
+	local pressed = Instance.new("BindableEvent")
+
+	Kit.text({ Name = "Rule", Text = "Bought in order. Your best one is always in use.", Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -290, 0, 40), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 206, 235), Stroke = 0, X = "left", Wrap = true, ZIndex = 5, Parent = body })
+	-- the wallet, as in the Shop
+	local wallet = Kit.frame({ Name = "Wallet", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 8), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Color3.fromRGB(18, 20, 40), BackgroundTransparency = 0.25, ZIndex = 5, Parent = body })
+	Kit.round(wallet)
+	Kit.stroke(wallet, 2.5)
+	Kit.padding(wallet, 8, 0, 16, 0)
+	Kit.list(wallet, true, 6)
+	Kit.image("icon_coin", { Size = UDim2.fromOffset(34, 34), LayoutOrder = 1, ZIndex = 6, Parent = wallet })
+	local coinsText = Kit.text({ Name = "Coins", Text = "0", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 24, Font = "Body", Color = Theme.Color.Coin, Stroke = 2, LayoutOrder = 2, ZIndex = 6, Parent = wallet })
+
+	local rows = Kit.frame({ Name = "Rows", Position = UDim2.fromOffset(8, 56), Size = UDim2.new(1, -16, 0, 3 * ROW_H + 2 * 8), ZIndex = 5, Parent = body })
+	Kit.list(rows, false, 8)
+
+	-- One ladder on a paper strip: icon, name, what you have, the steps, the next step, the button.
+	local function row(l: Ladder, order: number, coins: number)
+		local r = Kit.frame({ Name = l.id, Size = UDim2.new(1, 0, 0, ROW_H), BackgroundColor3 = Theme.Color.Paper, LayoutOrder = order, ZIndex = 6, Parent = rows })
+		Kit.corner(r, 14)
+		Kit.stroke(r, 2.5)
+		local grain = Kit.tile("paper", 128, { ImageTransparency = 0.3, ZIndex = 6, Parent = r })
+		Kit.corner(grain, 14)
+		local plate = Kit.frame({ Name = "Plate", Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(76, 76), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 7, Parent = r })
+		Kit.corner(plate, 14)
+		Kit.stroke(plate, 2.5)
+		Kit.gradient(plate, l.color:Lerp(Color3.new(1, 1, 1), 0.35), l.color)
+		local studs = Kit.tile("stud", 19, { ImageTransparency = 0.6, ZIndex = 7, Parent = plate })
+		Kit.corner(studs, 14)
+		Kit.image(l.icon, { Name = "Icon", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(68, 68), ZIndex = 8, Parent = plate })
+
+		local ink = Theme.Color.PaperInk
+		Kit.text({ Name = "Title", Text = l.title, Position = UDim2.fromOffset(94, 4), Size = UDim2.fromOffset(236, 30), TextSize = 25, Font = "Display", Color = ink, Stroke = 0, X = "left", ZIndex = 7, Parent = r })
+		Kit.text({ Name = "Now", Text = l.now, Position = UDim2.fromOffset(94, 33), Size = UDim2.fromOffset(236, 24), TextSize = 19, Font = "Body", Color = ink, Stroke = 0, X = "left", ZIndex = 7, Parent = r })
+		-- the steps of the ladder: owned ones gold
+		local pips = Kit.frame({ Name = "Steps", Position = UDim2.fromOffset(94, 62), Size = UDim2.fromOffset(236, 18), ZIndex = 7, Parent = r })
+		Kit.list(pips, true, 5)
+		for i = 1, l.tiers do
+			local pip = Kit.frame({ Name = "Step" .. i, Size = UDim2.fromOffset(16, 16), BackgroundColor3 = if i <= l.tier then Theme.Color.Coin else Color3.fromRGB(214, 196, 170), LayoutOrder = i, ZIndex = 7, Parent = pips })
+			Kit.round(pip)
+			Kit.stroke(pip, 2, if i <= l.tier then nil else Color3.fromRGB(150, 120, 90))
+		end
+
+		-- the next step
+		local nextBox = Kit.frame({ Name = "Next", Position = UDim2.fromOffset(340, 6), Size = UDim2.new(1, -340 - 216, 0, ROW_H - 12), ZIndex = 7, Parent = r })
+		if l.next then
+			Kit.text({ Text = "NEXT", Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 22), TextSize = 17, Font = "Display", Color = Theme.Color.PaperFaint, Stroke = 0, X = "left", ZIndex = 8, Parent = nextBox })
+			Kit.text({ Name = "Name", Text = l.next, Position = UDim2.fromOffset(0, 21), Size = UDim2.new(1, 0, 0, 26), TextSize = 20, Font = "Body", Color = ink, Stroke = 0, X = "left", ZIndex = 8, Parent = nextBox })
+			if l.gain then
+				Kit.chip({ Parent = nextBox, Text = l.gain, Color = Theme.Swatch.Green.bottom, Height = 28, TextSize = 18, Position = UDim2.fromOffset(0, 50), ZIndex = 8 })
+			end
+		else
+			Kit.text({ Text = "THE BEST ONE!", Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, 0, 0, 28), TextSize = 22, Font = "Display", Color = Color3.fromRGB(214, 140, 20), Stroke = 0, X = "left", ZIndex = 8, Parent = nextBox })
+			Kit.text({ Text = "Nothing left to buy here.", Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 0, 24), TextSize = 17, Font = "Body", Color = Theme.Color.PaperFaint, Stroke = 0, X = "left", ZIndex = 8, Parent = nextBox })
+		end
+
+		-- the button: the price (green, or grey with pink digits when you can't pay), or MAXED
+		local state = if not l.next then "max" elseif coins >= (l.price or math.huge) then "buy" else "poor"
+		local b = Kit.button({
+			Name = "Buy",
+			Swatch = if state == "buy" then "Green" elseif state == "poor" then "Grey" else "Blue",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -10, 0.5, 0),
+			Size = UDim2.fromOffset(200, 64),
+			Text = if state == "max" then "MAXED" else Hud.Number(l.price or 0),
+			TextSize = 26,
+			Icon = if state == "max" then "icon_check" else "icon_coin",
+			IconSize = 36,
+			Corner = 12,
+			Lip = 6,
+			ZIndex = 9,
+			Parent = r,
+		})
+		if state == "poor" and b.label then
+			b.label.TextColor3 = Color3.fromRGB(255, 205, 200)
+		end
+		b.button.Activated:Connect(function()
+			if state == "buy" then
+				pressed:Fire(l.id)
+			end
+		end)
+	end
+
+	local function set(s: State)
+		coinsText.Text = Hud.Number(s.coins)
+		clear(rows)
+		for i, l in s.ladders do
+			row(l, i, s.coins)
+		end
+	end
+
+	local function layout(p: Device.Profile)
+		Kit.fitPanel(panel, p, gui, WIDTH, HEIGHT)
+	end
+
+	return {
+		root = panel.root,
+		set = set,
+		layout = layout,
+		open = function()
+			Kit.open(panel.root, panel.pop)
+		end,
+		close = function()
+			Kit.close(panel.root, panel.pop)
+		end,
+		closeButton = panel.close.button,
+		pressed = pressed,
+	}
+end
+
+return Upgrades

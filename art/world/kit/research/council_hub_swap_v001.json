@@ -1,0 +1,83 @@
+{
+ "date": "2026-12-01",
+ "tier": "Standard",
+ "seats": [
+  "Skeptic",
+  "Player Advocate",
+  "Art Director"
+ ],
+ "blind": true,
+ "question": "Is the hub stand swap ready to be applied to the real hub once the owner approves, and what must change or be decided first?",
+ "rubric": [
+  "player experience",
+  "visual cohesion",
+  "correctness and safety",
+  "cost",
+  "clarity of the owner's decisions"
+ ],
+ "evidence": [
+  "Screens stands-25 to stands-30 and stands-11",
+  "review_context.md (tests, review fixes)",
+  "gen/HubBuild.luau, WorldConfig.luau, HubTests.luau",
+  "kit IMPORT.md 'The hub swap'"
+ ],
+ "scores": {
+  "Skeptic": [
+   7,
+   6,
+   8,
+   5,
+   6
+  ],
+  "Player Advocate": [
+   8,
+   7,
+   7,
+   6,
+   7
+  ],
+  "Art Director": [
+   8,
+   6,
+   8,
+   5,
+   7
+  ]
+ },
+ "median": [
+  8,
+  6,
+  8,
+  5,
+  7
+ ],
+ "author_private_answer": [
+  7,
+  6,
+  8.5,
+  7,
+  8
+ ],
+ "verdicts": {
+  "Skeptic": "ready after fixes",
+  "Player Advocate": "ready after fixes",
+  "Art Director": "ready after fixes"
+ },
+ "agreed": [
+  "The unique-mesh warning (28 of 40) must not stay red silently: a scoped, documented exception for the modelled stands, or shared meshes.",
+  "Keep the short word on the roof board for legibility and add the 3-8 word line on a secondary plate (or the prompt text); amend the brief rather than break it silently.",
+  "Foot props off at stand slots: agree (the stands carry their own goods).",
+  "The ring's attendant spot (-4.5, -6): accept; confirm in play that the NPC is visible from the approach.",
+  "Add HubTests.stands to WorldChecks.run before enabling the swap.",
+  "Two art families in one ring (5 detailed outlined stands, 7 flat block stalls): plan the other seven, or the hub looks half-finished.",
+  "Re-run the stands-on checks in the real world place before approving; swap all five slots or none."
+ ],
+ "rejected": [
+  {
+   "claim": "Plot 5's spawn loses the tower map with Box collision shapes (head 3/11, camera 8/11), so the templates need precise collision shapes.",
+   "why_rejected": "Collision fidelity changes only what rays and physics hit, not what is drawn. The stand's meshes have CanQuery off in the game; mapSight forces queries on and reads each mesh as its Box hull. With the meshes' real shapes (precise, set on the copy only) the reading is head 6/11 and camera 11/11 (93%), against 7/11 and 11/11 for the generated stall: that is what a player sees. Precise collision on 40 meshes would cost physics geometry for nothing. Kept as a documented caveat: mapSight on the real hub will read the Box numbers."
+  }
+ ],
+ "changed_my_answer": "Cost scored lower (the red hub line is a blocker, not a footnote); the secondary-plate idea for the 3-8 word sign added as the recommended answer to the sign decision.",
+ "confidence": "medium (seats saw 2-3 of the 6 captures each; no seat ran the checks)"
+}

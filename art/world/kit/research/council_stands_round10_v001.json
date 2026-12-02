@@ -1,0 +1,97 @@
+{
+ "round": 10,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), the two stands after the pit counter's lip and hero props",
+ "build_reviewed": "Snapshot out_test/council10, 2026-11-30",
+ "summary": "14 of 18 each, but the pit side still read as the bottom of a crowded rack (pit_side_reads 5 and 4): the shelves' goods show right above the pit counter from behind",
+ "author_check": "Held, and it is the root cause three rounds pointed at: from behind, the whole back of the stall is an open rack, so the shelves' goods sit right above the pit counter. Not held: the reach margin (7.69 and 7.70 against 7.75 already includes the outline and the 0.25 margin; the hub's limit is 8). Fixed after this round: a plank panel behind the shelves from the lower shelf up to the back beam (game stands), which leaves the window over the pit counter open for the attendant; the pit cloth now has the front's pointed drape; the Sell pit bunny became a bigger coin pile.",
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "UpgradeHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 14,
+     "accept": true,
+     "extra": {
+      "pit_side_reads": 5,
+      "front_unchanged": 9
+     },
+     "new_defects": [
+      {
+       "severity": "high",
+       "where": "UpgradeHub_player_back_big, shelf area above the pit top",
+       "what": "Front-counter props (cage, gears, toolbox, scroll) show through at shelf height and crowd the pit counter; it still reads as a lower shelf.",
+       "fix": "Add a solid or recessed back panel, or drop the front props on the pit side."
+      },
+      {
+       "severity": "medium",
+       "where": "UpgradeHub_player_back_big, counter surface",
+       "what": "The top is thin with only a faint overhang, and the small anvil and hammer have a weak silhouette against the shelves.",
+       "fix": "Deepen the overhang, brighten the plank top and lip, and enlarge the pit props."
+      },
+      {
+       "severity": "low",
+       "where": "check_glb.log, reach",
+       "what": "Reach 7.69 to the front and 7.70 to the sides against a 7.75 limit leaves almost no margin.",
+       "fix": "Trim the outline or props by 0.1 stud."
+      }
+     ]
+    },
+    {
+     "model": "SellHubStand",
+     "V": {
+      "V1": 1,
+      "V2": 1,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 2,
+      "V7": 1,
+      "V8": 1,
+      "V9": 2
+     },
+     "total": 14,
+     "accept": true,
+     "extra": {
+      "pit_side_reads": 4,
+      "front_unchanged": 9
+     },
+     "new_defects": [
+      {
+       "severity": "high",
+       "where": "SellHub_player_back_big, shelves and counter",
+       "what": "Three bunnies, a carrier and hay and coin stacks overlap in view. The pit counter's bunny, coins and bowl are lost among them.",
+       "fix": "Keep a single bunny and move the front props off the pit sightline."
+      },
+      {
+       "severity": "medium",
+       "where": "SellHub_player_back_big, lower left",
+       "what": "A hay bale and skull/bone pile sit on the pit approach and add clutter with no function.",
+       "fix": "Remove them from the pit side."
+      },
+      {
+       "severity": "low",
+       "where": "check_glb.log, reach",
+       "what": "Reach 7.69 to the front and 7.70 to the sides against a 7.75 limit leaves almost no margin.",
+       "fix": "Trim the outline or props by 0.1 stud."
+      }
+     ]
+    }
+   ],
+   "summary": "14 of 18 each, but the pit side still read as the bottom of a crowded rack (pit_side_reads 5 and 4): the shelves' goods show right above the pit counter from behind",
+   "verdict": "Not ready for a first play test. The score is borderline (14 of 18) on the numbers, but the pit-side question the work was meant to answer is not clearly solved. Fix the sightline clutter and strengthen the pit top, then re-render.",
+   "confidence": "medium"
+  }
+ ]
+}

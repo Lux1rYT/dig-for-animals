@@ -1,0 +1,55 @@
+.tools/
+build/
+*.rbxl.lock
+*.rbxlx.lock
+sourcemap.json
+
+# Personal Claude Code settings (machine-specific paths, e.g. the vault folder)
+.claude/settings.local.json
+
+# Blender build outputs (regenerate with tools/blender/build_animals.py)
+art/out/
+
+# Voxel animal build outputs (regenerate with tools/blender/voxelize.py)
+art/out_voxel/
+
+# Shovel build outputs (regenerate with tools/blender/build_shovels.py)
+art/out_shovels/
+
+# Study-only reference images for the art brief: never committed, never shipped
+art/research/refs/
+
+# Study-only reference images for the world brief: never committed, never shipped
+art/refs/world/
+
+# Pixel dumps for the Studio preview of our own tile (regenerate with art/world/textures/make_tile.py)
+art/world/gen/_tiles/
+
+# Stud animal build outputs: renders, .blend, Luau data (regenerate with art/animals_stud/build.py)
+art/animals_stud/out/
+
+# Stud prop kit build outputs (regenerate with art/world/props_stud/build.py)
+art/world/props_stud/out/
+art/world/props_stud/__pycache__/
+
+# Stud shovel build outputs: renders, sheets, check data (regenerate with art/shovels_stud/build.py)
+art/shovels_stud/out/
+
+# The hub prop swap: its working copy of gen/, the two files as they were before the port, and the throwaway copy
+# of the world place (the real edits live in art/world/gen; the scripts in hubswap/ are kept)
+art/world/props_stud/hubswap/gen/
+art/world/props_stud/hubswap/before_port/
+art/world/props_stud/studio/HubPropSwapTest.rbxl
+
+# Long shovels (Blender): renders, textures and packs are rebuilt by art/shovels_long/build.py
+art/shovels_long/out/
+
+# First commit (2026-12-02): renders, captures and build outputs stay on disk but out of git. They are about 1.9 GB
+# of PNG and GLB (the stand kit's outputs alone are 1.56 GB) and are rebuilt by the scripts next to them or kept as
+# review evidence that the vault notes link to by path. Nothing was moved or deleted.
+*.blend1
+__pycache__/
+art/world/kit/out*/
+art/world/blender/renders/
+art/world/screens/
+art/ui/screens/

@@ -1,0 +1,11 @@
+biome           tile   step model step render  w0/w1 n | floor-wall  model | base-alt | ore-floor | cap-wall dL  model
+Blossom Valley  soft        0.089       0.074  14/14   |       0.15   0.24 |    0.073 |      0.44 |      +0.068 +0.094  
+Crystal Falls   strong      0.077       0.098  15/14   |       0.16   0.15 |    0.067 |      0.67 |      +0.234 +0.233  
+Wafer Cliffs    soft        0.099       0.077  16/15   |       0.12   0.26 |    0.074 |      0.33 |      +0.091 +0.114  
+Glow Circuit    strong      0.060       0.073  12/15   |       0.13   0.10 |    0.067 |      0.73 |      +0.316 +0.428  
+Giant's Garden  soft        0.083       0.072  15/15   |       0.25   0.31 |    0.074 |      0.52 |      +0.103 +0.140  
+Ember Core      strong      0.061       0.068  14/13   |       0.15   0.10 |    0.057 |      0.56 |      +0.075 +0.132  
+Jelly Sea       soft        0.087       0.072  15/14   |       0.24   0.19 |    0.055 |      0.29 |      +0.126 +0.180  
+Star Side       strong      0.081       0.093  16/15   |       0.12   0.14 |    0.090 |      0.77 |      +0.364 +0.450  
+Nebula Nest     soft        0.097       0.071  15/15   |       0.14   0.25 |    0.078 |      0.30 |      +0.066 +0.143  
+Void Isles      strong      0.068       0.080  14/14   |       0.12   0.12 |    0.081 |      0.39 |      +0.070 +0.151  

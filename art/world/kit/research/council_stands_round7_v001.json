@@ -1,0 +1,54 @@
+{
+ "round": 7,
+ "tier": "Quick (one blind council-member seat, Skeptic lens), the ring only",
+ "build_reviewed": "The ring after its tail end became part of its first brick (snapshot out_test/council7), 2026-11-30",
+ "summary": "the ring's tail is seamless and nothing broke; accepted at 16 of 18",
+ "seats": [
+  {
+   "seat": "skeptic",
+   "models": [
+    {
+     "model": "RebirthLandmark",
+     "V": {
+      "V1": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 2,
+      "V5": 2,
+      "V6": 1,
+      "V7": 2,
+      "V8": 2,
+      "V9": 1
+     },
+     "total": 16,
+     "accept": true,
+     "tail_seam": "fixed",
+     "evidence": "front_big upper-right tail cap near (1150,530) and iso_front_big/state_count10 tail end: one continuous studded rounded cap, unbroken outline, no smooth-vs-studded boundary; back_big mirrored tail also clean",
+     "new_defects": [
+      {
+       "severity": "low",
+       "where": "check_glb.log RebirthLandmark height line",
+       "what": "Height 20.54 vs 20.75 cap leaves 0.21 stud margin; a Studio pivot offset will trip it",
+       "fix": "Verify pivot in Studio; trim star or plinth by ~0.2 if needed"
+      },
+      {
+       "severity": "low",
+       "where": "state_count0 inlay slots",
+       "what": "Unlit slots are a dull grey-purple, flat",
+       "fix": "Optional: slightly darker, more saturated slot colour"
+      },
+      {
+       "severity": "low",
+       "where": "log: 13 Neon meshes",
+       "what": "13 separate glow meshes add draw calls if ring is placed repeatedly",
+       "fix": "Fine for one landmark; no action"
+      }
+     ]
+    }
+   ],
+   "summary": "Tail cap is now seamless and no regressions found; the model passes the export checks and only Studio verification remains.",
+   "verdict": "Tail seam fixed, nothing broken; accept at 16/18 and import for the first play test.",
+   "confidence": "medium"
+  }
+ ]
+}

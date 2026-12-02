@@ -1,0 +1,198 @@
+{
+ "date": "2026-12-01",
+ "tier": "Standard (three blind lihfolk:council-member seats: Art Director, Player Advocate, Skeptic)",
+ "question": "Judged from the evidence, is the Studio import of the two stands and the ring faithful to the Blender models, and is it ready to be placed in the hub in place of the generated stalls? What are the most important problems to fix or decide first?",
+ "rubric": [
+  "import fidelity",
+  "readability in the game camera",
+  "gameplay correctness",
+  "readiness for the hub swap",
+  "cost and risk"
+ ],
+ "evidence": "seven Studio captures (edit and play mode, in the world place's test area) and five Blender player renders, plus the measured setup, audit, walk, jump, prompt and sign results (IMPORT.md, 'What the first Studio test found')",
+ "seats": [
+  {
+   "seat": "art",
+   "verdict": "ready_after_fixes",
+   "scores": {
+    "fidelity": 8,
+    "readability": 6,
+    "gameplay": 6,
+    "readiness": 6,
+    "cost": 5
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Pit side reads as a blank box, offers nothing",
+     "kind": "fix_before_swap",
+     "evidence": "PLAY pit-side capture (j50437): a large flat brown panel with one paw print fills the view; the counter and goods are hidden under it and the attendant would be hidden too. The Blender back render shows the same. Compare the front capture (7wookj), where the shelves, bunnies and lanterns read clearly.",
+     "proposal": "Redesign the back as a window or open counter with goods, or at least add visible wares, the station word and the attendant's visible spot. Decide if the pit side is a real service face. If it is, give it the same kind of read as the front."
+    },
+    {
+     "rank": 2,
+     "title": "Upgrade sign text is cut by the anvil emblem and wraps",
+     "kind": "fix_before_swap",
+     "evidence": "f1i535 and 7wookj show 'Upgrade Workshop Here' on two lines. The anvil sits over the board. The probe rays reach the text on only 10 to 12 of 15, and Sell reaches 15 of 15. The sign is 7.27 x 1.67 studs, small next to the generated stall's 16 x 5. The lineup (wbjr5g) shows the board text is unreadable at distance and only the floating icon reads.",
+     "proposal": "Shorten the text to 'Upgrades' or 'Workshop' on one line, move the emblem clear of the text, and enlarge the letters. Let the floating icon carry long-range reading, and keep it large enough for phones."
+    },
+    {
+     "rank": 3,
+     "title": "Collision boxes make the stands closed, which changes the walk flow, and props and ring post lack collision",
+     "kind": "decision_for_max",
+     "evidence": "Walk measurements: the path pad to the pit pad round the side takes 2.9 s. Closed side boxes sit 7.52 studs from the middle, while the generated stall is open at the sides. Jumping clears the 3.6-stud counter, so a player can enter the attendant's space. Props and the ring post can be walked through.",
+     "proposal": "Decide whether the stand is meant to be jumped into. Make the attendant's space unreachable, or accept it. Add small collision to the front props, or leave them as decoration. Decide the walk-through policy once for all 12 slots."
+    },
+    {
+     "rank": 4,
+     "title": "Ring prompt reach is marginal at the pad corners",
+     "kind": "fix_before_swap",
+     "evidence": "The ring's MaxActivationDistance is 12, and the pad's far corners are 12.2 studs away. The prompt is shown at 11.5 and hidden at 13.5. A player at a far corner gets no prompt, and the prompt UI is not drawn in captures, so the real look is unverified.",
+     "proposal": "Raise MaxActivationDistance to about 14, or move the button prompt closer. Check the real prompt visually in a live Studio session or a device test. Verify the same for the Sell and Upgrade prompt pads."
+    },
+    {
+     "rank": 5,
+     "title": "Cost: unique meshes and 4 textures per stand, 5 stands in the hub",
+     "kind": "decision_for_max",
+     "evidence": "Triangle counts are Upgrade 15,384, Sell 16,719 and ring 4,218. Each stand has four 1024 textures. The hub will have 3 Sell stands, so about 50k triangles for Sell plus 15k plus 4k. The budget warning 'unique meshes' is real: each of the 3 Sells has its own mesh.",
+     "proposal": "Reuse the same mesh asset across the 3 Sell stands (clones, not re-imports) to clear the warning, and check with a phone-class device. Consider merging textures or using 512 on the small props. Measure before cutting detail."
+    },
+    {
+     "rank": 6,
+     "title": "Fidelity is good, with small differences to confirm",
+     "kind": "later",
+     "evidence": "The front capture (7wookj) matches SellHub_player_big.png: the black outline, studded bricks, the orange cloth, the bear, the wheelbarrow and the lanterns all arrive. The scale matches (marks exactly 2 studs apart). The sign board in the Blender render is blank, but in-game it has text, which is intended. The ring in wbjr5g looks right in colour. The pads are pale yellow and look a bit flat. The lift of 0.15 studs is needed to avoid the floating flag.",
+     "proposal": "Later: check the Neon glow on the lanterns on a phone at dusk, and keep the 0.15-stud lift in the hub setup. Confirm the tint stays right under the hub's lighting."
+    }
+   ],
+   "strongest_point": "The path-side view (7wookj) is a faithful, readable import of the Blender model. The textures, the dark outline, the studded bricks, the props and the paw icon all carry over with no artifacts, and the scale is exact.",
+   "confidence": "medium"
+  },
+  {
+   "seat": "player",
+   "verdict": "ready_after_fixes",
+   "scores": {
+    "fidelity": 8,
+    "readability": 6,
+    "gameplay": 6,
+    "readiness": 6,
+    "cost": 5
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Pit-side view hides the offer; the stand shows a blank paw board",
+     "kind": "decision_for_max",
+     "evidence": "Play capture ...7wookj.jpg (path pad): clear stall, bunnies, shelves and the 'Sell Your Animals' sign. The pit-side capture ...j50437.jpg shows a closed back wall with a paw emblem and a sign line partly cut off. The pit-side pad is 11 studs behind. A child arriving from that side sees no counter and no attendant.",
+     "proposal": "Decide which side is the primary approach. Make the back readable: put the station name and a coin or paw icon on the back panel. Or move the prompt pads to the front only, as the Blender back renders suggest."
+    },
+    {
+     "rank": 2,
+     "title": "Upgrade sign is cramped and partly hidden, and the signs are small compared with the old stall",
+     "kind": "fix_before_swap",
+     "evidence": "Board 7.27x1.67 studs against the generated stall's 16x5. 'Upgrade Workshop Here' wraps to two lines, and the anvil hides it from the pads (10 to 12 of 15 probe rays reach it). In ...wbjr5g.jpg at 70 studs the ring, Upgrade and Sell reads only through the floating tag discs, which are tiny. The old stall's big board is the most legible sign in the shot.",
+     "proposal": "Shorten to 'Upgrade' or 'Workshop' on one line. Move the anvil off the text, or raise the board. Enlarge the lettering to 1 stud or more. Check the discs on a phone-sized render."
+    },
+    {
+     "rank": 3,
+     "title": "Ring prompt reach is marginal on the pad",
+     "kind": "fix_before_swap",
+     "evidence": "MaxActivationDistance 12. The prompt is hidden at 13.5, and the pad's far corners are 12.2 studs away, so a player standing on a corner may get nothing. The prompt UI was not captured, so its readability is unverified. The play capture ...ciip2d.jpg shows the pad well in front.",
+     "proposal": "Raise the distance to about 15, or move the prompt anchor toward the pad. Check the Sell and Upgrade prompts the same way. Capture the prompt UI in a real play session on a phone."
+    },
+    {
+     "rank": 4,
+     "title": "Props and the button post can be walked through, and the stall closes the player in with invisible walls",
+     "kind": "fix_before_swap",
+     "evidence": "The bear, wheelbarrow, crates and ring button post have no collision (measured). A character walks through the crates visible in ...7wookj.jpg. Sell and Upgrade are walled by invisible boxes, stopping the player 5.19 studs from the middle at the front, so the stall reads as solid while the old one was open at its sides. The path pad to pit pad detour takes 2.9 s. The jump clears the 3.6 stud counter and lands where the attendant NPC will stand.",
+     "proposal": "Add small collision to the crates and the post. Block the counter jump, or place the attendant so it never overlaps. Accept the walls, but keep the 2.9 s detour on the pad layout for 12 slots."
+    },
+    {
+     "rank": 5,
+     "title": "Cost: 15 to 17k triangles per stand, all unique meshes, four 1024 textures each",
+     "kind": "decision_for_max",
+     "evidence": "Upgrade 15,384, Sell 16,719, ring 4,218, 1 Upgrade, 3 Sell and 1 ring is about 70k triangles and 16 textures plus the ring's. The budget report warns 'unique meshes for MeshParts'. Phone memory is the risk with the textures.",
+     "proposal": "Test on a low-end phone. Consider streaming and a lower-detail version or a 512 texture pass. Share one Sell mesh across the three slots to cut unique-mesh cost."
+    },
+    {
+     "rank": 6,
+     "title": "Import itself is faithful, with minor lighting differences",
+     "kind": "later",
+     "evidence": "Studio ...7wookj.jpg matches SellHub_player_big.png in texture, stripes, dark outline, bunnies and lantern glow, scale exact (marks 2 studs apart), and the audit is clean. The Studio render looks a bit more saturated and lacks the Blender outline strength. The 0.15 stud lift is needed.",
+     "proposal": "Keep the 0.15 lift in the setup module. Compare the outline and the glow once at the hub's own lighting. Lower priority."
+    }
+   ],
+   "strongest_point": "The import is faithful: the Sell stand in the Studio play capture (...7wookj.jpg) reproduces the Blender render's textures, striped awning, dark outline and lantern glow. Scale is exact, the audit is clean, and the stand reads far better than the generated stall at a glance.",
+   "confidence": "medium"
+  },
+  {
+   "seat": "skeptic",
+   "verdict": "ready_after_fixes",
+   "scores": {
+    "fidelity": 7,
+    "readability": 5,
+    "gameplay": 5,
+    "readiness": 5,
+    "cost": 5
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Station sign is too small and the stall is hard to identify at distance",
+     "kind": "fix_before_swap",
+     "evidence": "Board is 7.27 x 1.67 studs against the generated stall's 16 x 5. In the 70-stud lineup (wbjr5g.jpg) the stands read as small, and the board text is illegible. Only the floating disc reads, and it is tiny. Upgrade's text wraps to two lines and the anvil hides it (10-12 of 15 rays reach it). In 7wookj.jpg the Upgrade sign is cramped.",
+     "proposal": "Enlarge the sign board and letters, or add a larger readable sign or billboard. Shorten the Upgrade text to a single line such as 'Upgrade'. Make the floating disc and its word larger, since that is the main signal at range."
+    },
+    {
+     "rank": 2,
+     "title": "The pit side shows no station name and no wording",
+     "kind": "fix_before_swap",
+     "evidence": "j50437.jpg, the pit pad: the back shows only a paw glyph on a brown panel and the board is clipped at the top edge. Nothing says Sell. Upgrade's back is a magenta shape (right edge of that image) and is not identifiable. The pit-side pad is 11 studs behind.",
+     "proposal": "Put the label and verb on the back panel, using a larger icon. Check the framing from the real pit camera. Also check Upgrade's back against UpgradeHub_player_back_big.png."
+    },
+    {
+     "rank": 3,
+     "title": "Closed collision boxes and the 12-slot footprint were only verified for one layout",
+     "kind": "decision_for_max",
+     "evidence": "The stands are closed by collision boxes (stops 5.19 front, 3.51 back, 7.52 side). The generated stall is open at its sides, and the walk from path pad to pit pad takes 2.9 s round the side. In lcxjpg-class captures the stands are narrower than the 16-stud white footprint. The ring is not walled. Props have no collision, so a player walks through the bear and the crates. Jump-in over the counter lands where the attendant NPC stands.",
+     "proposal": "Decide whether the jump-in is intended, and either block it with a ceiling or accept it. Confirm the 2.9 s detour at all 12 slots with the real spacing. Give the props a collision box or confirm the gap is acceptable."
+    },
+    {
+     "rank": 4,
+     "title": "Ring prompt reach is marginal on a phone",
+     "kind": "fix_before_swap",
+     "evidence": "MaxActivationDistance 12; the pad's far corners are 12.2 studs away and the far edge is 11.5. The prompt is hidden at 13.5, and the capture could not show the prompt UI (ring pad capture, ciip2d.jpg). Touch players approach less precisely.",
+     "proposal": "Raise MaxActivationDistance to 14-16, or move the button closer. Check prompt text, the key hint and the touch button on a real device."
+    },
+    {
+     "rank": 5,
+     "title": "Fidelity gaps from the Blender renders: outline, texture crispness and lighting",
+     "kind": "fix_before_swap",
+     "evidence": "SellHub_player_big.png shows a thick dark outline, a clear paw disc and crisp stud textures. The Studio captures (7wookj.jpg, wbjr5g.jpg) show a weaker outline, a washed look under the game lighting, and a sun-lit yellow pool that blows out near the upgrade lamp. No side-by-side comparison with the Blender render exists, and Neon was not checked on the lanterns.",
+     "proposal": "Make a side-by-side from the same angle. Check the outline survives at distance, the Neon brightness on the lanterns, and the yellow glow bleed. Fix the tint if the awning is off."
+    },
+    {
+     "rank": 6,
+     "title": "Budget: 15-17k triangles and 4 x 1024 textures per stand, unique meshes, 5 slots",
+     "kind": "decision_for_max",
+     "evidence": "Upgrade 15,384, Sell 16,719, ring 4,218. The hub holds 1 Upgrade, 3 Sell and 1 ring, about 83k triangles and 16 textures, all unique meshes (the one budget warning). Every mesh is unique and the three Sell stands could share meshes. The 0.15 lift is a hack that is required to pass the audit.",
+     "proposal": "Test on a low-end phone with streaming. Instance the three Sell stands from one mesh set. Consider LODs or a lower-detail prop pass. Bake the lift into the pivot so the audit passes without it."
+    }
+   ],
+   "strongest_point": "Import is geometrically sound: the scale is exact (marks 2 studs apart), the textures and the awning colours arrive, the audit is clean (floating, buried, overlaps), and the lowest point sits 0.02 studs above the grass. The front reads as a good, charming stall from close up (7wookj.jpg).",
+   "confidence": "medium"
+  }
+ ],
+ "summary": "all three seats: ready after fixes (fidelity 8 / 8 / 7, readability 6 / 6 / 5, gameplay 6 / 6 / 5, readiness 6 / 6 / 5, cost 5 / 5 / 5; confidence medium)",
+ "author_check": [
+  "Checked against the evidence: the sign is small (7.27 x 1.67 board, letters about 0.75) and Upgrade's wraps and is partly hidden by the anvil (10 to 12 of 15 probe rays): holds.",
+  "The pit counter is hidden behind the player's character in the game camera on the pit pad: holds (capture j50437).",
+  "The ring's prompt reach is tight at the pad's far corners (12.2 studs, range 12): holds; IMPORT.md now asks 13 or more (the council 14).",
+  "Jump-in and walk-through props: measured, left as Max's decisions (the generated stall's foot props do not collide either).",
+  "Did not hold: 'each of the three Sell stands has its own mesh' (Art.place clones share MeshIds; the hub would hold 10 unique textures, not 16); 'nothing on the pit side says Sell' (the board's back face reads 'Sell Your Animals' in j50437); 'the 0.15 lift is a hack' (it is in Root's PivotOffset, so placement needs nothing extra).",
+  "'Weaker outline and a washed look' (Skeptic): a same-angle near-orthographic Studio capture next to the Blender render shows the outline at the same weight and the same colours under a brighter, cooler light (white stripes slightly blue); not a defect.",
+  "New and fair (Skeptic): the forge and brazier point lights leave a warm pool on the grass by day; a tuning item in kit_config.STUDIO['lights'].",
+  "Correction (2026-12-01, after the record): the '10 to 12 of 15 probe rays' figure for Upgrade's sign was invalid. Raycasts against MeshParts meet their collision shape: the rays hit a slanted face round the board and the anvil that does not show. A straight-on capture shows nothing covering the board. The seats' 'move the emblem clear of the text' rests on that figure; the real sign problems are the small letters and the long, wrapping label."
+ ],
+ "coverage_note": "The seats opened the lineup, both Sell play captures, the ring play capture, the Sell sign close-up and the Sell Blender render; none opened the Upgrade captures or renders."
+}

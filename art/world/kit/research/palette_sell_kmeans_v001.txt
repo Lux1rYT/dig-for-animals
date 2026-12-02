@@ -1,0 +1,28 @@
+#5B4932  share 10.47%  median xy ( 764, 599)  x  113-1043  y  149- 844
+#392A1B  share  7.72%  median xy ( 422, 746)  x  151-1002  y  175- 840
+#403324  share  6.87%  median xy ( 782, 323)  x  149-1064  y  126- 827
+#4C3C28  share  6.71%  median xy ( 827, 282)  x  144-1067  y  103- 822
+#5D5A55  share  6.10%  median xy ( 564, 416)  x  113-1158  y   38- 860
+#80251F  share  5.33%  median xy ( 322, 537)  x  141- 942  y   78- 759
+#302314  share  4.96%  median xy ( 411, 360)  x  137-1007  y  196- 841
+#68553F  share  4.44%  median xy ( 741, 397)  x  106-1053  y   83- 837
+#251D14  share  4.32%  median xy ( 769, 336)  x  139-1024  y  205- 843
+#A7A097  share  3.70%  median xy ( 305, 492)  x  171- 986  y   53- 781
+#494135  share  3.56%  median xy ( 474, 356)  x  139-1053  y  155- 852
+#8C867E  share  3.22%  median xy ( 413, 258)  x  175-1057  y   49- 801
+#CBC4BF  share  3.06%  median xy ( 310, 120)  x  177-1003  y   42- 550
+#0C0803  share  3.02%  median xy ( 599, 447)  x  133-1036  y  180- 842
+#1B0E02  share  2.93%  median xy ( 455, 359)  x  130-1037  y  171- 835
+#7B6D58  share  2.88%  median xy ( 764, 361)  x  135-1088  y   65- 809
+#251908  share  2.61%  median xy ( 437, 372)  x  125-1047  y  189- 839
+#A63C36  share  2.31%  median xy ( 307, 131)  x  140- 867  y   50- 535
+#8E2E28  share  2.18%  median xy ( 401, 172)  x  154- 979  y   57- 569
+#2D2A22  share  2.04%  median xy ( 460, 391)  x  120-1030  y  165- 852
+#701D16  share  1.93%  median xy ( 430, 126)  x  150-1057  y   56- 567
+#171610  share  1.73%  median xy ( 600, 404)  x  122-1199  y  119- 853
+#451816  share  1.61%  median xy ( 274, 295)  x  170- 945  y   81- 705
+#515E3B  share  1.60%  median xy ( 783, 495)  x  120-1135  y   42- 854
+#72312B  share  1.49%  median xy ( 411, 180)  x  150-1005  y   44- 755
+#5A2420  share  1.33%  median xy ( 299, 281)  x  169-1021  y   53- 730
+#350E09  share  1.04%  median xy ( 816, 279)  x  155- 963  y   62- 759
+#8B4540  share  0.85%  median xy ( 352, 128)  x  151-1043  y   43- 733

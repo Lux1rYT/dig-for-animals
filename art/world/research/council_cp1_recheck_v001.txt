@@ -1,0 +1,98 @@
+==================== reverify:colours still open: 7 new: 5 confirmed: 16
+[open 1] WORLD_DESIGN.md | quote: their checker, three of their floors, one ore and one cap fell short
+   why: render_check, CP1_TESTS, the bible and vault line 30 now say two ores. WORLD_DESIGN section 6 (line 209) still says one. pixel_check.py on wide_pixels_L/R.csv flags ORE<0.20 for Jelly Sea (0.18) and Nebula Nest (0.19); both are bright biomes, so "their" covers both. Two other claims are false as a result: WORLD_DESIGN section 14 line 378 ("Corrected in every document") and vault line 114 ("All fixed or measured").
+   fix: Change to "their checker, three of their floors, two ores and one cap fell short".
+[open 2] palette_check.py | quote: are not yet sampled under game lighting, so the result is a first pass.
+   why: The bible heading, bible_build.py line 176, docstring line 3 (v3) and line 14 (soft 0.15, 0.115 before v3) are fixed. Docstring lines 37-38 still say the colours are not yet sampled under game lighting. That contradicts line 14 of the same docstring, which points to research/render_check_v001.md, and line 3, which says the glow rules use the measured Neon render.
+   fix: Replace lines 37-38 with, for example: "Colours were picked in a colour picker, then checked on rendered pixels (research/render_check_v001.md); this script is the model."
+[open 3] BIOME_BIBLE.md | quote: Neon part colour `#80632D` (x0.5), renders as `#E68F00` (measured)
+   why: BiomePalette.luau now exports floats (Color3.new(0.500000, 0.388235, 0.176471)), and render_check item 5 says "the same colours the chart measured; the bible prints them rounded to hex". But the bible still prints Python-rounded hexes, which differ from the chart readout in neon_chart_points.txt in 14 of 19 measured cells. Glows: #80632D/7F632D, #319C78/319C77, #643CA6/643BA5, #147380/14737F, #4931CC/4830CC, #206480/1F647F, #632680/63267F. Ores: #529272/519172, #836CA6/826BA5, #2662CC/2562CC, #2566AB/2465AB, #A68C30/A58C30, #206480/1F647F, #6C1E80/6C1E7F. The bible itself never says this; only
+   fix: Add one sentence to bible_data_v002.json palette_notes: the printed Neon hex is colour x scale rounded, and the chart's parts read back one unit lower in some channels. Commit the chart builder, or drop "the same colours the chart measured".
+[open 4] WORLD_DESIGN.md | quote: Checked on rendered pixels: 11 failures, all fixed and re-measured
+   why: All the summaries the first check listed are fixed. This section 14 summary row (line 350) still reports the rendered check as fully fixed and does not mention the six relational failures (render_rules_final.txt). Section 14 line 377 claims "every summary now says which rules pass and which fail", which this row contradicts.
+   fix: Append "; six relational rules still fail on rendered colours (next palette pass)".
+[open 5] WORLD_DESIGN.md | quote: Stated in sections 6 and 12, the bible's section 3 and the test record, with a margins table
+   why: The new wording is still not true. Section 6 states both caveats, and CP1_TESTS and the vault note do too. Section 12 (lines 303-307) states neither the caps-in-the-wide-view-only limit nor the margins. Bible section 3 (line 730, from bible_data_v002.json palette_notes) says only "with small margins": no numbers, and no mention that caps were measured in the wide view only.
+   fix: Add "caps measured in the wide view only; margins 0.008 to 0.09" to section 12 and the bible palette note, or correct the row.
+[open 6] WORLD_DESIGN.md | quote: every colour rule passes in the model; on rendered pixels the rules measured there pass and six relational rules still fail (next palette pass)
+   why: Decision 4 now adds the name check, but the section 1 row still recommends "BIOME_BIBLE.md v2, with three swaps" and gives reasons that hold only for the current ten. For the swaps, only the brightness and temperature functions were run, on the panel's two colours (bible panel_notes[2]: "Accents, glows, floors and full entries are not written yet"). Vault line 100 has the same gap ("they keep the story and the colour chain").
+   fix: Add "(current ten; the swaps' main colours were checked for brightness and temperature only)" in section 1 and in the vault line.
+[open 7] render_check_v001.md | quote: (cap margin: +0.020, then +0.053 at `#EED2A8`, then +0.066)
+   why: The table row is fixed: +0.023 before, with Blossom Valley passing at +0.052 (both reproduced with pixel_check.py on wide_pixels_L/R.csv). One residual remains. What-changed item 4 still starts Nebula Nest's cap at +0.020, which is the second wide capture's value (wide_v2_L/R.csv), with no label. So the same file gives two different starting values.
+   fix: Write "+0.020 in the second wide capture (+0.023 before)".
+[new 1] WRONG Dig for Animals - World CP1 (vertical biome world).md | quote: two accent pairs that are not neighbours or close
+   problem: Only one non-neighbour accent pair fails, and the note does not name it. Read as written, the list adds up to seven failures, not the six it announces.
+   fix: Write "the Blossom Valley and Ember Core accents (0.08 apart)" in place of "two accent pairs that are not neighbours or close".
+[new 2] INCONSISTENT CP1_TESTS.md | quote: The rules measured on pixels (step, floor, ore, cap, glow hue, glows alike, magenta): 0 failures after the changes (11 before)
+   problem: The rule list was widened to seven rules but the before-count was not updated. The 11 counts only step, floor, ore and cap. Under the listed rules there were more failures before the changes.
+   fix: Write "11 before on step, floor, ore and cap, plus one alike glow pair (Crystal Falls/Glow Circuit) and six glows over the 15 deg target". Alternatively, keep "(step, floor, ore, cap)" next to the 11.
+[new 3] INCONSISTENT CP1_TESTS.md | quote: the colour model held for the five dark biomes but not for the five bright ones
+   problem: The sentence is kept, but the same paragraphs now report rendered relational failures that are mostly dark biomes. It holds only for the per-biome rules. The same claim appears in BIOME_BIBLE.md line 730 (bible_data_v002.json palette_notes: "the model held for the five dark biomes") and WORLD_DESIGN.md line 209 ("the model was right for the dark biomes").
+   fix: Narrow it to "for the per-biome rules (checker, floor, ore, cap) the model held for the five dark biomes", in all three places.
+[new 4] UNSUPPORTED render_rules.py | quote: SKIP = ("checker step", "wall luminance", "floor only", "ore only", "cap only")  # measured directly elsewhere
+   problem: Rule 2 (wall brightness for the tile) is dropped from the rendered check, and the comment says it is measured elsewhere. pixel_check.py measures step, floor, ore and cap only. No document says rule 2 was left out, so the "which rules pass and which fail" accounting skips it.
+   fix: Correct the comment, and add one line to render_check: rule 2 is a part-colour threshold and is not applied to rendered colours; the measured checker step stands in for it.
+[new 5] NIT WORLD_DESIGN.md | quote: the strong channels rise and clip, the weakest drops to zero, so most colours land on yellow, cyan or magenta, and pale ones on white
+   problem: The new mechanism wording overgeneralises, and this sentence contradicts itself: a colour that goes white has all three channels clipped, so its weakest channel rises rather than dropping to zero. The same "weakest drops to zero" wording is in render_check line 28 and BIOME_BIBLE line 730 (bible_data palette_notes). There it is given as the cause ("so") of the eight collapsed glows.
+   fix: Write: "the strongest channels rise about 1.4 to 1.9 times and clip at 255, and at lower scales the weakest falls to zero; colours with two strong channels land on yellow, cyan or magenta, and pale colours go white". Apply it in all three places.
+==================== reverify:hub-consistency still open: 12 new: 8 confirmed: 18
+[open 1] WORLD_DESIGN.md | quote: their checker, three of their floors, one ore and one cap fell short
+   why: Section 6 still says one ore. I ran pixel_check.py on wide_pixels_L/R.csv and it flags exactly 11 failures, including two ores: Jelly Sea 0.18 and Nebula Nest 0.19 (wide view). CP1_TESTS, render_check, the bible and the vault note now all say two ores. Two summaries claim the fix is complete when it is not: section 14 ('Corrected in every document') and the hub log ('all documents reworded').
+   fix: Change to 'two ores and one cap'.
+[open 2] CP1_TESTS.md | quote: At radius 64 with 8 plots and 12 stalls (2, 1, 2, 1 round the ring; two always flank the tower): 0 parts in the dig cylinder; smallest gap between a stall and a plot path 4.5 studs
+   why: This section in part 1 is unchanged from v2 and has no label saying so. Under Layout v4 (v4b), the 8-plot tower sector has no stalls. The raw file says 'tower sector has stalls: false', and sectors 1 to 7 get 2, 1, 2, 2, 1, 2, 2 stalls. The 4.5 studs is the gap at the side midpoint. WORLD_DESIGN section 1 now gives 2.9 studs at the closest corner, and I get 2.93 for the v4b layout. So the two documents disagree.
+   fix: Label the section as the v1/v2 layout, or restate it for v4b: no stalls flank the tower, and the closest stall corner is 2.9 studs from a plot path.
+[open 3] ART_LOG.md | quote: Fixed: the map wording (nothing blocks it; with 8 plots the two plots beside the tower see the top rows 61 to 70 degrees off-axis)
+   why: ART_LOG is now the only summary that still says nothing blocks the map. The next bullet says only 'Measured: ... the map with every part in the rays' and never gives the result. The v4b raw file shows stall signs hiding rows from two spawns per hub: 6 plots, plot 2 at 5/11 and plot 5 at 7/11 from the head; 8 plots, plot 6 at 2/11 and plot 7 at 7/11.
+   fix: Add the result: with every part in the rays, a stall sign hides the lower rows from two spawns per hub.
+[open 4] BiomeBlockout.luau | quote: Used for the CP1 band-height tests. Every number comes from WorldConfig.
+   why: Only the SurfaceBlockout header was updated. BiomeBlockout still has inline numbers: `band.ceiling - upper.floor - 4` (l.53), flow strips `Vector3.new(B.flowWidth, drop, 1)` placed at `t.inner - 0.6` (l.62), props at `lowest.inner + 8` (l.68), hanging pieces at `angle + 7.5` (l.86), slabs at `angle + 15` (l.94), and the lead at `band.ceiling - 4 - middle.floor` (l.99). The otherFloor and testFloor numbers did move to HubParts and OtherFloor. The memory note still says 'every dimension is in `WorldConfig.luau`'.
+   fix: Move these numbers to WorldConfig.Biome, or list them in the header. Change the memory note to 'every hub dimension'.
+[open 5] WORLD_DESIGN.md | quote: | Caps measured in the wide view only; thin margins | Stated in sections 6 and 12, the bible's section 3 and the test record, with a margins table (`research/render_check_v001.md`) |
+   why: Section 12 gives neither the caveat nor the margins: 'Colours were checked on rendered pixels under one lighting preset and one wall orientation, in Studio on a desktop.' Bible section 3 says only 'with small margins, under one lighting preset and one wall orientation' and never says caps were measured in the wide view only. Section 6, CP1_TESTS, render_check and the vault note do say it.
+   fix: Add 'caps measured in the wide view only; margins 0.008 to 0.09' to section 12 and to the bible's section 3 paragraph (bible data), or correct the table cell.
+[open 6] CP1_TESTS.md | quote: Every other pair overlaps less.
+   why: The table is the union of each measure's top five. At real size it lists Launch Rocket / Star Egg Clutch at 0.31. But the v2 raw list includes '0.34 Great Blossom Tree / Glimmer Crown', which the table leaves out. My recomputation of LeadSilhouettes v2 also gives Great Blossom Tree / Layer Cake Tower 0.311, a tie at the printed precision. (That recomputation reproduces every v2 raw value.)
+   fix: Add the omitted rows, or write 'every other pair is outside both top-five lists'.
+[open 7] LeadSilhouettes.luau | quote: box(0, 0, 4, 94) -- the lava fall, the whole way down
+   why: The bible's lead entry now ends the fall 'down the black wall onto the crust (+12), about 80 studs of glow', but the silhouette still runs it to the floor line, so CP1's 'drawn from their bible sizes' is not true for this shape. With the fall redrawn from +12, Great Blossom Tree / Great Crucible (scaled) goes from 0.52 to 0.55 and moves to second place, above Layer Cake / Launch Rocket at 0.53. The tree and sunflower fixes check out, and so does the rocket's nose at 104.
+   fix: Start the fall at 12 and re-run the overlap table, or note the difference in CP1.
+[open 8] BIOME_BIBLE.md | quote: **Flow features:** the crucible's lava fall, ceiling to lava ring;
+   why: The lead line was fixed: the fall pours over the lava ring and down the black wall onto the crust (+12). The flow-features line still ends the fall at the lava ring (+60), so the entry contradicts itself. WORLD_DESIGN section 14 calls it 'Fixed in the bible data and rebuilt'.
+   fix: Change to 'ceiling to the crust' in bible_data_v002.json and rebuild.
+[open 9] LeadSilhouettes.luau | quote: local DIAGRAM_BIOME_HEIGHT = 128
+   why: The band height is still inline. Only the 8-stud trim band is read from WorldConfig. The hanging shapes are drawn to absolute heights that assume 120 open studs (chains 112-120, reactor cables 104-120). The code comment explains this, but three places overstate it: the file header ('v2: the open height comes from WorldConfig'), ART_LOG ('open height from the config') and WORLD_DESIGN section 14 ('Fixed').
+   fix: Say 'drawn for a 128-stud band; only the trim height comes from the config', or pass cfg in and derive the shape heights from OPEN.
+[open 10] WORLD_DESIGN.md | quote: visible only within 110 studs of the camera (five showed on the v4 gate capture)
+   why: The fifth icon on the v4 gate captures (both desktop and phone) is UPGRADE. Its stall at 135 degrees is about 145 studs from the shots.json gate camera (-67.5, 7.7, 117). The SELL stall at 285 degrees is the same distance away and shows no icon. So the capture this sentence cites contradicts the camera-distance cut-off it states. Only the v2 phone capture shows exactly the four icons within 110 studs.
+   fix: Explain the edit-mode artefact, or re-check the cut-off in a play-mode capture from the spawn.
+[open 11] CP1_TESTS.md | quote: Gameplay scripts are out of scope, so this is a static scene (`_Test.TwoPlayerMock`, 128-stud bands)
+   why: gen/ still has no builder for TwoPlayerMock (988 parts) or for NeonCalibration; only BiomeBlockout.otherFloor exists. No document claims a generator, so this is a reproducibility gap, not a false statement. These scenes will exist only in the place file.
+   fix: Commit the two builders, or state that these scenes exist only in the place.
+[open 12] ART_LOG.md | quote: renames (Glow Circuit, Glimmer Shard, Sky Drop, Comet Nugget, Origami Chick, Jam Hippo)
+   why: The bible (intro note) and WORLD_DESIGN section 14 now list the same set: Neon Grid, Rainbow Quartz, Star Chip, Tea Panda and Jelly Cub renamed, Forge Spire removed. ART_LOG still differs. It includes Sky Drop (v001's Mint Crystal) and leaves out the Forge Spire removal. Minor, because ART_LOG lists new names and does not give reasons.
+   fix: Use one list, or note in ART_LOG that Sky Drop replaced Mint Crystal and that Forge Spire was removed.
+[new 1] WRONG WORLD_DESIGN.md | quote: a fourth sell stand brings the worst case to 4.58 s (Measured)
+   problem: With 8 plots, adding a fourth sell stand cannot fix both of the plots that miss the target. Only one route was timed with four stands.
+   fix: Say that four sell stands spread one per pair of plots would put every plot within 33.75 degrees (one such route timed at 4.58 s), and that adding a fourth to the current three leaves one plot 56 degrees away.
+[new 2] INCONSISTENT CP1_TESTS.md | quote: With 6 plots the flanking stalls clear the tower by 1.5 studs and the layout is unchanged.
+   problem: The 1.5 studs is measured from the 16-stud platform only. The flanking stalls' 18-stud roofs come within the 1-stud towerClearance that the layout claims to keep.
+   fix: Write 'platforms 1.5 studs, roofs 0.3 studs', or include the roof overhang in the clearance test.
+[new 3] UNSUPPORTED CP1_TESTS.md | quote: the v4 rim view before the masts moved off the path line
+   problem: The document presents this image as the before-move capture, but it was made after the move, by putting the masts back for the shot.
+   fix: Label it 're-staged after the move (masts put back on the path line)'.
+[new 4] UNSUPPORTED CP1_TESTS.md | quote: or accept it, since a player walking to the rim sees the whole map
+   problem: Nobody measured the view of the map from the rim with every part in the rays.
+   fix: Say 'sees most of the map', or measure from each rim with every part in the rays.
+[new 5] NIT CP1_TESTS.md | quote: none (4 before the layout fix)
+   problem: The '4' counts two overlaps twice.
+   fix: Write 'two stall-leg overlaps before the fix'.
+[new 6] NIT BIOME_BIBLE.md | quote: Everything rated high or medium was renamed
+   problem: Now that the first-pass record is on disk, the bible's summary can be compared with it, and they do not quite match.
+   fix: Add Prism Spire, say Cinder Newt was kept with a new look, and cite name_check_v001.json as well.
+[new 7] NIT SurfaceBlockout.luau | quote: the only numbers left inline are halves and the luminance weights (v4)
+   problem: The stair riser height is still fixed in code rather than in WorldConfig.
+   fix: Add a stair riser value to WorldConfig.Surface, or name the riser in the header.
+[new 8] INCONSISTENT ART_LOG.md | quote: every rule then passed on rendered pixels
+   problem: The colour overclaim is still in ART_LOG's v3 entry. Only the last bullet of the same entry says six relational rules fail, and it does not correct this line, although the same bullet does correct the 'v2 kept' line.
+   fix: Change to 'the rules measured on rendered pixels then passed; six relational rules fail (below)'.

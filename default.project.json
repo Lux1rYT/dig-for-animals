@@ -1,0 +1,116 @@
+{
+  "name": "DigForAnimals",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true,
+        "ModelStreamingBehavior": "Improved",
+        "StreamOutBehavior": "Opportunistic"
+      }
+    },
+    "ReplicatedStorage": {
+      "LihFolk": {
+        "$path": "vendor/lihfolk-systems/src/Shared"
+      },
+      "LihFolkConfig": {
+        "$path": "src/Config/LihFolkConfig.luau"
+      },
+      "Game": {
+        "$path": "src/Shared"
+      },
+      "AnimalModels": {
+        "$path": "src/Assets/AnimalModels.model.json"
+      },
+      "StudShovels": {
+        "$path": "art/shovels_stud/roblox/StudShovels"
+      }
+    },
+    "ServerScriptService": {
+      "LihFolk": {
+        "$path": "vendor/lihfolk-systems/src/Server"
+      },
+      "Main": {
+        "$path": "src/Server/Main.server.luau"
+      },
+      "Game": {
+        "$path": "src/Server/Game"
+      }
+    },
+    "ServerStorage": {
+      "LihFolkSecrets": {
+        "$path": "src/Config/LihFolkSecrets.luau"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "src/Client"
+        }
+      }
+    },
+    "TextChatService": {
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "ClockTime": 15,
+        "Brightness": 2.7,
+        "Ambient": [
+          0.376,
+          0.384,
+          0.478
+        ],
+        "OutdoorAmbient": [
+          0.518,
+          0.541,
+          0.651
+        ],
+        "EnvironmentDiffuseScale": 0.6,
+        "EnvironmentSpecularScale": 0.4,
+        "LightingStyle": "Soft",
+        "GeographicLatitude": -20,
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.15,
+        "PrioritizeLightingQuality": true
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.17,
+          "Offset": 0.15,
+          "Haze": 0.6,
+          "Glare": 0.1,
+          "Color": [
+            0.839,
+            0.871,
+            0.925
+          ],
+          "Decay": [
+            0.69,
+            0.769,
+            0.878
+          ]
+        }
+      },
+      "Grade": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Contrast": 0.08,
+          "Saturation": 0.15,
+          "Brightness": 0.02
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.5,
+          "Size": 24,
+          "Threshold": 1.6
+        }
+      }
+    }
+  }
+}

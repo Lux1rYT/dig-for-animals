@@ -1,0 +1,98 @@
+{
+ "about": "Council on world CP1 v4 (2026-11-29): Standard tier, three blind seats (lihfolk council-member). Question: compare a square pit (side 112) with the round pit (radius 64) for this world, and is the checkpoint package ready to hand to the owner? Rubric scores 0 to 10.",
+ "seats": [
+  {
+   "lens": "Art Director",
+   "scores": {
+    "player_experience": 7,
+    "brief_and_reference": 7,
+    "evidence": 8,
+    "art_direction": 6,
+    "buildable_on_mobile": 8
+   },
+   "verdict": "ready with fixes",
+   "pit_shape": "square",
+   "pit_shape_reason": "The reference (12_world-cutaway-concept) is a square pit in a square block, and the square hub reads better as a composition. WCP1_square112_thumbnail.jpg shows four straight sides, a tower, stalls and plots on a clear grid. In CP1_TESTS.md section 4 the square hub also has 623 parts against 1,138 for the round hub, and all 11 map rows are clear from every rim plot. The cost is 1.3-1.7 s of walking, and a dull corner view (WCP1_square_band_H128_middle_corner.jpg) that needs landmarks.",
+   "top_problems": [
+    "The outside look test does not answer the reference. WCP1_strata_look_full.jpg is a 552 x 1,296 stud tower of solid slabs with big name plates. Image 12 is a near-cube cutaway with visible galleries, ladders and a pit that tapers into the top. The doc admits the difference, but the owner cannot judge the world's silhouette from this. Fix: add one cutaway render, with one wall opened to show a narrow gallery, ladder and pit opening, at a cube-like depth, and show the 552-stud block next to a tighter-margin version.",
+    "Surface composition. WCP1_square112_plan.jpg shows a small hub in a large flat green field, with ghost plot-expansion tiles and walls well outside the plots. Image 12 fills the whole top with the hub, with fenced pens, trees and paths. Fix: show a version with the margin cut and the expansion tiles hidden, and add a few fence, tree and animal-pen props so the owner sees the intended density. Today it reads as a diagram, not a place.",
+    "Corner and bottom views of the square pit are bare. WCP1_square_band_H128_bottom.jpg and WCP1_square_band_H128_middle_corner.jpg show flat teal walls, white boxes and a yellow block, with no sense of biome. Corner positions give 33% of the band at the bottom against 44-57% elsewhere (CP1_TESTS.md, section 4, 'What a digger sees'). Fix: decide a corner treatment (a glow pillar or a ladder in each corner) and render it, instead of leaving it to the build.",
+    "The rim and gate views carry too much clutter at greybox level. WCP1_square112_rim.jpg has a yellow lip bar and a pink path that dominate the foreground, and a grey pole that blocks the view. The round-hub rim picture is busier still (bunting). Fix: recapture with the pole out of frame, and use one phone-framed hero shot per shape at the same position so the two can be compared at a glance.",
+    "Evidence gaps that bear on the decision: sides 96 and 120 are computed only, the two-player, partly-dug and low-quality tests were not repeated on the square pit, the walk was done once with one player, the 8-plot tower-side plots see only 2 of 11 rows from the head at the spawn, and there is no square-versus-round side-by-side in one frame. Fix: add a comparison sheet and mark each missing test plainly in the owner's summary."
+   ],
+   "best_point": "The measured evidence is honest. Three earlier walk-time errors are corrected openly: the 8.37 s figure, the 20.53 s figure and the 20.07 s figure. The withdrawn 63% view share is stated. Measured and computed figures are labelled. The square hub is lighter (623 parts against 1,138), has no cut dig cells, and has a 4-stud tile that fits every wall.",
+   "missing_evidence": [
+    "A cutaway or cube-proportioned outside render that matches image 12, with galleries and ladders visible",
+    "A same-frame comparison of the square and round hub from the same camera, phone-framed",
+    "A corner treatment and a render of it in the square pit",
+    "Walk and map tests for side 96 and side 120, which are computed only",
+    "Repeats on the square pit of the two-player, partly-dug, first-sight and low-quality captures",
+    "A view of the surface with props and a reduced grass margin, showing the density image 12 implies",
+    "More than one walker or player in the walk-time tests"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "lens": "Player Advocate",
+   "scores": {
+    "player_experience": 7,
+    "brief_and_reference": 7,
+    "evidence": 8,
+    "art_direction": 6,
+    "buildable_on_mobile": 8
+   },
+   "verdict": "ready with fixes",
+   "pit_shape": "square",
+   "pit_shape_reason": "For a phone player the square 112 pit tested as good or better on every player measure except the far bottom corners. It has no plot beside the tower, and with no bunting all 11 map rows read from every rim (CP1_TESTS 4). A digger sees 19% of the band at the top, against 14% on round, and 51% in the middle, against 43%. It is also 623 parts against 1,066 and cuts no dig cells. Its costs are a farthest walk of 17.57 s against 15.90 s, both inside the 20 s target, and the weakest view from a bottom corner (33% against 44% at the wall). The shape also matches the owner's new picture. The plan view (WCP1_square112_plan.jpg) is easier to read at a glance. Two caveats: the comparison is not like for like because round carries bunting and square does not, and nobody has tested whether players like corners.",
+   "top_problems": [
+    "The two shapes are not compared like for like on the biome map. Square scores 11 of 11 rows partly because it dropped the bunting and has no plot beside the tower, and CP1_TESTS 4 says so. The round hub could drop its bunting too. Fix: re-run mapSight on round 64 with no bunting and show that row in the owner's table, so the shape choice is not credited with a bunting choice.",
+    "The reference picture and the build disagree, and the package does not show it to the owner in a picture. WCP1_strata_look_full.jpg is a 552 x 1,296 stud tower with a small hub on a wide lawn, while reference 12 is a cube whose pit and market fill the top, with ladders and lit galleries cut into the side. Fix: put reference 12 and strata_look_full side by side in the handoff, name the lawn width (plots' two expansion steps and the boundary) as the cause, and offer one option with a tighter top.",
+    "The digger's view of a square biome is a flat teal wall, an empty brown floor and one yellow block (WCP1_square_band_H128_middle_corner.jpg). The layered, lit biomes of the reference are not shown at all. The measured 33% view from a bottom corner and the bottom-centre capture show the weakest case. Fix: add one square band with the lead landmark and hanging pieces on the real palette, from a corner, at phone size, before the owner judges style.",
+    "Phone-size reading is weak and the package does not hide that. The square gate_phone shot shows tiny map text, hub signs that cover each other, and a pit you cannot see from the gate. The map names read only from the rim. Fix: make towerSignHeight bigger or raise the map, and add a screenshot from a plot gate showing the pit lip and the tower together.",
+    "A few caveats limit how far the evidence can be trusted. Each walk is one run, with one player, in Studio only. The 8-plot square hub has two plots under the tower seeing 2 of 11 rows. Side 96 and side 120 are computed, not built. Two-player, partly-dug and first-sight tests were not repeated on square bands. The doc also counts 'identical plots' and 'no cut cells' as selling points. Fix: state a short 'not tested on square' box at the top of the handoff and run the partly-dug and two-player tests on square bands."
+   ],
+   "best_point": "Honest evidence handling. Hand-planned routes were redone on shortest paths, and three earlier results were publicly withdrawn: the 8.37 s nearest sell stand became 7.03 s, the radius 80 miss became 18.62 s, and a 63% first view was withdrawn. Measured and Computed are labelled throughout. Both shapes ran through the same HubTests code, so they are compared with one harness, and the square layout is the simpler kit for mobile (623 parts, 4-box rings, no tile-joint fiddling).",
+   "missing_evidence": [
+    "No real phone test: walk speed, touch controls, legibility on a device. Only the iPhone 7 simulator was used.",
+    "No multiplayer test: six or eight players at plots, stalls and stairways at once.",
+    "No square band with the real palette, landmarks and hanging pieces from a digger's view, and no square run of the partly-dug, two-player or first-sight tests.",
+    "No side-by-side of the owner's cube picture and the built block that shows the proportion disagreement. The built block is a tower and the top lawn is five times the pit.",
+    "No round hub without bunting to isolate the effect of shape on the biome map.",
+    "No first-dig onboarding frame: what a new player sees and is told before the first swing.",
+    "No test of finding your own plot among six or eight, and nothing that shows who has walked to the pit corners and found them awkward."
+   ],
+   "confidence": "medium"
+  },
+  {
+   "lens": "Skeptic",
+   "scores": {
+    "player_experience": 6,
+    "brief_and_reference": 7,
+    "evidence": 7,
+    "art_direction": 5,
+    "buildable_on_mobile": 8
+   },
+   "verdict": "ready with fixes",
+   "pit_shape": "cannot say from this evidence",
+   "pit_shape_reason": "The headline gaps favour the square (biome map 11/11 against 3/6 from the rim, 623 against 1,066 parts), but they are not shape effects. The round hub kept its bunting across the pit and the square hub dropped it, and CP1_TESTS.md section 4 says so itself (\"only one belongs to the shape\"). The square also does worse on the farthest walk (17.57 s against 15.90 s), the stairway trip (5.90 s against 5.18 s), and the bottom corner view (33%). The round hub was never re-run without bunting, and the square was never tested with two players, a partly dug pit, or low graphics. A fair verdict needs the round hub with no bunting, and that run does not exist. The square is the likely winner on mobile build cost and on matching the reference, but that has not been shown on equal terms.",
+   "top_problems": [
+    "Unequal comparison, shown as a shape result. WORLD_DESIGN.md section 3 table (rows 'Biome map ... 3 / 6' against '11 / 11') and CP1_TESTS.md section 4 'The biome map from every plot'. The round column keeps the bunting across the pit and has plots beside the tower, and the square has neither. Fix: rebuild round 64 with no bunting and re-run HubTests.mapSight. Put the round result and the square result side by side, and also give the square hub's 8-plot result, where its tower-side plots see 2 of 11 rows.",
+    "Part counts are not like for like. 623 against 1,066 compares a hub of 4-box rings against 24-box rings plus wedges, and the three-band figure (325 against 1,349) comes from dummy bands. The honest mobile risk is the dig-pit biomes and the tile overlay (+480 instances), none of which is built on the square. Fix: give a whole-world estimate for both shapes. Ask the owner for no part-count decision until then.",
+    "The square pit's real weak points were never tested. CP1_TESTS.md 'Not tested on the square pit' lists the two-player mock, the partly dug test, first sight, and low quality. Corners add dead space: corner-to-corner is 158 studs and a bottom-corner view shows 33% of the band (WCP1_square_band_H128_bottom.jpg). The dig floor and walls in WCP1_square_band_H128_middle_corner.jpg are flat blocks of colour with a grey ceiling and one yellow landmark, so what a digger sees is barely shown. Fix: capture a partly dug floor and a two-player view at the corner and in the middle, in the square band.",
+    "The reference and the build differ in ways that are hard to see. Image 12 is a cube with a funnel-shaped pit that fills the top, with ladders and market stalls on the surface. WCP1_strata_look_full.jpg is a 552 x 1,296 tower with a small pit in wide grass (the top is about 5 times the pit width), and WCP1_square112_thumbnail.jpg has pale plots and sparse stalls. The text admits the cube-or-tower and grass differences but the owner is not given a side-by-side image. Fix: add a picture of the reference next to the build from the same angle. Also say that the reference pit narrows downward (tapered walls) and the greybox pit does not.",
+    "The package leans toward the square pit without saying so. WORLD_DESIGN.md decision 1 is worded neutrally, but the square's advantages (the map reads, fewer parts, whole dig cells) are in the headline table and its costs (longer farthest walk, longer stairway trip, a first dig that is worse by stairway, the corner view) are in prose. Fix: add a plain table of what each pit costs (walk, stairs, corner view, plot count, parts) with the unequal-bunting rows marked, and make the round versus square choice an explicit owner question with the reference quoted."
+   ],
+   "best_point": "The correction record. The author re-walked the round hub on the same shortest routes and withdrew three earlier claims (8-plot sell stand 8.37 s becomes 7.03 s, radius 80 20.53 s becomes 18.62 s, one-sided stalls 20.07 s becomes 17.00 s), withdrew a 63% band share, and labelled every figure Measured or Computed. Dropping the bunting variant after the screenshot showed it hanging at camera height is the kind of check the owner should rely on.",
+   "missing_evidence": [
+    "Round hub 64 with no bunting and no tower-side plots, run through the same mapSight, for a fair shape comparison",
+    "Square pit with two players, a partly dug floor, and low graphics quality",
+    "A square pit with tapered or stepped walls, like image 12's funnel (only straight walls were built)",
+    "A whole-world part count and mobile budget for either shape, including the tile overlay and real biome galleries",
+    "A side-by-side of the owner's image 12 and the build from the same camera angle",
+    "First dig on the square 128 hub, and walks on a second run (only one walk and one player per hub)",
+    "Any phone-sized view from inside the pit, since the phone pictures shown are of the rim, not the dig"
+   ],
+   "confidence": "medium"
+  }
+ ]
+}

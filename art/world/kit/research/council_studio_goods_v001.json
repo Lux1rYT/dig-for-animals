@@ -1,0 +1,201 @@
+{
+ "date": "2026-12-01",
+ "tier": "Standard (three blind lihfolk:council-member seats: Art Director, Player Advocate, Skeptic)",
+ "question": "Do the pit counter's goods now read in the game camera from the pit pad, did the pass add new problems, and is the stand ready for the hub? Does dimming the point lights to range 8 and brightness 0.9 improve the pit side's read, and at what cost?",
+ "rubric": [
+  "the pit goods in the game camera",
+  "the risers and the counter's look",
+  "the pit side as a whole",
+  "the light comparison",
+  "readiness for the hub swap"
+ ],
+ "evidence": "three Studio play captures after the pass (Sell, Upgrade, Upgrade with dimmed lights), two before, two Blender game-camera renders with a player-sized block",
+ "seats": [
+  {
+   "seat": "art",
+   "verdict": "ready_after_fixes",
+   "goods_fixed": "partly",
+   "prefer_dimmed_lights": "yes",
+   "scores": {
+    "goods": 6,
+    "risers": 7,
+    "pit_side": 7,
+    "lights": 7,
+    "readiness": 7
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Goods are clear of the character but still small and dark",
+     "kind": "decision_for_max",
+     "evidence": "Sell after (blob-...98sv9a.jpg): the bunny at left (~x590-620) and coin stacks at right (~x735-805) now read, where before (blob-...0jv2q5.jpg, j50437.jpg) they were hidden behind the hair and torso. But each is only ~30-40 px of a 1358 px frame, sits under the dark awning shadow, and the bowl (~x570) is a grey blob. Upgrade: the hammer and plan roll at left (~x555-600) are dark brown and blue on a dark interior and hardly separate. The anvil at right reads. So visible and recognisable for about half of the goods.",
+     "proposal": "Enlarge the left-hand goods about 20-30% or light them from inside the opening. Keep the clear centre band. A second tier or a lighter backdrop strip behind the low goods would raise contrast more cheaply than more triangles. Sell is at 16,954 of 17,000, so any enlargement has to be paid for elsewhere."
+    },
+    {
+     "rank": 2,
+     "title": "Current Upgrade lights blow out the stall's top and signs",
+     "kind": "decision_for_max",
+     "evidence": "Current lights (blob-...ztmfun.jpg): the awning stripes are near-white with bloom, the sign plate is washed to cream, and the forge glow floods the foreground. Dimmed (blob-...2spgzh.jpg): the purple/white awning stripes are distinct, the UPGRADE text and anvil emblem are crisp, and the colours match the Sell stand (blob-...98sv9a.jpg). Goods readability is about the same in both, because the interior stays dark.",
+     "proposal": "Adopt the dimmed values (range 8, brightness 0.9) as the baseline. The cost is real: the warm fire and lantern mood is lost, and the Upgrade stand looks less special than the glowing neighbour in the first image."
+    },
+    {
+     "rank": 3,
+     "title": "Dimming costs atmosphere and does nothing for the dark interior",
+     "kind": "decision_for_max",
+     "evidence": "In the dimmed image the brazier flame is still visible but casts no pool of light, the ground loses its yellow glow, and the hammer and plan roll (left, ~x555-600) are no brighter. Sell has no comparable glow at all (blob-...98sv9a.jpg), so the hub's light levels are inconsistent either way.",
+     "proposal": "Dim the awning-side lights (range 8, brightness 0.9) but give the counter interior its own small, low-range fill. Decide one light level for both stands before the hub swap."
+    },
+    {
+     "rank": 4,
+     "title": "Empty middle counter will read as a hole until the attendant exists",
+     "kind": "fix_before_swap",
+     "evidence": "All three after-images show the centre band empty or covered by the character's head. The Blender renders (SellHubStand_game_camera_pit.png, UpgradeHubStand_game_camera_pit.png) show an empty dark counter span between the goods. The word plate is blank in them because Studio writes the word.",
+     "proposal": "Check in the hub that the attendant NPC stands in the window before sign-off. Otherwise the stand looks half stocked."
+    },
+    {
+     "rank": 5,
+     "title": "Risers and added clutter are fine, with one oddity",
+     "kind": "later",
+     "evidence": "The risers are barely noticeable in the game camera. In the Blender renders they read as dark trays under the coins, the bowl and the anvil, matching the crate-wood look. The only stray element is the crate beside the Sell footprint (~x475-530, y430-480), which looks like a loose box and not part of the stall. The risers cost about 220 triangles.",
+     "proposal": "Leave the risers. Confirm the side crate is intentional, or tie it to the stall with a rope or a sign."
+    },
+    {
+     "rank": 6,
+     "title": "Parked items to close before shipping",
+     "kind": "later",
+     "evidence": "Parked: prompt reach, jump-in, walk-through props, the unique-mesh warning. The audit is clean apart from that one warning. The Sell triangle budget has 46 left.",
+     "proposal": "Do the swap with the dimmed lights and the NPC check. Handle the parked items next, and test walking through props in the hub."
+    }
+   ],
+   "strongest_point": "Moving every good outside the character's covered band (-2.2 to 2.2 studs) works: the bunny and the coin stacks, hidden in blob-...0jv2q5.jpg and j50437.jpg, are now visible in blob-...98sv9a.jpg. The word plate and the roof signs stay crisp and are the clearest read on the stand.",
+   "confidence": "medium"
+  },
+  {
+   "seat": "player",
+   "verdict": "ready_after_fixes",
+   "goods_fixed": "partly",
+   "prefer_dimmed_lights": "yes",
+   "scores": {
+    "goods": 6,
+    "risers": 7,
+    "pit_side": 7,
+    "lights": 7,
+    "readiness": 6
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Goods are out from behind the character but still tiny and low contrast on a phone",
+     "kind": "fix_before_swap",
+     "evidence": "98sv9a.jpg (Sell): bunny about 30 px wide at x~605, coin stacks about 40 px tall at x~735-805, against a dark counter, in a 1358 px frame. A 12-year-old on a phone sees roughly a third of that. In 0jv2q5.jpg the goods were hidden by the character. Now they are visible, but still small. ztmfun.jpg (Upgrade): the anvil is a dark grey lump at x~775 on a dark brown counter, and the hammer and plan roll at x~555-590 are slivers beside the character's arm.",
+     "proposal": "Scale each hero good up 1.3 to 1.5x if the triangle budget allows (Sell is at 16,954 of 17,000, so trade away unique detail, e.g. drop the bowl and kettle). Put a lighter counter cloth or tray behind the goods so the dark anvil and bunny separate from the counter. Keep exactly one hero good per side, not three small ones."
+    },
+    {
+     "rank": 2,
+     "title": "A pink item behind the head in the Sell stand is half-hidden",
+     "kind": "fix_before_swap",
+     "evidence": "98sv9a.jpg: a pink or skin-coloured object at x~635-650, y~330 sits just left of the hair and is clipped by the character's head. It is not recognisable as a good. The Blender render SellHubStand_game_camera_pit.png shows only a small pink box in that slot, so it is likely a small good drifting into the character band.",
+     "proposal": "Check which good sits at about -1.5 to -2.2 studs and move it outward or drop it. Confirm with the real character width, because the Blender block is narrower than the avatar with its arms. Every good must clear the avatar's arms, not only the torso."
+    },
+    {
+     "rank": 3,
+     "title": "Dimmed lights read better; the cost is mood and a mismatch with the Sell side",
+     "kind": "decision_for_max",
+     "evidence": "ztmfun.jpg (current): the awning is blown out to white, the UPGRADE plate glows cream with weak brown text, and a yellow haze spills over the pit pad and ground. 2spgzh.jpg (dimmed): the purple and white stripes are clean, the plate has crisp black text matching Sell's, the anvil emblem is solid purple, and the pad and ground are clear. The cost is that the brazier flame at x~490 still glows but the warm, lit forge feel is lost, and the Upgrade stand looks flatter next to the glowing neighbour at the right edge of 98sv9a.jpg.",
+     "proposal": "Adopt the dimmed values for the pit side, since the word and emblem read matters most. Keep the brazier flame itself bright (it is the animated cue) and the lantern small. Judge it in the hub at the final time of day, not only in this flat daylight test."
+    },
+    {
+     "rank": 4,
+     "title": "The loose crate on the Sell side reads as an unrelated prop",
+     "kind": "later",
+     "evidence": "98sv9a.jpg: a gold crate at x~475-530 lies outside the stall at the pit pad edge. It is the biggest, brightest object near the pad, so it draws the eye ahead of the goods. It also looks like a coin box that is not on the counter.",
+     "proposal": "Either make it clearly part of the stall (a sell crate with a paw mark) or tuck it closer. Make sure it does not block the walk-up path from the pit pad."
+    },
+    {
+     "rank": 5,
+     "title": "Risers are invisible in the game camera, which is good, but the Blender renders hide the real clearance",
+     "kind": "later",
+     "evidence": "98sv9a.jpg and ztmfun.jpg show no visible riser artifacts or clutter. The risers sit under the goods and match the crate wood. The Blender renders use a block narrower than the avatar's arms, and the word plate is blank, so they are not proof of clearance. The middle is clear for the attendant.",
+     "proposal": "Do not rely on the Blender renders for sign-off. Use a Studio play capture with the actual avatar (R15 with arms out) for the final check."
+    },
+    {
+     "rank": 6,
+     "title": "The attendant window is small, and the hub swap needs a placed check",
+     "kind": "later",
+     "evidence": "98sv9a.jpg: the counter opening is about 100 px tall under the sign, and the character head and shoulders fill the middle. Parked items: prompt reach, jump-in, walk-through props, and the unique-mesh warning. The triangle margin is 46 at Sell, so no further additions are possible.",
+     "proposal": "Swap the stand into the hub after fixes 1 and 2. Then re-capture both stands from the pit pad in the hub, with the real lighting and the attendant NPC standing in the middle."
+    }
+   ],
+   "strongest_point": "The word plate and signs are crisp and readable from the pit pad in every game-camera capture (98sv9a.jpg, 2spgzh.jpg), and the goods now sit outside the character's band rather than behind it (compare 0jv2q5.jpg).",
+   "confidence": "medium"
+  },
+  {
+   "seat": "skeptic",
+   "verdict": "ready_after_fixes",
+   "goods_fixed": "partly",
+   "prefer_dimmed_lights": "yes",
+   "scores": {
+    "goods": 6,
+    "risers": 5,
+    "pit_side": 7,
+    "lights": 7,
+    "readiness": 6
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Goods are clear of the character but still tiny and hard to name",
+     "kind": "decision_for_max",
+     "evidence": "mcp-Roblox_Studio-blob-1796097537103-98sv9a.jpg: the bunny, the grey bowl and the coin stacks are each about 20-40 px in a 1358 px frame. The stacks read as orange bread blobs and the bowl as a grey lump. In ...2spgzh.jpg (Upgrade) the plan roll is a blue sliver and the hammer is a dark smudge. Only the anvil and bunny are recognisable. The pass fixed occlusion, not legibility.",
+     "proposal": "Accept that goods are accents at this range, or scale the key good on each stand (bunny, anvil) by 1.3-1.5x. Do not claim the goods now read as items."
+    },
+    {
+     "rank": 2,
+     "title": "The pass's own evidence is one camera spot and one pad",
+     "kind": "fix_before_swap",
+     "evidence": "All seven images are one frame from 11 studs back and 5 above. Camera pitch, pad edge positions, a jumping player and the attendant NPC are untested. The character's arms still cross the counter edge in 98sv9a.jpg. The Blender renders (SellHubStand_game_camera_pit.png) have a blank word plate and a grey bar for the player, and prove only geometry, not the game look.",
+     "proposal": "Before the swap, capture two more Studio frames per stand: the pad's left and right ends, and with the attendant placeholder in the middle gap."
+    },
+    {
+     "rank": 3,
+     "title": "The Sell lantern has disappeared",
+     "kind": "fix_before_swap",
+     "evidence": "In the pre-pass frame ...0jv2q5.jpg a glowing yellow lantern sits at the left of the counter at about (735,340). In the post-pass frame 98sv9a.jpg it is gone. The summary does not mention it, so the pass probably hid or moved it and the Sell side lost its warm accent. Sell is also the only stand with no light accent beside the Upgrade stand's brazier.",
+     "proposal": "Confirm whether the lantern was removed on purpose. If not, restore it on an outer edge, outside the character band."
+    },
+    {
+     "rank": 4,
+     "title": "The triangle budget is almost spent and the unique-mesh warning is open",
+     "kind": "decision_for_max",
+     "evidence": "Sell is at 16,954 of 17,000, leaving 46 triangles. A two-plank riser already failed the gate at 17,042. The hub audit still carries the unique-mesh warning. Any later fix, such as the lantern or a scaled good, will break the gate.",
+     "proposal": "Reclaim triangles from hidden or back geometry, or raise the budget deliberately, before the next change. Make a decision on the warning rather than leaving it parked."
+    },
+    {
+     "rank": 5,
+     "title": "The risers are not visible in the game camera",
+     "kind": "later",
+     "evidence": "Neither Studio pit frame shows a distinct riser. The goods appear to sit on the counter, so the risers neither add clutter nor add visible cohesion. The only crate-wood object visible is the old corner crate (about 500,452 in 98sv9a.jpg). No close-up exists to check for plank artifacts or z-fighting.",
+     "proposal": "Take one close-up of each riser to check for artifacts. Treat the risers as invisible infrastructure."
+    },
+    {
+     "rank": 6,
+     "title": "Dimmed lights (range 8, brightness 0.9) read better on the Upgrade stand, at a cost to mood",
+     "kind": "decision_for_max",
+     "evidence": "ztmfun.jpg (current lights): the awning is blown to near-white, a yellow wash covers the ground and the pad, and the sign plate is orange-tinted and washed out. 2spgzh.jpg (dimmed): the purple stripes are readable, the pad and ground are clean, the sign is brown and matches the Sell stand, and the anvil gains contrast. The goods read about the same in both frames, so the gain is cohesion, not goods visibility. The cost is the warm forge glow, and the brazier looks less lit. The dimmed frame shows no ground glow around the brazier, so the pit-pad glow is lost. Only daylight was tested, so night or dusk behaviour is unknown.",
+     "proposal": "Adopt the dimmed values for the pit side, or keep 1.6 with a range of about 10. Check the dimmed look at dusk before locking it."
+    }
+   ],
+   "strongest_point": "The pass removes character occlusion: in 98sv9a.jpg and ztmfun.jpg the bunny, bowl, coin stacks, anvil and hammer all sit outside the character's silhouette, and the word plates and emblems carry the stand from the pad.",
+   "confidence": "medium"
+  }
+ ],
+ "summary": "all three: ready after fixes; goods fixed: partly (occlusion fixed, the goods small accents at this range); all three prefer the dimmed lights; goods 6 / 6 / 6, risers 7 / 7 / 5, pit side 7 / 7 / 7, lights 7 / 7 / 7, readiness 7 / 6 / 6 (confidence medium)",
+ "author_check": [
+  "Occlusion fixed, legibility limited by size at about 20 studs: holds (98sv9a, ztmfun); a larger hero good per side needs triangles (Sell 46 under its budget).",
+  "Dimmed lights read better (colours, the plate's contrast, no pool on the pad) at a cost to the forge's mood: holds (ztmfun against 2spgzh).",
+  "Did not hold: 'a small pink good drifting into the character band' (every pit good stands at least 2.25 studs out; the pink seen through the window is the front counter's bunny).",
+  "Did not hold: 'the Sell lantern has disappeared' (it stands on the front counter at x 4.1 and is now behind the pit bowl's riser at x 4.25 from this camera; nothing was removed; the pit view loses that warm accent).",
+  "Fair: only one camera spot per pad was captured; the pad's ends and an attendant placeholder should be checked at the hub swap."
+ ],
+ "coverage_note": "Each seat opened the listed images (24 tool uses across three seats)."
+}

@@ -1,0 +1,199 @@
+{
+ "date": "2026-12-01",
+ "tier": "Standard (three blind lihfolk:council-member seats: Art Director, Player Advocate, Skeptic)",
+ "question": "Did the fixes solve what they set out to solve (the stall says what it is from the path and from the pit side, the signs read, the pit goods show in the game camera), did they introduce new problems, and is the stand ready to be placed in the hub?",
+ "rubric": [
+  "identification from the path side",
+  "identification from the pit side in the game camera",
+  "quality and cohesion of the plate, text and emblem",
+  "the pit counter's goods in the game camera",
+  "readiness for the hub swap"
+ ],
+ "evidence": "five Studio captures after the fixes (edit and play), two before, the two new Blender pit-side renders, and the measured results",
+ "seats": [
+  {
+   "seat": "art",
+   "verdict": "ready_after_fixes",
+   "fixes_worked": "partly",
+   "scores": {
+    "path_id": 8,
+    "pit_id": 8,
+    "quality": 7,
+    "pit_goods": 6,
+    "readiness": 7
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Counter goods still thin and mostly hidden by the player in the game camera",
+     "kind": "fix_before_swap",
+     "evidence": "Play image ...0jv2q5.jpg (Sell pit pad): the character covers the middle of the counter, and only a bunny, a bowl and a few coins show at the ends; ...0310841 (Upgrade) is better, with the forge and anvil visible around the player. Before image ...j50437 shows the same blocking, so only a small gain. The Sell window is the weakest and reads as an empty dark opening.",
+     "proposal": "Make the Sell goods bigger and higher (coin stacks and a bunny on the counter's front corners or on a raised shelf), or lower the player-obscured band. Re-test the Play camera at default zoom."
+    },
+    {
+     "rank": 2,
+     "title": "Pit-side roof sign is cut off by the roof and its back is weak",
+     "kind": "fix_before_swap",
+     "evidence": "In ...0jv2q5.jpg the SELL roof-sign text is clipped at the top edge of the frame and sits just above the stripes; in ...bqfub7.jpg the UPGRADE roof word is partly hidden behind the neighbouring stand's roof. The panel word plate itself reads well (SELL and UPGRADE at ~30 px in the crop).",
+     "proposal": "Treat the panel word plate as the pit-side ID and accept the roof sign back as secondary. Check that the roof sign back is not mirrored or clipped, and confirm the text is single-sided."
+    },
+    {
+     "rank": 3,
+     "title": "Sell stand and generated stall share the same yellow identity and the same word, which is a conflict in the hub",
+     "kind": "decision_for_max",
+     "evidence": "Lineup ...fawzge.jpg: Sell stand (orange and white awning) and the generated stall (yellow and white, labelled 'Sell Your Animals') sit side by side, both with SELL pills. The stall is a flat, blocky style next to the studded stand.",
+     "proposal": "Once the generated stall is replaced in the hub swap, the conflict goes away. Until then, do not place both. Also check that the roof-sign pill height matches the neighbours."
+    },
+    {
+     "rank": 4,
+     "title": "Path-side reading improved but the roof word is small at 60 studs",
+     "kind": "later",
+     "evidence": "...fawzge.jpg: SELL and UPGRADE read at about 8 to 10 px tall and are legible, and the anvil and coin silhouettes help; before (...wbjr5g.jpg) the roof boards were blank. The overhead pills carry most of the ID.",
+     "proposal": "Optional: raise the text size or use a bold outline. Not blocking."
+    },
+    {
+     "rank": 5,
+     "title": "Warm light pool on grass and lit-up neighbours wash out the Upgrade stand",
+     "kind": "later",
+     "evidence": "...0310841 and ...0jv2q5: strong yellow glow on grass around the Upgrade stand and the neighbour is overexposed (orange-pink). Parked by Max as tunable.",
+     "proposal": "Lower the point-light range or brightness, or set it to night only, before the hub swap."
+    },
+    {
+     "rank": 6,
+     "title": "Blender render shows the blank word plate; word depends on Studio",
+     "kind": "later",
+     "evidence": "SellHub_player_back_big.png and UpgradeHub_player_back_big.png show an empty parchment plate and the emblem, with the plate large and not cluttered.",
+     "proposal": "Make sure the import script writes the word on every re-import (the Studio images confirm it does now). Add it to the IMPORT.md checklist."
+    }
+   ],
+   "strongest_point": "The new parchment word plate with a smaller emblem gives a clear, high-contrast pit-side ID (SELL and UPGRADE in ...bqfub7.jpg and ...clrst3.jpg), and the short roof words fixed the path-side ID against the old small-letter boards (...wbjr5g.jpg).",
+   "confidence": "medium"
+  },
+  {
+   "seat": "player",
+   "verdict": "ready_after_fixes",
+   "fixes_worked": "yes",
+   "scores": {
+    "path_id": 7,
+    "pit_id": 8,
+    "quality": 7,
+    "pit_goods": 6,
+    "readiness": 6
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Pit-side word plate still sits behind a dark character body; goods still partly hidden",
+     "kind": "fix_before_swap",
+     "evidence": "Play on pit pad (mcp-...0079911-0jv2q5.jpg, ...0310841-8tgbjd.jpg): character torso/hair covers the counter centre and the bunny; coins and bowl peek out only at the right. Upgrade side is better (anvil, wheelbarrow, forge visible). Sell pit goods at the ends are small and low contrast against the red cloth.",
+     "proposal": "Raise or enlarge Sell goods (coin stacks taller, bigger bunny at an end, a hanging price board) or move the camera test to the default zoom distance. Confirm in Play at the default camera zoom on a phone aspect ratio."
+    },
+    {
+     "rank": 2,
+     "title": "Roof sign text is clear up close but marginal at 60 studs, and the old stall still shows the old label",
+     "kind": "fix_before_swap",
+     "evidence": "Lineup fawzge.jpg: SELL/UPGRADE readable on the new stands only because of the bubble tags above (small SELL/UPGRADE pills). The roof board text is about 8 px tall. The generated stall still reads 'Sell Your Animals' in tiny letters, and its tag says SELL too, which is a duplicate Sell stall in the same row. Pit-side: the Upgrade stall shows 'UPGRA/UPGR' cut off in 0jv2q5.jpg only because of the framing, so not a bug.",
+     "proposal": "Thicken the sign text with an outline or a higher-contrast fill on the Sell board (tan board and dark text is fine but cream-on-tan is low contrast). Replace the generated stall in the swap, and make sure the hub never shows two Sell stands next to each other."
+    },
+    {
+     "rank": 3,
+     "title": "Pit-side word plate and emblem read well; Sell plate colour is flat against the brown panel",
+     "kind": "later",
+     "evidence": "clrst3.jpg and bqfub7.jpg: SELL and UPGRADE in dark bold on parchment, paw and anvil emblems above, no clutter or artifacts. The Blender renders SellHub_player_back_big.png and UpgradeHub_player_back_big.png show the plate blank as stated, so the Studio text is the only place the word exists; if re-imported without the SurfaceGui, the plate goes blank.",
+     "proposal": "Move the plate word into a hub-script step that is verified in the hub audit, so a re-import cannot drop it silently. Keep the plate as is visually."
+    },
+    {
+     "rank": 4,
+     "title": "Warm light pool on the grass by day",
+     "kind": "decision_for_max",
+     "evidence": "Upgrade side: bright yellow glow patch under the stand on 8tgbjd.jpg and fawzge.jpg, washing out the pad and path edge. Parked, but it makes the pad look different from the Sell pad.",
+     "proposal": "Cut the forge and brazier light Range or Brightness in daylight before the swap, or limit them to night."
+    },
+    {
+     "rank": 5,
+     "title": "Ring prompt reach of 14 with a measured 12.2 to 14.5 studs",
+     "kind": "later",
+     "evidence": "Measured in the task text only. No image shows the prompt, so I cannot confirm it.",
+     "proposal": "Check on a phone that the prompt shows when the player steps onto the pad without having to walk forward; the camera-behind condition may make it flicker for a touch user."
+    },
+    {
+     "rank": 6,
+     "title": "Jump-in over the 3.6-stud counter and walk-through props",
+     "kind": "decision_for_max",
+     "evidence": "Task text: jump lands inside. A child will try it, and the attendant spot inside the stall is empty in the Play images.",
+     "proposal": "Decide before the hub swap whether to accept it or raise the invisible boxes."
+    }
+   ],
+   "strongest_point": "The identification fix worked: in the Play images (0jv2q5.jpg, 8tgbjd.jpg) a child sees SELL or UPGRADE on both the roof board and the pit panel, with the paw or anvil emblem, where the before image (j50437.jpg) said only 'Sell Your Animals' in small type and a blank panel.",
+   "confidence": "medium"
+  },
+  {
+   "seat": "skeptic",
+   "verdict": "ready_after_fixes",
+   "fixes_worked": "partly",
+   "scores": {
+    "path_id": 7,
+    "pit_id": 7,
+    "quality": 7,
+    "pit_goods": 5,
+    "readiness": 6
+   },
+   "issues": [
+    {
+     "rank": 1,
+     "title": "Pit goods still hidden or ambiguous in the player camera",
+     "kind": "fix_before_swap",
+     "evidence": "Sell play shot (1796090079911-0jv2q5): the character's head and torso still cover the middle of the counter. Only a bunny head, a coin edge and a lantern show at the ends. Coins sit low behind the awning lip and read as orange blobs. Upgrade play shot (1796090310841-8tgbjd): the anvil and tools are visible, but the shelf above is the clearer read. The moved-outward goods are only a partial win; the claim that goods show in the game camera is not proven.",
+     "proposal": "Raise or enlarge the end props so they clear the character silhouette. Check with the default Roblox camera distance and a moving avatar. Keep the middle clear for the NPC, but do not call the goods fixed until the Sell coins read at a glance."
+    },
+    {
+     "rank": 2,
+     "title": "Roof sign clipped by neighbours; 60-stud read relies on the billboard pills",
+     "kind": "fix_before_swap",
+     "evidence": "Upgrade pit side (1796090047676-clrst3) shows Sell's roof sign clipped at the frame edge; Sell pit side (1796089971300-bqfub7) shows the UPGRADE roof sign partly covered by the neighbour's roof. In the 60-stud lineup (1796089961699-fawzge) the roof word is tiny, about 12 px high, and most of the ID comes from the BillboardGui pills above the stalls, not the board.",
+     "proposal": "Confirm the hub layout spaces stands so signs are not overlapped. For 60-stud reading, keep the pills and consider a larger roof word or thicker outline. Do not claim the board is the 60-stud ID."
+    },
+    {
+     "rank": 3,
+     "title": "Forge light bleaches the Upgrade pit side; plate text verified only in Studio",
+     "kind": "fix_before_swap",
+     "evidence": "In 8tgbjd and clrst3 the forge and brazier light bleaches the awning pink and puts a warm yellow pool on the grass in front of the pad. In the Blender renders (SellHub_player_back_big.png, UpgradeHub_player_back_big.png) the plates are blank, so the word is verified only in Studio. In bqfub7 the Upgrade plate is cropped at the frame edge, so its margin is unproven.",
+     "proposal": "Tame the forge and brazier light range and brightness by day (parked by Max, but it harms the pit-side read now). Check the plate text margin at the plate edges."
+    },
+    {
+     "rank": 4,
+     "title": "Prompt reach 14 studs has under 2 studs of margin and one camera setup",
+     "kind": "decision_for_max",
+     "evidence": "Measured: it shows at 12.2 studs (pad far corner) and hides at 14.5 with the camera behind the player. A prompt behind the camera does not show, so a side approach or rotated camera may hide it.",
+     "proposal": "Test a side approach and a rotated camera; consider 16 or an on-pad trigger. Max decides the trigger distance."
+    },
+    {
+     "rank": 5,
+     "title": "Generated stall still carries the old long label",
+     "kind": "later",
+     "evidence": "In the lineup (fawzge) the generated stall at the right still shows 'Sell Your Animals' in small letters on a plain board.",
+     "proposal": "At swap time check that no old long-label board remains and that the config drives the new word on every stand."
+    },
+    {
+     "rank": 6,
+     "title": "Parked items remain: triangle headroom, jump-in, unique meshes",
+     "kind": "later",
+     "evidence": "Sell is 16,730 of 17,000 triangles (270 headroom). The unique-mesh warning is parked. A jump over the 3.6-stud counter lands inside (Max's decision).",
+     "proposal": "Keep Sell's triangles frozen. Decide the jump-in policy before the NPC attendant is placed."
+    }
+   ],
+   "strongest_point": "The Sell pit side now reads clearly in the player camera: the beige plate with a dark 'SELL' and the red paw in 0jv2q5 is a clear win over j50437, where the panel had only a paw and no word. The roof boards now say SELL/UPGRADE instead of the long labels.",
+   "confidence": "medium"
+  }
+ ],
+ "summary": "all three: ready after fixes; fixes worked: partly / yes / partly; path 8 / 7 / 7, pit 8 / 8 / 7, quality 7 / 7 / 7, pit goods 6 / 6 / 5, readiness 7 / 6 / 6 (confidence medium)",
+ "author_check": [
+  "The panel word plate as the pit side's identification: all three name it the clearest win; holds (captures bqfub7, clrst3, 0jv2q5).",
+  "Pit goods partly hidden by the player's character in the game camera: holds. With the camera 11 studs behind the player, the character's silhouette covers about +-2 studs of the counter, and the inner goods (x +-2.15 to 2.3) sit at its edge.",
+  "The forge and brazier lights' warm pool by day: holds (8tgbjd); a tuning item in kit_config.STUDIO['lights'].",
+  "Roof word small at 60 studs, the floating icons carrying the long-range read: holds; the boards were blank or illegible before.",
+  "Did not hold: 'roof signs clipped by the neighbours' roofs' (the test area's 30-stud row and the camera angle; hub stations stand about 50 studs apart on a ring).",
+  "Prompt reach 14 with under 2 studs of margin and the camera-behind rule: measured as stated; a side approach was not tested. Left to Max (16, or a pad trigger)."
+ ],
+ "coverage_note": "Each seat opened eight of the nine listed images (the two Blender renders share a file-name pattern in the log; all three cite both)."
+}

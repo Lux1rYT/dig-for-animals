@@ -1,0 +1,344 @@
+[
+ {
+  "name": "BonbonRed",
+  "tris": 76,
+  "per": {
+   "candyRed": 24,
+   "sugar": 52
+  },
+  "partial": 0,
+  "studded": 38,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -6.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   6.0,
+   3.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "BonbonMint",
+  "tris": 76,
+  "per": {
+   "mint": 24,
+   "sugar": 52
+  },
+  "partial": 0,
+  "studded": 38,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -6.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   6.0,
+   3.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "BonbonBlue",
+  "tris": 76,
+  "per": {
+   "pop": 24,
+   "sugar": 52
+  },
+  "partial": 0,
+  "studded": 38,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -6.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   6.0,
+   3.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "ChocBar",
+  "tris": 80,
+  "per": {
+   "choc": 22,
+   "milkChoc": 40,
+   "candyRed": 18
+  },
+  "partial": 24,
+  "studded": 16,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -6.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   6.0,
+   3.0,
+   2.5
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "CandyJar",
+  "tris": 108,
+  "per": {
+   "milkChoc": 18,
+   "skyLight": 16,
+   "candyRed": 32,
+   "candyRedNeon": 8,
+   "mintNeon": 18,
+   "oreNeon": 8,
+   "lemonNeon": 8
+  },
+  "partial": 0,
+  "studded": 33,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -4.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   4.0,
+   14.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "Cupcake",
+  "tris": 248,
+  "per": {
+   "caramel": 30,
+   "biscuit": 48,
+   "icingWarm": 112,
+   "mint": 16,
+   "pop": 8,
+   "lemonCandy": 8,
+   "candyRed": 16,
+   "choc": 10
+  },
+  "partial": 36,
+  "studded": 88,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -5.0,
+   -5.0,
+   0.0
+  ],
+  "hi": [
+   5.0,
+   5.0,
+   15.0
+  ],
+  "unknown": [],
+  "secs": 0.03
+ },
+ {
+  "name": "MacaronStack",
+  "tris": 228,
+  "per": {
+   "mint": 54,
+   "vanilla": 72,
+   "candyRed": 48,
+   "pop": 54
+  },
+  "partial": 0,
+  "studded": 114,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   3.0,
+   3.0,
+   18.0
+  ],
+  "unknown": [],
+  "secs": 0.03
+ },
+ {
+  "name": "LollipopRed",
+  "tris": 144,
+  "per": {
+   "milkChoc": 18,
+   "sugar": 56,
+   "candyRed": 70
+  },
+  "partial": 16,
+  "studded": 56,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -5.0,
+   -2.0,
+   0.0
+  ],
+  "hi": [
+   5.0,
+   2.0,
+   20.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "LollipopMint",
+  "tris": 144,
+  "per": {
+   "milkChoc": 18,
+   "sugar": 56,
+   "mint": 70
+  },
+  "partial": 16,
+  "studded": 56,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -5.0,
+   -2.0,
+   0.0
+  ],
+  "hi": [
+   5.0,
+   2.0,
+   20.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "LollipopBlue",
+  "tris": 144,
+  "per": {
+   "milkChoc": 18,
+   "sugar": 56,
+   "pop": 70
+  },
+  "partial": 16,
+  "studded": 56,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -5.0,
+   -2.0,
+   0.0
+  ],
+  "hi": [
+   5.0,
+   2.0,
+   20.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "ShopFront",
+  "tris": 336,
+  "per": {
+   "biscuit": 14,
+   "choc": 38,
+   "caramel": 8,
+   "skyLight": 24,
+   "candyRed": 100,
+   "candyRedNeon": 10,
+   "mint": 16,
+   "mintNeon": 10,
+   "pop": 16,
+   "oreNeon": 10,
+   "sugar": 90
+  },
+  "partial": 4,
+  "studded": 149,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -12.0,
+   -4.5,
+   0.0
+  ],
+  "hi": [
+   12.0,
+   4.5,
+   21.0
+  ],
+  "unknown": [],
+  "secs": 0.12
+ },
+ {
+  "name": "SprinkleHeap",
+  "tris": 52,
+  "per": {
+   "lemonCandy": 14,
+   "candyRed": 12,
+   "mint": 14,
+   "pop": 12
+  },
+  "partial": 0,
+  "studded": 26,
+  "pieces": 2,
+  "floating": 0,
+  "lo": [
+   -3.5,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   3.5,
+   3.0,
+   4.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "RockCandy",
+  "tris": 56,
+  "per": {
+   "milkChoc": 14,
+   "pop": 16,
+   "popLight": 16,
+   "oreNeon": 10
+  },
+  "partial": 4,
+  "studded": 19,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -2.0,
+   0.0
+  ],
+  "hi": [
+   3.0,
+   2.0,
+   9.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ }
+]

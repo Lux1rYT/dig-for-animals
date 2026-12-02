@@ -1,0 +1,194 @@
+{
+ "0": {
+  "checked": 185,
+  "confirmed": [
+   "The decision is recorded the same way (Max, 2026-11-30, round pit, radius 64; the square measured and not chosen) in WORLD_DESIGN.md (line 3 status, line 5 v7 note, section 1 rows 1 and 2, section 3 stairways bullet, section 10 item 9, section 11 heading and item 1, section 12 stairway bullet, section 14 'Decision 1 and the stairways'), CP1_TESTS.md (header and section 4 'The round hub after the decision'), ART_LOG.md lines 82-87, WorldConfig.luau lines 13-18 and 37, the Layout and SurfaceBlockout headers, the owner's note (lines 13, 21, 54, 203, 219) and the hub note's Decisions table W1. The four open decisions are named the same in WORLD_DESIGN section 11, ART_LOG line 86, the owner's note line 13 and W1. Exceptions are in the findings.",
+   "No file says Max chose anything beyond shape and radius; the stairway layout is everywhere called the author's own cure ('I took a third'). Only the caption 'the round hub Max chose' is loose (finding).",
+   "Every v7 number matches research/round_hub_v6_stairs_v001.txt: 1,138 / 1,384 and 1,232 / 1,488 parts and instances; 78 differing rows on both round hubs; square 112 hub 623 rows, 0 differences; tower foot points 0 of 20 (3 before, per square_pit_measurements_v002.txt lines 50-51); layout faults 0 (1 before); nearest step to a mast 2.01 and 0.75 (as in _v003.txt lines 25-26); plots identical 0.0010 and 0.0012; all eight map-row sequences, identical to the v4 hubs' rows (_v002.txt section F); the five walks 5.08, 5.13, 5.08, 5.12 and 15.90 s; the first run's 33 and 111 rows.",
+   "The 78 rows are what the generators produce: 24 steps, 3 RimInnerTop and 3 RimInnerWall boxes (Kit.ringSolid cornersOnly keeps the corner triangles) and 9 Lip pieces (skip drops box and triangles) gone on sides 15, 19, 23 and the same 39 new on sides 13, 17, 21.",
+   "Recomputed from WorldConfig with a port of Layout.faults and the mast test: stair sides 3, 7, 11, 13, 17, 21 = 45, 105, 165, 195, 255, 315 degrees; no stairway touches a tower leg at radius 48, 64 or 80 (side 23 did at all three before); mast-to-step gap 2.01 with 6 plots and 0.75 with 8; with 6 plots every stairway is 15 degrees (16.8 studs at the wall) from a plot path on the side away from the tower, its top end nearest the path; east stairways go down clockwise and the mirrored ones the other way (stairRun 'reversed').",
+   "screens/cp1 holds 114 files; both new captures exist. Plan capture: three stairways either side of the tower's axis (NE, ESE, SSE and their mirror images), none under the tower. Rim capture: the camera of the raw file is at 210 degrees, radius 80 (plot 4's path); the tower's legs stand on unbroken rim and lip, with the 315-degree stairway left of it and the 45-degree one right of it, both going down away from the tower. The vault copies world-cp1-56 and -57 are byte-identical to the captures.",
+   "Consequences stated for the round pit are supported: 108 of 856 cells (square_pit_numbers_v002.txt line 2); the tile closes by itself on rings 64, 96, 128, 160 only (same file, section 2); a wall ring is 24 boxes against 4; plots 1 and 6 see 3 of 11 rows from their rims from head height (6 from the camera) with and without bunting (my ray-angle model gives 3 and 6 and the raw file's 74 and 69 degrees); farthest stall 15.90 against 17.57 s; a stairway about 17 studs from every plot path with 6 plots.",
+   "Brief section 6.2 is kept: six stairways (4 to 6 asked), cut into the rim's inner 8 studs (64 to 72), dig volume 0 on both new hubs.",
+   "Leftovers searched in CP1_TESTS.md, WORLD_DESIGN.md, the owner's note and the hub note: none gives 45, 105, 165, 225, 285, 345 as the current layout; WORLD_DESIGN's 'Did not pass' no longer lists the stairway (it has its own 'Fixed in v7' bullet); 'not fixed' for the stairway remains only in dated history (WORLD_DESIGN section 14 v5 table line 523, owner's note line 194, ART_LOG line 68, hub note line 111, the v002 and v003 raw files).",
+   "Nothing else reads the removed config keys stairCount and stairFirstSide (gen/, research/*.py, world_numbers.py); the route script blocks the whole stair band, so the planned routes do not depend on which sides carry stairways; shots.json carries both v7 shots and shots_v004.json is in versions/.",
+   "Not checked: the Studio place itself (out of bounds for this check); Measured values were compared with the raw file and, where the geometry allows, recomputed."
+  ],
+  "findings": [
+   {
+    "severity": "WRONG",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "which a taller map (`towerSignHeight`) or lower bunting can ease",
+    "problem": "Section 11, decision 1, 'What the choice of the round pit means' (new in v7). Neither lever eases the fault it is attached to (with 6 plots the two plots beside the tower read 3 of 11 rows from their rims). The bunting has no effect on those two rims, and a taller map makes them worse. `towerSignHeight` was the lever for reading names from the gates, not for the steep view beside the tower.",
+    "evidence": "CP1_TESTS.md lines 432-433: rim rows with bunting 3 10 8 8 10 3 (camera 6 11 9 9 11 6), with the bunting taken off 3 11 11 11 11 3 (6 11 11 11 11 6): plots 1 and 6 unchanged. square_pit_measurements_v001.txt lines 83 and 191-193: plots 1 and 6 limited by angle (steepest row 74 deg head, 69 deg camera), 'blockers: none'. My computation with HubTests.mapSight's rule (face centre at most 60 deg off-axis), eye at plot 1's rim point: it reproduces 3 rows and 73.6 deg (head), 6 rows and 68.8 deg (camera) at towerSignHeight 60; at 72, 84 and 96 it gives 2, 2, 2 rows (head) and 5, 4, 3 (camera).",
+    "fix": "Replace the clause with: \"and with 6 plots the two plots beside the tower read the biome map poorly from their rims (3 of 11 rows from head height, 6 from the camera: the map is too steep from there). Nothing tested eases that: with the bunting taken off those two rims read the same 3 and 6 (Measured), and a taller map is steeper from there, not clearer (Computed: 2 rows at a sign height of 72). Keeping the plots away from the tower would, at the cost of uneven spacing (not tested).\""
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "no bunting over the pit until it has a place that hides no row of the map",
+    "problem": "This default (section 11, line 347) was written when the square hub, which has no bunting, was the recommendation. The round hub now chosen carries bunting across the pit: section 3 line 171 says so, both hubs built for v7 have it, both new captures show it (pennants across the map's lower rows on WCP1_round64_v6_rim.jpg), and line 341 says the hub 'stands as measured' and speaks of 'lower bunting'. The document does not say whether the chosen hub keeps its bunting. If the default holds, the round hub bends brief 6.2 (bunting lines across the pit), which CP1_TESTS.md line 512 lists for the square hub only; if it does not, the rows the bunting hides are a cost of the choice that 'What the choice of the round pit means' leaves out.",
+    "evidence": "round_hub_v6_stairs_v001.txt line 28 ('bunting across the pit as on the v4 hubs'); CP1_TESTS.md line 134 and lines 432-436 (two or three rows hidden from the far rims with 6 plots, up to four with 8; 11 from those rims with the bunting off); WORLD_BRIEF.md line 163.",
+    "fix": "In line 341, after \"with its stairways moved (v7);\" add: \"the round greybox still carries its bunting across the pit, which hides two or three rows of the biome map from the far rims with 6 plots and up to four with 8 (Measured); under the default below it comes off until it has a place that hides no row, which bends brief 6.2;\". Add the same bend to CP1_TESTS.md for the round hub."
+   },
+   {
+    "severity": "UNSUPPORTED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "each 15° from a plot path on the side away from the tower",
+    "problem": "True with 6 plots only, and stated without that limit in section 3 (line 99, straight after the 8-plot bullet), section 1 (line 15: 'a stairway 17 studs from every plot path'), section 12 (line 380: 'every plot keeps one 17 studs from its path'), ART_LOG.md line 83 and the owner's note line 21 ('each 15° from a plot path'). WorldConfig line 106, CP1_TESTS line 359 and WORLD_DESIGN line 556 do say 'with 6 plots'. No document says where the six stairways stand with 8 plots, which the layout must also serve, and no check compares plot paths with stairways.",
+    "evidence": "Computed from WorldConfig (paths at 22.5 + 45k, stairways at 45, 105, 165, 195, 255, 315): the stairway's middle is 7.5 degrees (8.4 studs) from the paths of plots 3 to 6 and 22.5 degrees (25.1 studs) from those of plots 1, 2, 7 and 8. The centre lines of plots 4 and 5 end on the top end of stairways 11 and 13; those of plots 3 and 6 end on the bottom end of stairways 7 and 17 (steps 6 to 8, 6 to 8 studs down, across half the path's width). For plots 2, 3, 6 and 7 the nearest stairway is on the tower's side. The same computation gives the raw file's 0.75-stud mast gap for 8 plots.",
+    "fix": "Line 99: \"..., each going down away from the tower. With 6 plots each is 15° (about 17 studs) from a plot path, on the side away from the tower. With 8 plots (Computed, not walked) the paths of plots 4 and 5 end at a stairway's top step, those of plots 3 and 6 at a stairway's bottom steps, and the other four plots have the nearest stairway 22.5° (about 25 studs) away.\" Line 15: \"and, with 6 plots, a stairway 17 studs from every plot path\". Line 380: \"and with 6 plots every plot keeps one 17 studs from its path\". ART_LOG line 83 and owner's note line 21: \"each 15 degrees from a plot path with 6 plots\"."
+   },
+   {
+    "severity": "WRONG",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/Layout.luau",
+    "quote": "every plot still has one 15 degrees from its path",
+    "problem": "Header comment for v6 (lines 16-18). Layout.surface serves PLOT_COUNT 6 and 8; with 8 plots no plot has a stairway 15 degrees from its path.",
+    "evidence": "Computed from the same code: with 8 plots the nearest stairway's middle is 7.5 degrees (plots 3 to 6) or 22.5 degrees (plots 1, 2, 7, 8) from the path.",
+    "fix": "\"-- the Dig Tower and, with 6 plots, every plot still has one 15 degrees from its path (with 8 plots: 7.5 or 22.5 degrees).\""
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "the top is 552 studs wide and the pit a fifth of it",
+    "problem": "Two requests still open for Max (hub filling the top; the world's outside), section 10 item 9 ('our top is five times as wide as the pit') and the owner's note line 221 give the square look test's numbers as the world's. 552, 416 and 456 are the square hub's widths; the look test and its captures show the square hub on a square block. For the round hub Max chose the numbers differ, and no outside view of a round hub exists. The header's 'wherever the text describes the square pit' does not cover these lines, which do not name the square.",
+    "evidence": "TestScenes.luau line 103: half = L.boundary + S.boundaryThickness, built on the square hub (CP1_TESTS.md line 504). Layout.surface sums: square 112 boundary 252, +24 = 276, so 552; round 64 boundary 260 (CP1_TESTS.md line 151: 520 to the boundary), +24 = 284, so 568; pit 128 across = 22.5% (4.4 times). Without the expansion steps and with the park edge at 8: square 416, round 432; steps alone removed: 456 and 472.",
+    "fix": "Line 353: \"... With the brief's two expansion steps behind every plot and a park edge, the round hub you chose is 568 studs across with its boundary cliff (520 inside it) and the pit, 128 across, a little under a quarter of it; without the expansion steps and with the park edge cut from 28 studs to 8 it is 432 (472 with the steps alone removed) (Computed). The look test and the side-by-side picture show the square hub: 552, 416 and 456 ...\". Line 313: \"our top is about four and a half times as wide as the pit\". Section 12, add: \"The look tests of the world from outside were built on the square hub only; no round hub on a block has been built.\" Owner's note line 221: the same numbers."
+   },
+   {
+    "severity": "NOT_APPLIED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "## 9. What the dig mechanic has to do for this world to work",
+    "problem": "Sections 1 and 11 now say the round pit means 'the dig mechanic needs a rule for the 108 cells a layer that the wall cuts'. Section 9, the list that 'go[es] into WORLD_HANDOFF.md', still has its five v6 items and no cut-cell rule, so the one new requirement the decision puts on the scripting session is missing from the list written for it.",
+    "evidence": "WORLD_DESIGN.md lines 15 and 341 against lines 285-299 (items 1 to 5: floor, pacing, camera, fast travel, luck). CP1_TESTS.md line 384: 748 whole cells and 108 cut, a cut cell keeps 9 of its 16 square studs on average.",
+    "fix": "Add to section 9: \"6. **A rule for the cells the round wall cuts** (v7, decision 1). On every 4-stud layer 748 cells are whole and 108 are cut by the 24-sided wall, keeping 9 of their 16 square studs on average (Computed). Whether a cut cell can be dug and what it gives is the scripting session's decision.\""
+   },
+   {
+    "severity": "NOT_APPLIED",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals - World CP1 (vertical biome world).md",
+    "quote": "**square, side 112** (as in the picture of 2026-11-29); round radius 64 if it stays round",
+    "problem": "The 'What I recommend' table (line 69) still gives the square as the live recommendation and the shape as undecided, in the note whose first lines say Max chose the round pit. WORLD_DESIGN's own table row was rewritten; this one was not.",
+    "evidence": "Owner's note line 13 ('Decision 1 is taken') and line 203 against line 69; WORLD_DESIGN.md line 15.",
+    "fix": "\"| Pit shape | round, 24 sides | **decided by Max on 2026-11-30: round, radius 64** (I had recommended the square, side 112, of the picture of 2026-11-29) |\""
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals.md",
+    "quote": "Still waiting on Max: the five decisions, reference frames 3 to 5, the tile upload, the generators' place.",
+    "problem": "The log entry of 2026-11-30 reports W1 as decided and then says, twice (end of line 112 and again on line 113), that Max still owes 'the five decisions'. Four remain.",
+    "evidence": "Same note line 157 (W1: 'Open after this: biome height, the dig floor, the biome set, the lead landmarks' size'); WORLD_DESIGN.md line 3 ('four remain'); ART_LOG.md line 86 ('decisions 2 to 5').",
+    "fix": "Line 112 ends: \"CP1 documents are at v7. Still waiting on Max: decisions 2 to 5 (biome height, dig floor, biome set, lead landmarks), reference frames 3 to 5, the tile upload, the generators' place. Nothing committed.\" Line 113 becomes: \"Details and pictures: [[Dig for Animals - World CP1 (vertical biome world)]].\""
+   },
+   {
+    "severity": "NOT_APPLIED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "(64 is the recommendation if the pit stays round)",
+    "problem": "Line 352, the radius-48 bullet: the pit's shape is still written as undecided. The same bullet's '5 layout faults' is the v5 reading; the fifth was the stairway, and Layout.faults now gives 4 at radius 48.",
+    "evidence": "CP1_TESTS.md line 4 ('Max chose the round pit, radius 64'); round_hub_v6_stairs_v001.txt line 10 ('round 48, 6 plots: ... layout faults 4').",
+    "fix": "\"(Max chose radius 64 on 2026-11-30)\" and \"5 layout faults then, 4 since v7: the fifth was the stairway\"."
+   },
+   {
+    "severity": "UNSUPPORTED",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "6 and 8 plots: every check, the map rows, five walks",
+    "problem": "All five walks were on the 6-plot hub; the 8-plot hub was not walked, and nothing says so, the raw file's 'Not done' included. The same overstatement is in the owner's note line 21 ('walks and map rows are as before') and the hub note line 112 ('the fixed hub (6 and 8 plots) passes every check, walks 15.90 s'). Only the farthest-stall walk repeats an earlier one (15.90 s); the stairway walks took another route than v3's 5.18 s. With 8 plots the paths that end on a stairway changed (plots 5 and 6 now, plots 7 and 8 before).",
+    "evidence": "round_hub_v6_stairs_v001.txt line 35 ('Walks in play mode on R64_6plots_v6') and lines 52-56.",
+    "fix": "Line 544: \"6 and 8 plots: every check and the map rows; five walks on the 6-plot hub (the 8-plot hub was not walked again: 16.20 s and 7.03 s are the v4 hub's)\". Owner's note: \"the map rows are as before, and so is the 6-plot hub's farthest walk (15.90 s); the 8-plot hub was not walked again.\" Raw file section 7: add \"No walk was made on R64_8plots_v6.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "The round hub's six stairways are spread evenly from side 3, and the one on side 23 (345°) lies under the tower's west inner leg.",
+    "problem": "Present-tense leftovers in section 4 beside the v7 result. Line 351's heading says 'fixed in v7' but its body still describes the old layout as current. The checks table above it (lines 346-347) shows '3 of 20 / 3 of 20' and '1 / 1' for 'Round 64' with no pointer to the fix. Line 355 says 'The generators still build the round hub ... as before ... 0 differences', which the next section contradicts (78 rows).",
+    "evidence": "CP1_TESTS.md lines 346-347, 351, 355 against lines 359-367.",
+    "fix": "Line 351: \"Until v5 the round hub's six stairways were spread evenly from side 3, and the one on side 23 (345°) lay under the tower's west inner leg.\" (past tense through the bullet). Lines 346-347: add \"(the v4-layout hubs; 0 of 20 and 0 since v7, below)\". Line 355: \"Up to v6 the generators built the round hub and the round bands as before ...; since v7 the round hub differs by the 78 stairway rows of the next section.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "What the round hub keeps: the shorter walks",
+    "problem": "Overstated in the first row Max reads. The farthest stall and the stairway walk are shorter on the round hub; the nearest sell stand is farther.",
+    "evidence": "WORLD_DESIGN.md lines 326-328: farthest stall 15.9 against 17.6 s; nearest sell stand 5.9 / 7.0 s against 4.7 / 6.6 s; by a stairway 5.2 against 5.9 s.",
+    "fix": "\"What the round hub keeps: the shorter walk to the farthest stall (15.9 s against 17.6 s, target 20; its sell stands are farther, 5.9 s against 4.7 s) and, with 6 plots, a stairway 17 studs from every plot path.\""
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "the round hub Max chose, with its stairways mirrored about the tower's axis",
+    "problem": "Max chose the pit's shape and radius. Read plainly, the caption (line 615, and the owner's note line 24: 'The round hub Max chose, from above') credits him with the hub and its mirrored stairways, which are the author's fix and have not been before him.",
+    "evidence": "WORLD_DESIGN.md line 380 ('When Max chose the round pit I took a third'); hub note line 157 (W1: shape and radius only).",
+    "fix": "\"the round hub after Max chose the round pit, radius 64, with the stairways I mirrored about the tower's axis\"; owner's note: \"The round hub after Max's choice, from above: ...\"."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md",
+    "quote": "Down a stairway from the spawn pad to the dig floor: 5.08 s on the east and on the west",
+    "problem": "Section 3 now gives two unexplained times for the same walk on the round hub: 5.08 s here (line 99) and 'by a stairway 5.18 s' in the comparison table (line 153; 5.2 s in line 328 and line 425). Only CP1_TESTS.md says they are different routes.",
+    "evidence": "CP1_TESTS.md line 377: 'v3 measured 5.18 s each way on another route to the same kind of stairway'.",
+    "fix": "Append to line 99: \"(v3 walked another route to the side-3 stairway in 5.18 s each way; the comparison tables keep that number)\"."
+   }
+  ]
+ },
+ "1": {
+  "checked": 130,
+  "findings": [
+   {
+    "severity": "BUG",
+    "file": "D:/roblox obs/dig-for-animals/art/world/CP1_TESTS.md",
+    "quote": "| Layout faults | **0** (was 1) | **0** (was 1) |",
+    "problem": "With 8 plots, four plot paths end on a stairway, and no check or document says so. Plot paths with 8 plots lie on polygon corners (22.5 + 45k degrees). For plots 3, 4, 5 and 6 (112.5, 157.5, 202.5, 247.5 degrees) that corner is the end of a stairway side: the top end of stairways 11 and 13 for plots 4 and 5, the bottom end of stairways 7 and 17 for plots 3 and 6. Half of the 12-stud path line runs onto the stairway (its first three steps, or its last three, 6 to 8 studs down). A strip of the path's 3-stud stripe, 6.4 studs long and 0.5 to 1.3 wide, hangs in the air over the stair opening: 1.1 studs above step 1 for plots 4 and 5, 8.1 studs above step 8 for plots 3 and 6. It is not new in kind: with the v5 sides it was plots 3, 4, 7 and 8. The mirrored layout keeps it, and 'passes every check' is silent about it. With 6 plots nothing of the kind happens.",
+    "evidence": "SurfaceBlockout.luau line 468: PathStripe is 3 wide and runs from out 66 to 136 on the plot's angle. Layout.luau line 185: plot angle (k - 0.5) * 360 / PLOT_COUNT. My port (scratchpad/verify/check3.py): stripe of plot 4 over Stair11_Step1 = 5.71 square studs (plot 5: Stair13_Step1; plots 3 and 6: Stair7_Step8 and Stair17_Step8, tops at -8); the 12-wide path line covers steps 1 to 3 (or 6 to 8). 6 plots: 0 overlap for all six. Layout.faults (lines 277-311) tests stalls against paths and stairways against legs only. HubTests.overlaps has no PlotPaths group, and HubTests.build tags the stripes LF_Ground, so auditWorld cannot flag them as floating.",
+    "fix": "Add under the v7 table in CP1_TESTS.md: \"Not looked at by any check (Computed): with 8 plots the paths of plots 3 to 6 end on the corner where a stairway begins, at its top for plots 4 and 5 and at its foot for plots 3 and 6, and 6.4 studs of each of those paths' stripes hang over the stairway (1 stud above the top step, 8 studs above the bottom one). It was the same on the v4-layout hub for plots 3, 4, 7 and 8. With 6 plots every path ends on the middle of a solid side, 8.4 studs from the stairway's top.\" To make the checks see it, add to Layout.faults, after the stairs list is built: for each plot, a rectangle { centre = Kit.at(cfg, plot.angle, (R + L.rimOuter) / 2, 0, plot.lateral), axis = Kit.tangent(plot.angle), halfW = S.pathStripe / 2, halfD = (L.rimOuter - R) / 2 } tested with rectsTouch(..., 0) against every stair.rect, reporting `plot {plot.index}'s path ends on {stair.name}` (0 for 6 plots and for the square hubs, 4 for round 64 with 8 plots)."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/Layout.luau",
+    "quote": "L.stairReversed[mirror] = true",
+    "problem": "The mirror rule marks a stairway as reversed because it is the mirror of a listed side, not because it lies west of the axis, and nothing checks that the listed sides are east of it. The default { 3, 7, 11 } is right. A west side in the list turns the promise of the comments round ('every stairway starts at its end nearer the tower'). A side listed together with its mirror reverses both. Out-of-range values are not refused.",
+    "evidence": "Port of Layout.luau lines 235-244 (scratchpad/verify/check1.py). stairSides {21}: built 3 and 21, reversed {3}, so side 21 goes down clockwise (top at 307.5) and side 3 has its top at 52.5: both tops at the ends farther from the tower. {3, 21}: reversed {3, 21}, so side 3's top is at 52.5. {27}: L.stairSides[27] and [21]; stairway() builds Stair27 steps on side 3's place while Kit.ringSolid (i = 0..23) leaves the rim there closed. {0}: one stairway on the tower's own side. Self-mirror sides (0, 12) and duplicates ({3, 3}) behave correctly: one stairway, not reversed; no change.",
+    "fix": "Replace lines 237-244 with:\n\tfor _, side in S.stairSides do\n\t\tassert(side % 1 == 0 and side > 0 and side <= cfg.PIT_SIDES / 2, \"Surface.stairSides takes whole side numbers east of the tower's axis (1 to PIT_SIDES / 2)\")\n\t\tlocal mirror = cfg.PIT_SIDES - side\n\t\tL.stairSides[side] = true\n\t\tif mirror ~= side then\n\t\t\tL.stairSides[mirror] = true\n\t\t\tL.stairReversed[mirror] = true\n\t\tend\n\tend"
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/gen/Layout.luau",
+    "quote": "every plot still has one 15 degrees from its path",
+    "problem": "True with 6 plots only. Layout also serves 8 plots, and the fixed hub was built with 8. There the nearest stairway's middle is 7.5 degrees from the path for plots 3 to 6 and 22.5 degrees for plots 1, 2, 7 and 8. The same unqualified wording is in ART_LOG.md line 83 ('each 15 degrees from a plot path'), the owner's note line 21 ('each 15° from a plot path') and WORLD_DESIGN.md line 99. WorldConfig.luau line 106 and CP1_TESTS.md line 359 do say 'with 6 plots'.",
+    "evidence": "Computed (scratchpad/verify/check3.py). 6 plots: every path 15.0 degrees = 16.85 studs along the wall from a stairway's middle and 7.5 degrees = 8.43 studs from its top end. 8 plots: plots 3 to 6 are 7.5 degrees (8.43 studs) from the middle; plots 1, 2, 7 and 8 are 22.5 degrees (25.28 studs). The nearest stairway top with 8 plots is 0, 15 or 30 degrees away (plots 2 and 7: 33.7 studs).",
+    "fix": "Layout.luau lines 17-18: \"... so none lies under the Dig Tower and, with 6 plots, every plot still has one 15 degrees from its path (8 plots: 7.5 or 22.5 degrees). Run in Studio 2026-11-30.\" Add \"with 6 plots\" after \"each 15 degrees from a plot path\" in ART_LOG.md line 83 and in the owner's note line 21."
+   },
+   {
+    "severity": "NIT",
+    "file": "D:/roblox obs/dig-for-animals/art/world/research/round_hub_v6_stairs_v001.txt",
+    "quote": "The world points are in the attribute RoutesJsonV7 of Workspace.World._Test.",
+    "problem": "The two stairway routes (planned 88.4 studs each) exist only as an attribute in the place file. The description fixes five of the six waypoints; 'the rim beside the stairway's top' is not given. So the planned length cannot be made again from the repo, only bounded. The shortest routes have a file (square_pit_routes_v002.json); these hand-made ones do not.",
+    "evidence": "Rebuilt from WorldConfig, Layout and SurfaceBlockout (scratchpad/verify/check4.py, check7.py): spawn pad at radius 123, rim point at 76, top step centre (out 68, along -7.37 on side 3), bottom step centre (out 68, along +7.37), floor 6 studs inside the wall. Fixed legs: 47.0 + 14.75 + 10.0 = 71.7 studs. The least possible total is 85.2. Natural readings of the missing point give 86.5 to 90.5 (out 74, 1 to 1.6 studs before the top step: 88.35 to 88.38). So 88.4 is plausible but not confirmed to the decimal. East and west come out equal for any mirrored choice.",
+    "fix": "Add the six waypoints of each stairway route (x, z from the pit centre) to section 5 of the raw file, or export the attribute to research/round_hub_v6_stair_routes_v001.json and name that file in the line quoted."
+   },
+   {
+    "severity": "INCONSISTENT",
+    "file": "D:/roblox obs/roblox/Projects/Dig for Animals/Dig for Animals.md",
+    "quote": "Still waiting on Max: the five decisions",
+    "problem": "Outside the geometry lens, seen while checking the log entry of 2026-11-30. The entry says Max decided the pit shape that day, and then, twice (lines 112 and 113), that five decisions still wait. Four do.",
+    "evidence": "The same note, Decisions W1 (line 157): 'Open after this: biome height, the dig floor, the biome set, the lead landmarks' size.' Owner's note line 13: 'Four decisions remain'. ART_LOG.md line 86: 'decisions 2 to 5'.",
+    "fix": "Lines 112 and 113: \"Still waiting on Max: the four open decisions (2 to 5), reference frames 3 to 5, the tile upload, the generators' place.\" Drop the repeat on one of the two lines."
+   }
+  ],
+  "confirmed": [
+   "Method: Kit, Layout.surface, Layout.faults, stairRun/stairway, the masts and the HubTests mast and footing checks were ported to Python from the Luau sources and run with python -I (scripts in C:/Users/Bruh/AppData/Local/Temp/claude/75e86c5ecf393e74/4fc11c65-551f-49b3-845b-1a37a3c0db23/scratchpad/verify). Nothing under D:/roblox obs was written; Studio was not touched.",
+   "Layout.surface: stairSides { 3, 7, 11 } with 24 sides gives stairways on 3, 7, 11, 13, 17, 21 with 13, 17, 21 reversed. Faults: 0 (64 with 6 plots), 0 (64 with 8), 4 stall faults at radius 48 in the same order as the raw file, 0 (80). A side that is its own mirror (0 or 12) gives one stairway, not reversed; duplicates change nothing.",
+   "No code in gen/ or research/ reads stairCount or stairFirstSide; only ART_LOG.md and two older claim-check records name them. The square branch is intact: L.stairSides = {}, L.stairs, and stairRun called without `reversed`.",
+   "Steps: a normal stairway has step 1 (top -1) at its counter-clockwise end and step 8 (top -8) at its clockwise end; a reversed one the other way round. All six tops are at the end nearer the tower (37.5, 97.5, 157.5, 202.5, 262.5, 322.5 degrees). With 6 plots that end is 7.5 degrees (8.43 studs along the wall) from a path's centre line, and the stairway's middle 15 degrees = 16.85 studs ('about 17').",
+   "Reversed steps have the same sizes (2.106 x (40 - j) x 8) and the same tops as normal ones. Each west stairway is the exact mirror image of its east one, step by step (within 2e-14 studs).",
+   "Rim pieces: RimInnerTop and RimInnerWall (corners only) and the Lip (skipped) depend on the side alone, and the steps fill the same box (along -8.43 to 8.43, out 64 to 72) in either direction, so they match on the mirrored sides.",
+   "No stairway lies under a tower leg at radius 48, 64 or 80: the nearest stairway is 20.1, 30.2 and 40.4 studs from a leg in plan, and 0 of 20 foot points lack ground. With the v5 sides the same port gives 5, 3 and 2 foot points without ground, as recorded.",
+   "Mast to nearest step in plan: 2.01 studs with 6 plots (all six masts) and 0.75 (0.7465) with 8 plots (plots 4 and 5), the same as with the v5 sides. No mast is within 0.5 studs of a stairway or the lip.",
+   "No two stairways touch. The shortest rim piece between two is side 12 (between stairways 11 and 13): 16.85 studs; the others are 50.6 studs or more.",
+   "Layout.faults' stairway rectangle (the whole side, R to R + 8) is exactly what stairway() builds in either direction. towerFooting, mastsNearStairs and mastStairGap read built parts by name and position, so the reversed direction does not affect them.",
+   "Raw file section 2: 39 rows gone and 39 new re-derived from the generator, group for group. A side with a stairway has 12 rim and stair parts, a side without has 9. The totals 1,138 and 1,232 (72 and 96 of them bunting) were re-derived too. The discarded first run's 33 and 111 also follow: 27 map parts missing plus one band changed (3 gone, 3 new).",
+   "Walks: the east and west routes are mirror images, so their planned lengths are equal. An ideal walker with the 2.5-stud arrival radius covers about 80.3 studs in 5.02 s on such a route, so 80.8 studs in 5.08 s (15.9 studs a second) is plausible; all five walks give 15.9 to 16.0 studs a second. The farthest-stall route stays 1 stud outside the stair band.",
+   "The v6 comments and headers in WorldConfig.luau (stairSides, PIT_RADIUS, PIT_SHAPE), Layout.luau and SurfaceBlockout.luau say what the code does for the default config, apart from the two nits reported.",
+   "Captures: the plan shows six stairways, mirror-symmetric about the tower's axis. The rim capture shows stairways 21, 3 and 7, each with its top toward the tower, and the tower's legs on solid rim. The camera stands at 210 degrees, radius 80, on plot 4's path line.",
+   "The v7 tables in CP1_TESTS.md and WORLD_DESIGN.md section 14 match the raw file cell by cell (parts, 78 rows, 0 of 20, faults, 2.0 and 0.75, map rows, the five walk times). The map rows equal section F of square_pit_measurements_v002.txt. screens/cp1 holds 114 files, and shots.json lists both new shots."
+  ]
+ }
+}

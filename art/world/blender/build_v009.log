@@ -1,0 +1,108 @@
+[world] export: 8059 parts, 677 models, 10 lights, 12 billboards, 35 emitters
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:292: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+[world] objects: 758 part groups, 677 models, 0.7 s
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:373: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+[world] wrap 'Animal Index Board' box 14.0800 x 4.4000 -> 'Animal Index\nBoard'
+[world] wrap 'Animal Index Board' box 14.0800 x 4.4000 -> 'Animal Index\nBoard'
+[world] wrap 'Sell Your Animals' box 14.0800 x 4.4000 -> 'Sell Your\nAnimals'
+[world] wrap 'Sell Your Animals' box 14.0800 x 4.4000 -> 'Sell Your\nAnimals'
+[world] wrap 'Shovels and Gear' box 14.0800 x 4.4000 -> 'Shovels and\nGear'
+[world] wrap 'Shovels and Gear' box 14.0800 x 4.4000 -> 'Shovels and\nGear'
+[world] wrap 'Codes and Gifts' box 14.0800 x 4.4000 -> 'Codes and\nGifts'
+[world] wrap 'Codes and Gifts' box 14.0800 x 4.4000 -> 'Codes and\nGifts'
+[world] wrap 'Upgrade Workshop Here' box 14.0800 x 4.4000 -> 'Upgrade\nWorkshop Here'
+[world] wrap 'Upgrade Workshop Here' box 14.0800 x 4.4000 -> 'Upgrade\nWorkshop Here'
+[world] wrap 'Sell Your Animals' box 14.0800 x 4.4000 -> 'Sell Your\nAnimals'
+[world] wrap 'Sell Your Animals' box 14.0800 x 4.4000 -> 'Sell Your\nAnimals'
+[world] wrap 'Top Diggers Board' box 14.0800 x 4.4000 -> 'Top Diggers\nBoard'
+[world] wrap 'Top Diggers Board' box 14.0800 x 4.4000 -> 'Top Diggers\nBoard'
+[world] wrap 'Event Stage Today' box 14.0800 x 4.4000 -> 'Event Stage\nToday'
+[world] wrap 'Event Stage Today' box 14.0800 x 4.4000 -> 'Event Stage\nToday'
+[world] wrap 'Sell Your Animals' box 14.0800 x 4.4000 -> 'Sell Your\nAnimals'
+[world] wrap 'Sell Your Animals' box 14.0800 x 4.4000 -> 'Sell Your\nAnimals'
+[world] wrap 'Coming Soon Here' box 14.0800 x 4.4000 -> 'Coming Soon\nHere'
+[world] wrap 'Coming Soon Here' box 14.0800 x 4.4000 -> 'Coming Soon\nHere'
+[world] wrap 'Rebirth Shrine Here' box 14.0800 x 4.4000 -> 'Rebirth Shrine\nHere'
+[world] wrap 'Rebirth Shrine Here' box 14.0800 x 4.4000 -> 'Rebirth Shrine\nHere'
+[world] wrap 'BIOME MAP' box 10.5600 x 5.2800 -> 'BIOME\nMAP'
+[world] wrap 'BIOME MAP' box 10.5600 x 5.2800 -> 'BIOME\nMAP'
+[world] wrap 'BLOSSOM VALLEY' box 14.1553 x 6.7200 -> 'BLOSSOM\nVALLEY'
+[world] wrap 'BLOSSOM VALLEY' box 14.1553 x 6.7200 -> 'BLOSSOM\nVALLEY'
+[world] wrap 'BLOSSOM VALLEY' box 14.1553 x 6.7200 -> 'BLOSSOM\nVALLEY'
+[world] wrap 'BLOSSOM VALLEY' box 8.7360 x 5.0400 -> 'BLOSSOM\nVALLEY'
+[world] wrap 'BLOSSOM VALLEY' box 8.7360 x 5.0400 -> 'BLOSSOM\nVALLEY'
+[world] wrap 'CRYSTAL FALLS' box 14.1553 x 6.7200 -> 'CRYSTAL\nFALLS'
+[world] wrap 'CRYSTAL FALLS' box 14.1553 x 6.7200 -> 'CRYSTAL\nFALLS'
+[world] wrap 'CRYSTAL FALLS' box 14.1553 x 6.7200 -> 'CRYSTAL\nFALLS'
+[world] wrap 'CRYSTAL FALLS' box 8.7360 x 5.0400 -> 'CRYSTAL\nFALLS'
+[world] wrap 'CRYSTAL FALLS' box 8.7360 x 5.0400 -> 'CRYSTAL\nFALLS'
+[world] texts: 88
+[world] icons: 12
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:954: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+04:48:00 | INFO: Data are loaded, start creating Blender stuff
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_Base
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowButton
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowMax
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep01
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep02
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep03
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep04
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep05
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep06
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep07
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep08
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep09
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_GlowStep10
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_MarkF
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_MarkO
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_Outline
+04:48:00 | INFO: Blender create Mesh node RebirthLandmark_Ring
+04:48:00 | INFO: glTF import finished in 0.05s
+[world] RebirthLandmark marks: MarkO (0.0, 0.0, 0.0), MarkF (0.0, -2.0, 0.0)
+[world] stand RebirthLandmark: 17 objects, front (0.0, -2.0, 0.0), lift 0.09
+04:48:00 | INFO: Data are loaded, start creating Blender stuff
+04:48:00 | INFO: Blender create Mesh node SellHubStand_Counter
+04:48:00 | INFO: Blender create Mesh node SellHubStand_Frame
+04:48:00 | INFO: Blender create Mesh node SellHubStand_GlowYellow
+04:48:00 | INFO: Blender create Mesh node SellHubStand_MarkF
+04:48:00 | INFO: Blender create Mesh node SellHubStand_MarkO
+04:48:00 | INFO: Blender create Mesh node SellHubStand_Outline
+04:48:00 | INFO: Blender create Mesh node SellHubStand_Props
+04:48:00 | INFO: Blender create Mesh node SellHubStand_Roof
+04:48:00 | INFO: glTF import finished in 0.09s
+[world] SellHubStand marks: MarkO (0.0, 0.0, 0.0), MarkF (0.0, -2.0, 0.0)
+[world] stand SellHubStand: 8 objects, front (0.0, -2.0, 0.0), lift 0.1496
+04:48:00 | INFO: Data are loaded, start creating Blender stuff
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_Counter
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_Frame
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_GlowOrange
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_GlowYellow
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_MarkF
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_MarkO
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_Outline
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_Props
+04:48:00 | INFO: Blender create Mesh node UpgradeHubStand_Roof
+04:48:00 | INFO: glTF import finished in 0.08s
+[world] UpgradeHubStand marks: MarkO (0.0, 0.0, 0.0), MarkF (0.0, -2.0, 0.0)
+[world] stand UpgradeHubStand: 9 objects, front (0.0, -2.0, 0.0), lift 0.1496
+[world] placed RebirthLandmark in Surface/Stations/Station12_Rebirth at (-24.33, 90.8, 0.09)
+D:\roblox obs\dig-for-animals\art\world\blender\build_world_blend.py:373: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+[world] placed SellHubStand in Surface/Stations/Station2_Sell1 at (66.47, 66.47, 0.15)
+[world] placed SellHubStand in Surface/Stations/Station6_Sell2 at (24.33, -90.8, 0.15)
+[world] placed SellHubStand in Surface/Stations/Station10_Sell3 at (-90.8, 24.33, 0.15)
+[world] placed UpgradeHubStand in Surface/Stations/Station5_Upgrade at (66.47, -66.47, 0.15)
+00:05.297  reports          | WARNING Path 'C:\Windows\Fonts\ariblk.ttf' cannot be made relative for Font 'Arial Black'
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Info: Saved as "DigForAnimals_World.blend"
+[world] saved D:\roblox obs\dig-for-animals\art\world\blender\DigForAnimals_World.blend in 3.9 s
+[world] shapes {'Block': 7492, 'Wedge': 564, 'Cylinder': 3}
+[world] materials {'SmoothPlastic': 7435, 'Neon': 624}
+[world] textured faces {'Block:Top': 180, 'Block:Back': 434, 'Block:Right': 1, 'Block:Left': 1, 'Block:Bottom': 52}
+[world] stand slots {50: 'Sell1', 67: 'Upgrade', 72: 'Sell2', 92: 'Sell3', 102: 'Rebirth'}
+[world] objects in file 998 meshes 816 materials 162
+
+Blender quit

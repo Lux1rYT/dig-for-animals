@@ -1,0 +1,225 @@
+{
+  "summary": "One agent checks the replacement names against existing games, films, shows and brands",
+  "agentCount": 1,
+  "logs": [],
+  "result": {
+    "flags": [
+      {
+        "name": "Wafer Cliffs",
+        "risk": "low",
+        "evidence": "Nothing found. An exact-phrase search returned only pages about silicon wafers and sea cliffs, with no game, zone or brand. It is not in the Catch And Tame area list (https://bloxodes.com/wiki/catch-and-tame/pets).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Dusk Fleck",
+        "risk": "low",
+        "evidence": "Nothing found for 'Dusk Fleck' or for the Warriors-style one-word spelling 'Duskfleck'. The closest hits are unrelated: World of Warcraft's 'Duskwing' (https://warcraft.wiki.gg/wiki/Duskwing) and Doctor Who's 'Duskfly' (https://tardis.wiki/wiki/Duskfly). From knowledge, Pokemon uses 'Dusk Stone' and 'Dusk Ball', not 'Dusk Fleck'.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Ripple Pearl",
+        "risk": "low",
+        "evidence": "No game, character or brand found. 'Ripple pearl' is a real jewellery trade term for textured freshwater pearls (https://www.purepearls.com/blogs/news/ripple-pearls-your-new-favorites, https://www.pearlsofjoy.com/blogs/blog/the-rise-of-the-ripple). From knowledge, the Steven Universe character is just 'Pearl', and no 'Ripple Pearl' came up.",
+        "alternative": "Keep (it is a real pearl type, which suits an ore)"
+      },
+      {
+        "name": "Cobalt Candy",
+        "risk": "low",
+        "evidence": "No candy, game item or Roblox use found. The closest is 'Cobalt Kandy' (KK05), a House of Kolor car paint colour, spelled with a K and sold in an unrelated market (https://www.walmart.com/ip/Cobalt-Kandy-KK05-House-of-Kolor-12oz-Aerosol-Can-Blue-Candy-Kosmic-Kolor/173842422). Terraria has a plain 'Cobalt' ore (https://terraria.wiki.gg/wiki/Cobalt_Bar).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Sunny Pip",
+        "risk": "low",
+        "evidence": "No product, character or game item with this exact name found. Two near echoes: in My Little Pony: Make Your Mark the main ponies Sunny (Starscout) and Pipp (Petals) often appear together (https://www.tvmaze.com/episodes/2289645/my-little-pony-make-your-mark-2x01-izzy-does-it, https://bornlicensing.com/license/pipp-petals), and 'Bunny Pip' is an Olli Ella plush toy (https://www.babipur.co.uk/products/olli-ella-cozy-dinkum-bunny-pip). Neither is the same name.",
+        "alternative": "Keep. Only rename it if the My Little Pony echo matters to you."
+      },
+      {
+        "name": "Coral Chimneys",
+        "risk": "low",
+        "evidence": "Nothing found as a named place, game zone or product. The results were reef-science and dive-site pages, such as the 'Chris's Chimney' dive site (https://diveplannerpro.com/spots/bz/lighthouse-reef/chris-s-chimney-lighthouse-reef-bz). From knowledge, Fortnite's old 'Coral Castle' location shares only the word 'Coral'.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Square Pops",
+        "risk": "medium",
+        "evidence": "Real lollipop products use this name. A Walmart listing for 'Candy Envy Red Square Pops' (24 cinnamon lollipops) came up in search, but its page was behind a bot check, so it could not be opened. Espeez sells cube lollipops described as 'square party pops' (https://groceryeshop.us/products/espeez-hard-candy-cube-lollipop-suckers-green-apple-flavor-24-count-individually-wrapped-old-fashioned-square-party-pops), and Tootsie sells 'Charms Squares' (https://tootsie.com/?p=745). These are small products, but they sit in the same candy field as the game's candy look.",
+        "alternative": "Checker Lollies (not checked)"
+      },
+      {
+        "name": "Crystal Chandelier",
+        "risk": "medium",
+        "evidence": "This is the exact name of a Terraria item: a piece of furniture and light source (item ID 3894, made from Crystal Blocks, Torches and Chains; https://terraria.wiki.gg/wiki/Crystal_Chandelier). It is also a Final Fantasy XIV housing light (https://ffxiv.consolegameswiki.com/wiki/Crystal_Chandelier), and Arknights has crystal chandelier furniture (https://gamepress.gg/arknights/node/42026). It is an everyday English phrase, so the risk is copying an item name, not clashing with a brand.",
+        "alternative": "Ceiling Geode (not checked)"
+      },
+      {
+        "name": "Ring Reactor",
+        "risk": "low",
+        "evidence": "No game, item or zone with this name found. The search returned other titles: 'Color Reactor' (https://splintered-logic.itch.io/color-reactor), 'Rune Reactor' (https://www.crazygames.com/game/rune-reactor) and Gottlieb's 1982 'Reactor'. From knowledge, two related names differ: Marvel's 'Arc Reactor' and the Terran 'Reactor' add-on in StarCraft II (the Liquipedia page could not be opened).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Leaning Sunflowers",
+        "risk": "low",
+        "evidence": "Not searched, because it is a plain descriptive phrase. From knowledge, no game zone, title or brand uses it. Plants vs. Zombies' 'Sunflower' and Van Gogh's 'Sunflowers' use only the single word.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Broken Stair",
+        "risk": "medium",
+        "evidence": "No game or product called 'Broken Stair' found. The nearest is a fan-made 'Broken Stairs' level for a TI calculator game (https://ticalc.org/archives/files/fileinfo/328/32830.html). But it is one letter away from 'Brokenstar', the well-known villain leader of ShadowClan in Warriors (https://warriors.fandom.com/wiki/Brokentail, https://www.goodreads.com/characters/981468-brokenstar), whose readers are the same age as this game's players. From knowledge, 'broken stair' is also an online idiom for a group that puts up with a known harasser.",
+        "alternative": "Tumbledown Steps (not checked)"
+      },
+      {
+        "name": "Root Arch",
+        "risk": "low",
+        "evidence": "Nothing found. An exact-phrase search with 'game' returned only unrelated itch.io posts. From knowledge, the board game 'Root' shares only one word.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Origami Chick",
+        "risk": "low",
+        "evidence": "No Roblox pet, item or game found. A Roblox search showed only unrelated 'Origami' UGC accessories (https://www.rolimons.com/item/116361687063354). 'Origami chick' is a common paper-folding project (https://www.hobbycraft.co.uk/ideas/how-to-fold-an-origami-chick.html), so it is a generic phrase, not a brand.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Jam Hippo",
+        "risk": "low",
+        "evidence": "Nothing found. Catch And Tame has a plain 'Hippo' (Epic, Savanna/Swamp) but nothing like 'Jam Hippo' (https://bloxodes.com/wiki/catch-and-tame/pets; this is a community list of 105 pets, so the newest pets may be missing).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Drift Manta",
+        "risk": "low",
+        "evidence": "Nothing found as a creature, pet or brand. Results were unrelated vehicles, such as Unreal Tournament's 'Manta'. A Roblox search found only a plain 'Manta Ray' fish in Steal a Fish (https://commonsensegamer.com/all-fish-in-steal-a-fish-roblox/). From knowledge, Pokemon's Mantine and Drifloon are single made-up words.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Starlit Kitten",
+        "risk": "low",
+        "evidence": "Nothing found with this name, including in a Roblox pet search. The nearest are Star Citizen's mascot 'Star Kitten' (https://www.starcitizen.tools/Star_Kitten) and a small itch.io game called 'Starlit' (https://terrific3d.itch.io/starlit). Catch And Tame has 'Cat' and 'Moon Cat', not this name (https://bloxodes.com/wiki/catch-and-tame/pets).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Ladle Crab",
+        "risk": "low",
+        "evidence": "Nothing found. A combined exact-phrase search returned only crab ornaments. Catch And Tame has only a plain 'Crab' (https://bloxodes.com/wiki/catch-and-tame/pets).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Crust Tortoise",
+        "risk": "low",
+        "evidence": "Nothing found. Results were general tortoise pages and game enemies with other names, such as Terraria's 'Giant Tortoise'. From knowledge, Pokemon's 'Crustle' is a different one-word name, and it is a crab.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Bonsai Fawn",
+        "risk": "low",
+        "evidence": "Nothing found. The only near hit is an 'Akita Fawn bonsai tree figurine', where 'fawn' is a dog's coat colour (https://www.bonsaioutlet.com/akita-fawn-bonsai-tree-figurine/). From knowledge, Pokemon's 'Bonsly' is a different word.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Terrace Turtle",
+        "risk": "low",
+        "evidence": "Nothing found in a combined exact-phrase search. Catch And Tame has only a plain 'Turtle' (https://bloxodes.com/wiki/catch-and-tame/pets). From knowledge, Pokemon's turtle legendary is called 'Terapagos', a different word.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Paperglow Moth",
+        "risk": "low",
+        "evidence": "Nothing found for 'Paperglow'. The nearest is 'Paper Glow', a gradient preset in the UX Pilot design tool (https://uxpilot.ai/labs/gradient-generator/paper-glow). No moth, pet or brand uses it.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Mood Jelly",
+        "risk": "medium",
+        "evidence": "Exact name of a product line: Bliss 'Mood Jelly', sold at Ulta (https://www.ulta.com/p/bliss-mood-jelly-mkt77013057). No game or Roblox creature with this name found, including in a Roblox-specific search.",
+        "alternative": "Huetide Jelly or Shiftshade Jelly (neither checked)"
+      },
+      {
+        "name": "Huff Puffer",
+        "risk": "low",
+        "evidence": "No game creature, pet or brand with this exact name found, including in a Roblox search. There are near echoes. Hearthstone has a Hunter beast called 'Huffer' (https://hearthstone.wiki.gg/wiki/Huffer). In Australia and New Zealand, 'puffer' is what children call an asthma inhaler (https://asthma.org.au/devices-techniques/puffer-and-spacer/). 'Huf Puf' is a children's inhaler kit (https://www.desertcart.sg/zh/products/413097396-huf-puf-kithuf-puf-kit-inhaler-device). From knowledge, it also sounds a little like Harry Potter's 'Hufflepuff'. None is the same name.",
+        "alternative": "Keep. If the inhaler meaning worries you, 'Gulp Puffer' (not checked)."
+      },
+      {
+        "name": "Fishbowl Seahorse",
+        "risk": "low",
+        "evidence": "Nothing found in two searches, one of them Roblox-specific. Catch And Tame uses the same container-plus-animal pattern, for example the Secret pet 'Test Tube Snail', but not this name (https://bloxodes.com/wiki/catch-and-tame/pets).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Wardrobe Crab",
+        "risk": "low",
+        "evidence": "Nothing found in a combined exact-phrase search. Catch And Tame has only a plain 'Crab' (https://bloxodes.com/wiki/catch-and-tame/pets).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Tally Ladybird",
+        "risk": "low",
+        "evidence": "Nothing found for 'Tally Ladybird' or 'Tally the Ladybird'. 'Ladybird' on its own is the name of Penguin's children's book imprint (https://www.penguin.co.uk/brands/ladybird.html), but using it as the name of the insect is generic.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Topiary Hog",
+        "risk": "low",
+        "evidence": "Nothing found. A combined exact-phrase search returned only topiary frames and garden ornaments.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Crater Bunny",
+        "risk": "low",
+        "evidence": "Nothing found with this name, including in a Roblox pet search. The nearest is a crochet pattern called 'Lunar the Planet Bunny' (https://api.ravelry.com/patterns/library/lunar-the-planet-bunny). Catch And Tame has only a plain 'Rabbit'.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Blinktail Fox",
+        "risk": "low",
+        "evidence": "Nothing found for 'Blinktail'; the only hit was Fizik's 'Blink' bike tail light (https://www.backcountry.com/fi-zik-blink-tail-light). A Roblox pet search also found nothing. No Warriors cat with this name turned up, though the Warriors wiki itself could not be opened. From knowledge, Sonic's fox 'Tails' is not close. Catch And Tame has only plain 'Fox' and 'Arctic Fox'.",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Glowline Gecko",
+        "risk": "low",
+        "evidence": "Nothing found. Results were about real glowing geckos and a leopard gecko morph called 'Glow Madness' (https://www.morphmarket.com/morphpedia/leopard-geckos/glow-madness/).",
+        "alternative": "Keep (no change needed)"
+      },
+      {
+        "name": "Wishtail Pup",
+        "risk": "low",
+        "evidence": "Nothing found for 'Wishtail'. Results were for 'Fishtail' and World of Warcraft's 'Wispy Tail Hair' (https://warcraft.wiki.gg/wiki/Wispy_Tail_Hair). A Roblox pet search also found nothing. No Warriors cat with this name turned up, though the Warriors wiki itself could not be opened. Catch And Tame has 'Fire Pup' (Epic), which shares only the word 'Pup' (https://bloxodes.com/wiki/catch-and-tame/pets).",
+        "alternative": "Keep (no change needed)"
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Check"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "recheck",
+      "phaseIndex": 1,
+      "phaseTitle": "Check",
+      "agentId": "a5a28dab8f0bf69f4",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1795785970066,
+      "queuedAt": 1795785969792,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "promptPreview": "CONTEXT. A small team is designing an original Roblox game for children (\"Dig for Animals\"): players dig down through biomes and collect animals. Hard rule: no names copied from existing games, films, shows or brands. A first check found clashes; these are the REPLACEMENT names (biomes, ores, landmarks and animals). Check each one. Use web search (load the WebSearch tool with ToolSearch if needed)…",
+      "promptFramed": true,
+      "lastProgressAt": 1795786607579,
+      "tokens": 163927,
+      "toolCalls": 50,
+      "durationMs": 637513,
+      "resultPreview": "{\"flags\":[{\"name\":\"Wafer Cliffs\",\"risk\":\"low\",\"evidence\":\"Nothing found. An exact-phrase search returned only pages about silicon wafers and sea cliffs, with no game, zone or brand. It is not in the Catch And Tame area list (https://bloxodes.com/wiki/catch-and-tame/pets).\",\"alternative\":\"Keep (no change needed)\"},{\"name\":\"Dusk Fleck\",\"risk\":\"low\",\"evidence\":\"Nothing found for 'Dusk Fleck' or for t…"
+    }
+  ],
+  "totalTokens": 163927,
+  "totalToolCalls": 50
+}

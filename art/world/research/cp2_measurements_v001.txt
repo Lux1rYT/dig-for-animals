@@ -1,0 +1,258 @@
+CP2 measurements, raw Studio output (2026-11-30). Place: art/world/studio/DigForAnimals_World.rbxl. Copied from the
+execute_luau results of the session, unedited apart from line breaks. Later runs replace earlier ones where marked.
+
+=== 1. Full checks after the review fixes (Dev.actions.checks; Edit) ==========================================
+(The hub was rebuilt once more afterwards for the map text colours: 3614 parts, 4375 instances; nothing else changed.
+The final run before saving is in section 9.)
+PASS Surface: 3614 parts, 4399 instances; in the dig cylinder 0; unanchored 0
+PASS Biomes: 4326 parts, 5302 instances; in the dig cylinder 0; unanchored 0
+PASS Shared: 58 parts, 68 instances; in the dig cylinder 0; unanchored 0
+     the built world (Surface, Biomes, Shared): 7998 parts, 9769 instances
+PASS HubTests.check: Surface: 3614 parts, 4399 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 2.01 studs from a mast in plan); stall parts in a plot path 0; plot path stripes over a stairway 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0000); budget warnings none
+PASS Surface props against each other, decor included: 0
+PASS Surface markers: 6 plots and 12 stalls with full marker sets
+PASS Shared: audit 0; DepthPlate 4 of 4
+PASS _Markers.Surface: DigVolume 1 of 1
+PASS B01_BlossomValley budget (mobile): 2299 instances, 1863 parts, 5 lights (0 with shadows), 16 emitters, 194 textures; warnings none
+PASS B01_BlossomValley audit (ground tags above masked): 0
+PASS B01_BlossomValley props against each other, decor included: 0
+PASS B01_BlossomValley markers: AnimalSpot 12 (wanted 8 to 12), BiomeLanding 1 of 1, BiomeNameplate 5 of 5, DigVolume 1 of 1, ElevatorStop 1 of 1, PitBoundary panels 27
+PASS B02_CrystalFalls budget (mobile): 3001 instances, 2463 parts, 5 lights (0 with shadows), 19 emitters, 218 textures; warnings none
+PASS B02_CrystalFalls audit (ground tags above masked): 0
+PASS B02_CrystalFalls props against each other, decor included: 0
+PASS B02_CrystalFalls markers: AnimalSpot 12 (wanted 8 to 12), BiomeLanding 1 of 1, BiomeNameplate 5 of 5, DigVolume 1 of 1, ElevatorStop 1 of 1, PitBoundary panels 27
+ALL CHECKS PASS
+(The self-test of the run just before, the same build except two tree groups: FOUND planted a part in the dig cylinder /
+an unanchored part / a prop inside a stall / a floating prop in B01_BlossomValley / a missing ElevatorStop tag in
+B01_BlossomValley / a plot that differs from the others / a plot without its claim pad tag.)
+
+The run before the fixes that the second fix pass answered:
+FAIL B02_CrystalFalls props against each other, decor included: 3 [Flow.CrystalPillar3 x Props.21_Grove_226.TealTreeM; Flow.CrystalPillar4 x Props.22_Grove_280.CrystalLantern; Flow.CrystalPillar4 x Props.22_Grove_280.CrystalLarge]
+
+=== 2. Rebuild after the crash, from the 02:03 file and the repo (Edit; about 12:55) ======================================
+hub rebuilt in 0.21 s: 3634 parts, 4391 instances (Ground 110/221, PitRim 561/616, PlotPaths 138/151, Plots 708/751, Stations 1043/1231, DigTower 95/184, Boundary 356/478, Decor 623/759)
+shared elements rebuilt: 58 parts, 68 instances (ElevatorRail 37/38, DepthRuler 21/30)
+biome 1 rebuilt in 0.68 s: 1902 parts, 2315 instances (...)
+biome 2 rebuilt in 1.75 s: 2436 parts, 2951 instances (...)
+(Identical to the counts of the build before the crash; full checks: ALL CHECKS PASS, 7 of 7 planted failures found.)
+
+=== 3. Walks on the built hub (PlayTests; Server; no jumps; the server owns the character) ===========================
+PASS plot 1: gate to the pit rim: 4.17 s, walked 66.4 studs (planned path 69.1) at 15.9 studs/s (target 5 s)
+PASS plot 1: gate to the nearest sell stall (Station2_Sell1, Path side, path 42.8 studs): 2.52 s, walked 40.0 studs (planned path 42.6) at 15.9 studs/s (target 8 s)
+PASS plot 1: gate to the farthest stall (Station7_Leaderboards, Pit side, path 281.2 studs): 17.07 s, walked 272.8 studs (planned path 281.0) at 16.0 studs/s (target 20 s)
+PASS plot 2: gate to the pit rim: 4.15 s, walked 66.1 studs (planned path 68.8) at 15.9 studs/s (target 5 s)
+PASS plot 2: gate to the nearest sell stall (Station2_Sell1, Path side, path 96.9 studs): 5.88 s, walked 93.9 studs (planned path 96.7) at 16.0 studs/s (target 8 s)
+PASS plot 2: gate to the farthest stall (Station9_Event, Pit side, path 273.7 studs): 16.67 s, walked 266.0 studs (planned path 273.7) at 16.0 studs/s (target 20 s)
+PASS plot 3: gate to the pit rim: 4.15 s, walked 66.1 studs (planned path 71.0) at 15.9 studs/s (target 5 s)
+PASS plot 3: gate to the nearest sell stall (Station6_Sell2, Path side, path 42.8 studs): 2.52 s, walked 40.0 studs (planned path 42.6) at 15.9 studs/s (target 8 s)
+PASS plot 3: gate to the farthest stall (Station11_Spare, Pit side, path 288.7 studs): 17.66 s, walked 280.2 studs (planned path 288.4) at 15.9 studs/s (target 20 s)
+PASS plot 4: gate to the pit rim: 4.15 s, walked 66.1 studs (planned path 71.0) at 15.9 studs/s (target 5 s)
+PASS plot 4: gate to the nearest sell stall (Station6_Sell2, Path side, path 96.8 studs): 5.88 s, walked 93.9 studs (planned path 96.7) at 16.0 studs/s (target 8 s)
+PASS plot 4: gate to the farthest stall (Station2_Sell1, Pit side, path 288.5 studs): 17.55 s, walked 280.2 studs (planned path 288.3) at 16.0 studs/s (target 20 s)
+PASS plot 5: gate to the pit rim: 4.18 s, walked 66.7 studs (planned path 69.2) at 15.9 studs/s (target 5 s)
+PASS plot 5: gate to the nearest sell stall (Station10_Sell3, Path side, path 42.8 studs): 2.52 s, walked 40.0 studs (planned path 42.6) at 15.9 studs/s (target 8 s)
+PASS plot 5: gate to the farthest stall (Station4_Codes, Pit side, path 273.5 studs): 16.67 s, walked 266.0 studs (planned path 273.5) at 16.0 studs/s (target 20 s)
+PASS plot 6: gate to the pit rim: 4.17 s, walked 66.4 studs (planned path 69.2) at 15.9 studs/s (target 5 s)
+PASS plot 6: gate to the nearest sell stall (Station10_Sell3, Path side, path 96.9 studs): 5.90 s, walked 94.0 studs (planned path 96.7) at 15.9 studs/s (target 8 s)
+PASS plot 6: gate to the farthest stall (Station5_Upgrade, Pit side, path 285.1 studs): 17.68 s, walked 280.8 studs (planned path 284.9) at 15.9 studs/s (target 20 s)
+(Walked on the hub as it stood before the review fixes; the fixes changed no walkable surface: invisible expansion
+plates, colours, props in front of two stalls, icons.)
+
+Earlier runs, replaced:
+- client-owned character (Studio window unfocused, client at about 15 frames a second): plot 1 gate to rim 7.40 s over
+  69.1 studs (9.3 studs/s), farthest 30.62 s over 299.8 studs. Server check: physics 60.0 fps, game time = wall time.
+- with jumps allowed: plots 2, 3, 4 and 6 "stuck" on the way to the farthest stall; the debug walk of plot 6 stopped at
+  waypoint 14 of 80 (a Jump waypoint), the character at (-59.5, 7.1, -65.1) standing on
+  Surface.Stations.Station11_Spare.CounterPit (top 4.40) next to a Post.
+
+=== 4. Lighting preview (PlayTestsClient.ambience; Client; play test) ================================================
+camera y 40.0 (Surface, blend 1.00): Ambient 0.431373, 0.431373, 0.490196, Brightness 2.50, GlobalShadows true; all values as expected
+camera y -10.0 (Surface, blend 1.00): Ambient 0.431373, 0.431373, 0.490196, Brightness 2.50, GlobalShadows true; all values as expected
+camera y -17.0 (Surface>BlossomValley, blend 0.04): Ambient 0.45193, 0.448897, 0.504182, Brightness 2.43, GlobalShadows true; all values as expected
+camera y -20.0 (Surface>BlossomValley, blend 0.50): Ambient 0.670588, 0.635294, 0.652941, Brightness 1.70, GlobalShadows false; all values as expected
+camera y -23.0 (Surface>BlossomValley, blend 0.96): Ambient 0.889246, 0.821691, 0.8017, Brightness 0.97, GlobalShadows false; all values as expected
+camera y -40.0 (Surface>BlossomValley, blend 1.00): Ambient 0.909804, 0.839216, 0.815686, Brightness 0.90, GlobalShadows false; all values as expected
+camera y -120.0 (Surface>BlossomValley, blend 1.00): Ambient 0.909804, 0.839216, 0.815686, Brightness 0.90, GlobalShadows false; all values as expected
+camera y -145.0 (BlossomValley>CrystalFalls, blend 0.04): Ambient 0.895986, 0.831464, 0.812316, Brightness 0.90, GlobalShadows false; all values as expected
+camera y -148.0 (BlossomValley>CrystalFalls, blend 0.50): Ambient 0.74902, 0.74902, 0.776471, Brightness 0.85, GlobalShadows false; all values as expected
+camera y -151.0 (BlossomValley>CrystalFalls, blend 0.96): Ambient 0.602053, 0.666575, 0.740625, Brightness 0.80, GlobalShadows false; all values as expected
+camera y -200.0 (BlossomValley>CrystalFalls, blend 1.00): Ambient 0.588235, 0.658824, 0.737255, Brightness 0.80, GlobalShadows false; all values as expected
+camera y -260.0 (BlossomValley>CrystalFalls, blend 1.00): Ambient 0.588235, 0.658824, 0.737255, Brightness 0.80, GlobalShadows false; all values as expected
+largest difference: 0.03 (tolerance 2.00)
+
+=== 5. Scene numbers (PlayTestsClient.perf; Client; play test; before the review fixes) ============================
+hub, plot 4 gate: 15.5 frames a second; SceneDrawcallCount 83.00, SceneTriangleCount 23668.00, ShadowsDrawcallCount 0.00, RenderCPUFrameTime 0.00, RenderGPUFrameTime 0.00, FrameTime 0.07, InstanceCount 114767.00, PrimitivesCount 40743.00; memory 4399 MB
+hub, thumbnail (whole hub): 15.0 frames a second; SceneDrawcallCount 80.00, SceneTriangleCount 39344.00, ShadowsDrawcallCount 0.00, RenderCPUFrameTime 0.00, RenderGPUFrameTime 0.00, FrameTime 0.08, InstanceCount 114767.00, PrimitivesCount 40743.00; memory 4400 MB
+Blossom Valley, bottom, raised S: 15.0 frames a second; SceneDrawcallCount 33.00, SceneTriangleCount 10239.00, ShadowsDrawcallCount 0.00, RenderCPUFrameTime 0.00, RenderGPUFrameTime 0.00, FrameTime 0.07, InstanceCount 114774.00, PrimitivesCount 40743.00; memory 4401 MB
+Blossom Valley, bottom, raised N: 15.0 frames a second; SceneDrawcallCount 36.00, SceneTriangleCount 10945.00, ...; memory 4407 MB
+Crystal Falls, bottom, raised S: 15.0 frames a second; SceneDrawcallCount 33.00, SceneTriangleCount 13007.00, ...; memory 4408 MB
+Crystal Falls, bottom, raised N: 15.0 frames a second; SceneDrawcallCount 32.00, SceneTriangleCount 11077.00, ...; memory 4401 MB
+(InstanceCount and memory are the whole Studio session's, CP1's test scenes and Studio itself included. The frame rate
+is Studio throttling a window in the background; Edit mode showed 16 frames a second the same way.)
+
+=== 6. View shares and the partly dug test (BandTests; Edit; after the review fixes) ================================
+B01_BlossomValley, eye at the pit centre, fine grid (rows 0.5, columns 1):
+  top    backdrop 70%, cliff1 0%, cliff2 0%, cliff3 0%, flow 0%, hanging 71%, hero 0%, lead 20% | whole band by face area: seen 24.6%, in a level view 24.6%, with the camera raised 24.6% (187820 samples)
+  middle backdrop 81%, cliff1 0%, cliff2 0%, cliff3 59%, flow 47%, hanging 100%, hero 49%, lead 69% | whole band by face area: seen 56.9%, in a level view 56.9%, with the camera raised 56.9% (187820 samples)
+  bottom backdrop 36%, cliff1 50%, cliff2 93%, cliff3 80%, flow 87%, hanging 100%, hero 93%, lead 100% | whole band by face area: seen 66.5%, in a level view 64.9%, with the camera raised 66.5% (187820 samples)
+B02_CrystalFalls, eye at the pit centre, fine grid (rows 0.5, columns 1):
+  top    backdrop 40%, cliff1 0%, cliff2 0%, flow 3%, hanging 96%, hero 8%, lead 57%, pillar 8% | whole band by face area: seen 21.7%, in a level view 21.7%, with the camera raised 21.7% (232593 samples)
+  middle backdrop 100%, cliff1 0%, cliff2 9%, flow 46%, hanging 100%, hero 61%, lead 94%, pillar 33% | whole band by face area: seen 58.9%, in a level view 58.9%, with the camera raised 58.9% (232593 samples)
+  bottom backdrop 74%, cliff1 0%, cliff2 100%, flow 86%, hanging 100%, hero 97%, lead 100%, pillar 100% | whole band by face area: seen 85.6%, in a level view 82.5%, with the camera raised 85.6% (232593 samples)
+B01_BlossomValley, partly dug test, eye on the middle floor at the pit centre:
+  the whole pit open           own biome seen 56.9%
+  a hole 40 studs wide         own biome seen 0.0%
+  a hole 12 studs wide         own biome seen 0.0%
+B02_CrystalFalls, partly dug test, eye on the middle floor at the pit centre:
+  the whole pit open           own biome seen 58.9%, the biome above seen 6.7%
+  a hole 40 studs wide         own biome seen 0.0%, the biome above seen 0.0%
+  a hole 12 studs wide         own biome seen 0.0%, the biome above seen 0.0%
+Before the review fixes the same run gave Blossom Valley top "hanging 54%" and Crystal Falls top "seen 21.6%, lead 56%";
+all other numbers equal.
+
+=== 7. Biome map sight lines (HubTests.mapSight; before the review fixes; stall geometry unchanged since) ============
+spawn of plot 1, head: 10 of 11 rows clear; least-seen row 0%; steepest row 61 deg off-axis
+spawn of plot 1, camera: 11 of 11 rows clear; least-seen row 100%; steepest row 58 deg off-axis
+spawn of plot 2, head: 7 of 11 rows clear; least-seen row 0%; steepest row 46 deg off-axis, main blocker Station3_Gear.Sign
+spawn of plot 2, camera: 11 of 11 rows clear; least-seen row 93%; steepest row 42 deg off-axis, main blocker Station3_Gear.Sign
+spawn of plot 3, head: 11 of 11 rows clear; least-seen row 100%; steepest row 31 deg off-axis
+spawn of plot 3, camera: 11 of 11 rows clear; least-seen row 100%; steepest row 30 deg off-axis
+spawn of plot 4, head: 11 of 11 rows clear; least-seen row 100%; steepest row 31 deg off-axis
+spawn of plot 4, camera: 11 of 11 rows clear; least-seen row 100%; steepest row 30 deg off-axis
+spawn of plot 5, head: 7 of 11 rows clear; least-seen row 0%; steepest row 46 deg off-axis, main blocker Station10_Sell3.Sign
+spawn of plot 5, camera: 11 of 11 rows clear; least-seen row 93%; steepest row 42 deg off-axis, main blocker Station10_Sell3.Sign
+spawn of plot 6, head: 10 of 11 rows clear; least-seen row 0%; steepest row 61 deg off-axis
+spawn of plot 6, camera: 11 of 11 rows clear; least-seen row 100%; steepest row 58 deg off-axis
+rim of plot 1, head: 3 of 11 rows clear; least-seen row 0%; steepest row 74 deg off-axis
+rim of plot 1, camera: 6 of 11 rows clear; least-seen row 0%; steepest row 69 deg off-axis
+rim of plot 2 to 5, head and camera: 11 of 11 rows clear; least-seen row 100%
+rim of plot 6, head: 3 of 11 rows clear; least-seen row 0%; steepest row 74 deg off-axis
+rim of plot 6, camera: 6 of 11 rows clear; least-seen row 0%; steepest row 69 deg off-axis
+towersign parts 33
+
+=== 7b. Collision audit (Edit; after the review fixes, before the landing change: 7,998 parts) =====================
+(Repeated on the final build of 8,002 parts in section 11.)
+Surface: 3614 parts; CanCollide 937 (of them invisible 24); CanTouch 0; CanQuery 1082. Colliding, grouped by owner and
+name: the ground (Grass 24, RingPath 86, Path 6), the boundary (Cliff 24, the invisible Wall 24), the rim (RimTop*,
+RimWall*, Lip* bands), the six stairways (54 steps), the Dig Tower (Leg 4, CageFloor 1), diving boards (Base 3,
+Plank 3), rim rails (Bar 6, Post 12), plots (fences 72 rails, FencePost 162, GateTrim 12, Grass 6), stalls (Platform 12,
+CounterPath 12, CounterPit 12, Post 48). No tree, prop, lamp, bench, cloud, hill, sign or icon collides.
+Biomes: 4326 parts; CanCollide 374 (of them invisible 0); CanTouch 0; CanQuery 1030. Colliding: the pit-edge shell only
+(Cliff1, Cap1 and its notch pieces, the transition band's Trim1 to Trim3, the Nameplate plates) and the landing (decks,
+hang posts, railings and their posts). No landmark, prop, flow feature or floating piece collides.
+Shared: 58 parts; CanCollide 0; CanTouch 0; CanQuery 0.
+(The query-only parts are shell, map and landmark faces that the line-of-sight tests need; none is decoration.)
+
+=== 7c. Ceiling dressing actually placed (Edit; final build) ========================================================
+B01 ceiling crowns (Canopy parts): 10        (config count 14; keep-out zones skip the rest)
+B01 ceiling lanterns (Lantern parts in CeilingLanterns): 19   (config 26)
+B02 hanging clusters (Stem parts): 19        (config 26)
+B02 leaf slabs (Leaves parts): 15            (config 22)
+B01 longest ceiling lantern string: 14
+stall icon: Size {5.44, 0}, {3.4, 0} (studs), MaxDistance 110, StudsOffsetWorldSpace (0, 7, 0); its sign centre y 18.50, so the icon centre is at 25.50
+
+=== 8. Streaming =====================================================================================================
+Edit, through Dev.actions.streaming (each property written on its own and read back):
+StreamingEnabled = true: ok (reads true)
+StreamingMinRadius, StreamingTargetRadius: ok (read back as written)
+StreamOutBehavior = Enum.StreamOutBehavior.Opportunistic: ok
+StreamingIntegrityMode = Enum.StreamingIntegrityMode.PauseOutsideLoadedArea: ok
+ModelStreamingBehavior = Enum.ModelStreamingBehavior.Improved: FAILED ModelStreamingBehavior is not a valid member of Workspace "Workspace"
+(Before the test the place had StreamingEnabled false, min 64, target 1024, StreamOutBehavior Default, integrity Default.)
+
+Play tests: the character teleported (RequestStreamAroundAsync first) to (0, -265, 50), the bottom floor of Crystal Falls
+near its south pit wall; the client's part counts read 15 to 20 s later. Server totals: Surface 3614; Shared 58;
+B01_BlossomValley 1863 (shell 245, backdrop 96); B02_CrystalFalls 2463 (shell 245, backdrop 120).
+A (min 64, target 64):    Surface 0; Shared 0; B01_BlossomValley 0 (shell 0, backdrop 0); B02_CrystalFalls 846 (shell 38, backdrop 2)
+B (min 320, target 1024): Surface 3614; Shared 58; B01_BlossomValley 1863 (shell 245, backdrop 96); B02_CrystalFalls 2463 (shell 245, backdrop 120)
+C (min 320, target 320):  Surface 3534; Shared 58; B01_BlossomValley 1863 (shell 245, backdrop 96); B02_CrystalFalls 2463 (shell 245, backdrop 120)
+Not run: the place's default (min 64, target 1024). Run A set both radii to 64.
+D, after the claim check, on the final build (server totals: B01 1865, B02 2465), the band below, at 15:20:
+D (min 320, target 320), character at 0, -37.30000305175781, 50 at 15:20:45: Surface 3614; Shared 58; B01_BlossomValley 1865 (shell 245, backdrop 96); B02_CrystalFalls 2465 (shell 245, backdrop 120); camera at (6, -33, 40)
+(The character stood on Blossom Valley's top floor; all of Crystal Falls, the band below, was loaded. Loading while
+the character moves down was not measured.)
+Left in the place: B (StreamingEnabled true, min 320, target 1024, Opportunistic, PauseOutsideLoadedArea).
+
+=== 8b. The real hub with 8 plots (Edit; built at origin (-30000, 0, 0) under World._Test, checked, removed) ========
+8 plots: Hub8_check: 3989 parts, 4782 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 1 [floating 1]; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 11.34 studs from a mast in plan); stall parts in a plot path 0; plot path stripes over a stairway 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0053); budget warnings none
+props against each other: 0; in the dig cylinder: 0; markers: true (WorldChecks.hubMarkers: every plot and stall in that hub carries its full set; the counts were not printed)
+The one audit finding: floating Hub8_check.DigTower (0.40 studs above support). The four legs stand as in the 6-plot hub:
+front legs at y 0.50 on PitRim.RimTop_23_1_4 and RimTop_1_1_1 (top 0.50), back legs at y 0.00 on Ground.Grass_1 (top 0.00);
+the tower's lowest point is -0.10 in both builds. Not investigated further.
+
+=== 9. Final checks before saving =====================================================================================
+Edit, after the landing change (the last change to the world), Dev.actions.checks(true):
+PASS Surface: 3614 parts, 4375 instances; in the dig cylinder 0; unanchored 0
+PASS Biomes: 4330 parts, 5312 instances; in the dig cylinder 0; unanchored 0
+PASS Shared: 58 parts, 68 instances; in the dig cylinder 0; unanchored 0
+     the built world (Surface, Biomes, Shared): 8002 parts, 9755 instances
+PASS HubTests.check: Surface: 3614 parts, 4375 instances; dig volume 0; unanchored 0; auditWorld (whole hub) 0; overlaps between groups, decor included 0; masts within 0.5 of a stairway or the lip 0 (the nearest stair step is 2.01 studs from a mast in plan); stall parts in a plot path 0; plot path stripes over a stairway 0; tower foot points without ground 0 of 20; layout faults 0; plots identical true (largest difference 0.0000); budget warnings none
+PASS Surface props against each other, decor included: 0
+PASS Surface markers: 6 plots and 12 stalls with full marker sets
+PASS Shared: audit 0; DepthPlate 4 of 4
+PASS _Markers.Surface: DigVolume 1 of 1
+PASS B01_BlossomValley budget (mobile): 2304 instances, 1865 parts, 5 lights (0 with shadows), 16 emitters, 197 textures; warnings none
+PASS B01_BlossomValley audit (ground tags above masked): 0
+PASS B01_BlossomValley props against each other, decor included: 0
+PASS B01_BlossomValley markers: AnimalSpot 12 (wanted 8 to 12), BiomeLanding 1 of 1, BiomeNameplate 5 of 5, DigVolume 1 of 1, ElevatorStop 1 of 1, PitBoundary panels 27
+PASS B02_CrystalFalls budget (mobile): 3006 instances, 2465 parts, 5 lights (0 with shadows), 19 emitters, 221 textures; warnings none
+PASS B02_CrystalFalls audit (ground tags above masked): 0
+PASS B02_CrystalFalls props against each other, decor included: 0
+PASS B02_CrystalFalls markers: AnimalSpot 12 (wanted 8 to 12), BiomeLanding 1 of 1, BiomeNameplate 5 of 5, DigVolume 1 of 1, ElevatorStop 1 of 1, PitBoundary panels 27
+ALL CHECKS PASS
+FOUND planted a part in the dig cylinder
+FOUND planted an unanchored part
+FOUND planted a prop inside a stall
+FOUND planted a floating prop in B01_BlossomValley
+FOUND planted a missing ElevatorStop tag in B01_BlossomValley
+FOUND planted a plot that differs from the others
+FOUND planted a plot without its claim pad tag
+Surface budget: 4375 instances, 3614 parts, 0 lights (0 with shadows), 0 emitters, 250 textures; warnings none
+Shared budget: 68 instances, 58 parts, 0 lights, 0 emitters, 0 textures; warnings none
+HubTests.mapSight on this build: the same 24 lines as section 7.
+
+=== 10. The first builds' checks (copied from this session's tool output; Edit; before the crash) ====================
+Blossom Valley's first build, 03:36:
+PASS B01_BlossomValley budget (mobile): 2315 instances, 1902 parts, 5 lights (0 with shadows), 16 emitters, 171 textures; warnings none
+FAIL B01_BlossomValley audit (ground tags above masked): buried 76, overlap 201 [overlap Slab_1_L; overlap Slab_1_L; overlap Slab_1_L; overlap Slab_1_L; overlap Slab_1_L; overlap Slab_1_R]
+FAIL B01_BlossomValley props against each other, decor included: 34 [Floating.BlossomCanopy x Floating.CeilingLanterns; Floating.BlossomCanopy x Props.22_Balcony_70.BlossomTreeL; Floating.BlossomCanopy x Props.24_Balcony_140.BlossomTreeL; Props.03_Bridge_68.Footbridge x Props.03_Bridge_68.Pond; Props.07_Bridge_215.Footbridge x Props.07_Bridge_215.Pond; Props.12_Orchard_22.BlossomTreeM x Props.Alcove1; Props.20_Balcony_18.BannerPole x Props.20_Balcony_18.StoneLantern; Props.20_Balcony_18.BlossomTreeL x Props.20_Balcony_18.BlossomTreeM; Props.21_Balcony_48.BannerPole x Props.21_Balcony_48.StoneLantern; Props.21_Balcony_48.BlossomTreeL x Props.21_Balcony_48.BlossomTreeM; Props.21_Balcony_48.BlossomTreeL x Props.FarSilhouettes; Props.22_Balcony_70.BannerPole x Props.22_Balcony_70.StoneLantern; Props.22_Balcony_70.BlossomTreeL x Props.22_Balcony_70.BlossomTreeM; Props.23_Balcony_112.BannerPole x Props.23_Balcony_112.StoneLantern; Props.23_Balcony_112.BlossomTr ...]
+(The check prints the first pairs only.)
+Crystal Falls' first build, 04:07:
+PASS B02_CrystalFalls budget (mobile): 2953 instances, 2438 parts, 5 lights (0 with shadows), 19 emitters, 195 textures; warnings none
+FAIL B02_CrystalFalls audit (ground tags above masked): buried 6 [buried Heroes.TwinFallsArch (53% below ground); buried Props.CrystalSmall (1474% below ground); buried Props.GlowFlowers (4571% below ground); buried Props.CrystalSmall (1247% below ground); buried Flow.Waterfall1 (58% below ground); buried Flow.Waterfall2 (58% below ground)]
+FAIL B02_CrystalFalls props against each other, decor included: 6 [Floating.LeafCeiling x Heroes.GlimmerCrown; Props.01_Cluster_14.CrystalLarge x Props.01_Cluster_14.CrystalSmall; Props.04_Cluster_96.CrystalLarge x Props.04_Cluster_96.CrystalSmall; Props.08_Cluster_182.CrystalLarge x Props.08_Cluster_182.CrystalSmall; Props.11_Cluster_248.CrystalLarge x Props.11_Cluster_248.CrystalSmall; Props.15_Cluster_346.CrystalLarge x Props.15_Cluster_346.CrystalSmall]
+(The 12 findings of the report: 6 buried and 6 pairs. Nine were fixed in WorldConfig: the three small props stood
+under the landing deck, the five crystal clusters and the leaf ceiling through the crown. The other three, the arch and
+the two waterfalls, stand on two levels and were exempted in Biome02.luau with LF_AllowBury and LF_AllowFloat.)
+
+=== 11. After the claim check (Edit; final build of 8,002 parts; 15:20) ============================================
+Collision audit, every BasePart of the built world:
+Surface: 3614 parts; CanCollide 937 (invisible 24); CanTouch 0; colliding parts in dressing folders (Heroes, Props, Flow, Floating, Lights, Decor): 0
+Biomes: 4330 parts; CanCollide 374 (invisible 0); CanTouch 0; colliding parts in dressing folders (Heroes, Props, Flow, Floating, Lights, Decor): 0
+Shared: 58 parts; CanCollide 0 (invisible 0); CanTouch 0; colliding parts in dressing folders (Heroes, Props, Flow, Floating, Lights, Decor): 0
+(The colliding counts equal section 7b's, so the four parts the landing change added do not collide.)
+World._Test descendants: 43593
+_Archive_OldWorld descendants: 1082
+Surface.Stations: 1023 parts, 1206 instances
+
+Audit exemptions on the final build (instances carrying each attribute, names without their numbers):
+Surface LF_AllowFloat: 17 [CloudA 4, CloudB 4, CloudC 3, MastFlag1 to 6, one each]
+Surface LF_AllowBury: 3 [DivingBoard12 1, DivingBoard20 1, DivingBoard4 1]
+Surface LF_AllowOverlap: 30 [MastFoot1 to 6, one each, PromptZonePath 12, PromptZonePit 12]
+B01_BlossomValley LF_AllowFloat: 47 [Alcove1 to 8, AnimalSpot_Alcove1 to 8, Banners 1, BlossomCanopy 1, CeilingLanterns 1, Cloud1 to 3, DeckGlow 2, DeckTrim 1, FarSilhouettes 1, GateLight 1, Lamp 1, LeadLight 1, MillLight 1, NameSignLeft 1, NameSignRight 1, PagodaLight 1, Petals1 to 4, RailBack 1, RailLeft 1, RailRight 1, VineCurtain 1, WallStair1 1, WallStair2 1, WallWindows 1, Waterfall1 to 3]
+B01_BlossomValley LF_AllowBury: 0
+B01_BlossomValley LF_AllowOverlap: 38 [AnimalSpot_Terrace1 to 4, Deck 6, ElevatorStop 1, GateLight 1, HangPost 4, LeadLight 1, MillLight 1, PagodaLight 1, Post 8, RailBack 1, RailBackPost 3, RailLeft 1, RailLeftPost 2, RailRight 1, RailRightPost 2, VendorSpot 1]
+B02_CrystalFalls LF_AllowFloat: 66 [Alcove1 to 8, AnimalSpot_Alcove1 to 8, ArchLight 1, CrystalVeins 1, DeckGlow 2, DeckTrim 1, Dragonfly1 to 8, FarSpires 1, GeodeLight 1, HangingCrystals 1, Lamp 1, LeadLight 1, LeafCeiling 1, Motes1 to 4, NameSignLeft 1, NameSignRight 1, OrganLight 1, RailBack 1, RailLeft 1, RailRight 1, TwinFallsArch 1, WallCrystal1 to 18, Waterfall1 1, Waterfall2 1]
+B02_CrystalFalls LF_AllowBury: 3 [TwinFallsArch 1, Waterfall1 1, Waterfall2 1]
+B02_CrystalFalls LF_AllowOverlap: 28 [AnimalSpot_Terrace1 to 4, ArchLight 1, ElevatorStop 1, GeodeLight 1, HangPost 4, LeadLight 1, Motes1 to 4, OrganLight 1, RailBack 1, RailBackPost 3, RailLeft 1, RailLeftPost 2, RailRight 1, RailRightPost 2, VendorSpot 1]
+Shared LF_AllowFloat: 2 [DepthRuler 1, ElevatorRail 1]; LF_AllowBury 0; LF_AllowOverlap 0
+In all: LF_AllowFloat 132, LF_AllowBury 6, LF_AllowOverlap 96. The arch and the two waterfalls of Crystal Falls carry both
+ground exemptions, so no automatic test checks their contact with the ground.
+
+Shots taken after the claim check (ShotList v007; shots.json v007):
+14 WCP2_hub_rimdown_SE_v001: taken again, the camera now leans out over the rim (rimLean 6, rimLeanUp 3.5): Blossom
+   Valley and its dig floor fill the frame, the rim shows only in the corners.
+99 WCP2_partlydug_hole40_raised_v001: Blossom Valley's middle floor under a plug with a 40-stud hole, the raised look
+   south: the frame is one flat red plane (the plug's side, a plain block in the dig colour). The same view under the
+   12-stud hole cannot be taken: the raised camera stands 12 studs off the axis, inside the plug.
+100 WCP2_hub_rimdown_SE_b02_v001: the same rim view with the pit open through Crystal Falls (test floor at -268).

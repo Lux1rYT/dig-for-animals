@@ -1,0 +1,227 @@
+Raw outputs of the CP1 v3 Studio measurements (2026-11-27), copied verbatim from the execute_luau results.
+Place: art/world/studio/DigForAnimals_World.rbxl. Hubs: Workspace.World._Test.SizeTests.R64_identity (6 plots, origin 20000,0,0)
+and R64_8plots_identity (8 plots, origin 24000,0,0), built by SurfaceBlockout.luau v4.
+
+== Hub v4 build checks (after the mast move) ==
+R64_identity: 1138 parts, 1384 instances; dig cylinder 0; unanchored 0; audit plots+stalls 0 ; audit tower/map/masts: none; masts within 0.5 stud of a stair or the lip: none; budget warnings: none
+R64_8plots_identity: 1232 parts, 1488 instances; dig cylinder 0; unanchored 0; audit plots+stalls 0 ; audit tower/map/masts: none; masts within 0.5 stud of a stair or the lip: none; budget warnings: none
+(Map v4 overlap check before the mast move: "map overlaps: none" for both hubs.)
+
+== The biome map from every plot spawn (v4 map, measured after the mast move) ==
+Method: 15 points on every face of every map row; a row is clear when >= 90% of one face is in line of sight and that face is <= 60 deg off-axis.
+Eyes: head = spawn + 4.5 up; camera = 12 studs behind the head (away from the pit) and 4 above. Phone: iPhone 7 landscape, 374 px tall, FOV 70, focal 267 px.
+FOV 70, focal 267 px
+R64_identity (6 plots)
+  Plot1 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 14.6 px tall on the phone at 71 studs; worst angle 58 deg
+  Plot1 head  : 10 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 15.2 px tall on the phone at 63 studs; worst angle 61 deg; not clear: BiomeMapSign 100%/61deg
+  Plot2 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 8.9 px tall on the phone at 146 studs; worst angle 42 deg
+  Plot2 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 9.3 px tall on the phone at 137 studs; worst angle 46 deg
+  Plot3 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 6.9 px tall on the phone at 196 studs; worst angle 30 deg
+  Plot3 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 7.3 px tall on the phone at 185 studs; worst angle 31 deg
+  Plot4 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 6.9 px tall on the phone at 196 studs; worst angle 30 deg
+  Plot4 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 7.3 px tall on the phone at 185 studs; worst angle 31 deg
+  Plot5 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 8.9 px tall on the phone at 146 studs; worst angle 42 deg
+  Plot5 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 9.3 px tall on the phone at 137 studs; worst angle 46 deg
+  Plot6 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 14.6 px tall on the phone at 71 studs; worst angle 58 deg
+  Plot6 head  : 10 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 15.2 px tall on the phone at 63 studs; worst angle 61 deg; not clear: BiomeMapSign 100%/61deg
+R64_8plots_identity (8 plots)
+  Plot1 camera: 5 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 15.2 px tall on the phone at 66 studs; worst angle 67 deg; not clear: BiomeMapSign 100%/67deg, MapBand1 100%/66deg, MapBand2 100%/65deg, MapBand3 100%/64deg, MapBand4 100%/63deg, MapBand5 100%/61deg
+  Plot1 head  : 4 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 15.8 px tall on the phone at 57 studs; worst angle 70 deg; not clear: BiomeMapSign 100%/70deg, MapBand1 100%/68deg, MapBand2 100%/67deg, MapBand3 100%/66deg, MapBand4 100%/65deg, MapBand5 100%/63deg, MapBand6 100%/61deg
+  Plot2 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 10.7 px tall on the phone at 117 studs; worst angle 37 deg
+  Plot2 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 11.1 px tall on the phone at 108 studs; worst angle 41 deg
+  Plot3 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 7.8 px tall on the phone at 173 studs; worst angle 51 deg
+  Plot3 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 8.1 px tall on the phone at 162 studs; worst angle 51 deg
+  Plot4 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 6.9 px tall on the phone at 199 studs; worst angle 26 deg
+  Plot4 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 7.2 px tall on the phone at 187 studs; worst angle 28 deg
+  Plot5 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 6.9 px tall on the phone at 199 studs; worst angle 26 deg
+  Plot5 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 7.2 px tall on the phone at 187 studs; worst angle 28 deg
+  Plot6 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 7.8 px tall on the phone at 173 studs; worst angle 51 deg
+  Plot6 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 8.1 px tall on the phone at 162 studs; worst angle 51 deg
+  Plot7 camera: 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 10.7 px tall on the phone at 117 studs; worst angle 37 deg
+  Plot7 head  : 11 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 11.1 px tall on the phone at 108 studs; worst angle 41 deg
+  Plot8 camera: 5 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 15.2 px tall on the phone at 66 studs; worst angle 67 deg; not clear: BiomeMapSign 100%/67deg, MapBand1 100%/66deg, MapBand2 100%/65deg, MapBand3 100%/64deg, MapBand4 100%/63deg, MapBand5 100%/61deg
+  Plot8 head  : 4 of 11 rows clear (>=90% of a face in sight, <=60 deg off its normal); least seen 100%; band 15.8 px tall on the phone at 57 studs; worst angle 70 deg; not clear: BiomeMapSign 100%/70deg, MapBand1 100%/68deg, MapBand2 100%/67deg, MapBand3 100%/66deg, MapBand4 100%/65deg, MapBand5 100%/63deg, MapBand6 100%/61deg
+rim_capture: MapBand5 9.6 px tall at 150 studs, 100% in sight, 26 deg
+gate_capture: MapBand5 7.2 px tall at 201 studs, 100% in sight, 25 deg
+Note: band heights are focal * band height / distance, without the foreshortening of looking up; from the plots beside the tower
+the real height on screen is smaller than listed.
+
+== First dig (play mode, Client datamodel, real character, WalkSpeed 16; from R64_identity Plot1 spawn) ==
+WalkSpeed 16; stairway 3 from 38.8 to 51.2 deg, plot 1 at 30 deg
+A: spawn to the dig floor, hopping over the lip       4.32 s  moved  74.8 studs (planned 72.7)  legs 3.18 / 1.13
+B: spawn to the dig floor by the nearest stairway     5.18 s  moved  84.6 studs (planned 93.1)  legs 2.80 / 0.62 / 0.38 / 0.85 / 0.53
+C: dig floor back to the plot spawn by the stairway   5.18 s  moved  84.2 studs (planned 93.1)  legs 0.53 / 0.78 / 0.40 / 0.63 / 2.83
+character_navigation: 4.62 s from first step to the dig floor, 86.2 studs moved
+(Arrival = within 2.5 studs flat of each waypoint, and within 4 studs of the floor height for floor waypoints; one run per route.)
+
+== Lead silhouettes (gen/LeadSilhouettes.luau, 1-stud orthographic ray grid; intersection over union) ==
+Most alike, shapes scaled to the same box (outline only):
+  0.61  Layer Cake Tower / Star Egg Clutch
+  0.53  Layer Cake Tower / Launch Rocket
+  0.52  Great Blossom Tree / Great Crucible
+  0.45  Layer Cake Tower / Kelp Cathedral
+  0.45  Launch Rocket / Star Egg Clutch
+Most alike at real size, both on the floor line and centred:
+  0.58  Layer Cake Tower / Star Egg Clutch
+  0.43  Layer Cake Tower / Kelp Cathedral
+  0.42  Layer Cake Tower / Launch Rocket
+  0.38  Great Blossom Tree / Launch Rocket
+  0.38  Kelp Cathedral / Star Egg Clutch
+
+== Two-player mock (Workspace.World._Test.TwoPlayerMock) ==
+built 988 parts; A at 27991.107421875, -116.98999786376953, 24.432008743286133, B at 28008.208984375, -76.98999786376953, -22.552623748779297; camera 27987.6875, -110.98999786376953, 33.82893371582031 -> 28008.208984375, -66.98999786376953, -22.552623748779297
+other floor from config: 73 parts, disc transparency 0.70
+
+================================================================================================================
+v4b (after the claim verification, 2026-11-27 evening). Raw outputs, verbatim.
+
+== Whole-hub overlap check BEFORE the layout fix (every group against every other group) ==
+R64_identity: 0 cross-group overlaps
+R64_8plots_identity: 4 cross-group overlaps: Station1_Index/Platform x Leg/Leg; Station12_Rebirth/Platform x Leg/Leg; tower/Leg x Station12_Rebirth/Platform; tower/Leg x Station1_Index/Platform
+
+== Layout v4 (towerClearance = 1) and the HubParts refactor ==
+R64_identity: 1138 parts, 1384 instances; dig cylinder 0; unanchored 0; budget warnings none; tower sector has stalls: true; stall angles 15.00 45.00 75.00 105.00 135.00 165.00 195.00 225.00 255.00 285.00 315.00 345.00
+R64_8plots_identity: 1232 parts, 1488 instances; dig cylinder 0; unanchored 0; budget warnings none; tower sector has stalls: false; stall angles 33.75 56.25 90.00 123.75 146.25 168.75 191.25 225.00 258.75 281.25 303.75 326.25
+6-plot hub against the pre-refactor snapshot: 1138 parts now, 1138 before, 0 differences
+(A first try with towerClearance = 2 also emptied the 6-plot tower sector: its flanking stalls clear the tower by 1.5 studs.)
+R64_identity: cross-group overlaps 0; auditWorld (whole hub) 0 issue(s); plots identical: true (largest difference 0.0039)
+R64_8plots_identity: cross-group overlaps 0; auditWorld (whole hub) 0 issue(s); plots identical: true (largest difference 0.0059)
+
+== The biome map from every plot WITH every hub part in the rays (CanQuery switched on for the test) ==
+Metric: a row is clear when any face is >= 90% in sight and <= 60 deg off-axis; "worst row" = the best readable face of the worst row.
+Masts on the old side (left of every path):
+R64_identity: Plot2 head 5/11 (Station3_Gear.Sign), camera 9/11; Plot3 head 1/11 (Masts.MastFlag3), camera 5/11; Plot5 head 7/11 (Station10_Sell3.Sign), camera 10/11; Plot4 head 10/11, camera 11/11; Plots 1 and 6 head 10/11 (header at 61 deg), camera 11/11
+R64_8plots_identity: Plot4 head 1/11 (Masts.Mast4), camera 5/11; Plot6 head 2/11 (Station9_Event.Sign), camera 5/11; Plot7 head 7/11 (Station11_Spare.Sign), camera 11/11; Plot2 head 9/11, camera 11/11; Plot3 head 10/11; Plot5 head 10/11, camera 10/11; Plots 1 and 8 head 4/11, camera 5/11 (steep angle)
+Masts moved to the side of each path away from the tower (v4b):
+R64_identity WITH every part in the rays (masts away from the tower):
+  Plot1 camera 11/11 clear, worst row 100%
+  Plot1 head 10/11 clear, worst row 0%
+  Plot2 camera 9/11 clear, worst row 0%, main blocker Station3_Gear.Sign
+  Plot2 head 5/11 clear, worst row 0%, main blocker Station3_Gear.Sign
+  Plot3 camera 10/11 clear, worst row 67%, main blocker Masts.Bunting2
+  Plot3 head 10/11 clear, worst row 60%, main blocker Masts.Pennant2_6
+  Plot4 camera 10/11 clear, worst row 67%, main blocker Masts.Bunting2
+  Plot4 head 10/11 clear, worst row 60%, main blocker Masts.Pennant2_18
+  Plot5 camera 10/11 clear, worst row 60%, main blocker Station10_Sell3.Sign
+  Plot5 head 7/11 clear, worst row 0%, main blocker Station10_Sell3.Sign
+  Plot6 camera 11/11 clear, worst row 100%
+  Plot6 head 10/11 clear, worst row 0%
+R64_8plots_identity WITH every part in the rays (masts away from the tower):
+  Plot1 camera 5/11 clear, worst row 0%
+  Plot1 head 4/11 clear, worst row 0%
+  Plot2 camera 11/11 clear, worst row 100%, main blocker Station2_Sell1.Sign
+  Plot2 head 9/11 clear, worst row 40%, main blocker Station2_Sell1.Sign
+  Plot3 camera 10/11 clear, worst row 73%, main blocker Masts.Pennant2_1
+  Plot3 head 10/11 clear, worst row 87%, main blocker Masts.Pennant2_3
+  Plot4 camera 10/11 clear, worst row 67%, main blocker Station5_Upgrade.Gem
+  Plot4 head 9/11 clear, worst row 53%, main blocker Station5_Upgrade.Step1
+  Plot5 camera 10/11 clear, worst row 67%, main blocker Masts.Bunting2
+  Plot5 head 9/11 clear, worst row 53%, main blocker Masts.Pennant2_18
+  Plot6 camera 5/11 clear, worst row 0%, main blocker Station9_Event.Sign
+  Plot6 head 2/11 clear, worst row 0%, main blocker Station9_Event.Sign
+  Plot7 camera 11/11 clear, worst row 100%, main blocker Station11_Spare.Sign
+  Plot7 head 7/11 clear, worst row 0%, main blocker Station11_Spare.Sign
+  Plot8 camera 5/11 clear, worst row 0%
+  Plot8 head 4/11 clear, worst row 0%
+
+== Walk times with stalls served from both sides (planned = shorter of the path-side and pit-side routes; then walked in play mode) ==
+6 plots, both-side stalls: farthest plot2 -> station9 Event (165.00 deg, pit side) planned 283.2 studs = 17.70 s; worst nearest sell plot2 -> station2 Sell1 (-45.00 deg, path side) planned 96.8 studs = 6.05 s
+8 plots, both-side stalls: farthest plot3 -> station11 Spare (-168.75 deg, pit side) planned 288.3 studs = 18.02 s; worst nearest sell plot3 -> station6 Sell2 (56.25 deg, pit side) planned 139.4 studs = 8.71 s
+Walker (play mode, Client, WalkSpeed 16):
+P6_farthest_plot2_to_station9_Event_pitside                   17.35 s  walked  276.8 studs (planned 283.2)
+P6_worst_nearest_sell_plot2_to_station2_Sell1_pathside         5.90 s  walked   94.1 studs (planned 96.8)
+P8_farthest_plot3_to_station11_Spare_pitside                  17.65 s  walked  281.7 studs (planned 288.3)
+P8_worst_nearest_sell_plot3_to_station6_Sell2_pitside          8.37 s  walked  133.4 studs (planned 139.4)
+P8_plot3_to_station5_if_4_sells_pathside_delta33.75            4.58 s  walked   73.3 studs (planned 75.8)
+(With 8 plots and three sell stands, the best possible worst case is 56.25 deg, whatever slots the three take.)
+
+== Lead silhouettes v2 (tree and tallest sunflower raised to 104) ==
+mask heights (studs, 1-stud grid): Great Blossom Tree 105, Glimmer Crown 97, Layer Cake Tower 101, Ring Reactor 121, Leaning Sunflowers 105, Great Crucible 121, Kelp Cathedral 105, Launch Rocket 95, Star Egg Clutch 101, Tumbledown Steps 106
+Most alike at real size:
+  0.58  Layer Cake Tower / Star Egg Clutch
+  0.43  Layer Cake Tower / Kelp Cathedral
+  0.42  Layer Cake Tower / Launch Rocket
+  0.38  Kelp Cathedral / Star Egg Clutch
+  0.36  Great Blossom Tree / Launch Rocket
+  0.34  Great Blossom Tree / Glimmer Crown
+  0.31  Launch Rocket / Star Egg Clutch
+Most alike, scaled to the same box:
+  0.61  Layer Cake Tower / Star Egg Clutch
+  0.53  Layer Cake Tower / Launch Rocket
+  0.52  Great Blossom Tree / Great Crucible
+  0.45  Layer Cake Tower / Kelp Cathedral
+  0.45  Launch Rocket / Star Egg Clutch
+  0.40  Kelp Cathedral / Star Egg Clutch
+  0.34  Great Blossom Tree / Launch Rocket
+(Mask heights count grid rows, so 0 to 104 is 105; the rocket's asteroid floats at +10.)
+
+== character_navigation target (first dig) ==
+The tool was sent to (20045.19, -8.00, -36.35): the dig-floor point at the bottom end of stairway 3 (51.2 deg, radius 58), the same as route B's last waypoint.
+
+
+== Round 3 (after the re-check by two verifiers), 2026-11-27 evening ==
+Refactor checks: every part snapshotted (path, size, position, orientation), the generator rebuilt from the edited
+module, then diffed. The automatic checks ran again on both hubs.
+bands (BiomeBlockout v2) against the snapshot: 955 parts, 0 differences 
+R64_identity: 1138 parts; dig cylinder 0; unanchored 0; auditWorld 0; budget warnings none
+R64_8plots_identity: 1232 parts; dig cylinder 0; unanchored 0; auditWorld 0; budget warnings none
+6-plot hub (stair riser from the config) against the v4b snapshot: 1138 parts, 0 differences
+
+== Lead silhouettes v2 (the crucible's lava fall starts on the crust at +12; 1-stud ray grid) ==
+Silhouettes v2 (crucible fall from +12). Real size, top 8:
+  0.577  Layer Cake Tower / Star Egg Clutch
+  0.433  Layer Cake Tower / Kelp Cathedral
+  0.421  Layer Cake Tower / Launch Rocket
+  0.384  Kelp Cathedral / Star Egg Clutch
+  0.365  Great Blossom Tree / Launch Rocket
+  0.336  Great Blossom Tree / Glimmer Crown
+  0.312  Launch Rocket / Star Egg Clutch
+  0.311  Great Blossom Tree / Layer Cake Tower
+Scaled to the same box, top 8:
+(box 32 x 32 cells; note added 2026-11-29)
+  0.612  Layer Cake Tower / Star Egg Clutch
+  0.550  Great Blossom Tree / Great Crucible
+  0.532  Layer Cake Tower / Launch Rocket
+  0.454  Layer Cake Tower / Kelp Cathedral
+  0.447  Launch Rocket / Star Egg Clutch
+  0.399  Kelp Cathedral / Star Egg Clutch
+  0.338  Great Blossom Tree / Launch Rocket
+  0.329  Great Crucible / Launch Rocket
+(`WCP1_lead_silhouettes.jpg` captured again from this build; the earlier capture is `WCP1_lead_silhouettes_pre_fallfix.jpg`.)
+
+== Test scenes rebuilt from gen/TestScenes.luau ==
+TestScenes: NeonCalibration rebuilt, 81 parts (backdrop + 80 blocks); TwoPlayerMock rebuilt, 1060 parts, other floor disc transparency 0.70
+
+== The biome map from each plot's rim point, every part in the rays ==
+Same test as from the spawns: 15 ray samples per sign face; a row is clear when at least 90% of its face is seen and it
+is at most 60 degrees off-axis. "worst row 0%" with no blocker named means rows too steep, not blocked.
+R64_identity from each plot's rim point (radius 76), every part in the rays:
+  rim of plot 1 head: 3/11 clear, worst row 0%
+  rim of plot 1 camera: 6/11 clear, worst row 0%
+  rim of plot 2 head: 10/11 clear, worst row 67%, main blocker Masts.Bunting1
+  rim of plot 2 camera: 11/11 clear, worst row 100%, main blocker Masts.Bunting1
+  rim of plot 3 head: 8/11 clear, worst row 60%, main blocker Masts.Pennant2_9
+  rim of plot 3 camera: 9/11 clear, worst row 67%, main blocker Masts.Pennant2_7
+  rim of plot 4 head: 8/11 clear, worst row 60%, main blocker Masts.Pennant2_15
+  rim of plot 4 camera: 9/11 clear, worst row 67%, main blocker Masts.Pennant2_17
+  rim of plot 5 head: 10/11 clear, worst row 67%, main blocker Masts.Bunting3
+  rim of plot 5 camera: 11/11 clear, worst row 100%, main blocker Masts.Bunting3
+  rim of plot 6 head: 3/11 clear, worst row 0%
+  rim of plot 6 camera: 6/11 clear, worst row 0%
+R64_8plots_identity from each plot's rim point (radius 76), every part in the rays:
+  rim of plot 1 head: 0/11 clear, worst row 0%
+  rim of plot 1 camera: 2/11 clear, worst row 0%
+  rim of plot 2 head: 10/11 clear, worst row 87%, main blocker Masts.Bunting1
+  rim of plot 2 camera: 10/11 clear, worst row 60%, main blocker Masts.MastFlag1
+  rim of plot 3 head: 8/11 clear, worst row 53%, main blocker Masts.Pennant2_4
+  rim of plot 3 camera: 10/11 clear, worst row 60%, main blocker Masts.Pennant2_3
+  rim of plot 4 head: 7/11 clear, worst row 53%, main blocker Masts.Bunting3
+  rim of plot 4 camera: 9/11 clear, worst row 60%, main blocker Masts.Pennant3_7
+  rim of plot 5 head: 7/11 clear, worst row 53%, main blocker Masts.Bunting2
+  rim of plot 5 camera: 9/11 clear, worst row 60%, main blocker Masts.Pennant2_17
+  rim of plot 6 head: 8/11 clear, worst row 53%, main blocker Masts.Pennant3_20
+  rim of plot 6 camera: 10/11 clear, worst row 60%, main blocker Masts.Pennant3_21
+  rim of plot 7 head: 10/11 clear, worst row 87%, main blocker Masts.Bunting4
+  rim of plot 7 camera: 10/11 clear, worst row 60%, main blocker Masts.MastFlag8
+  rim of plot 8 head: 0/11 clear, worst row 0%
+  rim of plot 8 camera: 2/11 clear, worst row 0%

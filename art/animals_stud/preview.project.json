@@ -1,0 +1,11 @@
+{
+  "name": "StudAnimals_Preview",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "StudAnimals": {
+        "$path": "roblox/StudAnimals"
+      }
+    }
+  }
+}

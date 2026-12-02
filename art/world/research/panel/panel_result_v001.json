@@ -1,0 +1,831 @@
+{
+ "groups": {
+  "groups": [
+   {
+    "keep": "Cheddar Moon",
+    "merged": [
+     "Cheddar Crater"
+    ]
+   },
+   {
+    "keep": "Sudsy Springs",
+    "merged": [
+     "Bubble Tub",
+     "Simmer Springs"
+    ]
+   },
+   {
+    "keep": "Beanstalk Basement",
+    "merged": [
+     "Carrot Cellar",
+     "Turnip Tunnels",
+     "Broccoli Bluffs"
+    ]
+   },
+   {
+    "keep": "Ribbit Deep",
+    "merged": [
+     "Duckfoot Deep",
+     "Wobble Reef"
+    ]
+   },
+   {
+    "keep": "Upside Outback",
+    "merged": [
+     "Dangle Town",
+     "Topsy Town"
+    ]
+   },
+   {
+    "keep": "Drumroll Hall",
+    "merged": [
+     "Treble Cliffs"
+    ]
+   },
+   {
+    "keep": "Sticky Hive",
+    "merged": [
+     "Marching Mound"
+    ]
+   },
+   {
+    "keep": "Balloon Belt",
+    "merged": [
+     "Stripey Fair"
+    ]
+   },
+   {
+    "keep": "Panda Poles",
+    "merged": []
+   },
+   {
+    "keep": "Checker Chasm",
+    "merged": []
+   },
+   {
+    "keep": "Toybox Jumble",
+    "merged": []
+   },
+   {
+    "keep": "Capy Swamp",
+    "merged": []
+   },
+   {
+    "keep": "Frosty Fridge",
+    "merged": []
+   },
+   {
+    "keep": "Stompy Jungle",
+    "merged": []
+   },
+   {
+    "keep": "Planet Squelch",
+    "merged": []
+   },
+   {
+    "keep": "Safari Steps",
+    "merged": []
+   },
+   {
+    "keep": "Hardhat Heights",
+    "merged": []
+   },
+   {
+    "keep": "Pencil Peaks",
+    "merged": []
+   },
+   {
+    "keep": "Flock Block",
+    "merged": []
+   },
+   {
+    "keep": "Pendulum Palace",
+    "merged": []
+   },
+   {
+    "keep": "Button Bluffs",
+    "merged": []
+   },
+   {
+    "keep": "Apple Core",
+    "merged": []
+   },
+   {
+    "keep": "Purr Peaks",
+    "merged": []
+   }
+  ],
+  "dropped": [
+   {
+    "name": "Sunny Stalks",
+    "why": "Blossom Valley recoloured yellow: another sunny giant-flower garden"
+   },
+   {
+    "name": "Shrub Club",
+    "why": "Blossom Valley recoloured green: the garden again, hedges instead of blossoms"
+   }
+  ]
+ },
+ "ranking": [
+  {
+   "name": "Sudsy Springs",
+   "total": 49,
+   "medians": {
+    "read": 8,
+    "vertical": 9,
+    "contrast": 9,
+    "original": 7,
+    "animals": 8,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ],
+   "notes": [
+    "Brightest A break, with a spa heated by the lava below, but the tile walls repeat Glow Circuit's grid and bath time feels young.",
+    "Brightest step between two darks, soft foam shapes, and 'heated by the lava' as its story; lead with mint so it doesn't echo Sugar Stacks' cream.",
+    "Runner-up for A: lava-heated bath, maximum contrast. But white and mint would twin Upside Outback's clouds and sky across Ember Core, and big see-through water sheets and bubbles cost frame rate on phones."
+   ]
+  },
+  {
+   "name": "Upside Outback",
+   "total": 49,
+   "medians": {
+    "read": 7,
+    "vertical": 10,
+    "contrast": 8,
+    "original": 8,
+    "animals": 9,
+    "build": 7
+   },
+   "judged_by": 3,
+   "slots": [
+    "B",
+    "B",
+    "B"
+   ],
+   "notes": [
+    "'Dig through to Australia' made real: the far side's land hangs overhead, which is exactly what you'd see coming out the other side.",
+    "The far side of the planet made literal, all on the ceiling; keep the hanging land one solid mass so it doesn't look like Star Side's floating rocks.",
+    "Best story in the pool: dig through the core and come out upside down in Australia. Fix the clouds to the wall so it does not float like Star Side."
+   ]
+  },
+  {
+   "name": "Cheddar Moon",
+   "total": 47,
+   "medians": {
+    "read": 9,
+    "vertical": 7,
+    "contrast": 10,
+    "original": 5,
+    "animals": 7,
+    "build": 9
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "The file has two versions, scored here as one. Kids shout 'cheese!' in a second and solid sunny cliffs break the two dark floating biomes; drop the crackers.",
+    "Two entries, judged as one. Solid yellow against Void's purple, and a moon keeps the space story; keep wedge shapes so the holes read cheese, not sponge.",
+    "Both versions scored as one. Only idea that is warm, bright, solid and about space at once; holes must be round (square holes on yellow read as a sponge) and the crackers and knife must go."
+   ]
+  },
+  {
+   "name": "Ribbit Deep",
+   "total": 45,
+   "medians": {
+    "read": 6,
+    "vertical": 10,
+    "contrast": 8,
+    "original": 7,
+    "animals": 6,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ],
+   "notes": [
+    "Best look-up view in the pool, but frog, koi and newt won't make a kid shout.",
+    "Best ceiling in the pool and its bright green suits A, but a pond seen from below takes a second look to read.",
+    "Cheap and very vertical, but from below a lily pad is just a green disc and reads as leaves; it needs frogs on the pad edges to say 'pond'."
+   ]
+  },
+  {
+   "name": "Capy Swamp",
+   "total": 44,
+   "medians": {
+    "read": 7,
+    "vertical": 8,
+    "contrast": 6,
+    "original": 6,
+    "animals": 9,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ],
+   "notes": [
+    "Best animal trio in the pool, but a misty mid-green swamp is a stock zone and stands out too little between two dark biomes.",
+    "Best animals in the pool, but mid-dark green is a weak brightness step for A; keep the axolotl off pink.",
+    "My A: soft, crooked shapes from straight blocks, a green no other biome owns, and the best animals. Must stay bright rather than murky, and the paddle steamer should go."
+   ]
+  },
+  {
+   "name": "Frosty Fridge",
+   "total": 44,
+   "medians": {
+    "read": 8,
+    "vertical": 7,
+    "contrast": 7,
+    "original": 6,
+    "animals": 7,
+    "build": 9
+   },
+   "judged_by": 3,
+   "slots": [
+    "B",
+    "B",
+    "backlog only"
+   ],
+   "notes": [
+    "The jump from lava to fridge is funny, but it doesn't tell the far-side story and its shelves are flat, not overhead.",
+    "Runner-up for B: fire to ice is a strong, cheap flip, but it has no far-side story and it's more bright stacked food after Sugar Stacks.",
+    "Under the joke it is the stock ice world; shelves are a grid, every grocery is a one-off prop, and it has no far-side story."
+   ]
+  },
+  {
+   "name": "Hardhat Heights",
+   "total": 44,
+   "medians": {
+    "read": 8,
+    "vertical": 9,
+    "contrast": 7,
+    "original": 7,
+    "animals": 8,
+    "build": 5
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "Builders lowering islands into the Void is a great link, but scaffolding can read as 'unfinished game' and the lattice needs many parts.",
+    "Cleverest story and very vertical, but grey see-through scaffolding is weak exactly where C needs a solid, warm wall.",
+    "Clever 'world still being built' story and great pun animals, but scaffold lattice is part-heavy and see-through (C wants solid), and the digger, mixer and crane crew is Bob the Builder's."
+   ]
+  },
+  {
+   "name": "Flock Block",
+   "total": 43,
+   "medians": {
+    "read": 6,
+    "vertical": 9,
+    "contrast": 6,
+    "original": 7,
+    "animals": 7,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "backlog only",
+    "backlog only"
+   ],
+   "notes": [
+    "Charming and very vertical, but a bird 'city' of stacked boxes follows a machine city too closely.",
+    "Uses the full height well, but stacked box houses make a second city right under Glow Circuit.",
+    "Stacked boxes with doors and windows make a city, so beside Glow Circuit it is the machine city in green; would fit better near the top."
+   ]
+  },
+  {
+   "name": "Purr Peaks",
+   "total": 43,
+   "medians": {
+    "read": 7,
+    "vertical": 7,
+    "contrast": 7,
+    "original": 7,
+    "animals": 6,
+    "build": 9
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "Cats on cat trees read instantly, but three kinds of cat are really one animal and nothing links an attic to space.",
+    "Cats are a sure hit and very cheap, but it has no space story and only one kind of animal.",
+    "Solid warm terraces suit C, but no space story, its cream repeats Sugar Stacks, and all three animals are cats."
+   ]
+  },
+  {
+   "name": "Drumroll Hall",
+   "total": 42,
+   "medians": {
+    "read": 6,
+    "vertical": 8,
+    "contrast": 8,
+    "original": 5,
+    "animals": 7,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "Golden and vertical, but organ pipes mean nothing to a 10-year-old and music has no place in the space story.",
+    "A solid gold hall could hold C, but it has no space story and instrument worlds are a familiar trope.",
+    "From a distance organ pipes read as machinery (Glow Circuit again), amber sits close to lava orange, and there is no space story for C."
+   ]
+  },
+  {
+   "name": "Panda Poles",
+   "total": 42,
+   "medians": {
+    "read": 8,
+    "vertical": 7,
+    "contrast": 6,
+    "original": 4,
+    "animals": 8,
+    "build": 9
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "backlog only",
+    "A"
+   ],
+   "notes": [
+    "Pandas sell it, but rows of upright poles look like bars right after Glow Circuit's grid.",
+    "Cheap and clear, but a stock bamboo zone, and straight ringed poles repeat Glow Circuit's grid instead of giving A soft shapes.",
+    "Cheapest kit and a top animal, but upright poles repeat Glow Circuit's grid and look like cage bars from below; only fits A if the poles lean."
+   ]
+  },
+  {
+   "name": "Pencil Peaks",
+   "total": 41,
+   "medians": {
+    "read": 8,
+    "vertical": 7,
+    "contrast": 8,
+    "original": 5,
+    "animals": 4,
+    "build": 9
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "Reads fast and builds cheap, but it is school, and the animals are mostly paper.",
+    "Cheap and clear, and the ruler is worth stealing as a depth gauge, but it has no space story and its animals are weak.",
+    "Cheap, bright and readable, but no space story, sharp points are Ember Core's language, and most of its animals are stationery."
+   ]
+  },
+  {
+   "name": "Button Bluffs",
+   "total": 41,
+   "medians": {
+    "read": 5,
+    "vertical": 8,
+    "contrast": 6,
+    "original": 6,
+    "animals": 8,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ],
+   "notes": [
+    "Soft and suits the checker tile, but sewing isn't a 10-year-old's world and the felt-and-zipper look belongs to LittleBigPlanet.",
+    "The quilt gives the checker for free and the animals are clever, but it's a slow read and the needle spires echo Ember's spikes.",
+    "Underrated: real animals that fit (tailorbird, silkworm) and the quilt gives the checker for free; but needles are spiky and mid felt green is weak between two darks."
+   ]
+  },
+  {
+   "name": "Beanstalk Basement",
+   "total": 40,
+   "medians": {
+    "read": 7,
+    "vertical": 9,
+    "contrast": 7,
+    "original": 4,
+    "animals": 6,
+    "build": 7
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ],
+   "notes": [
+    "Great ceiling of hanging vegetables, but 'under the lawn' belongs near the top, not above the core.",
+    "Good overhead veg, but 'under the park' makes no sense at depth 5 and it's a second garden after Blossom Valley.",
+    "Garden-underside is the panel's most repeated idea and is really the park and Blossom Valley again; hanging carrots only make sense right under the surface, not under a machine city."
+   ]
+  },
+  {
+   "name": "Pendulum Palace",
+   "total": 40,
+   "medians": {
+    "read": 7,
+    "vertical": 9,
+    "contrast": 7,
+    "original": 4,
+    "animals": 7,
+    "build": 6
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "'Space, then time' is neat and a swinging pendulum grabs the eye, but clock levels are well-worn and the ruby glow drifts pink.",
+    "Good overhead pendulums, but gears are machine shapes, clock worlds are common, and moving round parts cost more to build and run.",
+    "Clockwork is Glow Circuit's machine city in gold, gears and arcs fight the right-angle style, and the ruby glow drifts toward Blossom Valley's pink."
+   ]
+  },
+  {
+   "name": "Stompy Jungle",
+   "total": 39,
+   "medians": {
+    "read": 9,
+    "vertical": 6,
+    "contrast": 7,
+    "original": 2,
+    "animals": 8,
+    "build": 7
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ],
+   "notes": [
+    "The one theme that is digging itself: fossils in the cliff, baby dinos to chase and a far volcano hinting at the core.",
+    "Fossils suit a dig game, but dino jungles are everywhere, and 'Long-Neck' and 'three-horn' are The Land Before Time's words.",
+    "Fossils just above the core is a good A story, but dino jungles are a simulator staple, the names are Land Before Time's, and curved bones are one-off props."
+   ]
+  },
+  {
+   "name": "Planet Squelch",
+   "total": 39,
+   "medians": {
+    "read": 8,
+    "vertical": 9,
+    "contrast": 8,
+    "original": 4,
+    "animals": 5,
+    "build": 5
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "Huge kid appeal and fits the story after space, but lime is only borderline warm (it risks three cool biomes in a row) and the goo pets lean on Slime Rancher.",
+    "Space story and full-height beams, but lime is barely warm and the hovering saucers keep both neighbours' floating look.",
+    "Bright and about space, but goo needs smooth blobs, lime is barely warm, the aliens are not animals, and goo pets lean Slime Rancher."
+   ]
+  },
+  {
+   "name": "Giant's Garden",
+   "total": 39,
+   "medians": {
+    "read": 7,
+    "vertical": 7,
+    "contrast": 8,
+    "original": 3,
+    "animals": 6,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "A",
+    "A",
+    "A"
+   ],
+   "notes": [
+    "Ticks every A box (bright green, tilted), but kids will see Grow a Garden underground.",
+    "Meets A's colour and tilted-shape needs, but it's a second garden after Blossom Valley, and being tiny in a giant garden is Grounded's look.",
+    "Popular A pick that fails: it is the park and Blossom Valley scaled up, 'tiny in a giant backyard' is Grounded, and the giant tools are one-off props."
+   ]
+  },
+  {
+   "name": "Jelly Sea",
+   "total": 39,
+   "medians": {
+    "read": 8,
+    "vertical": 9,
+    "contrast": 6,
+    "original": 2,
+    "animals": 7,
+    "build": 7
+   },
+   "judged_by": 3,
+   "slots": [
+    "B",
+    "B",
+    "B"
+   ],
+   "notes": [
+    "Pretty and very vertical, but every simulator has an ocean world, and its drifting jellies give away Star Side's floating look early.",
+    "Far-side story and an overhead show, but the ocean is the most-used zone, teal repeats Crystal Falls, and floating jellies run straight into Star Side.",
+    "Secretly Crystal Falls again (glowing teal, cool, watery) and the stock ocean zone; jellies and swaying kelp need smooth shapes, and cyan barely differs from Star Side in hue."
+   ]
+  },
+  {
+   "name": "Checker Chasm",
+   "total": 37,
+   "medians": {
+    "read": 7,
+    "vertical": 7,
+    "contrast": 3,
+    "original": 4,
+    "animals": 7,
+    "build": 9
+   },
+   "judged_by": 3,
+   "slots": [
+    "backlog only",
+    "backlog only",
+    "backlog only"
+   ],
+   "notes": [
+    "Clever, but a biome with no colour looks broken on a phone, its black merges with the dark neighbours, and checker is already the house style.",
+    "Its black half vanishes against the dark neighbours, it has no saturated colour, and the checker is already every biome's tile.",
+    "The style's own checker tile turned into a theme, so it looks unfinished; its black half merges with every dark neighbour and it drops the saturated-colour rule."
+   ]
+  },
+  {
+   "name": "Safari Steps",
+   "total": 37,
+   "medians": {
+    "read": 8,
+    "vertical": 4,
+    "contrast": 7,
+    "original": 2,
+    "animals": 8,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "backlog only",
+    "C",
+    "backlog only"
+   ],
+   "notes": [
+    "Lovable animals, but it is a stock flat savanna with Lion King echoes, and its orange sits right on Ember Core's lava.",
+    "Great animals and solid terraces, but it reads across, not up, savanna is a stock zone, and sun, baobab, lion cub and meerkat together are The Lion King.",
+    "The most common simulator zone, staged like The Lion King; wide and flat so a digger sees little above, and its orange belongs to Ember Core."
+   ]
+  },
+  {
+   "name": "Pillow Clouds",
+   "total": 37,
+   "medians": {
+    "read": 5,
+    "vertical": 7,
+    "contrast": 7,
+    "original": 4,
+    "animals": 6,
+    "build": 8
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "Solid and warm, but bedtime toys feel babyish to 10-14s and the peach and cream drift toward Blossom Valley's pink.",
+    "Warm and soft, but peach-and-cream clouds are the stock heaven zone, and it doesn't read as one thing.",
+    "Sugar Stacks in pyjamas (cream, soft, stacked); clouds and cushions blur at 130 studs, peach leans pink, and no space story."
+   ]
+  },
+  {
+   "name": "Sticky Hive",
+   "total": 36,
+   "medians": {
+    "read": 9,
+    "vertical": 7,
+    "contrast": 6,
+    "original": 1,
+    "animals": 7,
+    "build": 6
+   },
+   "judged_by": 3,
+   "slots": [
+    "backlog only",
+    "backlog only",
+    "backlog only"
+   ],
+   "notes": [
+    "Instant read, but kids will call it Bee Swarm Simulator, and hex cells fight the right-angle block style.",
+    "Instant read, but bees in a honeycomb hive is Bee Swarm Simulator's look, and honey orange sits on the lava's hue.",
+    "Reads instantly, but it is Bee Swarm Simulator's theme, its amber is right next to lava orange, and hex cells fight the right-angle style."
+   ]
+  },
+  {
+   "name": "Apple Core",
+   "total": 36,
+   "medians": {
+    "read": 5,
+    "vertical": 7,
+    "contrast": 5,
+    "original": 8,
+    "animals": 5,
+    "build": 6
+   },
+   "judged_by": 3,
+   "slots": [
+    "backlog only",
+    "A",
+    "backlog only"
+   ],
+   "notes": [
+    "Fun pun with an apple core above the real core, but the red peel breaks slot A's no-red rule and the cream walls echo Sugar Stacks.",
+    "Nice pun on the core below, but red peel lands on the lava's red (A bars red) and the curves fight the blocks; it only works as a green apple.",
+    "Best pit joke and it sets up the core, but red peel is banned in A and clashes with lava, and from inside it does not read as an apple; a green apple could compete for A."
+   ]
+  },
+  {
+   "name": "Balloon Belt",
+   "total": 35,
+   "medians": {
+    "read": 8,
+    "vertical": 9,
+    "contrast": 6,
+    "original": 5,
+    "animals": 3,
+    "build": 4
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "backlog only",
+    "backlog only"
+   ],
+   "notes": [
+    "Lovely 'where lost balloons go' idea with the best overhead content, but balloon animals aren't real animals and it floats like both of slot C's neighbours.",
+    "Charming hook, but red balloons gathering underground is IT, red is barred from A and B, and balloons float where C needs something solid.",
+    "Red balloons floating in a dark hole is Pennywise's image; the animals are balloons, it floats like both C neighbours, and hundreds of spheres and strings eat the part budget."
+   ]
+  },
+  {
+   "name": "Nebula Nest",
+   "total": 34,
+   "medians": {
+    "read": 3,
+    "vertical": 8,
+    "contrast": 7,
+    "original": 5,
+    "animals": 5,
+    "build": 6
+   },
+   "judged_by": 3,
+   "slots": [
+    "C",
+    "C",
+    "C"
+   ],
+   "notes": [
+    "Made for C on paper, and egg hatching is pure Roblox, but pale peach clouds don't read in one second.",
+    "Best story for C on paper, but a child sees 'clouds with eggs', pale peach is weak colour, and its clouds float like both neighbours.",
+    "Right story for C but unreadable: no child names a nebula, pale cream-gold repeats Sugar Stacks, and the animals are star creatures."
+   ]
+  },
+  {
+   "name": "Toybox Jumble",
+   "total": 30,
+   "medians": {
+    "read": 8,
+    "vertical": 6,
+    "contrast": 4,
+    "original": 2,
+    "animals": 3,
+    "build": 7
+   },
+   "judged_by": 3,
+   "slots": [
+    "backlog only",
+    "backlog only",
+    "backlog only"
+   ],
+   "notes": [
+    "Reads instantly but feels babyish to 10-14s, its animals are toys, and its dark starry ceiling repeats Star Side.",
+    "Toys read at once, but its dark starry ceiling copies the dark biomes beside every open slot, and its animals are toys.",
+    "Toy Story in a box: first sight is a navy star ceiling (the dark biomes again), the animals are toys, and every prop is a one-off."
+   ]
+  }
+ ],
+ "picks": [
+  {
+   "judge": "player",
+   "A": "Stompy Jungle",
+   "A_why": "This is the one biome whose theme is digging itself: a dinosaur skull peers over the first ledge and flying reptiles circle the fern roof, so a kid shouts 'dinosaurs!' in a second and then hunts for the baby three-horn that fetches bones. Its bright green, chunky jungle cleanly separates Glow Circuit's dark navy grid from Ember Core's black jagged lava, and the far volcano (keep its glow small) tells them the core comes next.",
+   "B": "Upside Outback",
+   "B_why": "It turns the playground joke 'dig through the Earth and you come out in Australia' into a real scene: just past the core, the far side's land hangs overhead with gum trees and upside-down kangaroos, which is exactly what you would see coming out the other side, and kids read 'it's upside down!' at once. Bright sky blue and gold is the opposite of black lava, the sky darkens naturally into Star Side, and a koala, a cube-trail wombat and a grinning quokka are animals kids will want and talk about.",
+   "C": "Cheddar Moon",
+   "C_why": "After the dark of space, landing on a moon that really is made of cheese gets a laugh and a name in under a second: stars show through holes in the yellow ceiling and strings of cheese hang down toward you. Its solid sunny cliffs are the strongest break in the pool between two dark floating biomes (yellow against Void Isles' purple), and the space-helmet mouse and moon-jump cow are must-collects; merge the file's two versions and drop the crackers to stay clear of Wallace & Gromit.",
+   "ip_flags": [
+    "Sticky Hive: Bee Swarm Simulator (Roblox). Bees, hives, honey and pollen are that game's whole identity.",
+    "Safari Steps: The Lion King (Disney). A cub with a huge mane, a lookout meerkat and a big low sun over savanna steps.",
+    "Planet Squelch: Slime Rancher (Monomi Park). Cute goo pets collected on an alien planet; the goo cat is close to its Tabby Slime.",
+    "Cheddar Moon: Wallace & Gromit, A Grand Day Out (Aardman). A cheese moon with crackers is that film's joke; drop the crackers.",
+    "Toybox Jumble: Toy Story (Pixar) and Poppy Playtime (giant living toys). The rainbow ring tower is Fisher-Price's Rock-a-Stack.",
+    "Button Bluffs: LittleBigPlanet (Sony) and Kirby's Epic Yarn (Nintendo). Felt patchwork, buttons, zippers and stitched ragdoll creatures.",
+    "Giant's Garden and Beanstalk Basement: the giant-carrot garden reads as Roblox's Grow a Garden, and being tiny in a giant backyard echoes Honey, I Shrunk the Kids (Disney).",
+    "Hardhat Heights: Bob the Builder (Mattel). A builder animal in a yellow hard hat, plus a digger called 'Big Scoop' (Scoop is Bob's digger); rename it.",
+    "Pendulum Palace: Super Mario 64's Tick Tock Clock (Nintendo). The inside of a giant clock with a pendulum and gears.",
+    "Nebula Nest: Super Mario Galaxy's Lumas (Nintendo). Don't make the baby stars star-shaped babies with dot eyes.",
+    "Purr Peaks: Neko Atsume (Hit-Point). Setting out boxes and cat toys to collect cats.",
+    "Apple Core: an apple with a bite and a leaf reads as the Apple Inc. logo.",
+    "Sudsy Springs: a bathroom zone invites Skibidi Toilet jokes; never add a toilet or anything that looks like one.",
+    "Jelly Sea: drifting jellyfish over kelp reads as SpongeBob's Jellyfish Fields (Nickelodeon).",
+    "Stompy Jungle: avoid a T. rex skeleton like the Jurassic Park logo; ordinary dinosaurs are fine."
+   ],
+   "order_objection": "Star Side (8) and Void Isles (10) show the same picture, a dark sky full of floating rock, so in a phone screenshot the deepest, hardest-won biome looks like space again in purple. Give the finale its own silhouette (a huge solid landmark or a shape that doesn't float) so reaching the end feels like a reward, not a repeat."
+  },
+  {
+   "judge": "art-director",
+   "A": "Sudsy Springs",
+   "A_why": "A white-and-mint bathhouse is the biggest brightness step on offer between dark navy Glow Circuit and black Ember Core, its foam, bubbles and round bottles are the soft shapes A asks for, and 'kept warm by the lava below' gives it a reason to sit right above the core. Its showers, swinging plug and rising bubbles are all overhead and the Spa Capybara is a top animal; lead with the mint tile, and give it a mint glow instead of lemon, so it doesn't echo Sugar Stacks' cream or Cheddar Moon's yellow.",
+   "B": "Upside Outback",
+   "B_why": "It makes the slot's story literal: come out past the core and the world hangs upside down, with gum trees, a windmill and a sandstone mesa all on the ceiling, so it is at full strength from the first second of a dig that only looks up. Bright sky blue flips both the black-and-lava core and dark space without going blue-violet, and the koala, cube-pooping wombat and quokka are fresh animals; keep the hanging land one solid mass so it doesn't look like Star Side's floating rocks.",
+   "C": "Cheddar Moon",
+   "C_why": "Saturated cheese yellow is the complement of Void Isles' purple and the hardest flip after dark space, and solid wedge terraces full of holes are exactly the non-floating break C needs. A moon carries the space story on, a child says 'cheese' in a second, and wedges, cylinders and holes are the cheapest kit in the pool.",
+   "ip_flags": [
+    "Sticky Hive: bees, honeycomb, pollen and a honey bear are Bee Swarm Simulator, one of Roblox's biggest games. High.",
+    "Balloon Belt: red balloons collecting underground ('where every lost balloon ends up') is Pennywise's signature image from Stephen King's IT. High for a kids' game.",
+    "Stompy Jungle: 'Long-Neck' and 'three-horn' are The Land Before Time's dinosaur names; a fern jungle with fossils and a volcano also leans on Jurassic Park. Rename at minimum.",
+    "Safari Steps: a huge low sun on an orange sky with a baobab, a lion cub and a meerkat is the opening of The Lion King. Medium.",
+    "Jelly Sea: drifting jellyfish fields recall SpongeBob's Jellyfish Fields and Finding Nemo. Low.",
+    "Checker Chasm: a chessboard plus playing cards falling down a hole is Alice in Wonderland, especially Disney's look. Low (the book is public domain).",
+    "Toybox Jumble: a giant toy box sits near Toy Story and Poppy Playtime; 'Toy Box' was also Disney Infinity's mode name. Low.",
+    "Giant's Garden: being tiny among giant garden tools is the premise of Grounded (Xbox). Low.",
+    "Button Bluffs: patchwork, buttons and a giant zipper are Kirby's Epic Yarn and LittleBigPlanet territory. Low.",
+    "Cheddar Moon: a cheese moon is an old saying, but also Wallace & Gromit's A Grand Day Out; fine without a rocket-and-dog scene. Low.",
+    "Apple Core: never use a bitten apple with a leaf as its icon (the Apple logo). Low.",
+    "Sudsy Springs: keep it a bath, never a toilet; toilets would tie it to Skibidi Toilet and Toilet Tower Defense. Watch.",
+    "Upside Outback: don't call it 'the Upside Down' anywhere in the UI (Stranger Things). Low."
+   ],
+   "order_objection": "Star Side and Void Isles are the same picture (a dark open sky with floating rocks) only two slots apart, and since Void Isles is the end, the dig finishes on a repeat instead of a climax. With dark teal and dark navy above them, four of the five dark biomes are cool blue-to-purple darks that will merge on a phone screen, and only Ember breaks the pattern."
+  },
+  {
+   "judge": "skeptic",
+   "A": "Capy Swamp",
+   "A_why": "Leaning stilts, reeds and hanging moss give the soft, tilted look A asks for using only straight blocks, so it breaks from Glow Circuit's grid and Ember Core's spikes, and its leaf green is a hue no other biome owns (Sudsy Springs contrasts harder, but its white and mint would twin Upside Outback across Ember Core). Capybara, axolotl and frog are the best animals for this age and the steaming pools hint that the core is close; keep the greens bright, not murky, and cut the paddle steamer.",
+   "B": "Upside Outback",
+   "B_why": "It is the 'dig straight through and you come out in Australia' joke children already know, so the far-side story needs no text, and because the land hangs from the ceiling the whole biome is in view from the first second. Koala, cube-poo wombat and quokka are real, loved and unique in the pool, and sky blue over black and lava is a three-way contrast; keep the hanging earth olive and ochre (not gold, not Uluru red) and fix the clouds to the wall so it does not float like Star Side.",
+   "C": "Cheddar Moon",
+   "C_why": "It is the only idea that is bright, warm, solid and about space at once: a moon between open space and floating islands, in a saturated yellow that is the complement of Void Isles' purple. It passes the skeptic tests only with two fixes: round holes (square holes on yellow read as a sponge) and no crackers or knife, which are Wallace and Gromit's moon picnic.",
+   "ip_flags": [
+    "Sticky Hive: Bee Swarm Simulator, one of Roblox's best-known games, is bees, honey and hives (high).",
+    "Safari Steps: The Lion King, with a lion cub, a lookout meerkat, a baobab and a giant low sun on an orange sky (high).",
+    "Stompy Jungle: The Land Before Time, whose in-world names are 'Longneck', 'Three-horn' and 'Flyer'; the fossil-dino look also leans Jurassic Park (medium-high).",
+    "Hardhat Heights: Bob the Builder, with a digger called Scoop plus a cement mixer and crane run by a builder in a hard hat (medium).",
+    "Cheddar Moon: Wallace & Gromit: A Grand Day Out, a cheese moon eaten on crackers with a knife, so drop the crackers and knife; square holes on yellow also read as SpongeBob (medium).",
+    "Giant's Garden: Grounded (Xbox) and Honey, I Shrunk the Kids, tiny people in a giant backyard among giant tools (medium).",
+    "Toybox Jumble: Toy Story, a child's giant toys and wind-up toys as the world (medium).",
+    "Planet Squelch: Slime Rancher, cute goo creatures on an alien world; a goo cat is its Tabby Slime (low-medium).",
+    "Balloon Belt: IT, red balloons floating in a dark hole are Pennywise's image; more a tone risk for kids than a copy (low-medium).",
+    "Capy Swamp: The Princess and the Frog's bayou, with a paddle steamer, firefly lights, frogs and hanging moss; cutting the steamer fixes it (low).",
+    "Jelly Sea: SpongeBob's Jellyfish Fields and Kelp Forest (low).",
+    "Nebula Nest: Super Mario Galaxy, where baby stars and comets in a star nursery recall the Lumas and the Comet Observatory (low).",
+    "Low only: Checker Chasm (Harry Potter's giant wizard chess), Button Bluffs (Coraline's buttons and needles), Apple Core (Apple's bitten-apple logo if the Big Bite shows as a silhouette), Purr Peaks (Neko Atsume's cats in boxes), Panda Poles (Kung Fu Panda if temple touches creep in), Sudsy Springs (fine unless a toilet is added, which kids read as Skibidi Toilet / Toilet Tower Defense)."
+   ],
+   "order_objection": "Star Side and Void Isles are the same biome twice (dark, cool, blue-violet, an open void full of floating rock), so the ending reads space, moon, space again and slot C has to carry all the contrast on its own. Make Void Isles solid or not about space, or fold it into Star Side and free a slot."
+  }
+ ]
+}

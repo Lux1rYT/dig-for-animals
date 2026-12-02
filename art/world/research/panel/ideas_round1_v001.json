@@ -1,0 +1,1066 @@
+[
+ {
+  "agentId": "abc854b22e50eb428",
+  "key": "v2:d80f6aadfd6cecf89e159e01c4ec6a54a7174104c87248836080ff3147a4c424",
+  "ideas": [
+   {
+    "name": "Cheddar Moon",
+    "look": "The inside of a moon made of cheese: sunny yellow cliffs full of square holes, wedge-shaped ledges, cracker bridges and long strings of melted cheese.",
+    "colours": [
+     "#F6B91C",
+     "#FFE89A"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Big Wedge: an 80-stud wedge of cheese standing on its rind on the top terrace, with a giant cheese knife stuck in its tip.",
+     "Grater Tower: a 60-stud four-sided steel cheese grater used as a lighthouse, its rows of square holes lit from inside.",
+     "Cracker Stack: a 45-stud leaning pile of square crackers and cheese slices with a toothpick flag on top."
+    ],
+    "first_sight": "A yellow ceiling full of square holes with stars showing through them, strings of melted cheese stretching down from it, cracker rafts floating in the air, and the knife handle and wedge tip above the far wall.",
+    "flow_feature": "Cheese strings: thick strands of melted cheese that run from holes in the ceiling straight down the wall to a blob on the lowest terrace.",
+    "glow": "Butter gold #FFDD55",
+    "shape_language": "Wedges, wheels and square holes; chunky, bottom-heavy and silly.",
+    "animals": [
+     "Crumb Mouse: a round white mouse that wears a bottle-cork helmet",
+     "Leaping Cow: a small spotted cow that bounces in slow, floaty jumps",
+     "Rind Goat: a sure-footed goat that stands on the thinnest ledges and nibbles the wall"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "The holes are ready-made alcoves and windows in the wall, every piece is a stock block, wedge or cylinder, and a solid sunny-yellow world (the one warm hue no chosen biome owns) is the strongest break between two dark, open, starry biomes."
+   },
+   {
+    "name": "Bubble Tub",
+    "look": "A giant bathroom: glossy white tile cliffs, taps and shower heads in the ceiling, foam piles, soap bars, sponges and one huge yellow bath duck.",
+    "colours": [
+     "#EEF3F7",
+     "#FFD21F"
+    ],
+    "brightness": "bright",
+    "temperature": "neutral",
+    "landmarks": [
+     "Bath Duck: a 50-stud blocky yellow duck floating in a tub-shaped pool on the top terrace.",
+     "Tap Tower: a 70-stud chrome tap and pipe that drops out of the ceiling with a cross-shaped handle and pours a steady stream.",
+     "Soap Stack: a 40-stud pile of three giant soap bars and a sponge, with a toothbrush leaning on it like a flagpole."
+    ],
+    "first_sight": "A white tiled ceiling with shower heads and taps poking through it, straight streams of water and bead chains dropping from them, see-through bubble cubes drifting just under the roof, and the duck's head above the far wall.",
+    "flow_feature": "Shower streams: thin straight lines of water from the ceiling shower heads down to foam pools on the lowest terrace, each beside a bath-plug chain with one bead every 8 studs.",
+    "glow": "Duck yellow #FFE25C",
+    "shape_language": "Rounded, bottom-heavy toy shapes on a strict tile grid; clean and safe.",
+    "animals": [
+     "Tub Capybara: sits in warm water up to its chin with a tiny duck on its head",
+     "Soap Otter: floats on its back hugging a bar of soap",
+     "Splash Duckling: a yellow duckling that paddles in circles round the big duck"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "The two-tone checker every wall needs is simply bathroom tile here, so the cliffs cost nothing extra, the taps in the ceiling show the theme the moment a digger arrives, and a white world between two near-black ones is the clearest brightness flip in the chain (pair it with a slot C that is not yellow)."
+   },
+   {
+    "name": "Panda Poles",
+    "look": "A forest of giant bamboo: jade-green poles as tall as the whole band, pale green ledges, rope bridges, basket huts on stilts and hanging wind chimes.",
+    "colours": [
+     "#2FA85A",
+     "#C4E86A"
+    ],
+    "brightness": "mid",
+    "temperature": "cool",
+    "landmarks": [
+     "Pan-Pipe Stair: twelve fat bamboo tubes cut to stepped heights from 30 to 70 studs, leaning on the cliff like a giant pan flute.",
+     "Lookout Basket: a 60-stud square woven hut on four tall stilts, with a ladder, a striped awning and a flag.",
+     "Tip-Tap Fountain: a 40-stud see-saw bamboo spout that fills with water and tips into a stone bowl."
+    ],
+    "first_sight": "A roof of flat leaf slabs with slots of light, dozens of pole tops crossing the view like green bars, and bamboo wind chimes and woven nest baskets hanging on long cords.",
+    "flow_feature": "The bamboo poles themselves: about forty full-height stalks standing in the gallery, each with a darker joint ring every 12 studs that works as a depth ruler.",
+    "glow": "Firefly yellow-green #D6F74A",
+    "shape_language": "Tall, thin, segmented and upright; calm and a little mysterious.",
+    "animals": [
+     "Pole Panda: a round panda that hugs a bamboo pole and slides down it",
+     "Flute Finch: a small green bird that nests inside cut tubes and whistles one note",
+     "Shoot Lemur: a golden-eyed lemur that chews bamboo shoots all day"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "Bamboo is nothing but vertical lines, so every one-part pole is a flow feature in view for the whole descent, and its saturated green is the opposite of the pinks above (Candy to Neon Grid already contrasts well, so this biome would fix more one step up, between Crystal Falls and Candy)."
+   },
+   {
+    "name": "Checker Chasm",
+    "look": "A black-and-white world of giant game pieces: chess towers, toppling dominoes, floating dice and piano-key ledges, with no colour at all (the one planned break from the bright palette).",
+    "colours": [
+     "#F0EFEA",
+     "#1E1E24"
+    ],
+    "brightness": "bright",
+    "temperature": "neutral",
+    "landmarks": [
+     "Rook Keep: a 70-stud white chess rook, square with a notched crown, a black door and slit windows.",
+     "Knight's Head: a 50-stud black chess knight built in steps, a blocky horse head looking into the pit.",
+     "Domino Curl: thirty giant dominoes frozen mid-topple in an 80-stud curve along the middle terrace, the tallest 30 studs."
+    ],
+    "first_sight": "A checkerboard ceiling, white and black dice turning slowly in the air, streams of giant playing cards starting their fall, and the notched top of the Rook Keep above the far wall.",
+    "flow_feature": "Card falls: four streams of giant playing cards, flat slabs frozen mid-fall, running from the ceiling to the lowest terrace like a waterfall.",
+    "glow": "Warm white lamp light #FFF4D6",
+    "shape_language": "Symmetric, repeated and upright; grand, like a giant game board.",
+    "animals": [
+     "Domino Pup: a spotted puppy whose spots are laid out like domino pips",
+     "Tuxedo Penguin: stands very straight and still, like a chess pawn",
+     "Piano Zebra: its stripes are piano keys and its hooves tap out a tune"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "The world's own checker pattern becomes the theme, so plain black and white blocks are the whole kit, the pieces are tall and readable from across the pit, and a biome with no hue cannot clash with the cyan city above or the orange lava below."
+   },
+   {
+    "name": "Dangle Town",
+    "look": "A bright blue sky turned over: a village, trees and a windmill hang roof-down from the ceiling, with white cloud terraces below.",
+    "colours": [
+     "#45AEFF",
+     "#FFFFFF"
+    ],
+    "brightness": "bright",
+    "temperature": "cool",
+    "landmarks": [
+     "Hanging Windmill: a 60-stud windmill fixed roof-down to the ceiling, its sails turning underneath.",
+     "Dangle Oak: an 80-stud tree growing downward from the ceiling, crown at the bottom, with a rope ladder and a nest platform.",
+     "Balloon Dock: a 50-stud wooden mast on a cloud bank with five blocky hot-air balloons tied to it."
+    ],
+    "first_sight": "The ceiling is a village green seen from underneath: rooftops, chimneys, fences and trees all pointing down at you, a windmill turning, and kites and balloons floating just below.",
+    "flow_feature": "Anchor ropes: striped ropes with a pennant every 16 studs, running from the hanging village down to the cloud banks at the bottom of the band.",
+    "glow": "Window-lamp yellow #FFE27A",
+    "shape_language": "Soft rounded cloud banks below, small tidy houses above; open, airy and upside down.",
+    "animals": [
+     "Dangle Sloth: hangs from the ceiling grass by all four paws and never hurries",
+     "Flip Bat: a white fruit bat that sleeps standing up, because here that is upside down",
+     "Cloud Lamb: a fluffy lamb that grazes on the cloud tops"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "The first thing a digger sees in any biome is its ceiling, and here the ceiling is the whole show, built largely from the surface park's own trees and fences turned over; as daylight blue it also fits between Lava Wasteland and Space, the one dark-on-dark joint that has no slot."
+   },
+   {
+    "name": "Turnip Tunnels",
+    "look": "The soil just under the park: dark brown earth walls dotted with burrow windows, lime-green sprouts on every ledge, and giant turnips, onions and tree roots hanging from the ceiling.",
+    "colours": [
+     "#6F4526",
+     "#9BD63A"
+    ],
+    "brightness": "mid",
+    "temperature": "warm",
+    "landmarks": [
+     "The Great Turnip: a 60-stud white turnip hanging through the ceiling, with round windows and a rope ladder, a block of flats for rabbits.",
+     "Garden Fork: three 70-stud steel prongs stabbing down through the ceiling to the middle terrace, with the stub of a wooden handle above.",
+     "Lost Boot: a 50-stud green rubber boot buried on its side, turned into a mole inn with a chimney and a door in the heel."
+    ],
+    "first_sight": "The underside of the park: grass roots, the round bottoms of giant turnips and onions poking through, three steel fork prongs, and threads of tiny lime lights hanging between them.",
+    "flow_feature": "Taproots: thick pale roots that run from the ceiling vegetables down the wall to the bottom of the band, splitting into thinner roots as they go, so their thickness shows depth.",
+    "glow": "Sprout lime #C6FF4A",
+    "shape_language": "Rounded, lumpy and bottom-heavy; cosy and safe.",
+    "animals": [
+     "Loaf Rabbit: a round rabbit that sits tucked up like a loaf of bread",
+     "Button Mole: a velvet mole with huge paws and tiny button eyes",
+     "Snuffle Hedgehog: rolls downhill as a ball and unrolls with a sneeze"
+    ],
+    "best_slot": "replacement for the first biome",
+    "why": "It is what you expect one step under a park, its hero pieces hang from the ceiling where a new player looks first, and dark soil with lime separates clearly from both Blossom Valley and Crystal Falls, so it can open the chain or sit between those two pinks."
+   },
+   {
+    "name": "Shrub Club",
+    "look": "A formal hedge garden grown giant: dark green clipped hedges as cliffs, cream gravel ledges, white statues and hedges cut into the shapes of animals.",
+    "colours": [
+     "#1E7B3C",
+     "#F6ECCB"
+    ],
+    "brightness": "mid",
+    "temperature": "cool",
+    "landmarks": [
+     "Hedge Giraffe: an 80-stud giraffe clipped from hedge blocks, its head reaching the top of the band.",
+     "Hedge Elephant: a 50-stud blocky elephant hedge with a raised trunk, standing in a square of cream gravel.",
+     "Hedge Peacock: a 45-stud peacock hedge with a fanned tail of stepped arcs dotted with white flowers."
+    ],
+    "first_sight": "The hedge giraffe's head and the cone tops of clipped trees along the far wall, a pale sky lid, and flower baskets and small hedge cubes hanging on chains from white garden beams.",
+    "flow_feature": "Lattice ladders: white garden lattice strips that run the full height of the wall, with ivy blocks climbing them and a flower box every 16 studs as a depth mark.",
+    "glow": "Garden-lamp cream #FFF1B8",
+    "shape_language": "Clipped, symmetric and repeated; neat and grand.",
+    "animals": [
+     "Maze Hare: a long-eared hare that always knows the way out",
+     "Topiary Tortoise: carries a small clipped hedge on its shell",
+     "Snip Robin: a round robin that rides on the garden shears and tidies stray leaves"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "A clipped hedge is already a green block, so the cliffs, the props and even the hero landmarks (hedge animals, which suit an animal game) come from one plain part, and white lattice on dark green reads clearly from across the pit."
+   },
+   {
+    "name": "Ribbit Deep",
+    "look": "The bottom of a sunny garden pond seen from below: giant lily pads float on the ceiling, their stems trail down the whole wall, and everything is washed in bright green light.",
+    "colours": [
+     "#4FB848",
+     "#F7F3B5"
+    ],
+    "brightness": "bright",
+    "temperature": "cool",
+    "landmarks": [
+     "Sunk Rowboat: a 60-stud wooden rowing boat resting nose-down against the cliff, with lit round windows cut in the hull, now a hotel for frogs.",
+     "Stone Frog: a 40-stud mossy frog statue on the top terrace with bubbles rising from its open mouth.",
+     "Great Lily: a 45-stud white water lily with flat slab petals and a glowing heart, growing from a mound on the middle terrace."
+    ],
+    "first_sight": "The undersides of giant lily pads spread across the ceiling like green plates, bright light pouring through the gaps, long stems trailing down, and white-and-gold koi drifting round the ring.",
+    "flow_feature": "Lily stems: thin green stalks from every pad on the ceiling down to roots on the lowest terrace, with a slow column of bubbles rising beside each one.",
+    "glow": "Pale sunbeam #F1FFA6",
+    "shape_language": "Flat chunky plates, long thin stems and smooth pebbles; calm and floaty.",
+    "animals": [
+     "Plop Frog: a fat green frog that belly-flops off lily pads",
+     "Pearl Koi: a white-and-gold koi that swims in slow circles",
+     "Paddle Newt: a spotted newt that waves its tail like a flag"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "A digger always looks up at a biome, and a pond seen from below puts its whole picture (pads, light shafts and stems) on the ceiling and upper wall, in view from the first second to the last, while its bright green stands apart from both dark neighbours."
+   },
+   {
+    "name": "Drumroll Hall",
+    "look": "A golden concert hall of giant instruments: organ pipes the full height of the band, piano-key ledges, harp strings and hanging bells.",
+    "colours": [
+     "#E3A72B",
+     "#FFF6DF"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Grand Organ: an 80-stud wall of golden pipes in stepped heights above a keyboard balcony.",
+     "Drum Stack: three giant drums stacked 50 studs high, the top skin wide enough to be a terrace.",
+     "Great Bell: a 40-stud bronze bell built from stepped blocks, hanging from the ceiling in a square timber frame with a glowing clapper."
+    ],
+    "first_sight": "Rows of tubular bells and one great bell hanging from the ceiling beams, the tops of golden organ pipes at different heights along the far wall, and blocky music notes floating upward.",
+    "flow_feature": "Organ pipes: golden tubes in stepped lengths hung from the ceiling against the cliff, the longest reaching the bottom of the band.",
+    "glow": "Stage-light warm white #FFEFB0",
+    "shape_language": "Symmetric, repeated and upright; grand and showy.",
+    "animals": [
+     "Echo Lyrebird: copies every sound it hears, including your shovel",
+     "Drum Beaver: slaps its flat tail in perfect time",
+     "Howl Pup: a wolf pup that sings the high notes"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "Organ pipes and harp strings are straight vertical lines, so the flow features are the theme itself, piano keys give every terrace a ready-made cap lip, and warm gold reads as a lit stage between two dark starfields."
+   },
+   {
+    "name": "Stripey Fair",
+    "look": "A funfair wrapped around the pit: red-and-white striped tent walls, a big wheel, a spiral slide tower, bunting and strings of warm bulbs.",
+    "colours": [
+     "#E3262E",
+     "#FFF8EE"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Big Wheel: an 80-stud blocky big wheel with eight square cabins, half hidden behind the top terrace.",
+     "Spiral Slide: a 70-stud striped tower with a slide winding down its outside.",
+     "Carousel Crown: a 40-stud carousel with a pointed striped roof and blocky animal seats."
+    ],
+    "first_sight": "A big-top roof of red and white stripes fanning out overhead, trapeze bars, bulb strings and pennant lines hanging from it, and the top half of the wheel above the far wall.",
+    "flow_feature": "The tent stripes: red and white bands running straight down every cliff from ceiling to floor, with a string of bulbs along each seam.",
+    "glow": "Bulb yellow #FFD86B",
+    "shape_language": "Striped, symmetric and repeated; festive.",
+    "animals": [
+     "Popcorn Pigeon: a puffed-up white pigeon that looks like a popped kernel",
+     "Ticket Magpie: collects shiny tickets and hides them in its nest",
+     "Carousel Pony: a small pony that only trots in circles"
+    ],
+    "best_slot": "backlog",
+    "why": "Tent stripes are the cheapest full-height flow feature there is (plain red and white blocks) and a striped big-top roof fills the first view, but red sits between Blossom Valley's pink and Lava's orange-red on the colour wheel, so it belongs in the backlog as the first new biome under the dark Void Isles."
+   }
+  ]
+ },
+ {
+  "agentId": "a2dc2046c83124427",
+  "key": "v2:185b0d69072c2da0e14e862788943ad661ba9210c058dc98ae77bbaef155dde8",
+  "ideas": [
+   {
+    "name": "Cheddar Moon",
+    "look": "A moon made of cheese: bright yellow walls full of big holes, a mouse house in every hole, and long stretchy strings of melted cheese.",
+    "colours": [
+     "#FFCF3F",
+     "#FFF0B3"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Great Wedge: a 70-stud wedge of holey cheese standing on end like a mountain, with doors and lit windows in its holes.",
+     "Grater Tower: a 60-stud silver cheese grater standing like a skyscraper, its rows of holes lit up like windows, with a pile of cheese shavings at its foot.",
+     "The Mouse Wheel: a round cheese 50 studs across, set on a stand like a giant hamster wheel, with mouse ladders up its sides."
+    ],
+    "first_sight": "A yellow cheese roof full of big holes with stars showing through them, long strings of melted cheese hanging down, cheese crumbs floating like tiny moons, and the sharp tip of the Great Wedge and the handle of the Grater Tower.",
+    "flow_feature": "Cheese strings: thick ropes of stretchy melted cheese hang from the roof all the way to the floor, sagging in the middle.",
+    "glow": "butter yellow (#FFE27A), from the little windows inside the holes",
+    "shape_language": "fat slabs and wedges with a few huge holes; soft, bottom-heavy and friendly",
+    "animals": [
+     "Helmet Mouse: a mouse in a glass-bowl space helmet",
+     "Cheeky Hamster: cheeks so full of cheese it can hardly walk (hamster model already made)",
+     "Moon-Jump Cow: a small cow that bounces high in the low gravity"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "Cheese holes are ready-made nooks, so animals, doors and lit windows can sit in the cliff face at every depth, and solid bright yellow walls are a strong change after the open black of Space."
+   },
+   {
+    "name": "Toybox Jumble",
+    "look": "You have fallen into a giant toy box: cliffs of wooden alphabet blocks, a teddy as big as a house, a marble run down the wall and glow-in-the-dark stars on the ceiling.",
+    "colours": [
+     "#F2D398",
+     "#2F86F6"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Giant Teddy: a 70-stud patched teddy bear sitting on the top terrace with his legs dangling over the edge and one button eye.",
+     "Ring Tower: a 60-stud stacking-ring toy, a pole with fat rings from big at the bottom to small at the top, in red, yellow, green and blue.",
+     "The Wind-up Train: a wooden toy train 80 studs long with a huge key in its back, on a track that loops round a castle of alphabet blocks."
+    ],
+    "first_sight": "A dark blue bedroom ceiling stuck all over with glow-in-the-dark stars, a giant baby mobile hanging from it with a wooden plane, moon and star, paper planes gliding past, and the teddy's ears and the top rings of the Ring Tower peeking up.",
+    "flow_feature": "A marble run: a zigzag of bright ramps and tubes fixed to the wall from ceiling to floor, with big glass marbles on every ramp.",
+    "glow": "glow-star green (#C8FF9E)",
+    "shape_language": "chunky cubes and stacked rings; bottom-heavy, friendly, everything looks stackable",
+    "animals": [
+     "Patch Pup: a stitched plush puppy with one button eye",
+     "Wind-up Mouse: a tin mouse with a key in its back that runs in circles",
+     "Balloon Dog: a squeaky dog twisted out of one long balloon"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "A toy box is already a deep box with things piled up its sides, so giant toys stacked up the terraces look right, and the marble run points the way down from every depth."
+   },
+   {
+    "name": "Sticky Hive",
+    "look": "Inside a giant beehive: golden wax walls made of honeycomb cells, some glowing full of honey, with brown-and-yellow striped bee doors everywhere.",
+    "colours": [
+     "#F0A31C",
+     "#5C3A1E"
+    ],
+    "brightness": "mid",
+    "temperature": "warm",
+    "landmarks": [
+     "Crown Comb: the queen's palace, a 70-stud tower of stacked honeycomb rings with a huge golden crown on top.",
+     "Bee Control Tower: a 60-stud brown-and-yellow striped tower with a landing deck, a windsock and runway lights, where bees queue up to land.",
+     "Pollen Mill: a 50-stud windmill whose four sails are giant flower petals, with heaps of yellow pollen dust around its foot."
+    ],
+    "first_sight": "A ceiling of glowing honeycomb cells, flat sheets of honeycomb hanging down from it like golden banners, fat striped bees circling, yellow pollen puffs drifting, and the golden crown of the queen's tower.",
+    "flow_feature": "Hanging combs: long flat sheets of honeycomb hang from the ceiling down the full height of the wall like golden banners, each with a line of bees along it.",
+    "glow": "honey gold (#FFB52E)",
+    "shape_language": "the same small cell repeated in neat staggered rows; symmetric and grand",
+    "animals": [
+     "Bumble Chonk: a round bee far too fat for its tiny wings",
+     "Sticky Bear: a sun bear cub with honey-glued paws",
+     "Honey Badger: the hive's fearless thief, wearing a wax cell as a helmet (model already made)"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "Every honeycomb cell is a ready-made nook, so the whole wall becomes a glowing grid of little windows with bees and animals in them, clear from across the pit and fun up close."
+   },
+   {
+    "name": "Bubble Tub",
+    "look": "A giant bathroom at bath time: mint-and-white tiled walls, mountains of foam, shiny bubbles floating everywhere and a rubber duck as big as a house.",
+    "colours": [
+     "#5FD9B5",
+     "#FFFFFF"
+    ],
+    "brightness": "bright",
+    "temperature": "cool",
+    "landmarks": [
+     "Giant Bath Duck: a 60-stud blocky yellow rubber duck in a shower cap, floating in a pool on the middle terrace; its beak is a doorway.",
+     "The Twin Taps: a chrome hot tap and cold tap 50 studs wide, high on the wall, one of them left running into a waterfall.",
+     "Shampoo Towers: three giant pump bottles up to 80 studs tall, standing like skyscrapers, the tallest with a bubble stuck on its nozzle."
+    ],
+    "first_sight": "Shower heads poking out of a tiled ceiling, puffs of steam, shiny bubbles as big as cars drifting past, a washing line of giant socks along the wall, and the chrome taps and the pump-tops of the Shampoo Towers.",
+    "flow_feature": "The plug chain: a giant silver bead chain hangs from the top of the wall to the bottom, where the bath plug sits.",
+    "glow": "pearl white (#FFFDF2), the shine on bubbles and foam",
+    "shape_language": "square tiles, fat bottles, soft foam lumps and round bubbles; squeaky-clean and bottom-heavy",
+    "animals": [
+     "Squeaky Duck: a real duck that squeaks like a bath toy when it walks",
+     "Foam-Beard Otter: an otter wearing a beard and hat made of bubbles",
+     "Shower-Cap Hippo: a baby hippo that will only come up wearing a shower cap"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "Bathroom tiles are a checkerboard already, and bath things hang and float (a chain down the wall, shower heads in the ceiling, bubbles at every height), so the top of the band is busy the moment a player drops in."
+   },
+   {
+    "name": "Carrot Cellar",
+    "look": "The park seen from underneath: warm brown soil walls full of little burrow doors and windows, with giant carrots, radishes and roots hanging down from the ceiling.",
+    "colours": [
+     "#A5633A",
+     "#FF8A1E"
+    ],
+    "brightness": "mid",
+    "temperature": "warm",
+    "landmarks": [
+     "The Great Carrot: a carrot 80 studs long hanging from the ceiling down past two terraces, with bite marks for steps and rabbit windows all the way down.",
+     "Mole Lift: a rickety 60-stud wooden mine lift with a big wheel on top, swinging buckets and a lantern, run by moles.",
+     "The Lost Boot: a 50-stud yellow rubber boot that sank in from the park above and is now a house with a chimney and a welcome mat."
+    ],
+    "first_sight": "The park from underneath: a soil ceiling with white roots, dangling worms, and giant carrots and radishes hanging down like chandeliers, a few with bites taken out, and sunbeams poking down through burrow holes.",
+    "flow_feature": "The garden hose: a bright green hose that has fallen in from the park loops down the wall from top to bottom, dripping at every bend.",
+    "glow": "sunbeam gold (#FFE9A0), from the light shafts and the burrow windows",
+    "shape_language": "round and cosy: fat roots, plump vegetables and small burrow doors; low and bottom-heavy",
+    "animals": [
+     "Crunch Bunny: a rabbit with cheeks full of carrot (bunny model already made)",
+     "Mucky Mole: wears a tiny hard hat and keeps digging the wrong way (mole model already made)",
+     "Berry Hoglet: a baby hedgehog with a strawberry stuck on its spikes (hedgehog model already made)"
+    ],
+    "best_slot": "replacement for the first biome",
+    "why": "The first thing a new player sees is a ceiling, and here the ceiling is the joke (the park's vegetables seen from below), so the biome lands in the first second, before any cliff is in view."
+   },
+   {
+    "name": "Capy Swamp",
+    "look": "A steamy green swamp of warm pools: capybaras soaking with oranges on their heads, frogs on giant lily pads, crooked stilt huts and curtains of hanging moss.",
+    "colours": [
+     "#2E9455",
+     "#7ED67A"
+    ],
+    "brightness": "mid",
+    "temperature": "cool",
+    "landmarks": [
+     "The Big Soak: a 60-stud blocky capybara statue sitting in a steaming hot pool with a giant orange balanced on its head.",
+     "The Stuck Steamer: an old paddle-wheel riverboat 70 studs long, wedged in the mud on the top terrace, with two tall smokestacks.",
+     "Stilt Town: a 60-stud stack of crooked wooden huts on tall stilts climbing the cliff, joined by rope ladders, with a wonky lookout on top."
+    ],
+    "first_sight": "A roof of tangled branches with long curtains of moss hanging down, jars of fireflies swinging on ropes, giant lily pads on tall stalks at every height, the brown tops of the giant cattails, and the steamer's two smokestacks against a misty green backdrop.",
+    "flow_feature": "Giant cattails: reeds as thick as tree trunks grow from the bottom pool right up to the ceiling, each with a fat brown top.",
+    "glow": "firefly yellow (#FFE45C)",
+    "shape_language": "tall, thin and a bit crooked: stilts, reeds and hanging strips, with fat round animals and flat pads",
+    "animals": [
+     "Orange-Hat Capybara: soaks all day and never drops the orange on its head",
+     "Smiley Axolotl: pink, with frilly gills and a grin that never goes away (model already made)",
+     "Balloon Frog: puffs up its throat until it floats a little (frog model already made)"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "A swamp is all verticals (moss hanging from the ceiling, reeds and stilts rising from the floor), so there is something in view at the top, the middle and the bottom of the dig."
+   },
+   {
+    "name": "Frosty Fridge",
+    "look": "Inside a giant fridge: white shelves for terraces, milk cartons and jam jars as tall as towers, frost and icicles at the top, and penguins who think it is the South Pole.",
+    "colours": [
+     "#EAF4FA",
+     "#7CCBF2"
+    ],
+    "brightness": "bright",
+    "temperature": "cool",
+    "landmarks": [
+     "Milk Tower: a 70-stud milk carton with a pointed roof, cow-spot sides, little windows and a bendy straw for a chimney.",
+     "Ice-Cube Fort: a castle of giant ice cubes 50 studs wide, stacked in an ice tray, with a penguin slide down the front.",
+     "The Egg Rack: a door shelf 60 studs wide holding six giant eggs; one has cracked open and a penguin family has moved in."
+    ],
+    "first_sight": "A frosty freezer roof lined with long icicles, a huge glowing fridge lamp, cold mist rolling off the top shelf, ice cubes and snowflakes drifting, and the pointed roof and bendy straw of the Milk Tower.",
+    "flow_feature": "The frozen spill: something leaked from the freezer and froze on the way down, leaving a pale blue ice column the full height of the wall with things stuck inside it (a fish, a pea, a lost sock).",
+    "glow": "fridge-lamp ice white (#DDF4FF)",
+    "shape_language": "straight shelves, square cartons and cubes with soft frost on top; clean, stacked and tidy",
+    "animals": [
+     "Belly Penguin: slides along the shelves on its tummy",
+     "Butter Seal: a pale yellow seal pup that looks like a pat of butter",
+     "Midnight Raccoon: raids the shelves and freezes when the lamp comes on (raccoon model already made)"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "Fridge shelves are terraces already, so every level is a shelf of giant groceries stepping back up the wall, with the frost, the lamp and the icicles at the top where the player arrives."
+   },
+   {
+    "name": "Stompy Jungle",
+    "look": "A sunny fern jungle with giant dinosaur skeletons half dug out of the walls, nests of speckled eggs and baby dinos stomping about.",
+    "colours": [
+     "#5DBB3F",
+     "#F3EED6"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Long-Neck: an 80-stud long-necked dinosaur skeleton half dug out of the cliff; its neck arches over two terraces like a bridge and its ribs make a tunnel.",
+     "Frill Gate: the 50-stud skull of a three-horned dinosaur set in the wall as a cave mouth, with the eye holes as windows.",
+     "The Big Nest: a stick nest 50 studs wide holding four speckled eggs taller than a player; one is cracked and glowing."
+    ],
+    "first_sight": "A roof of giant fern fronds with gaps of blue sky, leathery-winged flyers circling just under it, vines hanging down, a far volcano on the backdrop, and the white skull of the Long-Neck peering over the top ledge.",
+    "flow_feature": "The Backbone: a giant fossil spine set into the wall from top to bottom, one big bone every few studs, like a bony ladder you can count as you dig.",
+    "glow": "glow-in-the-dark bone green (#C9FFB5)",
+    "shape_language": "huge and chunky: fat trunks, big fronds and long rows of ribs",
+    "animals": [
+     "Frill Pup: a baby three-horn that fetches bones like a dog (we already have four dinosaur models)",
+     "Shell Hat: a hatchling that still wears its eggshell as a helmet",
+     "Rattle Raptor: a little skeleton raptor that rattles when it runs"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "Fossils belong in rock walls, so the cliffs themselves carry the stars of the biome: a digger passes a skull, ribs and a backbone that runs the whole way down."
+   },
+   {
+    "name": "Planet Squelch",
+    "look": "A squelchy alien planet made of yellow-green slime: dripping goo ledges, bubbling goo pools, plants with googly eyes and flying saucers parked under a bright sky.",
+    "colours": [
+     "#9BE22D",
+     "#E9FF57"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Crashed Saucer: a 70-stud silver flying saucer stuck nose-down in the goo on the top terrace, dome cracked open, lights still on.",
+     "Peeper Plant: a 60-stud stalk with one huge googly eye on top, staring across the pit.",
+     "Burp Hill: a fat slime mound 50 studs wide with a giant goo bubble swelling out of its top."
+    ],
+    "first_sight": "A bright yellow-green sky with two small moons, flying saucers hovering just under it with rings of lights, goo dripping from the top ledge, goo bubbles floating, and one huge eye on a stalk looking down at you.",
+    "flow_feature": "Saucer beams: saucers parked under the ceiling shine wide green light beams straight down the wall to the floor, with odd things floating up inside them (a boot, a cabbage, a very surprised sheep).",
+    "glow": "slime lime (#B6FF3B)",
+    "shape_language": "blobby and droopy: fat drips, domes and bubbles, with a few tall stalks topped by eyes",
+    "animals": [
+     "Jiggle Cat: a goo cat with one big eye that jiggles when it purrs",
+     "Saucer Snail: a snail whose shell is a tiny flying saucer, so it hovers a little",
+     "Stalk-Eye Pup: a six-legged puppy with eyes on long stalks"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "The saucers hover at the top where the player arrives and their beams run the full height of the wall, so the biome reads in the first second and at every depth after."
+   },
+   {
+    "name": "Safari Steps",
+    "look": "Golden grass terraces under a huge low sun: flat-topped trees, one tree as fat as a house, tall termite towers and a watering hole, with spotty and stripy animals everywhere.",
+    "colours": [
+     "#D2693A",
+     "#F4C94F"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Belly Tree: a 60-stud baobab with a trunk as fat as a house, a door, round windows and a rope lift, topped with stubby branches.",
+     "Termite Towers: three lumpy earth spires up to 80 studs tall with tiny windows, like a mud castle.",
+     "Balloon Dock: a 70-stud wooden mooring tower where striped hot-air balloons tie up."
+    ],
+    "first_sight": "A huge yellow sun on an orange backdrop, striped hot-air balloons drifting, storks circling, and the flat tree tops, the stubby crown of the Belly Tree and the tips of the Termite Towers along the top ledge.",
+    "flow_feature": "The Tall Tree: one tree with a trunk the full height of the band, its flat crown at the ceiling and its roots at the bottom, with woven bird nests hanging from it all the way down.",
+    "glow": "low-sun yellow (#FFD45A)",
+    "shape_language": "wide, flat and calm: flat tree tops and long terraces, with a few fat round trunks and tall thin towers",
+    "animals": [
+     "Tippy Giraffe: a baby giraffe whose neck is too long for it, so it keeps tipping over",
+     "Fluff Lion: a cub with a mane much too big for its head",
+     "Lookout Meerkat: stands on anything tall and squeaks when someone digs nearby (meerkat model already made)"
+    ],
+    "best_slot": "backlog",
+    "why": "Flat tree tops and termite towers make a clear skyline at the top, one tree runs the whole height of the wall and balloons fill the air between, so it reads from above, across and below."
+   }
+  ]
+ },
+ {
+  "agentId": "aac382b545aa106f3",
+  "key": "v2:7c06a263cec9f7b56c11fdea319c3f7701f1d708c4fc6a1f51b9a317bfd60324",
+  "ideas": [
+   {
+    "name": "Topsy Town",
+    "look": "An upside-down town: cobbled streets, cream houses with yellow roofs, trees and lamp posts all hang from the ceiling into a bright morning sky, and everything in it falls upward.",
+    "colours": [
+     "#F6E7C1",
+     "#FFC933"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Town Hall Tower: an 80-stud clock tower hanging roof-down from the ceiling, its clock face upside down and its flag pointing at the floor.",
+     "Ceiling Windmill: a 60-stud windmill hanging from a hilltop on the ceiling, with four big sails that keep turning.",
+     "Upside Oak: a 50-stud oak growing crown-down, with a tree house in it and a swing whose seat floats up on its ropes."
+    ],
+    "first_sight": "A whole town seen from underneath: streets on the ceiling, yellow roofs and chimneys pointing down at you, chimney smoke and tethered balloons sinking toward the pit floor, lamp posts hanging like chandeliers, and far hills upside down along the top of the backdrop.",
+    "flow_feature": "An upfall: a river that runs up the wall from the lowest hanging ledge to a pool on the ceiling, with the splash and foam at the top.",
+    "glow": "window gold (#FFCF4A)",
+    "shape_language": "familiar house shapes flipped over; pointed roofs aiming down, everything hanging",
+    "animals": [
+     "Hammock Bat: fluffy fruit bat that is finally the right way up",
+     "Dangle Sloth: sloth that hangs from washing lines and street signs",
+     "Ceiling Gecko: gecko with big sticky toes that walks the streets upside down"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "A digging player only sees what is above them, and here the whole biome hangs from the ceiling and faces down, so nothing hides behind a terrace lip; it would also work between Lava Wasteland and Space as the far side of the planet, which would split those two dark biomes."
+   },
+   {
+    "name": "Beanstalk Basement",
+    "look": "The underside of the park's garden: leafy green hedge cliffs, giant beanstalks, and a ceiling of roots with carrots and radishes hanging down like stalactites.",
+    "colours": [
+     "#2FA24A",
+     "#B5E63A"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "King Carrot: a 70-stud blocky carrot hanging point-down from the ceiling, roped to a wooden pulley tower that moles built on the top terrace.",
+     "Tipped Watering Can: a 60-stud tin can lying on the upper terrace, pouring a wide waterfall from its spout into a pond two terraces below.",
+     "Sunflower Lookout: an 80-stud sunflower with a ladder up its stalk and a hut in the flower head, which sits just under the ceiling."
+    ],
+    "first_sight": "The lawn's underside as a ceiling: pale roots, carrots, radishes and bulbs pointing down, King Carrot swaying on its ropes, sunflower heads and beanstalk tops at eye level, and dandelion seeds drifting through light shafts from molehill holes.",
+    "flow_feature": "Giant beanstalks: twisted two-tone green stalks 12 studs thick that run from the lowest terrace to the ceiling, with a leaf step every 16 studs and bean pods hanging off them.",
+    "glow": "firefly lime (#B8FF3A)",
+    "shape_language": "tall, twisting and leafy; big rounded friendly shapes",
+    "animals": [
+     "Radish Rabbit: round white bunny with a radish-pink tail and leaf ears",
+     "Lantern Mole: velvet-grey mole that carries a jar of fireflies",
+     "Hedge Hog: hedgehog whose spines are clipped green hedge leaves"
+    ],
+    "best_slot": "replacement for the first biome",
+    "why": "Its best pieces start at the ceiling, and under the park that ceiling is the lawn's own underside, so the first second underground already shows carrots, roots and beanstalk tops; if Blossom Valley stays first, the same biome fits slot A and breaks the pink run with saturated green."
+   },
+   {
+    "name": "Hardhat Heights",
+    "look": "The unfinished bottom of the world: a floodlit building site where yellow cranes still place the cliff blocks, with scaffolding up every wall and small islands hanging on hooks, ready to be lowered into the Void.",
+    "colours": [
+     "#CFC8B8",
+     "#FFC61A"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Long Jib: an 80-stud yellow tower crane on the top terrace whose arm runs along under the ceiling, with a small grassy island hanging from its hook.",
+     "Big Scoop: a 60-stud excavator with its arm raised high and its bucket full of checkered blocks, parked on a ramp of rubble.",
+     "Mixer Tower: a 50-stud cement mixer on a scaffold tower that turns and pours a grey fall into block moulds on the terrace below."
+    ],
+    "first_sight": "Yellow crane arms crossing under the ceiling with a lamp on each tip; small grassy islands, girders and stacks of checkered blocks hanging on cables at different heights; rows of floodlights; and the top of the scaffolding where the wall is not finished and stars show through the gaps.",
+    "flow_feature": "A rubble chute: a chain of yellow bucket tubes hanging down the wall from the ceiling to the lowest terrace, with a hoist cage riding up and down beside it.",
+    "glow": "beacon amber (#FFB000)",
+    "shape_language": "open lattice, diagonal braces and hanging loads; a frame you can see through",
+    "animals": [
+     "Builder Beaver: beaver in a yellow helmet who runs the site",
+     "Crane Crane: tall crane bird with a hook-shaped beak and striped legs",
+     "Dozer Beetle: rhino beetle with a flat blade horn that pushes blocks"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "A building site grows upward by nature, so cranes, hooks and hanging loads fill the ceiling and the air from the first second, and bright yellow builders still finishing the world make sense between dark Space and the dark Void."
+   },
+   {
+    "name": "Pencil Peaks",
+    "look": "A giant school desk: cliffs of stacked paper and notebooks, colour pencils standing as pillars, rulers down the walls, and paint dripping from the ceiling.",
+    "colours": [
+     "#FBF5E0",
+     "#FFC233"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Pencil Row: twelve colour pencils 40 to 80 studs tall standing point-up in rainbow order, the tallest reaching the ceiling.",
+     "Compass Tower: a 70-stud pair of drawing compasses standing on its needle leg and its pencil leg, with a hinge house at the top.",
+     "Sharpener Mill: a 50-stud hand-crank sharpener whose handle turns, with a long curl of shavings hanging down from it."
+    ],
+    "first_sight": "A ceiling of squared paper with thick drips of paint and ink running off its edge, paper-clip chains hanging down, the sharpened tips of the tallest pencils, and paper planes circling in the gallery air.",
+    "flow_feature": "A giant wooden ruler fixed to the cliff from ceiling to floor, with a tick every 4 studs and big numbers, so it also works as the biome's depth ruler.",
+    "glow": "highlighter yellow (#F4FF3D)",
+    "shape_language": "long straight sticks, sharp points, flat sheets and neat stacks",
+    "animals": [
+     "Paper Crane: folded white crane with a red beak",
+     "Inky Octopus: small blue octopus that leaves ink dots behind it",
+     "Eraser Hamster: round pink hamster that rubs out its own tracks"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "Pencils and rulers are tall straight objects that fill the band from floor to ceiling, the ruler shows depth in plain numbers, and white paper is the strongest break between two dark biomes."
+   },
+   {
+    "name": "Sudsy Springs",
+    "look": "A giant white-tiled bathhouse kept warm by the lava below: shower heads in the ceiling, mint tiles, foam clouds, soap-block steps, bottle towers and rising bubbles.",
+    "colours": [
+     "#F4FAF7",
+     "#86E3B8"
+    ],
+    "brightness": "bright",
+    "temperature": "cool",
+    "landmarks": [
+     "Overflowing Tub: a 60-stud claw-foot bathtub on the upper terrace that spills a waterfall of foam over its rim.",
+     "Bottle Skyline: five shampoo-bottle towers up to 80 studs tall, with pump tops that nod and puff out bubbles.",
+     "Great Plug: a 40-stud bath plug hanging on a bead chain from the ceiling, swinging over a round drain pool."
+    ],
+    "first_sight": "A tiled ceiling set with huge shower heads, each dropping a straight curtain of water; the Great Plug swinging on its chain; foam clouds with bath ducks riding on them; and soap bubbles rising past the pump tops of the bottle towers.",
+    "flow_feature": "Shower curtains: each ceiling shower head drops a 12-stud-wide sheet of water the full height of the band into a steaming pool on the lowest terrace.",
+    "glow": "soft lemon (#FFF27A)",
+    "shape_language": "rounded, glossy and stacked; bubbles and soft foam",
+    "animals": [
+     "Spa Capybara: calm capybara with a lemon balanced on its head",
+     "Bubble Otter: otter that juggles a soap bubble",
+     "Soap Seal: white seal pup as smooth as a bar of soap"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "The water starts at the ceiling, so the showers, the plug chain and the rising foam are in view the moment a player drops in, and a white tiled world is the brightest possible break between dark Neon Grid and dark Lava Wasteland."
+   },
+   {
+    "name": "Flock Block",
+    "look": "A city for birds: ivy-green cliffs covered in stacked birdhouses with yellow roofs, woven nests hanging from a ceiling of branches, rope perches, ladders, and flocks circling in the air.",
+    "colours": [
+     "#2F9E57",
+     "#FFD23F"
+    ],
+    "brightness": "mid",
+    "temperature": "neutral",
+    "landmarks": [
+     "Birdhouse Stack: an 80-stud tower of nine painted birdhouses, each smaller than the one below, with a perch and a round door on every side.",
+     "Great Nest: a 50-stud woven nest hanging from the ceiling on four ropes, holding three giant speckled eggs.",
+     "Seed Silo: a 70-stud glass seed feeder that leaks a steady fall of seeds onto a pile where birds feed."
+    ],
+    "first_sight": "A ceiling of crossed branches with dozens of woven nests hanging from it like lanterns, the Great Nest and its eggs on four ropes, rope swings and bells, the roof of the Birdhouse Stack, and flocks of small block birds circling the gallery.",
+    "flow_feature": "Ladder ropes: plank ladders 8 studs wide that hang from the ceiling branches all the way to the lowest terrace, with a bell on every tenth rung.",
+    "glow": "parakeet green (#6CFF6A)",
+    "shape_language": "small boxes stacked tall, round doors, hanging baskets and ropes",
+    "animals": [
+     "Weaver Finch: yellow finch that knots its own hanging nest",
+     "Bell Budgie: green budgie that rings every bell it passes",
+     "Lookout Owl: round owl that keeps watch from the top birdhouse"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "Birdhouses stack up the wall, nests hang from the ceiling, seeds fall, ladders climb and flocks float, so the biome uses the full height of the band from the first second, and its saturated green ends the run of pastel pink before Neon Grid."
+   },
+   {
+    "name": "Pendulum Palace",
+    "look": "The inside of a giant golden clock: brass gear walls, ivory dials, pendulums swinging from the ceiling and weights on long chains.",
+    "colours": [
+     "#E3B32D",
+     "#FFF4D6"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Grand Pendulum: an 80-stud rod with a 24-stud sun-faced bob, hung from the ceiling and swinging along the wall.",
+     "Moon Dial: a 60-stud ivory clock face on the cliff with gold hands that turn and a moon window that changes.",
+     "Hourglass Tower: a 70-stud hourglass in a brass frame, with sand blocks trickling from the top bulb to the bottom."
+    ],
+    "first_sight": "A ceiling of slowly turning gold gears, pendulums of different lengths swinging out of step under it, weights hanging on chains, the top halves of ivory dials on the wall, and loose cogs floating like small moons.",
+    "flow_feature": "Weight chains: pairs of bead chains from ceiling to floor carrying pine-cone weights, one slowly rising while its partner sinks.",
+    "glow": "jewel ruby (#FF3355)",
+    "shape_language": "circles, spokes and arcs in mirrored rows; grand and steady",
+    "animals": [
+     "Sundial Tortoise: slow tortoise with a sundial on its shell",
+     "Stopwatch Hare: lean hare that is always early",
+     "Cuckoo Chick: small bird that pops out of any door it finds"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "A pendulum is a hero that hangs from the ceiling and moves, so it is seen and noticed from the top of the band, and going from Space to time to the Void gives the descent a small story."
+   },
+   {
+    "name": "Treble Cliffs",
+    "look": "A grand concert hall cut into the walls: ivory cliffs, piano-key terrace edges, gold organ pipes hanging from the ceiling, red curtains, brass horns and harp strings from floor to ceiling.",
+    "colours": [
+     "#F7EEDB",
+     "#C9283E"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Great Horn: a 60-stud brass gramophone horn on the upper terrace with its bell facing the pit and blocky notes puffing out of it.",
+     "Metronome Tower: an 80-stud wooden metronome whose weighted arm swings left and right in time.",
+     "Drum Stack: seven drums stacked 70 studs high, from a 40-stud bass drum at the bottom to a small snare on top, with cymbals on poles."
+    ],
+    "first_sight": "Gold organ pipes hanging from the ceiling in stepped rows like stalactites, deep red curtains draped between them, chandeliers, the swinging tip of the Metronome Tower, and blocky music notes floating up the gallery.",
+    "flow_feature": "Harp strings: sets of eight thin glowing strings stretched from the ceiling to the lowest terrace, which flash one after another like a played chord.",
+    "glow": "limelight gold (#FFE08A)",
+    "shape_language": "symmetric, repeated, stepped rows; grand",
+    "animals": [
+     "Trumpeter Swan: white swan whose beak flares like a brass bell",
+     "Lyrebird: bird whose tail is a small golden harp",
+     "Drum Frog: round frog with a drum-skin belly"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "Organ pipes and harp strings are vertical lines by nature and they hang from or reach the ceiling, so the hall reads from the first second, and its black and white piano keys make a ready-made cap with an uneven lip."
+   },
+   {
+    "name": "Button Bluffs",
+    "look": "A giant sewing basket: patchwork-quilt cliffs in felt green with cream lace caps, silver needle spires, thread-spool towers, and ribbons hanging from a quilted lid.",
+    "colours": [
+     "#2E9B63",
+     "#FFF1CF"
+    ],
+    "brightness": "mid",
+    "temperature": "cool",
+    "landmarks": [
+     "Great Scissors: 70-stud steel scissors stuck point-down in a pincushion mound, with the two red handle loops forming a gateway high above the terrace.",
+     "Spool Stack: five giant thread spools stacked 70 studs high, each wound in a different colour, with one strand running across the gallery to the nearest needle.",
+     "Stitching Machine: a 60-stud old-style sewing machine whose needle bar pumps up and down and feeds a strip of cloth over the terrace edge."
+    ],
+    "first_sight": "A quilted ceiling with a big button at every corner, curtains of ribbon, lace and button strings hanging 40 studs down, the eyes of the silver needle spires with thread looping from one to the next, and coat buttons floating like slow discs.",
+    "flow_feature": "A giant zipper down the cliff from ceiling to floor: brass teeth 4 studs tall, half open on a glowing seam, with a house-sized slider parked part of the way down.",
+    "glow": "golden thread (#FFD75E)",
+    "shape_language": "thin pointed needles and stacked cylinders over soft quilted squares",
+    "animals": [
+     "Tailorbird: tiny green bird that sews leaves together with thread",
+     "Ragdoll Cat: floppy cat made of stitched patches of different cloth",
+     "Spool Silkworm: chubby silkworm wound around a thread spool"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "Needles, the zipper and the hanging ribbons are tall thin things that read against a wall from the top of the band, and a patchwork quilt is the checkerboard style by nature."
+   },
+   {
+    "name": "Wobble Reef",
+    "look": "A sea seen from the seabed: sea-green reef cliffs with sand caps, a ceiling that is the sunlit water surface with boat hulls on it, anchors hanging on chains, jellyfish drifting at every height and kelp climbing the full band.",
+    "colours": [
+     "#2DBE8C",
+     "#F7D98B"
+    ],
+    "brightness": "mid",
+    "temperature": "cool",
+    "landmarks": [
+     "Big Anchor: a 50-stud iron anchor hanging on a chain from a ship's hull in the ceiling, swaying slowly, with crabs living on it.",
+     "Jelly Queen: a 60-stud jellyfish floating in the gallery, a blocky dome with twelve bead-chain tentacles 40 studs long.",
+     "Sunk Lighthouse: an 80-stud striped lighthouse leaning on the reef, its lamp still turning under water."
+    ],
+    "first_sight": "A bright rippling ceiling with the dark undersides of boats and buoys on it, anchors and buoy chains hanging down, slanted shafts of light, and jellyfish drifting at every height with long bead tentacles.",
+    "flow_feature": "Kelp towers: ribbon-leaf stalks that grow from the lowest terrace to the surface, each with a column of bubbles rising beside it.",
+    "glow": "jelly violet (#8E7BFF)",
+    "shape_language": "soft domes, long dangling strands, slow swaying",
+    "animals": [
+     "Moon Jelly: small clear jellyfish with four glowing rings",
+     "Anchor Crab: crab with one claw shaped like an anchor",
+     "Ribbon Seahorse: seahorse with a tail like a strip of kelp"
+    ],
+    "best_slot": "backlog",
+    "why": "Under a sea the best things are above you (the surface, the hulls, the hanging anchors, the drifting jellyfish), which is exactly what a digging player sees; it waits in the backlog because its blue-green sits too close to Crystal Falls and Neon Grid."
+   }
+  ]
+ },
+ {
+  "agentId": "aef8239cfb1fc165f",
+  "key": "v2:cd15e8a0bd93a2a86b1b0b4b85eb55ee00df1d2fbda46a2cb877f739acb7ab71",
+  "ideas": [
+   {
+    "name": "Broccoli Bluffs",
+    "look": "A giant vegetable patch seen from underneath: broccoli trees on leafy green terraces, a corn-cob tower, and huge white radishes hanging down through the ceiling.",
+    "colours": [
+     "#2E9E5B",
+     "#B4E85A"
+    ],
+    "brightness": "mid",
+    "temperature": "cool",
+    "landmarks": [
+     "Corn Tower: a 70-stud corn cob standing on end, kernels as a grid of yellow blocks, husk leaves peeled back at the top",
+     "Great Broccoli: a 60-stud broccoli tree with a pale segmented trunk and a crown of dark green cubes holding a tree-house deck",
+     "The Long Radish: an 80-stud white radish hanging point-down through the ceiling, leaves spread flat on the ceiling, root hairs dangling"
+    ],
+    "first_sight": "The underside of a garden: giant white radishes and parsnips hang from the ceiling like chandeliers, pea pods glow on the beanstalks, and the yellow tip of the Corn Tower and the dark crowns of the broccoli trees are level with your eyes.",
+    "flow_feature": "Beanstalks: thick segmented green stalks that climb the wall from the bottom of the band to the ceiling, with flat leaf slabs and open pods of glowing peas every few studs.",
+    "glow": "pea green",
+    "shape_language": "rounded, chunky, bottom-heavy; friendly and a bit silly",
+    "animals": [
+     "Corn Snake: a real snake species, here with kernel-yellow scales and a husk-leaf collar",
+     "Tomato Frog: a real round red frog that looks like a ripe tomato and puffs up when startled",
+     "Turnip-Tail Gecko: a real gecko with a fat turnip-shaped tail, sleeps inside hollow radishes"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "Root vegetables hang from the ceiling and beanstalks climb the whole wall, so there is something to read from the first second to the bottom of the band, and 'eat your greens' is an instant joke straight after Candy."
+   },
+   {
+    "name": "Marching Mound",
+    "look": "A giant ant nest cut open like an ant farm: leaf-green walls full of tunnels and round chambers, fluffy white mushroom gardens on every ledge, and lines of ants carrying leaf sails.",
+    "colours": [
+     "#6BAA2C",
+     "#F4F1E4"
+    ],
+    "brightness": "mid",
+    "temperature": "neutral",
+    "landmarks": [
+     "Queen's Chamber: a 60-stud domed hall set into the cliff with a wide open front, a throne of stacked leaf slabs and rows of white egg blocks",
+     "Honey Hall: a 45-stud alcove whose roof is hung with rows of round glowing amber honeypots",
+     "Leaf Bridge: a 70-stud bridge made of one giant green leaf carried on the backs of a column of ant statues, spanning two terraces"
+    ],
+    "first_sight": "Rows of honeypot ants hang from the ceiling like round amber lamps, a line of ants crosses the ceiling upside down carrying bright green leaf sails, and tunnel mouths in the ceiling glow.",
+    "flow_feature": "The Leaf Parade: a column of ants carrying flat green leaf slabs straight up a groove in the wall, from the bottom of the band to the ceiling.",
+    "glow": "honey amber",
+    "shape_language": "round chambers joined by winding tunnels; busy and layered, like a cutaway model",
+    "animals": [
+     "Honeypot Ant: a real ant whose round belly is full of honey; here it glows like a lamp",
+     "Leafcutter Ant: carries a green leaf sail three times its own size",
+     "Giant Anteater: a gentle giant with a long snout and a huge fluffy tail"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "An ant nest is the most natural thing to find in a pit wall and is already a cross-section, so every depth shows a different chamber, and the honeypot lamps on the ceiling are the first thing a newly arrived player sees."
+   },
+   {
+    "name": "Duckfoot Deep",
+    "look": "You are under a pond: the ceiling is its sunlit surface with lily pads and paddling duck feet seen from below, and long green stems run down into a mossy grotto of sunken logs.",
+    "colours": [
+     "#2C9C7A",
+     "#A8E26B"
+    ],
+    "brightness": "mid",
+    "temperature": "cool",
+    "landmarks": [
+     "Beaver Lodge: a 50-stud dome of stacked log beams on the middle terrace, with a round door, a lit window and a dam of sticks along the ledge",
+     "Sunken Rowboat: a 45-stud wooden boat lying tilted on a ledge, half full of moss, with turtles sunning on its bench",
+     "Heron's Legs: the two thin 80-stud legs of a giant wading bird standing in the pond, knees halfway down the band, big feet on the lowest terrace"
+    ],
+    "first_sight": "The pond's surface is a glowing green ceiling: dark lily pads, orange duck feet paddling overhead, the hull of a little boat, and shafts of sunlight slanting down past you.",
+    "flow_feature": "Lily stems: slim green stalks that drop from every lily pad on the ceiling to the lowest terrace, with bubbles rising beside them.",
+    "glow": "pale jade green",
+    "shape_language": "flat pads, thin verticals and mossy rounded lumps; calm and soft",
+    "animals": [
+     "Paddle Duckling: fluffy and yellow, waddles after you in a line",
+     "Lodge Beaver: a flat-tailed builder that always carries a log",
+     "River Otter: slides down mossy ledges on its belly"
+    ],
+    "best_slot": "A (between Candy and Neon Grid)",
+    "why": "Everything starts at the ceiling, which is where a digging player looks first: duck feet, lily pads and light shafts overhead, then stems that lead the eye down the wall as they dig."
+   },
+   {
+    "name": "Apple Core",
+    "look": "The pit is the hole in a giant cored apple: cream-white fruit walls, glossy red peel on every ledge, dark seeds, worm tunnels and long curls of peel.",
+    "colours": [
+     "#F6EFCF",
+     "#D62B38"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Big Bite: a 60-stud bite scooped out of the wall, with square tooth marks along its edge and a small village inside",
+     "Seed Houses: three 35-stud dark brown apple seeds standing on end at the pit edge, each with a round door and a lit window",
+     "Wiggle Bridge: a 70-stud striped green worm that loops out of the wall and back in, its back a walkway between two terraces"
+    ],
+    "first_sight": "A red peel ceiling with one huge green leaf drooping from it, curls of peel hanging like party streamers, and the top of the cream back wall dotted with glowing round worm holes.",
+    "flow_feature": "Peel spirals: single long ribbons of red peel that corkscrew from the ceiling to the bottom of the band like a stair of red blocks.",
+    "glow": "apple green",
+    "shape_language": "big curves built from blocks, round holes and spirals; juicy and playful",
+    "animals": [
+     "Apple Corgi: short legs, an apple-red coat and a leaf for a tail",
+     "Crabapple Crab: a round red crab that walks sideways along the peel",
+     "Apple Snail: a real snail species, here with a shiny red shell and a stalk on top"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "A cored apple is exactly a ring of wall around a round hole, so the pit itself is the joke, and reaching 'the apple core' sets up the planet's real core, the lava, directly below."
+   },
+   {
+    "name": "Simmer Springs",
+    "look": "White stone terraces stepping down like a giant fountain, every ledge holding a milky mint hot pool where animals soak, with steam rising everywhere.",
+    "colours": [
+     "#F3EEE2",
+     "#5FD8B0"
+    ],
+    "brightness": "bright",
+    "temperature": "cool",
+    "landmarks": [
+     "Whistle Geyser: a 60-stud cone of stacked white rings that fires a tall jet of steam and water every half minute",
+     "The Big Tub: a 45-stud wooden bath barrel with a ladder and a striped towel over the rim, steam puffing from the top",
+     "Hot Stone Stack: a 50-stud tower of balanced flat stones, each a different size, steaming at the joints"
+    ],
+    "first_sight": "Columns of white steam rise past you and spread under the ceiling as flat cloud blocks, pale stone icicles hang down, and the top of the geyser's jet punches up into view.",
+    "flow_feature": "Steam columns: stacks of soft white blocks rising from every pool to the ceiling.",
+    "glow": "mint green",
+    "shape_language": "stepped basins with rounded rims, low and wide; calm and safe",
+    "animals": [
+     "Towel Capybara: sits in the pool for hours with a folded towel on its head",
+     "Spa Monkey: a red-faced monkey that never leaves the warm water",
+     "Pygmy Hippo: small, shiny and bouncy, splashes everyone nearby"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "The terraces are the pools, so every step of the amphitheatre has water and soaking animals at its edge facing the pit, steam ties floor to ceiling, and hot springs make sense right above the lava."
+   },
+   {
+    "name": "Purr Peaks",
+    "look": "A sunny attic the size of a canyon: giant carpeted cat trees, rope scratching posts and cardboard boxes, with cat toys dangling from the rafters.",
+    "colours": [
+     "#F3E6CE",
+     "#E3AE2B"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Great Cat Tree: a 75-stud tower of carpeted platforms, cubby boxes and a hammock, with a cat on every level",
+     "Box Castle: a 50-stud fort of stacked cardboard boxes with cut-out windows, a flap drawbridge and a crayon flag",
+     "Runaway Yarn: a 40-stud ball of yarn with two crossed knitting needles through it, its loose strand trailing over the ledge and down the wall"
+    ],
+    "first_sight": "Wooden rafters and a bright skylight overhead, giant feather wands, bell balls and toy mice bobbing on strings, and cats peering down from the top perches of the cat trees.",
+    "flow_feature": "Scratching posts: rope-wrapped pillars from the bottom of the band to the rafters, with a small platform every 16 studs.",
+    "glow": "sunbeam gold",
+    "shape_language": "stacked platforms, boxes and posts with soft edges; cosy and a little silly",
+    "animals": [
+     "Loaf Cat: sits as a perfect rectangle, like a loaf of bread",
+     "Box Tabby: never leaves its cardboard box, only ears and tail show",
+     "Sunbeam Sphynx: hairless and wrinkly, always asleep in the warmest spot"
+    ],
+    "best_slot": "B (between Neon Grid and Lava Wasteland)",
+    "why": "A cat tree is already a tower of terraces that step back as they rise, so the biome's cross-section is the theme itself, and the dangling toys fill the top of the band where a player first looks."
+   },
+   {
+    "name": "Upside Outback",
+    "look": "The far side of the world, upside down: sunny gum-tree bushland hangs from the ceiling, and the terraces below it are white clouds in a bright blue sky.",
+    "colours": [
+     "#6EC6F5",
+     "#F2C14E"
+    ],
+    "brightness": "bright",
+    "temperature": "cool",
+    "landmarks": [
+     "Hanging Mesa: a 70-stud flat-topped block of golden sandstone hanging point-down from the ceiling, with a lookout hut on its lowest tip",
+     "Windmill Pump: a 50-stud lattice windmill built downward from the ceiling, its fan of flat blades turning at the bottom",
+     "Bottle Tree: a 45-stud fat-bellied tree growing downward, its chunky crown the lowest point, hung with rope swings"
+    ],
+    "first_sight": "You look up and the ground is on the ceiling: gum trees, tall termite towers and a windmill hang down toward you, kangaroos stand upside down beside a pond that does not spill, and all around is bright blue sky.",
+    "flow_feature": "Up-falls: ribbons of water that flow upward from the cloud terraces to the pond on the ceiling.",
+    "glow": "sun gold",
+    "shape_language": "everything inverted: hanging, top-heavy land above soft flat clouds; open and airy",
+    "animals": [
+     "Hang-On Koala: clings to an upside-down gum tree and never lets go",
+     "Cube Wombat: leaves a neat trail of little cubes, as real wombats do",
+     "Smiley Quokka: always grinning, hops over to greet everyone"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "A digging player only sees what is above them, and this biome puts everything on the ceiling, so it shows at full strength from the first second; bright blue also splits the two dark starry biomes (and it would work just as well between Lava and Space)."
+   },
+   {
+    "name": "Cheddar Crater",
+    "look": "You hit a moon and it really is made of cheese: bright yellow cliffs full of square holes, wedge-shaped hills and mice in space helmets.",
+    "colours": [
+     "#FFC533",
+     "#FFEFA3"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Big Wedge: an 80-stud wedge of holey cheese standing like a mountain, with a mouse town in its holes and ladders between them",
+     "Fondue Pot: a 50-stud pot on three legs with melted cheese bubbling inside and long forks sticking out like flagpoles",
+     "Grater Tower: a 60-stud steel cheese grater standing like a skyscraper, its rows of holes lit from inside"
+    ],
+    "first_sight": "A cheese-rind ceiling with square holes that show stars through them, long drips of melted cheese hanging down, cheese cubes on sticks floating past like satellites, and the sharp tip of the Big Wedge.",
+    "flow_feature": "Cheese pulls: long strands of melted cheese stretching from the ceiling down the cliff to the lowest terrace.",
+    "glow": "pale moon blue",
+    "shape_language": "wedges and cubes punched with square holes; chunky, bottom-heavy, silly",
+    "animals": [
+     "Helmet Mouse: wears a fishbowl helmet and carries a cheese cube",
+     "Hop-Over Cow: a small cow that keeps trying to jump over the moon",
+     "Luna Moth: a real pale green moth named after the moon, glows softly"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "Holes are the theme, so the cliff face is full of lit alcoves and animal homes at every depth, and bright yellow is the strongest break there is between two dark starry biomes."
+   },
+   {
+    "name": "Balloon Belt",
+    "look": "Where every lost balloon ends up: walls of packed red balloons, hundreds of white strings hanging down, and balloon animals bobbing in a bright party sky.",
+    "colours": [
+     "#E5333F",
+     "#FFF4E6"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "Giraffe Twist: a 70-stud balloon-animal giraffe built from long rounded blocks, its head close to the ceiling",
+     "Party Arch: a 60-stud arch of red and white balloons spanning a gap between two terraces",
+     "Pump Tower: a 50-stud hand pump standing like a lighthouse, its hose feeding one huge balloon that slowly swells and shrinks"
+    ],
+    "first_sight": "The ceiling is crowded with balloons pressed against it, hundreds of white strings dangle toward you, the giraffe's head is level with your eyes, and loose balloons drift up past you.",
+    "flow_feature": "Balloon strings: bundles of thin white strings with tiny lights that hang from the ceiling balloons down the whole band, each ending in a name tag.",
+    "glow": "warm white",
+    "shape_language": "round, light and clustered, with thin straight strings; bouncy",
+    "animals": [
+     "Balloon Poodle: a twisted balloon dog that squeaks when it walks",
+     "Twisty Giraffe: a long-necked balloon animal that floats a little off the ground",
+     "Foil Whale: a shiny whale-shaped balloon that bobs along behind you on a string"
+    ],
+    "best_slot": "C (between Space and Void Isles)",
+    "why": "Lost balloons gather under a ceiling and their strings hang straight down, so the first-second view and the full-height flow lines come for free, and cherry red and white reads loudly between two dark biomes."
+   },
+   {
+    "name": "Sunny Stalks",
+    "look": "A pocket of sunshine underground: giant sunflowers as tall as the whole band, every flower face turned toward the pit, under a blue-sky lid.",
+    "colours": [
+     "#FFC61A",
+     "#58B947"
+    ],
+    "brightness": "bright",
+    "temperature": "warm",
+    "landmarks": [
+     "The Great Sunflower: an 80-stud sunflower whose 30-stud face is a dark seed disc ringed with flat yellow petal slabs, looking straight at the pit",
+     "Seed Silo: a 60-stud black-and-white striped tower shaped like a sunflower seed standing on its point, with a spiral ramp and round windows",
+     "Nest Ball: a 35-stud woven grass ball slung between three stalks near the top of the band, with a round door and a rope ladder"
+    ],
+    "first_sight": "A ring of giant yellow flower faces level with your eyes, all turned to look at you, a woven nest ball slung between three stalks, and flat white clouds under a blue-sky ceiling.",
+    "flow_feature": "Sunflower stalks: thick segmented green stems running from the flower heads at the top of the band to the roots at the bottom, with a leaf slab every 8 studs like rungs.",
+    "glow": "sunflower gold",
+    "shape_language": "tall straight stalks topped with big round faces; repeated, sunny and welcoming",
+    "animals": [
+     "Sun Bear: a real small bear with a golden sun patch on its chest",
+     "Sun Conure: a real parrot in sunflower yellow and orange that rides on shoulders",
+     "Harvest Mouse: a tiny real mouse that weaves ball nests high on the stalks"
+    ],
+    "best_slot": "replacement for the first biome",
+    "why": "The flowers are as tall as the band, so their faces sit at the top where a new arrival looks, the stalks lead the eye down the wall, and every face turns toward the pit from all sides; opening in yellow also breaks up the run of three pink biomes (it would fit slot A too)."
+   }
+  ]
+ }
+]

@@ -1,0 +1,585 @@
+{
+ "summary": "Sheet 14 shows an open-fronted market booth built from studded brick blocks. Four 2x2 olive-brown posts (tall back pair with stud caps, short front pair standing on the counter) and two side beams carry a stepped, forward-sloping awning of 7 red and white stripes (3 studs each, red at both ends) with a 2-stud studded valance and torn white hems. Below it is a long dark-brown counter with a red cloth V hanging over the front; a low side wall with cream paw prints and bones closes the right end. Dressing: 2 pet carriers, a wire cage with straw, a plush bear and bunny, 2 amber lanterns, crates with bones, 2 pickaxes, shovels, and a wheelbarrow of dirt and bones. As drawn at 1 brick stud = 1 Roblox stud it measures 21 W x 15 D x 24 H (Measured), so it does not fit the 16 x 16 slot in width, and its counter top at 7.8 studs is above a 5-stud avatar's head. Three points need the owner's call before modelling: the scale-down (my suggestion: x0.75 and 3 stud rows off the counter base, giving about 16 x 11.3 x 15.8 with the counter top at 3.6); the awning colour (the sheet is red and white; WorldConfig and WORLD_DESIGN give the sell group yellow 242,190,40 with cream); and the second, pit-side counter the docs ask for (the sheet's back table can serve). Counts in the lists are for the recommended reading; items marked Optional are counted as drawn. Colour note (Measured): Blender 5.2 returns this 8-bit PNG's values already sRGB-encoded (is_float False), so every hex here is the raw 8-bit value with no linear-to-sRGB step; applying that step would turn the cloth #80251F into #BC6A62.",
+ "overall": {
+  "width_studs": 21,
+  "depth_studs": 15,
+  "height_studs": 24,
+  "how_measured": "Source: D:/roblox obs/dig-for-animals/art/refs/world/14_sell-stand-concept_2026-11-30.webp opened with Read; pixel work on D:/roblox obs/dig-for-animals/art/world/kit/research/14_sell-stand-concept_2026-11-30.png (1200 x 896), read with my own PNG decoder and checked against Blender 5.2's loader. Zoomed and annotated crops are in C:/Users/Bruh/AppData/Local/Temp/claude/75e86c5ecf393e74/4fc11c65-551f-49b3-845b-1a37a3c0db23/scratchpad/sell. Figures are Measured in pixels unless marked. FRONT panel scale: stripe edges along the valance at x = 120.5, 170, 216.5, 266, 314, 362, 409.5, 459.5, so 7 stripes of about 48 px = 3 studs each and 16.0 to 16.1 px per stud; stud rows on the right post sit exactly 16 px apart (y = 602 to 730, 9 rows). WIDTH: awning 339 px = 21 studs (7 x 3); posts outer to outer 18.8, clear span between posts 14.9, counter slab 20.6. HEIGHT (front panel, ground line y = 860.5): counter top y = 735 -> 7.8; valance bottom y = 587 -> 17.1; awning top y = 486 -> 23.4; cap top y = 475 -> 24.1. SIDE panel (the stall's right-hand side, front on the image's left): 25 stud rows counted on the back post (pitch 15.5 px, top y = 471.5), 9 on the front post, 15 studs along the top beam (x = 797 to 1014, pitch 14.5 px), 4 tiers x 4 studs = 16 along the awning's side, 13 beam-studs across the two posts. The side panel's horizontal studs are drawn smaller than its vertical ones, so at 16 px per stud the same lengths are 13.6 (beam), 13.7 (awning) and 11.8 (posts); I report depth by stud count, 15. FIT: as drawn at 1 brick stud = 1 Roblox stud the structure has a 21 x 15 footprint and is 24 tall, so it does not fit 16 x 16: it is 5 studs too wide (2.5 each side); the depth fits with 1 stud or less to spare. With its dressing the drawing spans about 32 wide (x = 68 to 580) by 23.5 deep (x = 727 to 1103). Against a 5-stud R15 avatar it is 4.8 avatars tall; the counter top is 1.6 avatars high (2.8 studs above the head); the valance clears the head by 12 studs. For comparison the project greybox (Docs: D:/roblox obs/dig-for-animals/art/world/gen/WorldConfig.luau) has stationSize 16 x 14 x 16, stallCounter 12 x 3.5 x 2, stallRoofBase 10, stallPost 1.5. Suggested fit (my rule of thumb, not from the sheet): scale everything by 0.75 (21.2 -> 16 wide, 15 -> 11.3 deep, posts 2 -> 1.5) and remove 3 of the 6 stud rows from the counter base, which gives about 16 x 11.3 x 15.8 with the counter top at 3.6 and the roof starting at 10.6."
+ },
+ "structure": [
+  {
+   "name": "Back posts",
+   "count": 2,
+   "size_studs": "2 x 2 x 24 tall including the cap (front panel: 31 px wide = 1.9; side panel: 25 stud rows; front panel top at 24.1)",
+   "position": "Back-left and back-right corners. Centres 8.4 left and right of the centre line (outer faces 9.4), which is 1.2 inside each end of the awning. Back face about 1 stud inside the awning's back edge. They run from the ground up through the awning.",
+   "colours": "Olive-tan wood #5A4930 (iso panels: lit face #59482D, shaded face #4A3A28)",
+   "notes": "Vine on the back-right post (side and both iso panels). Iso back adds a small tan 1x2 bracket plate on the outer face of each back post about 14 studs up; it can be left out.",
+   "stud_detail": "2 columns of studs on every visible face, one row per stud of height (25 rows in the side panel)."
+  },
+  {
+   "name": "Front posts",
+   "count": 2,
+   "size_studs": "2 x 2 x 9 tall (9 stud rows in both the front and the side panel; 143 px = 8.9)",
+   "position": "Standing on the counter slab at the same left and right positions as the back posts (centres 8.4 from the centre line), 1.4 behind the slab's front edge. From 7.8 to 16.8 studs above the ground; the side beam rests on top.",
+   "colours": "#5A4930",
+   "notes": "All four panels agree they stop at the counter and do not reach the ground. A vine with about 9 leaves spirals up the front-left post in the front panel.",
+   "stud_detail": "2 columns x 9 rows on the front and side faces in the two orthographic panels. In iso front the customer-facing faces are plain wood with grain streaks and only the outer side faces are studded (see disagreements)."
+  },
+  {
+   "name": "Post caps",
+   "count": 2,
+   "size_studs": "2 x 2 x 1.1 tall",
+   "position": "On the two back corners, directly above the back posts (front panel x = 139.5 to 171 and 410 to 442, the same as the posts), showing 0.6 to 0.9 above the awning's back tier; top at 24.1.",
+   "colours": "#5E4B2D, slightly yellower than the posts",
+   "notes": "Front and side panels read as the post tops poking through the roof; the iso panels read as a separate 2x2 brick sitting on the awning corner. Same silhouette either way.",
+   "stud_detail": "4 studs on top (2 x 2); 2 studs on each side face."
+  },
+  {
+   "name": "Side beams (front to back)",
+   "count": 2,
+   "size_studs": "15 long x 2 tall x about 1.5 thick (side panel: 15 studs counted in 2 rows; 217 x 30 px; thickness by eye)",
+   "position": "One on each side, resting on the front post and fixed to the back post. Underside 16.75, top 18.6 above the ground. Overhangs 0.75 in front of the front post and 1.0 behind the back post. Outer face flush with the posts.",
+   "colours": "#5B4A31",
+   "notes": "The right beam is drawn in the side panel and both iso panels; the left beam is only seen from inside in iso back. Its front end is rounded in iso back. No front or back lintel is drawn. In the side panel roof tiers 2 to 4 float above the level beam: add hidden riser bricks on the beam or tilt it about 16 deg.",
+   "stud_detail": "2 rows x 15 studs on the outer face; inner face plain."
+  },
+  {
+   "name": "Awning (stepped striped roof)",
+   "count": 1,
+   "size_studs": "21 wide x 15 to 16 deep x 2 thick per tier; top surface rises 3.9 from front to back (front panel: 339 px = 21.2 wide; side panel: 4 tiers x 4 studs = 16 by its own studs, 13.7 at 16 px per stud; tier thickness 29 to 32 px = 1.8 to 2.0)",
+   "position": "Centred on the stall. Overhangs the posts by 1.2 left and right, about 1 in front of the front posts and 0.5 to 0.9 behind the back posts. Side panel: tier undersides at 17.5, 18.8, 20.1 and 21.2 studs (front to back), top surface from 19.3 at the front to 23.2 at the back. The front three tiers are tilted about 10 deg, the back tier is flat; overall slope about 16 to 20 deg.",
+   "colours": "Stripes run front to back. 7 stripes of 3 studs; from the left as seen from the front: red, white, red, white, red, white, red (4 red, 3 white, red at both ends). Red lit top #AC3C35, red shaded faces #802620. White lit top #C9CAC4, white shaded faces #A6A6A3. A darker band 0.5 stud tall under each tier lip (#82241B on red, #959592 on white).",
+   "notes": "The stripes continue unbroken over every tier, down the front valance and down the back face. The number of tiers differs in every panel (see disagreements).",
+   "stud_detail": "Top faces fully studded: 3 studs across per stripe (21 across), 4 rows per tier in the side panel. End faces and back face: 2 rows of studs."
+  },
+  {
+   "name": "Front valance with torn fringe",
+   "count": 1,
+   "size_studs": "21 wide x 2.2 tall (35 px); it is the front face of the lowest tier",
+   "position": "Front edge of the awning, a vertical face; top 19.3, bottom 17.1 above the ground (front panel).",
+   "colours": "The same 7 stripes in the shaded tones: red #802620, white #A6A6A3",
+   "notes": "Torn hem, front panel: the red stripes end straight at y = 586. White stripe 2 (centre) is bitten 0.9 stud deep across its left third and is 0.3 to 0.5 short across the rest. White stripe 3 is 0.2 to 0.45 short with one 0.6 notch. White stripe 1 is whole. Red stripe 1 has a 0.3 nick above the left post. Iso front shows small ragged nicks along the same hem. The back edge is clean in iso back.",
+   "stud_detail": "2 rows x 21 studs facing forward (3 per stripe), drawn as rounded squares in the front panel and as rings in the iso panels."
+  },
+  {
+   "name": "Awning repair patches and stain",
+   "count": 3,
+   "size_studs": "Two plates about 3 x 1 and 3.5 x 1; one smear 1.6 x 0.6; one stain 1.3 x 1.2",
+   "position": "Front panel: (a) upper left, across the border of red 1 and white 1; (b) right, across the border of white 3 and red 4 at the tier break; (c) a small smear on red 3 at the tier break; plus a brown stain at the bottom of red 4's valance. Iso front: one on the middle tier at the left and one large ragged one at the front right. Iso back: one small one near the front-right corner.",
+   "colours": "#725C3F",
+   "notes": "They read as brown brick plates used to mend the roof.",
+   "stud_detail": "Plates (a) and (b) carry their own studs (3 visible on each)."
+  },
+  {
+   "name": "Counter slab (top block)",
+   "count": 1,
+   "size_studs": "20.6 wide x 1.4 tall x 4 deep (front panel 329 x 22 px; side panel 64 px with 4 studs on the end face)",
+   "position": "Front of the stall, top face 7.8 above the ground. Ends 0.3 inside the awning ends. Overhangs the base by about 0.6 at the front. Both front posts stand on it.",
+   "colours": "Dark brown #382A1A",
+   "notes": "Its top is hidden by the cloth between the posts; only the strips outside the posts are bare.",
+   "stud_detail": "One row of about 20 studs on the front face (3 visible each side of the cloth); 4 on the right end face (side panel); 3 on the left end face (iso front)."
+  },
+  {
+   "name": "Counter base (front wall)",
+   "count": 1,
+   "size_studs": "20.3 wide x 6.5 tall x about 3.75 deep",
+   "position": "Under the slab, from the ground to 6.5.",
+   "colours": "#392A1B to #3F2E1F, darker at the foot where dirt is mounded against it",
+   "notes": "Drawn as 2 end pilasters 3.7 wide and 4 middle panels about 3.2 wide; seams at 6.4 left, 3.25 left, centre, 3.4 right and 6.4 right of the centre line. Iso front draws a hairline crack left of centre.",
+   "stud_detail": "Faint stud grid over the whole front: 6 rows x about 20 columns at 1-stud pitch (rows at y = 765 to 845)."
+  },
+  {
+   "name": "Recessed panels in the end pilasters",
+   "count": 2,
+   "size_studs": "Recess 2.4 wide x 2.1 tall, about 0.3 deep (depth by eye); pilaster 3.7 wide",
+   "position": "One at each end of the counter front; the recess spans 3.8 to 5.9 studs above the ground, 0.6 below the slab. Iso back shows a third one on the right end face of the counter block.",
+   "colours": "Recess #322617, frame #372A1B",
+   "notes": "In iso front the left recess holds stud marks that read like the digits 010 over 201. Build plain studs or leave it blank.",
+   "stud_detail": "Frame studs around the recess (a column each side, a row above and below); the recess itself is plain in the front panel."
+  },
+  {
+   "name": "Draped cloth",
+   "count": 1,
+   "size_studs": "14.6 wide x 4 deep on the counter top; front drop a shallow V from 0 at both ends to 3.0 at the centre (lowest point x = 292, y = 779)",
+   "position": "Covers the counter top between the two front posts and hangs over the front. The side panel shows the same 2.9 drop edge-on and a 0.6 hem at the back; iso back shows it hanging about 3 down the inside.",
+   "colours": "#802420 with a lighter line along the top front edge #90413D; in the iso panels (in shade) top #5A1F20, drape #441617",
+   "notes": "One torn notch 0.7 stud deep, 2.9 right of the centre line. Iso front draws the whole hem ragged.",
+   "stud_detail": "None."
+  },
+  {
+   "name": "Right side wall",
+   "count": 1,
+   "size_studs": "6.9 long x 7.4 tall x about 1 thick (thickness by eye from iso back); two panels with a seam in the middle",
+   "position": "Right end of the stall, from the back of the counter block to the back-right post.",
+   "colours": "#392A1B with cream marks #A59688",
+   "notes": "Outer face, side panel: 2 bones (each 1.6 x 1.4, tilted about 35 deg) centred about 6 above the ground, and 2 paw prints (1.25 across, one pad and four toes) centred 2.4 and 1.7 above the ground; a third paw sits on the back post at 4.25. A hairline crack near the back post. The left end of the stall is not drawn in any panel.",
+   "stud_detail": "Stud grid on the outer face, about 7 columns x 7 rows."
+  },
+  {
+   "name": "Back table with apron",
+   "count": 1,
+   "size_studs": "Plank about 15 x 0.5 x 3; apron board under it about 15 wide x 2.7 tall (iso back, by eye)",
+   "position": "Between the back posts. Plank top about 7.0 above the ground, apron down to about 4.2, open below.",
+   "colours": "Plank lit top #725C3E; apron very dark brown #251B12 with a seam at the centre",
+   "notes": "Clear only in iso back; iso front shows a strip of it. In iso back it carries the wire cage (right), a cream bone and a pet carrier (left).",
+   "stud_detail": "None drawn."
+  },
+  {
+   "name": "Upper shelf",
+   "count": 1,
+   "size_studs": "14.9 wide x 0.56 thick; 1.4 deep in the side panel (build about 3 deep so the props fit)",
+   "position": "Between the back posts, top at 10.4 to 10.5 studs (both orthographic panels: front y = 693 to 702, side y = 694 to 702), which is 2.6 above the counter top.",
+   "colours": "#604D32",
+   "notes": "Iso front adds an upright support board under it left of centre and continues it along the right side between the right-hand posts; iso back leaves it out.",
+   "stud_detail": "None."
+  },
+  {
+   "name": "Sign plaque",
+   "count": 1,
+   "size_studs": "1.7 x 1.4, thin",
+   "position": "Side panel: on the right end of the counter block under the slab at the front-right corner, 4.9 to 6.4 above the ground. Iso back: on the outer face of the back-right post, about 3 to 5 up.",
+   "colours": "Board #68533B with dark brown scribble",
+   "notes": "2 to 3 lines of illegible pseudo-text. Use the game's own icon or text, or leave it blank.",
+   "stud_detail": "None."
+  },
+  {
+   "name": "Ground or base",
+   "count": 0,
+   "size_studs": "None drawn",
+   "position": "Posts, counter and props stand straight on the mock viewport floor. There is no base plate, platform or paving.",
+   "colours": "None (the floor grey #595858 is not a material)",
+   "notes": "The project greybox uses a 1-stud platform (Docs: WorldConfig stallPlatform = 1); the sheet gives no design for it.",
+   "stud_detail": "None."
+  }
+ ],
+ "props": [
+  {
+   "name": "Wheelbarrow",
+   "count": 1,
+   "size_studs": "About 8 long with handles (7.9 in the front panel, 9.9 in the side panel) x about 3.5 wide (by eye) x 4.4 to the tray rim, 6.4 with the load; wheel 2.0 across; tray rim 5 to 5.6 long, tray 2.5 deep",
+   "position": "Outside the right end of the stall, beside the side wall. Side, iso front and iso back: parallel to the wall with the wheel toward the front. Front panel: drawn in profile from 10.2 to 18.1 right of the centre line.",
+   "colours": "Tray grey #555451 (shade #464645), rust-brown blotches about #45352B, tyre #1E1F1D, hub #595A57, legs #585856, handle grips #543D2E, load dirt #554236 with cream bones",
+   "seen_in": "All four panels",
+   "notes": "Load: a dirt mound, 2 to 3 bones, a skull, and a grey hand trowel with a brown handle (trowel in the iso panels only). Two legs, one wheel."
+  },
+  {
+   "name": "Pickaxe",
+   "count": 2,
+   "size_studs": "Handle 5.2 long x 0.35 thick; head 3.8 to 4.0 chord x 0.45 thick, curved",
+   "position": "Leaning on the counter front, heads up. Front panel: a mirrored pair, the left one spanning 6.1 to 1.75 left of centre, the right one 0 to 3.3 right of centre, handle ends on the ground about 2 apart, heads 3 to 6 studs up, partly under the point of the cloth. Iso front: one at the left end of the cloth and one behind the centre shovel.",
+   "colours": "Head blue-grey steel #5A5855, handle #55422E",
+   "seen_in": "Front, iso front",
+   "notes": "Not shown in side or iso back."
+  },
+  {
+   "name": "Shovel",
+   "count": 1,
+   "size_studs": "About 8 long; blade 1.7 wide x 2.2 tall; D-grip 1.0 wide (iso front, by eye)",
+   "position": "Leaning on the front-right corner of the counter, blade on the ground. The front panel shows only its grip at the right end of the counter top (9.9 to 10.6 right of centre, 8.3 up).",
+   "colours": "Blade grey-taupe #645C54, shaft about #4D3F2E, D-grip red-brown #482F28",
+   "seen_in": "Iso front, front (grip only)",
+   "notes": "Iso front draws a second shovel leaning at the centre of the counter front; optional."
+  },
+  {
+   "name": "Lantern",
+   "count": 2,
+   "size_studs": "1.6 x 1.6 x 2.8 tall plus a 0.6 ring handle (front panel: standing one 26 x 44 px, hanging one 25 x 54 px); hanging strap 0.5 wide x 2 long",
+   "position": "One standing on the cloth at the right end of the counter, 5.9 right of centre (all four panels). One hanging from the awning 5.7 left of centre with its base 11.7 above the ground (front panel); the iso panels stand this one on the counter instead.",
+   "colours": "Roof, base and frame charcoal #494740; glass amber #D6A45F (iso panels #A88454); brown corner posts #5F4532 in the front panel",
+   "seen_in": "All four panels",
+   "notes": "Four glass sides, pyramid cap, ring on top."
+  },
+  {
+   "name": "Pet carrier",
+   "count": 2,
+   "size_studs": "4.1 long x 2.7 wide x 2.8 tall plus a 0.6 handle (front panel end-on: 43 x 55 px; side panel side-on: 64 x 49 px)",
+   "position": "(1) Cream-lidded one on a brown riser box at the left end of the counter, behind the cloth (front, iso front). (2) Taupe one on the upper shelf, 4.5 to 1.8 left of centre, door facing the front (front, iso front).",
+   "colours": "Upper shell cream-beige #8B8376 (lit #A1927C), lower tub brown #483526, door opening #37261A with grey bars, latches grey-beige",
+   "seen_in": "All four panels",
+   "notes": "8 vent slots along each side of the lid, 2 latches, barred door at one end; the front panel shows a red-brown animal behind the bars of the shelf carrier. Iso back has one on the back table; the side panel has one on a crate behind the stall."
+  },
+  {
+   "name": "Wire cage with straw",
+   "count": 1,
+   "size_studs": "4.25 wide x about 3 deep x 2.75 tall (front panel 68 x 44 px; depth by eye from the iso panels)",
+   "position": "Right end of the upper shelf, 3.1 to 7.3 right of centre, base at 10.5.",
+   "colours": "Bars and flat roof grey #797874 (bars #6A6A66), straw #9C7E45",
+   "seen_in": "All four panels",
+   "notes": "13 bars across the front in the front panel; flat roof 0.4 thick with a dark vent grid (iso panels); straw bed 0.7 deep. Each panel puts it somewhere different (see disagreements)."
+  },
+  {
+   "name": "Plush bunny",
+   "count": 1,
+   "size_studs": "1.5 wide x 1.3 deep x 2.6 tall with ears (ears 1.0); the front panel shows 1.4 x 1.8 of it above the cage",
+   "position": "Sitting on the wire cage's roof, 4.5 to 5.9 right of centre (front panel).",
+   "colours": "Pink-beige #8B746B (front); the iso back bunnies are grey #83766C and cream #887767",
+   "seen_in": "Front, iso back",
+   "notes": "Blocky: box head, two upright ears, dot eyes. Iso back draws two more on crates behind the stall; optional."
+  },
+  {
+   "name": "Plush bear",
+   "count": 1,
+   "size_studs": "1.9 wide x about 1.8 deep x 2.4 tall (front panel); about 2.3 x 3 in iso back",
+   "position": "Front-left corner: sitting on the X-braced crate (front panel, 13.1 to 11.25 left of centre, 3.25 to 5.7 up) or peeking out of it (iso front). Iso back puts it on a crate behind the back-right corner.",
+   "colours": "Brown #5D432C (lit head #7F5B3F in iso front), muzzle #7E6653, dark eyes and nose",
+   "seen_in": "Front, iso front, iso back",
+   "notes": "Blocky head with round ears."
+  },
+  {
+   "name": "X-braced crate",
+   "count": 1,
+   "size_studs": "3.5 wide x 3.5 deep x 3.25 tall (front panel 57 x 52 px); the one behind the stall in the side panel is 3.9 wide x 4.0 tall",
+   "position": "Front-left corner, just outside the counter end: 13.9 to 10.3 left of centre.",
+   "colours": "#5B4A33, edge highlights #6D5A42, gaps #2F1E09",
+   "seen_in": "Front, iso front; more behind the stall in side and iso back",
+   "notes": "Frame boards on every edge with an X on each side; open top in iso front. Optional extras behind the stall: 1 in the side panel (carrying a carrier), 2 in iso back (carrying the bear and a bunny)."
+  },
+  {
+   "name": "Slatted crate",
+   "count": 2,
+   "size_studs": "4.5 to 4.7 wide x about 3 deep x 2.4 tall (side panel: 4.0 wide x 2.75 tall)",
+   "position": "On the ground against the counter front, one in front of each end pilaster: left one 10.6 to 6.1 left of centre, right one 4.4 to 9.2 right of centre; the side panel shows the right one reaching 3.4 in front of the slab.",
+   "colours": "#5B4A33 with dark slat gaps",
+   "seen_in": "Front, iso front, side",
+   "notes": "3 horizontal slats per side, corner posts, open top. Left one holds a skull and a bone; right one holds 3 bones and 2 gems."
+  },
+  {
+   "name": "Cage-front crate",
+   "count": 1,
+   "size_studs": "About 4 x 4 x 4 (by eye)",
+   "position": "Behind the stall, back-left of centre, with a bunny on top.",
+   "colours": "Crate wood #5B4A33, grey bars",
+   "seen_in": "Iso back only",
+   "notes": "Optional. A wooden crate with a barred window on one side."
+  },
+  {
+   "name": "Loose bones",
+   "count": 8,
+   "size_studs": "1.2 to 1.6 long each",
+   "position": "2 on the left slatted crate, 3 on the right one, 2 to 3 in the wheelbarrow, 1 on the back table (iso back).",
+   "colours": "Cream #A59688, lit #B5A998",
+   "seen_in": "All four panels",
+   "notes": "Two-knob cartoon bones."
+  },
+  {
+   "name": "Animal skull",
+   "count": 2,
+   "size_studs": "About 1.5 across",
+   "position": "One on the left slatted crate (iso front), one on top of the wheelbarrow load (front, iso front).",
+   "colours": "Cream #A59688 with dark eye sockets",
+   "seen_in": "Iso front, front",
+   "notes": "Optional."
+  },
+  {
+   "name": "Rib-cage skeleton",
+   "count": 1,
+   "size_studs": "3.1 long x 1.9 tall",
+   "position": "On the ground in front of the counter, 1.3 to 4.4 right of centre.",
+   "colours": "Cream #A39989",
+   "seen_in": "Front only",
+   "notes": "Optional. It sits in the walk-up lane."
+  },
+  {
+   "name": "Gems or eggs",
+   "count": 2,
+   "size_studs": "0.8 each",
+   "position": "In the right-hand slatted crate among the bones.",
+   "colours": "Pink #9D5467, teal #72A295",
+   "seen_in": "Front, iso front",
+   "notes": "Rounded, with a small highlight."
+  },
+  {
+   "name": "Dirt and sand piles",
+   "count": 3,
+   "size_studs": "4 to 5 wide x 1.4 to 2 tall",
+   "position": "Front-left beside the crates (front: 6.75 to 2.5 left of centre; iso front: two piles); back-right corner beside the wheelbarrow (iso back); small ones at the far front and far back in the side panel.",
+   "colours": "Dark dirt #523E2C in the front and side panels; light sand #836A46 (iso back #735A36) with pale pebbles in the iso panels",
+   "seen_in": "All four panels",
+   "notes": "Lumpy outline, a few pale pebbles or a bone on top."
+  },
+  {
+   "name": "Grass tufts",
+   "count": 4,
+   "size_studs": "1.4 to 3 wide x 1.5 to 2.1 tall, 4 to 6 blocky blades",
+   "position": "At crate corners and post feet: right of the right-hand crate (front); by the front crate and the back post (side); by the back-right post and the far crate (iso back).",
+   "colours": "#4D6830 with a dark outline",
+   "seen_in": "All four panels",
+   "notes": "Flat-topped blades like short green bricks."
+  },
+  {
+   "name": "Vines with leaves",
+   "count": 2,
+   "size_studs": "Stem about 0.3 thick; leaves about 1.2 x 0.9",
+   "position": "One spirals up the front-left post with about 9 leaves (front, iso front). One climbs the back-right post from mid height and runs forward along the right beam with about 10 leaves (side, iso panels). The front panel adds 2 leaves on the right post.",
+   "colours": "Stem #584B34, leaves #4A6834",
+   "seen_in": "All four panels",
+   "notes": "Flat ivy-shaped leaves."
+  },
+  {
+   "name": "Hay bale",
+   "count": 1,
+   "size_studs": "About 2 x 3 x 2.5 (by eye)",
+   "position": "Behind the stall between two crates.",
+   "colours": "#A9955B with highlights #D0BC7F and dark ties",
+   "seen_in": "Iso back only",
+   "notes": "Optional."
+  },
+  {
+   "name": "Carrier riser box",
+   "count": 1,
+   "size_studs": "5.2 wide x about 2.5 deep x 1.4 tall",
+   "position": "On the counter at its left end, 6.75 to 1.6 left of centre, with the cream carrier on it.",
+   "colours": "Red-brown #664735",
+   "seen_in": "Front, iso front",
+   "notes": "Stepped top in the front panel with a small grey buckle shape; reads as a box or satchel."
+  },
+  {
+   "name": "Counter and shelf clutter",
+   "count": 8,
+   "size_studs": "Lumps about 1.0; loaf shape 2 x 0.6; tan block 2.0 x 0.5; brown box 2.3 x 1.0; cream bone 1.6 x 0.8",
+   "position": "On the cloth: 2 brown lumps beside the left lantern and a tan loaf shape near the right lantern (iso front); a brown hat-shaped lump and a grey wire hook (iso back). On the shelf between carrier and cage: a tan block and a leaning brown box (front). On the back table: a cream bone (iso back).",
+   "colours": "Browns #6A563D and #674935, cream #A59688",
+   "seen_in": "Front, iso front, iso back",
+   "notes": "Optional. None of these read at distance."
+  },
+  {
+   "name": "Loose brown brick",
+   "count": 1,
+   "size_studs": "1 x 2 x about 1",
+   "position": "On the ground behind the stall near the back-right post.",
+   "colours": "#493A28",
+   "seen_in": "Iso back only",
+   "notes": "Optional. Has 2 studs."
+  },
+  {
+   "name": "Clover plant",
+   "count": 1,
+   "size_studs": "About 1.2",
+   "position": "Far front-left, beside the crates.",
+   "colours": "Dark green, about the leaf green #4A6834 (by eye)",
+   "seen_in": "Iso front only",
+   "notes": "Optional."
+  }
+ ],
+ "palette": [
+  {
+   "name": "Awning red, lit",
+   "hex": "#AC3C35",
+   "where": "Top faces of the red stripes (front panel, between studs; cluster #A93933 to #AE3D37)"
+  },
+  {
+   "name": "Awning red, shade",
+   "hex": "#802620",
+   "where": "Red valance, end faces and back face (front #7F241F to #822A23, side #842A24, iso back #77241C to #862A24); band under each tier lip #82241B"
+  },
+  {
+   "name": "Awning white, lit",
+   "hex": "#C9CAC4",
+   "where": "Top faces of the white stripes (front panel)"
+  },
+  {
+   "name": "Awning white, shade",
+   "hex": "#A6A6A3",
+   "where": "White valance (front panel); iso faces are darker, #979893 and #8A8884; band under each tier lip #959592"
+  },
+  {
+   "name": "Post wood",
+   "hex": "#5A4930",
+   "where": "All four posts, caps (#5E4B2D) and side beams (#5B4A31)"
+  },
+  {
+   "name": "Counter dark brown",
+   "hex": "#382A1A",
+   "where": "Counter slab, counter base (#392A1B to #3F2E1F), right side wall, recessed panels (#322617)"
+  },
+  {
+   "name": "Cloth red",
+   "hex": "#802420",
+   "where": "Draped cloth on the counter; lighter line on its top front edge #90413D"
+  },
+  {
+   "name": "Shelf wood",
+   "hex": "#604D32",
+   "where": "Upper shelf plank (front panel)"
+  },
+  {
+   "name": "Table plank tan",
+   "hex": "#725C3E",
+   "where": "Back table top (iso back, lit face)"
+  },
+  {
+   "name": "Crate wood",
+   "hex": "#5B4A33",
+   "where": "All crates; edge highlights #6D5A42, slat gaps #2F1E09; plaque board #68533B"
+  },
+  {
+   "name": "Lantern glass amber",
+   "hex": "#D6A45F",
+   "where": "Lantern panels in the front panel; dimmer #A88454 in the iso panels"
+  },
+  {
+   "name": "Lantern frame charcoal",
+   "hex": "#494740",
+   "where": "Lantern caps, bases and frames; brown corner posts #5F4532 in the front panel"
+  },
+  {
+   "name": "Carrier lid cream",
+   "hex": "#8B8376",
+   "where": "Upper shells of the pet carriers (iso back lit #A1927C)"
+  },
+  {
+   "name": "Carrier tub brown",
+   "hex": "#483526",
+   "where": "Lower shells of the pet carriers; door opening #37261A"
+  },
+  {
+   "name": "Cage metal grey",
+   "hex": "#797874",
+   "where": "Wire cage roof and bars (bars #6A6A66)"
+  },
+  {
+   "name": "Straw yellow",
+   "hex": "#9C7E45",
+   "where": "Bedding in the wire cage; hay bale is lighter, #A9955B"
+  },
+  {
+   "name": "Bone cream",
+   "hex": "#A59688",
+   "where": "Bones and paw prints on the side wall, loose bones (lit #B5A998), skulls, skeleton"
+  },
+  {
+   "name": "Tool steel",
+   "hex": "#5A5855",
+   "where": "Pickaxe heads; shovel blade #645C54"
+  },
+  {
+   "name": "Wheelbarrow grey",
+   "hex": "#555451",
+   "where": "Wheelbarrow tray, lit side (shade #464645), legs #585856, hub #595A57; rust blotches about #45352B"
+  },
+  {
+   "name": "Tool handle wood",
+   "hex": "#55422E",
+   "where": "Pickaxe handles; shovel shaft about #4D3F2E"
+  },
+  {
+   "name": "Grip red-brown",
+   "hex": "#543D2E",
+   "where": "Wheelbarrow handle grips; shovel D-grip #482F28"
+  },
+  {
+   "name": "Tyre black",
+   "hex": "#1E1F1D",
+   "where": "Wheelbarrow tyre"
+  },
+  {
+   "name": "Dirt brown",
+   "hex": "#523E2C",
+   "where": "Dirt piles in the front and side panels; wheelbarrow load #554236"
+  },
+  {
+   "name": "Sand tan",
+   "hex": "#836A46",
+   "where": "Sand piles in the iso panels (iso back #735A36)"
+  },
+  {
+   "name": "Leaf green",
+   "hex": "#4A6834",
+   "where": "Vine leaves; grass tufts #4D6830; vine stems #584B34"
+  },
+  {
+   "name": "Bear brown",
+   "hex": "#5D432C",
+   "where": "Plush bear (lit head #7F5B3F in iso front, muzzle #7E6653)"
+  },
+  {
+   "name": "Bunny pink-beige",
+   "hex": "#8B746B",
+   "where": "Plush bunny in the front panel; iso back bunnies grey #83766C and cream #887767"
+  },
+  {
+   "name": "Gem pink",
+   "hex": "#9D5467",
+   "where": "Pink gem or egg in the right-hand front crate"
+  },
+  {
+   "name": "Gem teal",
+   "hex": "#72A295",
+   "where": "Teal gem or egg in the right-hand front crate"
+  },
+  {
+   "name": "Patch brown",
+   "hex": "#725C3F",
+   "where": "Repair plates and stain on the awning"
+  },
+  {
+   "name": "Riser red-brown",
+   "hex": "#664735",
+   "where": "Box under the cream carrier on the counter; leaning box on the shelf #674935"
+  }
+ ],
+ "panel_disagreements": [
+  "Awning tiers and depth. Front: one continuous slope of about 10 to 11 foreshortened stud rows above a 2-row valance (rise 4.1). Iso front: 3 tiers with 2, 4 and 4 stud rows and steps of about 0.7. Side: 4 tiers of 4 studs (16), the front three tilted about 10 deg, each stepping up 1.25. Iso back: 4 steps of 2 studs plus a 4-stud back block (12). Recommend the side panel's profile, since it is the only true section: 4 flat tiers of 4 studs, 2 thick, each raised 1.25 to 1.33, with the 2-stud valance on the front tier. If the stall is rebuilt at 1 brick stud = 1 Roblox stud instead of scaled, use the iso front's 3 tiers of 4 (12 deep).",
+  "Stall depth. Side panel: 13 studs across the posts and 15 along the beam. Iso front shows about 10 stud rows of roof and about 7 beam studs between the right-hand posts; iso back about 12 roof studs and 5 to 6 beam studs. Recommend the side panel (15), because the inside has to hold the counter (4 deep), an attendant and the back table (3 deep).",
+  "Stud pitch inside the side panel. Stud rows on the posts are 15.5 px apart but studs along the beam are 14.5 px apart and 13.7 px on the awning, so the same lengths read as 15 to 16 studs by count and 13.6 to 13.7 at the front panel's 16 px per stud. Recommend stud counts for part lengths and the front panel for the scale.",
+  "End stripe width. Front panel: all 7 stripes are 3 studs (48 px each). Iso back: the two end reds are 4 studs wide (23 across). Recommend 3 everywhere (21).",
+  "Post faces. Front panel, side panel and iso back: studs on every visible post face. Iso front: the customer-facing faces are plain wood with grain streaks and drips, studs only on the outer side faces, and the front-left post is a rough unstudded timber. Recommend studs on all four faces, with the grain streaks as paint.",
+  "Shelf and back table. Front and side panels: one shelf at 10.4 to 10.5 studs and no table. Iso back: no shelf, a table at about 7 with an apron board. Iso front: both, plus a side shelf between the right-hand posts holding the cage. Recommend both the back table (it can be the pit-side counter) and one upper shelf between the back posts; leave out the side shelf.",
+  "Cloth. Front panel: symmetric V from 0 to 3.0 with one notch. Iso front: ragged hem, deepest right of centre, covering the whole counter top. Iso back: hangs about 3 down the inside. Side: 2.9 front drop and a 0.6 back hem. Recommend the front panel's V, full cover on top and a 0.6 back hem.",
+  "Lanterns (2 in each panel that shows both, placed differently). Front: one hanging from the awning 5.7 left of centre and one standing on the counter 5.9 right of centre. Iso front: both standing, at the left and right ends of the cloth. Iso back: standing at the right end and near the centre. Side: one standing at the right-front corner. Recommend one standing at the right end (all four agree) and one hanging at the front left (front panel), so the two glows sit at different heights.",
+  "Pet carriers. Front and iso front: 2 inside (a cream-lidded one on a riser at the counter's left end, a taupe one on the shelf left of centre). Iso back: 1 on the left end of the back table. Side: 1 on an X-braced crate behind the back-right post, outside the stall. Recommend the front and iso front pair; the outside one is optional.",
+  "Wire cage. Front: right half of the shelf, 4.25 wide, with the bunny sitting on its roof. Iso front: on a side shelf between the right-hand posts. Iso back: right end of the back table. Side: on a 1.4-deep ledge at the back post, drawn only 1.3 deep. Recommend the right end of the upper shelf at the back, 4.25 x 3 x 2.75.",
+  "Plush animals. Bear: on or in the X-braced crate at the front left (front, iso front) or on a crate behind the back-right corner (iso back). Bunnies: one pink-beige on the cage (front only); one grey and one cream on crates behind (iso back only); none in iso front or side. Recommend the bear at the front left and one bunny on the cage.",
+  "Behind the stall. Iso back: 3 crates (one with a barred front), a hay bale, a loose brick and a sand pile. Side: one X-braced crate with a carrier, a grass tuft and a small dirt pile. Recommend at most one crate and the hay bale at the back right, or nothing if the pit side is a service side.",
+  "Wheelbarrow. Front panel: in profile along the counter line with the wheel toward the stall, 7.9 long. Side, iso front and iso back: parallel to the right side wall with the wheel toward the front, 9.9 long in the side panel. Recommend parallel to the right wall, wheel to the front, about 8 long.",
+  "Tools. Front: 2 pickaxes as a mirrored pair on the counter front and one shovel grip at the right end. Iso front: one pickaxe at the left of the cloth, one behind a centre shovel, and a large shovel at the front-right corner. Side and iso back show none. Recommend 2 pickaxes on the counter front and 1 shovel at the front-right corner.",
+  "Marks on the side wall. Side: 2 bones and 2 paws on the wall plus a third paw on the back post. Iso back: 2 bones, 2 paws and the plaque on the back post. Iso front: about 4 cream marks. Recommend 2 bones above and 2 paws below, on the wall only.",
+  "Plaque position: under the slab at the front-right corner (side) or on the back-right post (iso back). Recommend the front-right corner.",
+  "Dirt colour. Front and side panels: dark dirt #523E2C. Iso panels: light sand #836A46 with pebbles. Recommend the light sand so the piles separate from the dark counter.",
+  "Roof patches: 3 and a stain (front), 2 (iso front), 1 (iso back). Recommend the iso front's two.",
+  "The left end of the stall is never shown (both iso views look at the right end). Recommend mirroring the beam and leaving the wall off on the left as the attendant's way in, unless the owner wants it closed.",
+  "Sheet versus project docs (Docs, not a panel conflict). D:/roblox obs/dig-for-animals/art/world/WORLD_DESIGN.md (identity rules) and WorldConfig.StationGroups give the sell group a yellow striped awning (242,190,40 with cream 255,252,240, marked greybox colours only); the sheet is red and white, close to the Dig Tower red 220,60,50. WorldConfig also has stationSize 16 x 14 x 16, a counter 12 x 3.5 x 2 on both the path side and the pit side, the roof starting at 10, a sign above the roof, an attendant marker 5 studs in front of the stall centre and a prompt zone 8 wide centred 13 studs in front; D:/roblox obs/dig-for-animals/art/WORLD_BRIEF.md section 6.3 asks for clear ground in front. The sheet has one counter 7.8 high and 4 deep, no roof sign, and crates, tools, a dirt pile and a skeleton in front of the counter. The owner decides colour and second counter. Whatever is built: keep the middle 8 studs in front of the counter clear, leave a mount for the sign above the back tier, and check the attendant marker against the deeper counter."
+ ],
+ "must_keep": [
+  "Red and white striped awning: 7 equal stripes running front to back with red at both ends, read as bricks (stud grid on top, 2-row studded valance). This is the stall's identity at distance.",
+  "Stepped, forward-sloping roof profile: high at the back, low at the front, in 3 to 4 brick tiers, overhanging about 1 stud all round.",
+  "Open-fronted booth silhouette: four chunky 2x2 studded posts, the back pair full height with stud caps above the roof, the front pair standing on the counter, and a clear opening between counter top and valance (38% of the height as drawn).",
+  "Long dark-brown counter with the red cloth V hanging over its front: the second red shape under the awning.",
+  "Animal-trade cues on the shelf line, visible through the opening: a pet carrier with a barred door, a wire cage with yellow straw, and at least one plush animal (bunny ears above the cage, bear on the corner crate).",
+  "Cream paw prints and bones on the dark side wall, light on dark, 1.2 to 1.6 studs each.",
+  "Warm amber lantern light: two glowing points under the roof.",
+  "Dig cues at the foot: two pickaxes leaning on the counter front, a shovel, and the wheelbarrow of dirt and bones at the right end.",
+  "Crates at the front corners with bones on top; they widen the base and frame the counter.",
+  "Worn and mended look: brown patch plates on the roof, torn white hems, vines on two posts."
+ ],
+ "can_simplify": [
+  "Stud counts: 21 x 15 can be re-studded to the slot (for example a 16-wide roof as red 3, white 2, red 2, white 2, red 2, white 2, red 3), as long as there are 7 stripes with red ends.",
+  "Roof tiers: 4 tilted tiers can become 3 or 4 flat steps; the 10 deg tilt and the dark band under each lip can be dropped or painted.",
+  "Counter front: the faint 6 x 20 stud grid, the panel seams and the two recessed panels can become a stud texture or a single row of studs on the slab; the recesses are optional.",
+  "Studs on posts and beams: keep them on the faces players see (front and outer); skip inner faces.",
+  "Shelving: the support board under the shelf, the side shelf between the right-hand posts and the second shelf level.",
+  "Back dressing: the 3 crates, hay bale, loose brick, second and third bunny, and the carrier on a crate behind the stall.",
+  "Second pet carrier and the riser box under it; all counter and shelf clutter (lumps, loaf shape, hat shape, wire hook, tan block, brown box).",
+  "Wire cage: 13 thin bars can become 6 to 7 thicker bars or a textured card; the vent grid on its roof can be paint.",
+  "Vines: one spiral on the front-left post and one run on the back-right post, 6 to 8 flat leaves each; drop the leaves on the right post and along the beam.",
+  "Torn fringe: two bites, on the centre and right white stripes. Patches: two plates. Stains, cracks, wood-grain streaks and rust can be painted into the texture or dropped.",
+  "Loose bones, skulls, gems and the rib-cage skeleton: merge the bones into one mesh per crate top; skeleton, skulls and gems can go.",
+  "Wheelbarrow load: one dirt mound with 2 bones; trowel and skull optional. Second shovel optional.",
+  "Lanterns: a box frame with emissive panels; the hanging strap as one bar.",
+  "Sand and dirt piles and grass tufts: 2 piles and 3 tufts are enough; the clover plant can go.",
+  "Plaque: a blank board or left out. Tan bracket plates on the back posts: left out."
+ ],
+ "style_notes": [
+  "Outline: a near-black warm brown line (about #1A0D03) about 2 px on a 16 px stud = 0.12 stud around every silhouette and brick; 1 px (0.06 stud) for interior detail such as stud rims, slat gaps and cage bars (Measured, front panel).",
+  "Shading: flat cel fill per face, with the tone set by which way the face points: tops lightest, front faces about 75 to 83% of that (red #AC3C35 to #802620, white #C9CAC4 to #A6A6A3), side faces in the iso panels about 65 to 70%. One hard darker band 0.5 stud tall under each roof tier lip. No painted gradients beyond the generator's soft mottling and no specular highlights; some lit top edges carry a 1 to 2 px lighter line (cloth #90413D). Lantern glass is flat amber with no halo.",
+  "Studs: low discs. Face-on in the front panel they are rounded squares 0.5 to 0.55 stud wide on a 1-stud pitch, with a darker L-shaped shadow on the left and bottom edges. On top faces in the iso panels they are ellipses about 0.6 stud across with a 1 px rim and only 1 to 2 px of side wall, so height is about 0.12 to 0.15 stud (height to diameter about 1:4 to 1:5). On vertical faces in the iso panels they are plain rings. Stud tops are blank: no lettering, logo or mark at 14x to 20x zoom (Measured).",
+  "Bevels: brick corners are barely rounded (about 0.06 stud) and tiers meet in sharp steps. Props (carriers, lanterns, wheelbarrow, crates, tools, plush animals) are smooth rounded cartoon forms with no studs.",
+  "Wear and dirt are drawn as shapes, not noise: brown stud plates patching the roof, a brown stain blob on the valance, bites out of the white hems, a notch in the cloth, wood-grain streaks and dark drips on plain post faces (iso front), hairline cracks on the counter and side wall, rust-brown blotches on the wheelbarrow tray, dirt mounded against the counter foot, vines.",
+  "Proportions as drawn: counter 33% of the height, opening 38%, roof and caps 29%; width to height 21:24.",
+  "Brightness: the sheet is dim. Its brightest white is #C9CAC4 and the mock viewport floor is #595858. About x1.27 brings the white stripe to full white and the lit red to about #DA4C43, beside the project's Dig Tower red 220,60,50 (Docs: WORLD_DESIGN palette row). The project look is bright and saturated (Docs: D:/roblox obs/roblox/Memory/Feedback/Art direction is voxel brick style.md), so treat the hex values as relative to each other, not as final albedo.",
+  "Colour sampling method (Measured): Blender 5.2 loads this PNG as an 8-bit sRGB image (is_float False); pixels x 255 equal the file's bytes (the cloth at x = 300, y = 750 is 128,37,31 in both Blender and my own decoder). No linear-to-sRGB step was applied. With that step the cloth comes out #BC6A62, so a palette made that way from this sheet or sheet 13 is too light.",
+  "Text and marks on the sheet: the four panel captions (ISOMETRIC FRONT, ISOMETRIC BACK, FRONT, SIDE) and a mock 3D-viewport overlay (axis-ball gizmo and four round tool buttons, in the manner of Blender's viewport) are sheet furniture, not model. The plaque carries illegible pseudo-text and the left recessed panel in iso front shows stud marks that read like digits; copy neither.",
+  "Other companies' marks: none visible. There is no logo or name on any stud, carrier, lantern or tool. The risk is the general toy-brick look: keep studs blank, keep the proportions drawn here (studs on vertical faces, 2-stud-thick roof slabs) rather than any real brick system's part shapes, and do not name parts or textures after a toy brand.",
+  "Plush animals are drawn blocky (box head, upright ears, dot eyes), close to the game's voxel animals (Docs: same feedback note); the game's own common-tier animal models could stand in for them."
+ ]
+}

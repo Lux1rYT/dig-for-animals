@@ -1,0 +1,24 @@
+{
+  "name": "Bunny",
+  "tris": 2400,
+  "texture": 512,
+  "parts": [
+    {"name": "body", "type": "loft", "stations": [[-0.45, 0.72, 0.68, -0.12], [0.15, 0.92, 0.84, -0.05], [0.75, 0.86, 0.78, -0.1], [1.2, 0.55, 0.52, -0.15]], "caps": [0.3, 0.35]},
+    {"name": "head", "type": "ellipsoid", "c": [0, -1.0, 0.58], "r": [0.88, 0.8, 0.78], "k": 0.14},
+    {"name": "muzzle", "type": "ellipsoid", "c": [0, -1.62, 0.36], "r": [0.44, 0.3, 0.28], "k": 0.12},
+    {"name": "nose", "type": "ellipsoid", "c": [0, -1.9, 0.44], "r": [0.1, 0.07, 0.08], "k": 0.03, "tag": "lip"},
+    {"name": "ear", "type": "fin", "root": [0.34, -0.82, 1.12], "tip": [0.52, -0.58, 2.42], "r": [0.2, 0.25], "t": [0.12, 0.1], "normal": [0, -1, 0.15], "bend": 0.12, "k": 0.1, "tag": "fin", "bones": 2},
+    {"name": "frontleg", "type": "cone", "a": [0.42, -0.72, -0.3], "b": [0.44, -0.98, -0.82], "r": [0.26, 0.23], "k": 0.1},
+    {"name": "hindfoot", "type": "ellipsoid", "c": [0.62, 0.3, -0.72], "r": [0.3, 0.56, 0.22], "k": 0.1},
+    {"name": "tail", "type": "ellipsoid", "c": [0, 1.5, 0.08], "r": [0.32, 0.32, 0.32], "k": 0.06}
+  ],
+  "eyes": {"at": [0.46, -1.5, 0.66], "dir": [0.5, -1, 0.12], "r": 0.27, "depth": 0.75, "seat": 0.45},
+  "rig": {"spine": [[0, -1.95, 0.42], [0, -0.85, 0.5], [0, 0.2, 0.0], [0, 1.0, 0.0], [0, 1.8, 0.08]], "body_index": 1},
+  "palette": {
+    "main_front": "#F7ECDD", "main_back": "#EAD7C0", "belly": "#FFFFFF", "warm": "#FFF6E2", "rim": "#CFE6F5",
+    "spot": "#EAD7C0", "blush": "#FF9FB0", "fin_root": "#F2E2CF", "fin_tip": "#E3C9AE", "lip": "#FF9FB4",
+    "fin_ray": "#E3C9AE", "fin_edge": "#FFF4E6", "ao": "#C39A7C", "highlight": "#FFFFFF",
+    "eye_dark": "#2A1B14", "eye_light": "#70493A", "eye_glint": "#FFFFFF"
+  },
+  "paint": {"belly_line": -0.2, "spot_amt": 0, "cheek": [0.56, -1.52, 0.3], "cheek_r": 0.26, "ray_amt": 0, "fin_edge_amt": 0.15}
+}
