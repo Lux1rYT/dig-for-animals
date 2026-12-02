@@ -632,6 +632,28 @@ GameConfig.Snacks = {
 	Steak = { name = "Steak", paid = false, price = 150000, luck = 1.4 },
 	CrystalCandy = { name = "Crystal Candy", paid = false, price = 1200000, luck = 1.5 },
 	GoldenTruffle = { name = "Golden Truffle", paid = false, price = 10000000, luck = 1.6 },
+	-- The Rainbow Cake (Max, 2026-12-02: "Yes a rainbow cake should be the 100x luck with full digging bar"): Robux only
+	-- (`robux`: never sold for coins), not in SnackOrder (outside the coin ladder's checks, and kept through a rebirth).
+	-- On the one throw it is armed for, the luck is the usual luck (capped at Luck.cap) x `luck`, with the cap lifted to
+	-- Luck.cap x `luck` for that throw only (`liftsCap`), and the dig bar's press counts as PERFECT (`perfectBar`) within
+	-- the levels already opened. Two stacks with the same effect: RainbowCake is bought (paid: refused for an account
+	-- that may not use paid random items), RainbowCakeFree is earned (GameConfig.RainbowCake.freeEveryThrows), so every
+	-- account can use the free ones.
+	RainbowCake = { name = "Rainbow Cake", paid = true, robux = true, price = 0, luck = 100, liftsCap = true, perfectBar = true },
+	RainbowCakeFree = { name = "Rainbow Cake", paid = false, robux = true, price = 0, luck = 100, liftsCap = true, perfectBar = true },
+}
+
+-- The Rainbow Cake's product and its free way to earn it (the paid-item rules: odds before the prompt, PolicyService gate
+-- failing closed, price only from Roblox, one grant per receipt). PLACEHOLDERS to tune.
+--   productKey       its Developer Product's key in LihFolkConfig.Receipts.products (id 0 until Max creates it)
+--   freeEveryThrows  every this many throws, a free RainbowCakeFree for everyone (about every 10 hours of play)
+--   maxOwned         the prompt refuses a purchase past this many cakes (bought and free together)
+GameConfig.RainbowCake = {
+	productKey = "RainbowCake",
+	paidId = "RainbowCake",
+	freeId = "RainbowCakeFree",
+	freeEveryThrows = 1000,
+	maxOwned = 99,
 }
 
 GameConfig.SnackShop = {

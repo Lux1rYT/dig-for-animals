@@ -100,6 +100,7 @@ GearService.Init({
 	snacks = GameConfig.Snacks,
 	snackOrder = GameConfig.SnackOrder,
 	luck = GameConfig.Luck,
+	rainbow = GameConfig.RainbowCake,
 	rates = Guards.rates,
 })
 IncomeService.Init(GameConfig.Income)
@@ -120,6 +121,7 @@ DiveService.Init({
 	lanterns = GameConfig.Lanterns,
 	cages = GameConfig.Cages,
 	onboarding = GameConfig.Onboarding,
+	snacks = GameConfig.Snacks,
 	guards = Guards,
 })
 CoaxService.Init({

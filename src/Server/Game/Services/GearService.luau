@@ -25,6 +25,10 @@
 --          Gear.ArmSnack(snackId)   "None" disarms; a snack id equips it and arms one for the next throw (D1)
 -- Attributes: ShovelTier, LanternTier, CageTier, BoulderTier, BackpackTier, HabitatTier, Snack, SnackStock_<id>, SnackArmed
 -- D1 (Backpack, Habitat, ArmSnack, TakeArmedSnack): reviewed, not run.
+-- The Rainbow Cake (2026-12-02): its two stacks (GameConfig.Snacks.RainbowCake bought, RainbowCakeFree earned) are armed
+-- like any snack (Gear.ArmSnack) and published as SnackStock_<id>; ArmedSnack lets the strike judge its PERFECT bar;
+-- CountThrow gives a free cake every GameConfig.RainbowCake.freeEveryThrows throws; the product's prompt check refuses
+-- past maxOwned. Not in SnackOrder: kept through a rebirth. Reviewed, not run.
 -- Signal: GearService.Upgraded(player, kind, tier)
 -- Status: run in Studio (Phase 2; 2026-11-26 from a client: shovel luck, the dive check, boulder upgrades, a repeated request with the same expected tier, Stale and bad input; on screen: the Chalk Rock upgrade with F).
 -- The ActivityService.Action hooks (2026-12-02): Gear.EquipSnack run in Studio (it opened the active-time window); Gear.Upgrade reviewed, not run.
@@ -43,6 +47,8 @@ local GearMath = require(GameShared:WaitForChild("Pure"):WaitForChild("GearMath"
 local PlayerData = require(Lib.PlayerData)
 local Currency = require(Lib.Currency)
 local Inventory = require(Lib.Inventory)
+local Receipts = require(Lib.Receipts)
+local LuckyMath = require(GameShared:WaitForChild("Pure"):WaitForChild("LuckyMath"))
 local BurrowService = require(script.Parent.BurrowService)
 local DenService = require(script.Parent.DenService)
 local Funnel = require(script.Parent.Funnel)
@@ -63,6 +69,7 @@ export type Config = {
 	snacks: { [string]: any },
 	snackOrder: { string },
 	luck: any, -- GameConfig.Luck (cap and boostRoom)
+	rainbow: any, -- GameConfig.RainbowCake (its product, the free one, the most owned)
 	rates: any, -- GameConfig.Guards.rates
 }
 
@@ -95,9 +102,9 @@ local function publishSnacks(player: Player)
 		return
 	end
 	local c = config()
-	for _, id in c.snackOrder do
+	for id in c.snacks do
 		if id ~= NONE then
-			player:SetAttribute(`SnackStock_{id}`, Inventory.Count(player, id))
+			player:SetAttribute(`SnackStock_{id}`, Inventory.Count(player, id)) -- every snack, the Rainbow Cake's too
 		end
 	end
 	player:SetAttribute("Snack", profile.Data.Gear.Snack)
@@ -192,6 +199,26 @@ function GearService.TakeArmedSnack(player: Player): string
 	local id = GearService.TakeSnack(player)
 	publishSnacks(player)
 	return id
+end
+
+-- The snack armed for the next throw, or nil (the strike reads it to judge the Rainbow Cake's PERFECT bar).
+function GearService.ArmedSnack(player: Player): string?
+	local profile = PlayerData.Get(player)
+	if not armed[player] or not profile then
+		return nil
+	end
+	local id = profile.Data.Gear.Snack
+	return if id ~= NONE and config().snacks[id] then id else nil
+end
+
+-- After each counted throw (DiveService): a free Rainbow Cake every GameConfig.RainbowCake.freeEveryThrows throws, for
+-- every account (an unpaid stack, so restricted accounts can use it too).
+function GearService.CountThrow(player: Player, throws: number)
+	local R = config().rainbow
+	if R and LuckyMath.freeDue(throws, R.freeEveryThrows) then
+		Inventory.Add(player, R.freeId, 1)
+		publishSnacks(player)
+	end
 end
 
 -- The snack that TakeSnack would use, without taking it (for checks).
@@ -398,6 +425,19 @@ function GearService.Init(newConfig: Config)
 		args = { T.key(newConfig.snacks) },
 		handler = equipSnack,
 	})
+	-- The Rainbow Cake's product: never past maxOwned cakes (bought and free together).
+	local R = newConfig.rainbow
+	if R and Receipts.GetProduct(R.productKey) then
+		Receipts.SetPromptCheck(R.productKey, function(player: Player): (boolean, string?)
+			if not PlayerData.Get(player) then
+				return false, "NotReady"
+			end
+			if Inventory.Count(player, R.paidId) + Inventory.Count(player, R.freeId) >= R.maxOwned then
+				return false, "MaxStock"
+			end
+			return true, nil
+		end)
+	end
 	Net.Handle("Gear.ArmSnack", {
 		rate = r.GearArmSnack,
 		args = { T.key(newConfig.snacks) },

@@ -105,6 +105,7 @@ export type Config = {
 	lanterns: { any },
 	cages: { any },
 	onboarding: any,
+	snacks: { [string]: any }, -- GameConfig.Snacks (the Rainbow Cake's PERFECT bar)
 	guards: any, -- GameConfig.Guards
 }
 
@@ -434,6 +435,7 @@ function DiveService.End(player: Player, reason: string)
 		PlayerData.MarkDirty(profile)
 		publishStats(player)
 		LuckyHourService.CountThrow(player) -- every LuckyHour.freeEveryThrows throws: a free Lucky Hour
+		GearService.CountThrow(player, stats.Dives) -- every RainbowCake.freeEveryThrows throws: a free Rainbow Cake
 		if #dive.carried > 0 then
 			Funnel.mark(player, "first_haul_banked")
 		end
@@ -561,7 +563,7 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 		end
 	end)
 	ActivityService.Action(player, "dive")
-	local luck, cap = DenService.Luck(player, snack)
+	local luck, cap, mult = DenService.Luck(player, snack)
 	-- The card (D1): NEW! when the species is not in the player's Index yet (it is added when the dive ends, before the
 	-- next throw can start), what it earns a second on the plot (with the Habitat), and where it goes (a free spot, else
 	-- the backpack; the start made sure one of them has room).
@@ -570,7 +572,8 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 		diveId = dive.id, zone = zone.id, headStart = headStart, target = dive.target, snack = snack, startDepth = depth,
 		dens = {}, open = dive.open, capacity = dive.capacity, seconds = 0,
 		drop = {
-			ending = "A", depth = depth, luck = luck, cap = cap, record = record,
+			-- shown luck = min(luck x depth factor, cap) x mult: mult is the Rainbow Cake's x100 past the cap (else 1)
+			ending = "A", depth = depth, luck = luck, cap = cap, mult = mult, record = record,
 			animal = {
 				species = roll.species, rarity = roll.rarity, mutation = roll.mutation, size = roll.size, p = roll.p,
 				new = BurrowService.IsNew(player, roll.species),
@@ -697,6 +700,14 @@ function DiveService.Strike(player: Player, reported: number?, timedOut: boolean
 	end
 	local layer = c.layers[dive.target]
 	if dive.dropEnding == "A" then
+		-- The Rainbow Cake's full bar (Max, 2026-12-02): armed, the press counts as the best zone whatever its timing (or
+		-- none). DropMath.reach still stops at the deepest level already opened: Dig Power's gates stay the grind.
+		local armedId = GearService.ArmedSnack(player)
+		local armedDef = armedId and c.snacks[armedId]
+		if armedDef and armedDef.perfectBar then
+			zone = c.digBar.zones[#c.digBar.zones]
+			headStart = zone.headStart
+		end
 		return strikeShovelDrop(player, dive, profile, zone, headStart)
 	end
 	local startDepth, ride

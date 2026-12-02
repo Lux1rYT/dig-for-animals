@@ -12,6 +12,9 @@
 --     sell path (Burrow.Release(uid)). Nothing is sold without the tap.
 --   * MY ANIMALS: a plain button that opens the GUI chat's drafted panel (Gui/MyAnimals) on the server's state
 --     (Burrow.Mine, Burrow.MineChanged); PUT OUT / TAKE IN / EQUIP BEST go to Burrow.PutOut / TakeIn / EquipBest.
+--   * the Rainbow Cake's chip (2026-12-02), under the snack chip while the bar charges and a cake is owned: a tap arms
+--     one (the free ones first), a second tap disarms. Armed, the throw rolls at x100 past the cap and the server judges
+--     the bar PERFECT; the GUI chat's DigCharge draws the full bar.
 -- Status: reviewed, not run.
 
 local Players = game:GetService("Players")
@@ -41,6 +44,7 @@ local sellButton: TextButton? = nil
 local offer: { [string]: any }? = nil
 local busy = false
 local animalsButton: TextButton? = nil
+local cakeChip: TextButton? = nil
 
 local function attr(name: string, default: any): any
 	local v = player:GetAttribute(name)
@@ -50,7 +54,8 @@ end
 -- The snack the chip offers: the equipped one while some are left, else the first owned in SnackOrder.
 local function chipSnack(): string?
 	local equipped = attr("Snack", NONE)
-	if equipped ~= NONE and attr(`SnackStock_{equipped}`, 0) > 0 then
+	-- only the coin ladder here: the Rainbow Cake has its own chip
+	if equipped ~= NONE and table.find(GameConfig.SnackOrder, equipped) and attr(`SnackStock_{equipped}`, 0) > 0 then
 		return equipped
 	end
 	for _, id in GameConfig.SnackOrder do
@@ -61,7 +66,48 @@ local function chipSnack(): string?
 	return nil
 end
 
+local function cakeIds(): (string, string)
+	return GameConfig.RainbowCake.freeId, GameConfig.RainbowCake.paidId
+end
+
+local function drawCake()
+	local k = cakeChip
+	if not k then
+		return
+	end
+	local freeId, paidId = cakeIds()
+	local free, paid = attr(`SnackStock_{freeId}`, 0), attr(`SnackStock_{paidId}`, 0)
+	k.Visible = chipOn and free + paid > 0
+	local current = attr("Snack", NONE)
+	local armed = attr("SnackArmed", false) == true and (current == freeId or current == paidId)
+	if armed then
+		k.Text = `RAINBOW CAKE READY  x100 luck + PERFECT  ({free + paid} left)`
+		k.BackgroundColor3 = Color3.fromRGB(200, 90, 200)
+	else
+		k.Text = `Rainbow Cake x{free + paid}  -  tap: x100 luck + full bar`
+		k.BackgroundColor3 = Color3.fromRGB(120, 70, 150)
+	end
+end
+
+local function tapCake()
+	if busy then
+		return
+	end
+	local freeId, paidId = cakeIds()
+	local current = attr("Snack", NONE)
+	local armed = attr("SnackArmed", false) == true and (current == freeId or current == paidId)
+	local id = if armed then NONE elseif attr(`SnackStock_{freeId}`, 0) > 0 then freeId else paidId
+	busy = true
+	local result = Net.Request("Gear.ArmSnack", id)
+	busy = false
+	if not result.ok then
+		HudController.Banner(Feedback.Text(result.code), Color3.fromRGB(255, 150, 120), 1.5)
+	end
+	drawCake()
+end
+
 local function drawChip()
+	drawCake()
 	local c = chip
 	if not c then
 		return
@@ -173,6 +219,15 @@ function ThrowStandIns.Start()
 	}, screen)
 	c.Activated:Connect(tapChip)
 	chip = c
+	local k = Ui.button({
+		Name = "CakeChip",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 16, 0.4, 54),
+		Size = UDim2.fromOffset(340, 46),
+		Visible = false,
+	}, screen)
+	k.Activated:Connect(tapCake)
+	cakeChip = k
 	for _, name in { "Snack", "SnackArmed" } do
 		player:GetAttributeChangedSignal(name):Connect(drawChip)
 	end

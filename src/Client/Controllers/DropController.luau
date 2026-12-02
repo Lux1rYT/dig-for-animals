@@ -1007,7 +1007,9 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	local function speedAt(t: number): number
 		return (DropMath.depthAt(line, t) - DropMath.depthAt(line, t - 0.02)) / 0.02
 	end
-	local finalLuck = math.min(drop.luck * DropMath.luckAt(D, rows, depth, LV), drop.cap)
+	-- mult: the Rainbow Cake's x100 past the cap on its throw (the server's LuckyMath.lifted); 1 otherwise
+	local mult = if type(drop.mult) == "number" then drop.mult else 1
+	local finalLuck = math.min(drop.luck * DropMath.luckAt(D, rows, depth, LV), drop.cap) * mult
 
 	-- the readouts for a depth (the luck frozen once stopped: `luckDepth`)
 	local shownBiome, shownLevel = 0, 0
@@ -1044,7 +1046,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				level = level,
 				levels = LV.count,
 				through = through,
-				luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV), drop.cap),
+				luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV), drop.cap) * mult,
 				tier = rarest(index),
 				focus = focusPoint,
 				recordY = recordY,
@@ -1078,7 +1080,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				hud.segs[i].Size = UDim2.fromScale(math.clamp((d - from) / math.max(b.to - from, 1), 0, 1), 1)
 			end
 		end
-		local luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV), drop.cap)
+		local luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV), drop.cap) * mult
 		hud.luck.Text = `x{Ui.luck(luck)} LUCK`
 		local share = math.clamp(d / maxDepth, 0, 1)
 		hud.fill.Size = UDim2.fromScale(1, share)

@@ -17,6 +17,10 @@
 -- buying), the price from Roblox (GetProductInfoAsync; never stored) and BUY through the LihFolk prompt path
 -- (Shop.PromptProduct: the PolicyService gate and the prompt check run on the server). Hidden for an account that may
 -- not buy paid random items (PaidRandomAllowed). Reviewed, not run.
+-- The Rainbow Cake (2026-12-02, also a stand-in): its row shows the effect before and after (Den.PreviewSnack, the roll's
+-- own maths), ODDS (the Odds panel on the cake's tab: its x100 past the cap), Roblox's price and BUY through
+-- Shop.PromptProduct; restricted accounts see only the free line (one every RainbowCake.freeEveryThrows throws) and the
+-- free cake's odds. Reviewed, not run.
 -- Status: run in Studio (Phase 2; on screen 2026-11-26: the Training and luck rows, the shovel preview, buying and using a Carrot). Not clicked on screen: the gear rows and the Training-row Buy.
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -66,6 +70,11 @@ local lucky: LuckyRow? = nil
 local luckyPreview: { [string]: any }? = nil -- LuckyHour.Preview
 local luckyPrice: number? = nil -- Robux, from GetProductInfoAsync (nil: not on sale yet)
 local luckyFetching = false
+type CakeRow = { label: TextLabel, odds: TextButton, buy: TextButton }
+local cake: CakeRow? = nil
+local cakePreview: { [string]: any }? = nil
+local cakePrice: number? = nil
+local cakeFetching = false
 local fetching = false
 
 local function attr(name: string, default: any): any
@@ -246,6 +255,58 @@ local function fetchLucky()
 	end)
 end
 
+-- The Rainbow Cake row (a stand-in for the GUI chat's card).
+local function refreshCake()
+	local row = cake
+	if not row then
+		return
+	end
+	local R = GameConfig.RainbowCake
+	local allowed = attr("PaidRandomAllowed", false) == true
+	local p = cakePreview
+	local free, paid = attr(`SnackStock_{R.freeId}`, 0), attr(`SnackStock_{R.paidId}`, 0)
+	local lines = { "<b>Rainbow Cake</b>  one throw: x100 luck past the luck cap, and a PERFECT dig" }
+	if p then
+		table.insert(lines, `<font color="#f0c8f0">{p.animal} ({p.layer}): {p.now} -> {p.after}   luck x{Ui.luck(p.luckNow)} -> x{Ui.luck(p.luckWith)}</font>`)
+	end
+	table.insert(lines, `Free: one every {R.freeEveryThrows} throws. You have {free} free{if allowed then `, {paid} bought` else ""}.`)
+	row.label.Text = table.concat(lines, "\n")
+	row.buy.Visible = allowed
+	row.buy.Text = if cakePrice then `Buy\nR$ {cakePrice}` else "Not on\nsale yet"
+	row.buy.BackgroundColor3 = if cakePrice and free + paid < R.maxOwned then GREEN else GREY
+end
+
+local function fetchCake()
+	if cakeFetching or not cake then
+		return
+	end
+	cakeFetching = true
+	task.spawn(function()
+		local R = GameConfig.RainbowCake
+		local allowed = attr("PaidRandomAllowed", false) == true
+		local result = Net.Request("Den.PreviewSnack", if allowed then R.paidId else R.freeId)
+		cakePreview = if result.ok then result.data else nil
+		local product = LihFolkConfig.Receipts.products[R.productKey]
+		local id = if product then product.id else 0
+		cakePrice = nil
+		if id > 0 then
+			local ok, info = pcall(function()
+				return (MarketplaceService :: any):GetProductInfoAsync(id, Enum.InfoType.Product)
+			end)
+			if not ok then
+				ok, info = pcall(function()
+					return MarketplaceService:GetProductInfo(id, Enum.InfoType.Product)
+				end)
+			end
+			if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
+				cakePrice = info.PriceInRobux
+			end
+		end
+		cakeFetching = false
+		refreshCake()
+	end)
+end
+
 -- Asks the server for the next-shovel preview, then redraws.
 local function fetchPreview()
 	if fetching then
@@ -269,6 +330,7 @@ function ShopController.Start()
 		refresh()
 		fetchPreview()
 		fetchLucky()
+		fetchCake()
 	end
 
 	local order = 0
@@ -344,6 +406,30 @@ function ShopController.Start()
 		MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId: number, _productId: number, purchased: boolean)
 			if purchased and userId == player.UserId then
 				task.delay(1, fetchLucky)
+			end
+		end)
+	end
+	-- The Rainbow Cake: Robux (the paid-random rules: its effect and its odds before the prompt, Roblox's price)
+	do
+		Panel.heading(panel, nextOrder(), "Rainbow Cake  (Robux)")
+		local label, buttons = Panel.row(panel, nextOrder(), 2, 96)
+		buttons[1].Text = "Odds"
+		buttons[1].Activated:Connect(function()
+			local R = GameConfig.RainbowCake
+			HudController.OpenOdds(nil, if attr("PaidRandomAllowed", false) == true then R.paidId else R.freeId)
+		end)
+		buttons[2].Activated:Connect(function()
+			request("Shop.PromptProduct", GameConfig.RainbowCake.productKey)
+		end)
+		cake = { label = label, odds = buttons[1], buy = buttons[2] }
+		player.AttributeChanged:Connect(function(name: string)
+			if (name == "PaidRandomAllowed" or name:sub(1, 11) == "SnackStock_" or name == "SnackArmed") and panel.frame.Visible then
+				fetchCake()
+			end
+		end)
+		MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId: number, _productId: number, purchased: boolean)
+			if purchased and userId == player.UserId then
+				task.delay(1, fetchCake)
 			end
 		end)
 	end

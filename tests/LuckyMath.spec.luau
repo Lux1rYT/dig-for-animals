@@ -35,6 +35,24 @@ return function()
 			expect(s.Free).to.equal(15)
 			expect(LuckyMath.running({ Paid = 100, Free = 0 }, false)).to.equal(nil)
 		end)
+		it("the Rainbow Cake's throw: the usual capped luck x100, the cap lifted to x3,200 for it", function()
+			expect(LuckyMath.lifted(1.65, 32, 100)).to.be.near(165, 1e-9)
+			expect(LuckyMath.lifted(16 * 2, 32, 100)).to.equal(3200) -- Lucky Hour's x2 counts inside the cap
+			expect(LuckyMath.lifted(50, 32, 100)).to.equal(3200) -- never past cap x mult
+			expect(LuckyMath.lifted(0.5, 32, 100)).to.equal(100)
+		end)
+		it("keeps the Rainbow Cake out of the coin ladder: Robux only, kept through a rebirth, both stacks alike", function()
+			local paid, free = GameConfig.Snacks.RainbowCake, GameConfig.Snacks.RainbowCakeFree
+			expect(paid.paid).to.equal(true)
+			expect(free.paid).to.equal(false)
+			for _, def in { paid, free } do
+				expect(def.luck).to.equal(100)
+				expect(def.liftsCap and def.perfectBar and def.robux).to.equal(true)
+			end
+			expect(table.find(GameConfig.SnackOrder, "RainbowCake")).to.equal(nil)
+			expect(table.find(GameConfig.SnackOrder, "RainbowCakeFree")).to.equal(nil)
+			expect(GameConfig.Snacks.Carrot.luck).to.equal(1.1) -- the Carrot stays the plain coin snack
+		end)
 		it("earns a free Lucky Hour every N throws", function()
 			expect(LuckyMath.freeDue(200, 200)).to.equal(true)
 			expect(LuckyMath.freeDue(400, 200)).to.equal(true)

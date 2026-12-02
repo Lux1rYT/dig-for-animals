@@ -8,7 +8,9 @@
 -- use paid luck (PolicyService); otherwise the free time runs. GameConfig.LuckyHour.
 --   running(state, paidAllowed)        "paid", "free" or nil
 --   consume(state, dt, paidAllowed)    counts the running time down by dt (in place); returns what ran
---   freeDue(throws, every)             true when this throw count earns a free Lucky Hour
+--   freeDue(throws, every)             true when this throw count earns a free Lucky Hour (or a free Rainbow Cake)
+--   lifted(luck, cap, mult)            the Rainbow Cake's throw: the usual luck capped at `cap`, then x `mult` (the cap is
+--                                      lifted to cap x mult for that throw only); Lucky Hour's x2 counts inside the cap
 --   validate(L, luck)
 -- state = { Paid: number, Free: number } (seconds left)
 -- Status: specs in tests/LuckyMath.spec.luau.
@@ -38,6 +40,10 @@ end
 
 function LuckyMath.freeDue(throws: number, every: number): boolean
 	return every > 0 and throws > 0 and throws % every == 0
+end
+
+function LuckyMath.lifted(luck: number, cap: number, mult: number): number
+	return math.clamp(luck, 1, cap) * mult
 end
 
 function LuckyMath.validate(L: any, luck: any)

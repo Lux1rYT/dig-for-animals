@@ -25,7 +25,10 @@
 --   * Paid boost previews (Lucky Hour, 2026-12-02): PreviewBoost gives the before/after a purchase would make, and
 --     Den.GetOdds(snackId, "LuckyHour") the whole odds table with it applied, both from the same computeFinals, so the
 --     odds shown before the purchase are the odds it would roll. Restricted players get no paid boost in either.
--- Remotes: Den.GetOdds(snackId, preview?), Den.Preview()
+--   * The Rainbow Cake (2026-12-02): a snack with `liftsCap` rolls at the usual luck (EggHatch's, capped) x its luck, the
+--     cap lifted to cap x its luck for that throw only (Pure/LuckyMath.lifted). The same luckFor serves the roll, the odds
+--     panel (Den.GetOdds("RainbowCake")) and Den.PreviewSnack, so the odds shown are the odds rolled.
+-- Remotes: Den.GetOdds(snackId, preview?), Den.Preview(), Den.PreviewSnack(snackId)
 -- D2 (the event tables, Roll's event, GetDisplayOdds' event): reviewed, not run.
 -- Status: run in Studio (2026-11-26, from a client): shovel luck, the ranked rule, Den.GetOdds and Den.Preview; snack luck too (the Odds panel's Carrot tab at x1.21, one Carrot dive). The x8 cap never reached.
 
@@ -43,6 +46,7 @@ local DenTables = require(Pure:WaitForChild("DenTables"))
 local DigMath = require(Pure:WaitForChild("DigMath"))
 local GearMath = require(Pure:WaitForChild("GearMath"))
 local SkyEvents = require(Pure:WaitForChild("SkyEvents"))
+local LuckyMath = require(Pure:WaitForChild("LuckyMath"))
 local Sky = require(GameShared:WaitForChild("Sky"))
 local PlayerData = require(Lib.PlayerData)
 local Policy = require(Lib.Policy)
@@ -93,6 +97,11 @@ end
 local function luckFor(player: Player, snackId: string, extra: number?, extraPaid: boolean?): (number, boolean)
 	local c = config()
 	local snack = c.snacks[snackId] or c.snacks[NONE]
+	if snack.liftsCap then
+		-- the Rainbow Cake: the usual capped luck (shovel, boosts, depth), then x its luck past the cap
+		local base, paidBase = EggHatch.GetEffectiveLuck(player, extra, extraPaid == true)
+		return LuckyMath.lifted(base, c.maxLuck, snack.luck or 1), paidBase or snack.paid == true
+	end
 	return EggHatch.GetEffectiveLuck(player, (snack.luck or 1) * (extra or 1), snack.paid == true or extraPaid == true)
 end
 
@@ -141,9 +150,16 @@ end
 
 -- The luck a roll for (player, snack) uses, and the cap over it (the shovel drop's luck number: the client shows
 -- min(this x the depth factor, cap), which is what DenService.Roll applies with that factor as biomeLuck).
-function DenService.Luck(player: Player, snackId: string): (number, number)
+-- The Rainbow Cake (liftsCap): the luck without it, the usual cap, and its multiplier; the client shows
+-- min(luck x depth factor, cap) x mult, which is LuckyMath.lifted on that throw. Other snacks: mult 1.
+function DenService.Luck(player: Player, snackId: string): (number, number, number)
+	local c = config()
+	local snack = c.snacks[snackId]
+	if snack and snack.liftsCap then
+		return (EggHatch.GetEffectiveLuck(player)), c.maxLuck, snack.luck or 1
+	end
 	local luck = luckFor(player, snackId)
-	return luck, config().maxLuck
+	return luck, c.maxLuck, 1
 end
 
 -- True when the layer has animals to roll.
@@ -289,6 +305,35 @@ function DenService.PreviewBoost(player: Player, multiplier: number, paid: boole
 	}
 end
 
+-- Before and after a snack (the Rainbow Cake's shop card): the luck and the rarest animal's chance in the player's
+-- deepest open biome, at base depth, now (the snack armed for the next throw, or none) and with `snackId`. Same
+-- computeFinals as the roll. A paid snack the account may not use shows no change.
+function DenService.PreviewSnack(player: Player, snackId: string): { [string]: any }?
+	local c = config()
+	local profile = PlayerData.Get(player)
+	if not profile or not c.snacks[snackId] then
+		return nil
+	end
+	local gear = profile.Data.Gear
+	local armed = player:GetAttribute("SnackArmed") == true
+	local nowId = if armed and type(gear.Snack) == "string" and c.snacks[gear.Snack] and DenService.CanUseSnack(player, gear.Snack) then gear.Snack else NONE
+	local withId = if DenService.CanUseSnack(player, snackId) then snackId else nowId
+	local layer = c.layers[math.min(DigMath.openLayer(profile.Data.Dig.Power, c.layers), deepest)]
+	local tiers = tables[layer.id]
+	local before, luckNow = computeFinals(player, layer.id, nowId)
+	local after, luckWith = computeFinals(player, layer.id, withId)
+	return {
+		snack = snackId,
+		animal = c.animals[tiers[#tiers].items[1].id].name,
+		layer = layer.name,
+		luckNow = luckNow,
+		luckWith = luckWith,
+		now = Odds.OneIn(Odds.ChanceAtOrAbove(before, #tiers)),
+		after = Odds.OneIn(Odds.ChanceAtOrAbove(after, #tiers)),
+		allowed = withId == snackId,
+	}
+end
+
 function DenService.Init(newConfig: Config)
 	assert(cfg == nil, "DenService.Init called twice")
 	DenTables.validateRule(newConfig.luck)
@@ -329,6 +374,14 @@ function DenService.Init(newConfig: Config)
 		rate = newConfig.rates.DenPreview,
 		args = {},
 		handler = preview,
+	})
+	Net.Handle("Den.PreviewSnack", {
+		rate = newConfig.rates.DenPreview,
+		args = { T.key(newConfig.snacks) },
+		handler = function(player: Player, snackId: string): Net.Result
+			local data = DenService.PreviewSnack(player, snackId)
+			return if data then Net.ok(data) else Net.fail("NotReady")
+		end,
 	})
 end
 

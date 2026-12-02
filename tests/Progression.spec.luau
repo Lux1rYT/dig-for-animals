@@ -45,9 +45,12 @@ return function()
 			end
 		end)
 		it("leaves Luck.boostRoom under the cap for the best coin luck (top shovel x top snack)", function()
+			-- the coin ladder only: the Rainbow Cake lifts the cap on its own throw by design (LuckyMath.lifted)
 			local topSnack = 1
 			for _, snack in GameConfig.Snacks do
-				topSnack = math.max(topSnack, snack.luck or 1)
+				if not snack.liftsCap then
+					topSnack = math.max(topSnack, snack.luck or 1)
+				end
 			end
 			local best = GameConfig.Shovels[#GameConfig.Shovels].luck * topSnack
 			expect(best * GameConfig.Luck.boostRoom <= GameConfig.Luck.cap + 1e-9).to.equal(true)

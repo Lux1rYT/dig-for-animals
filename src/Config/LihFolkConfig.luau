@@ -54,7 +54,7 @@ Config.Eggs = {
 -- Price and reward come from GameConfig.Snacks; the client sends only intent.
 local shopItems: { [string]: any } = {}
 for id, snack in GameConfig.Snacks :: { [string]: any } do
-	if id ~= "None" then
+	if id ~= "None" and not snack.robux then -- the Rainbow Cake is never sold for coins
 		shopItems[`Snack_{id}`] = {
 			price = { currency = "Coins", amount = snack.price },
 			reward = { kind = "item", item = id, count = 1 },
@@ -74,6 +74,9 @@ Config.Receipts = {
 		-- PolicyService, failing closed). id 0 until Max creates the Developer Product on the Creator Dashboard; prices
 		-- are never stored here (the client shows GetProductInfoAsync's PriceInRobux).
 		LuckyHour = { id = 0, paidRandom = true, custom = "LuckyHour" },
+		-- The Rainbow Cake (GameConfig.Snacks.RainbowCake): one bought cake per purchase, a luck modifier (paidRandom).
+		-- id 0 until Max creates the Developer Product.
+		RainbowCake = { id = 0, paidRandom = true, reward = { kind = "item", item = "RainbowCake", count = 1 } },
 	},
 }
 

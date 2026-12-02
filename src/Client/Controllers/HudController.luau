@@ -41,7 +41,7 @@ local cardName: TextLabel? = nil
 local cardRarity: TextLabel? = nil
 local cardNote: TextLabel? = nil
 local oddsPanel: Frame? = nil
-local openOddsWith: ((string?) -> ())? = nil
+local openOddsWith: ((string?, string?) -> ())? = nil
 local oddsList: ScrollingFrame? = nil
 local oddsTitle: TextLabel? = nil
 local oddsSnack: string? = nil -- the snack tab shown; nil = the equipped one
@@ -100,10 +100,11 @@ function HudController.Income(species: string, mutation: string?, size: string?)
 end
 
 -- One short line at the bottom of the screen, or nothing.
--- Opens the Odds panel; `previewName` ("LuckyHour") shows the odds as a purchase would make them.
-function HudController.OpenOdds(previewName: string?)
+-- Opens the Odds panel; `previewName` ("LuckyHour") shows the odds as a purchase would make them, `snackId` a snack's
+-- own odds (the Rainbow Cake's).
+function HudController.OpenOdds(previewName: string?, snackId: string?)
 	if openOddsWith then
-		openOddsWith(previewName)
+		openOddsWith(previewName, snackId)
 	end
 end
 
@@ -528,9 +529,9 @@ function HudController.Start()
 		task.spawn(renderOdds)
 	end, "%")
 	-- The shop's Lucky Hour row opens the odds with the boost applied, before the purchase (the paid-random rules).
-	openOddsWith = function(previewName: string?)
+	openOddsWith = function(previewName: string?, snackId: string?)
 		panel.Visible = true
-		oddsSnack = nil
+		oddsSnack = snackId -- the Rainbow Cake's own odds (its x100 past the cap), before buying it
 		oddsPreview = previewName
 		task.spawn(renderOdds)
 	end
