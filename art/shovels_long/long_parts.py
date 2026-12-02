@@ -25,9 +25,9 @@ SIDES = 8  # sides of a handle tube
 # "weapon" budget (2,500 target, 4,000 ceiling per mesh). The top tier may carry the most.
 # Set for all 24 on 2026-12-02 after batch 2 (ears, wings, tusks and grips of their own): about 2,150 on average, the
 # first set's average at twice its size.
-# Mythic 4,000: the Dragon is the showpiece the rubric asked for (big head, crest, wings on bones, a gem); its Body mesh
+# Mythic 5,000: the Dragon is the showpiece the rubric asked for (big head, crest, wings on bones, a gem); its Body mesh
 # stays under the modelling skill's 2,500 target per mesh.
-BUDGET = {"Common": 2000, "Uncommon": 2200, "Rare": 2400, "Epic": 2600, "Legendary": 2800, "Mythic": 4000, "Secret": 3200}
+BUDGET = {"Common": 2000, "Uncommon": 2200, "Rare": 2400, "Epic": 2600, "Legendary": 2800, "Mythic": 5000, "Secret": 3200}
 
 
 class LongShovel(Shovel):

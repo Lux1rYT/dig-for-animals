@@ -63,25 +63,56 @@ local SHOVELS = {
 '''
 
 BODY = r'''
--- The importer names the model after the file or "Scene": every top-level model in Workspace that holds this pack's
--- meshes is a candidate; more than one is an error rather than a guess.
-local candidates = {}
+-- The importer names the model after the file or "Scene". The full import is the one top-level model in Workspace
+-- that holds this pack's first shovel; more than one is an error rather than a guess. A later import of a few
+-- shovels only (a ..._Fix pack, made when one shovel was remade) replaces those shovels' meshes: every mesh of a
+-- shovel id found there is taken from it instead, the newest such import last.
+local base, patches = nil, {}
 for _, child in workspace:GetChildren() do
 	if child:FindFirstChild(FIRST, true) then
-		table.insert(candidates, child)
+		if base then
+			return `expected one full import of {PACK}.glb in Workspace, found two: {base.Name} and {child.Name}. Remove the older one`
+		end
+		base = child
+	elseif child:IsA("Model") then
+		for _, d in child:GetDescendants() do
+			if d:IsA("MeshPart") and string.match(d.Name, "^Long%d%d_Body$") then
+				table.insert(patches, child)
+				break
+			end
+		end
 	end
 end
-if #candidates ~= 1 then
-	local names = {}
-	for _, c in candidates do
-		table.insert(names, c.Name)
-	end
-	return `expected one imported long-shovel model in Workspace, found {#candidates}: {table.concat(names, ", ")}. Import {PACK}.glb, or remove the extra imports`
+if not base then
+	return `no import of {PACK}.glb found in Workspace (looked for a model holding {FIRST})`
 end
-local found: { [string]: MeshPart } = {}
-for _, d in candidates[1]:GetDescendants() do
-	if d:IsA("MeshPart") and d.MeshId ~= "" and string.match(d.Name, "^Long%d%d_%w+$") and not found[d.Name] then
-		found[d.Name] = d
+local function meshesOf(model: Instance): { [string]: MeshPart }
+	local out = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("MeshPart") and d.MeshId ~= "" and string.match(d.Name, "^Long%d%d_%w+$") and not out[d.Name] then
+			out[d.Name] = d
+		end
+	end
+	return out
+end
+local found = meshesOf(base)
+local patched = {}
+for _, patch in patches do
+	local fresh = meshesOf(patch)
+	local ids = {}
+	for name in fresh do
+		ids[string.sub(name, 1, 6)] = true
+	end
+	for id in ids do
+		for name in found do
+			if string.sub(name, 1, 6) == id then
+				found[name] = nil
+			end
+		end
+		table.insert(patched, `{id} from {patch.Name}`)
+	end
+	for name, part in fresh do
+		found[name] = part
 	end
 end
 
@@ -212,7 +243,7 @@ for _, def in SHOVELS do
 end
 folder.Parent = ReplicatedStorage
 table.sort(missing)
-return `{#report} shovel templates made in ReplicatedStorage.{FOLDER}, missing: {table.concat(missing, ", ")}\n` .. table.concat(report, "\n")
+return `{#report} shovel templates made in ReplicatedStorage.{FOLDER}, missing: {table.concat(missing, ", ")}, taken from later imports: {table.concat(patched, ", ")}\n` .. table.concat(report, "\n")
 '''
 
 dest = os.path.join(HERE, "roblox", "setup_long_shovels.luau")

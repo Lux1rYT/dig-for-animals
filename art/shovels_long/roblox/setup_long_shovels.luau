@@ -43,29 +43,60 @@ local SHOVELS = {
 	{ tier = 20, id = "Long20", key = "GriffinWing", name = "Griffin Wing", rarity = "Legendary", luck = 6.5, tris = 2432, meshes = { { name = "Long20_Body", class = "Body", kind = "body", float = false, color = "#FFFFFF", alpha = nil }, { name = "Long20_Glow", class = "Glow", kind = "glow", float = false, color = "#FFE066", alpha = nil }, { name = "Long20_Outline", class = "Outline", kind = "outline", float = false, color = "#1A2438", alpha = nil } } },
 	{ tier = 21, id = "Long21", key = "KrakensGrasp", name = "Kraken's Grasp", rarity = "Mythic", luck = 7, tris = 2458, meshes = { { name = "Long21_Body", class = "Body", kind = "body", float = false, color = "#2A86C8", alpha = nil }, { name = "Long21_Glow", class = "Glow", kind = "glow", float = false, color = "#F6F35A", alpha = nil }, { name = "Long21_GlowB", class = "GlowB", kind = "glow", float = false, color = "#63EFE1", alpha = nil }, { name = "Long21_Outline", class = "Outline", kind = "outline", float = false, color = "#1A1033", alpha = nil } } },
 	{ tier = 22, id = "Long22", key = "Thunderbird", name = "Thunderbird", rarity = "Mythic", luck = 7.75, tris = 2564, meshes = { { name = "Long22_Body", class = "Body", kind = "body", float = false, color = "#3550C8", alpha = nil }, { name = "Long22_Glow", class = "Glow", kind = "glow", float = false, color = "#FFE83D", alpha = nil }, { name = "Long22_GlowB", class = "GlowB", kind = "glow", float = false, color = "#7FF2FF", alpha = nil }, { name = "Long22_FloatGlow", class = "FloatGlow", kind = "glow", float = true, color = "#FFE83D", alpha = nil }, { name = "Long22_Outline", class = "Outline", kind = "outline", float = false, color = "#0E1440", alpha = nil } } },
-	{ tier = 23, id = "Long23", key = "DragonsHoard", name = "Dragon's Hoard", rarity = "Mythic", luck = 8.5, tris = 3888, meshes = { { name = "Long23_Body", class = "Body", kind = "body", float = false, color = "#FFC83D", alpha = nil }, { name = "Long23_Gem", class = "Gem", kind = "gem", float = false, color = "#7FE3AE", alpha = nil }, { name = "Long23_Glow", class = "Glow", kind = "glow", float = false, color = "#FF9A1F", alpha = nil }, { name = "Long23_Float", class = "Float", kind = "body", float = true, color = "#FFD84A", alpha = nil }, { name = "Long23_Outline", class = "Outline", kind = "outline", float = false, color = "#0A2418", alpha = nil } } },
+	{ tier = 23, id = "Long23", key = "DragonsHoard", name = "Dragon's Hoard", rarity = "Mythic", luck = 8.5, tris = 4816, meshes = { { name = "Long23_Body", class = "Body", kind = "body", float = false, color = "#FFC83D", alpha = nil }, { name = "Long23_Glow", class = "Glow", kind = "glow", float = false, color = "#FFB02E", alpha = nil }, { name = "Long23_Gem", class = "Gem", kind = "gem", float = false, color = "#E53950", alpha = nil }, { name = "Long23_Float", class = "Float", kind = "body", float = true, color = "#FFD84A", alpha = nil }, { name = "Long23_Outline", class = "Outline", kind = "outline", float = false, color = "#0A2418", alpha = nil } } },
 	{ tier = 24, id = "Long24", key = "WildCrown", name = "Wild Crown", rarity = "Secret", luck = 10, tris = 2652, meshes = { { name = "Long24_Body", class = "Body", kind = "body", float = false, color = "#F4C534", alpha = nil }, { name = "Long24_Glow", class = "Glow", kind = "glow", float = false, color = "#8A4FD8", alpha = nil }, { name = "Long24_Glow2", class = "Glow2", kind = "glow", float = false, color = "#FF5FC8", alpha = nil }, { name = "Long24_Outline", class = "Outline", kind = "outline", float = false, color = "#1F1230", alpha = nil } } },
 }
 
--- The importer names the model after the file or "Scene": every top-level model in Workspace that holds this pack's
--- meshes is a candidate; more than one is an error rather than a guess.
-local candidates = {}
+-- The importer names the model after the file or "Scene". The full import is the one top-level model in Workspace
+-- that holds this pack's first shovel; more than one is an error rather than a guess. A later import of a few
+-- shovels only (a ..._Fix pack, made when one shovel was remade) replaces those shovels' meshes: every mesh of a
+-- shovel id found there is taken from it instead, the newest such import last.
+local base, patches = nil, {}
 for _, child in workspace:GetChildren() do
 	if child:FindFirstChild(FIRST, true) then
-		table.insert(candidates, child)
+		if base then
+			return `expected one full import of {PACK}.glb in Workspace, found two: {base.Name} and {child.Name}. Remove the older one`
+		end
+		base = child
+	elseif child:IsA("Model") then
+		for _, d in child:GetDescendants() do
+			if d:IsA("MeshPart") and string.match(d.Name, "^Long%d%d_Body$") then
+				table.insert(patches, child)
+				break
+			end
+		end
 	end
 end
-if #candidates ~= 1 then
-	local names = {}
-	for _, c in candidates do
-		table.insert(names, c.Name)
-	end
-	return `expected one imported long-shovel model in Workspace, found {#candidates}: {table.concat(names, ", ")}. Import {PACK}.glb, or remove the extra imports`
+if not base then
+	return `no import of {PACK}.glb found in Workspace (looked for a model holding {FIRST})`
 end
-local found: { [string]: MeshPart } = {}
-for _, d in candidates[1]:GetDescendants() do
-	if d:IsA("MeshPart") and d.MeshId ~= "" and string.match(d.Name, "^Long%d%d_%w+$") and not found[d.Name] then
-		found[d.Name] = d
+local function meshesOf(model: Instance): { [string]: MeshPart }
+	local out = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("MeshPart") and d.MeshId ~= "" and string.match(d.Name, "^Long%d%d_%w+$") and not out[d.Name] then
+			out[d.Name] = d
+		end
+	end
+	return out
+end
+local found = meshesOf(base)
+local patched = {}
+for _, patch in patches do
+	local fresh = meshesOf(patch)
+	local ids = {}
+	for name in fresh do
+		ids[string.sub(name, 1, 6)] = true
+	end
+	for id in ids do
+		for name in found do
+			if string.sub(name, 1, 6) == id then
+				found[name] = nil
+			end
+		end
+		table.insert(patched, `{id} from {patch.Name}`)
+	end
+	for name, part in fresh do
+		found[name] = part
 	end
 end
 
@@ -196,4 +227,4 @@ for _, def in SHOVELS do
 end
 folder.Parent = ReplicatedStorage
 table.sort(missing)
-return `{#report} shovel templates made in ReplicatedStorage.{FOLDER}, missing: {table.concat(missing, ", ")}\n` .. table.concat(report, "\n")
+return `{#report} shovel templates made in ReplicatedStorage.{FOLDER}, missing: {table.concat(missing, ", ")}, taken from later imports: {table.concat(patched, ", ")}\n` .. table.concat(report, "\n")

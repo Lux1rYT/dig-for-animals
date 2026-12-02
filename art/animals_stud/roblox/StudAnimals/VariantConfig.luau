@@ -125,6 +125,11 @@ return {
 	--   boots: color, dark, thickness, height (caked mud round every body part that stands on the ground)
 	--   crystals with side = true: a cluster on each shoulder leaning outward
 	--   light: color, range (times the animal's size), brightness
+	--   cracks: count, sides, head, color, width, thickness, length, steps, zig (glowing zig-zags on the back, flanks and
+	--           the back of the head top)
+	--   pool: reach, reachZ, rim, color, material, transparency (a puddle on the ground under the body, wider than it;
+	--         none under a hovering animal)
+	--   bubbles: count, headCount, rising, size, color, fleck, transparency (blisters on the back and head, a rising column)
 	-- What the close-ups of 2026-12-02 showed (keep these in mind when tuning):
 	--   * only Plastic shows studs, so the body is never given another material; shine belongs to the added parts.
 	--   * reflectance stays low: a high value mirrors the pale sky and washes the colour out (Golden at 0.32 came out beige).
@@ -181,6 +186,34 @@ return {
 			} },
 		Rainbow = { kind = "rainbow", start = 0.85, bands = 0.15, rise = -0.85, saturation = 0.72, keepLight = 0.6, value = 1, speed = 0.2,
 			addons = { { kind = "crest", count = 7, height = 1.6, width = 0.9 }, { kind = "orbit", count = 5, size = 0.8, reach = 1.3, speed = 0.3, height = 0.7, tilt = 12 } } },
+		-- Max, 2026-12-02: "Also add more mutations like lava, toxic and etc." Built as looks; GameConfig has no odds or income
+		-- for them yet (the game code's part), so the game does not roll them.
+		-- Lava: cooled black rock with glowing cracks, molten drips from the belly, glowing claws, short volcanic spikes
+		-- on the back with molten tips, a lava pool on the ground and an orange light. Red-brown rock on an animal that
+		-- is already dark.
+		Lava = { kind = "ramp", from = { 26, 20, 22 }, to = { 98, 80, 74 }, keep = 0, reflectance = 0, glow = { 255, 150, 40 },
+			minChange = 0.12, alts = { { from = { 70, 26, 16 }, to = { 160, 92, 66 } } },
+			details = { CL = { color = { 255, 96, 8 }, material = "Neon" } },
+			addons = {
+				{ kind = "cracks", count = 3, sides = 2, head = 1, color = { 255, 84, 0 }, width = 0.42, thickness = 0.16, length = 1.3, steps = 3 },
+				{ kind = "icicles", on = "back", count = 4, length = 1.4, width = 0.45, from = { 255, 70, 0 }, to = { 255, 176, 40 }, material = "Neon" },
+				{ kind = "crystals", on = "back", count = 3, length = 3.4, width = 1.3, spread = 26, shift = 0, from = { 44, 34, 34 }, to = { 255, 96, 10 }, tip = "Neon" },
+				{ kind = "pool", rim = { 40, 30, 30 }, color = { 255, 80, 0 } },
+				{ kind = "light", color = { 255, 110, 30 }, range = 1.5, brightness = 1.1 },
+			} },
+		-- Toxic: a poisoned purple body under a coat of acid-green slime on its top, slime dripping from the belly,
+		-- bubbles on the back and the back of the head and rising from it, a slime puddle and a soft green light. Green
+		-- slime on purple, because a green animal disappears on the game's green ground (seen in Studio). An animal that
+		-- is already purple gets a sickly olive-to-lime body instead.
+		Toxic = { kind = "ramp", from = { 40, 18, 58 }, to = { 176, 118, 228 }, keep = 0, reflectance = 0.04, glow = { 190, 255, 70 },
+			cap = { color = { 132, 255, 46 }, top = 0.18, strength = 0.9 },
+			minChange = 0.16, alts = { { from = { 58, 34, 78 }, to = { 172, 224, 70 } } },
+			addons = {
+				{ kind = "icicles", on = "back", count = 5, length = 1.9, width = 0.55, from = { 120, 220, 30 }, to = { 190, 255, 80 }, transparency = 0.1, tip = "Neon" },
+				{ kind = "bubbles", count = 5, headCount = 2, rising = 3, size = 1.3, color = { 150, 255, 60 }, transparency = 0.12 },
+				{ kind = "pool", rim = { 64, 104, 18 }, color = { 70, 210, 20 } },
+				{ kind = "light", color = { 150, 255, 80 }, range = 1.2, brightness = 0.55 },
+			} },
 	},
 
 	-- PROPOSALS: looks only. The game never rolls these, because GameConfig has no such ids, odds or income for them.
@@ -204,6 +237,36 @@ return {
 				addons = {
 					{ kind = "crystals", on = "back", count = 4, length = 4, width = 1.6, spread = 30, shift = 0, from = { 200, 0, 50 }, to = { 255, 150, 170 }, reflectance = 0.2, tip = "Neon" },
 					{ kind = "light", color = { 255, 60, 80 }, range = 1.4, brightness = 0.9 },
+				} },
+			-- The master chat's suggestions for more mutations (2026-12-02), each tied to a sky event in
+			-- "Dig for Animals - Sky, Events and Mutations": Max has not approved them.
+			-- Electric (Thunderstorm): a dark storm-blue body with yellow lightning zig-zags, yellow claws and sparks circling fast.
+			Electric = { kind = "ramp", from = { 18, 22, 60 }, to = { 70, 92, 168 }, keep = 0, reflectance = 0.04, glow = { 255, 245, 140 },
+				minChange = 0.14, alts = { { from = { 30, 26, 40 }, to = { 110, 100, 150 } } },
+				details = { CL = { color = { 255, 240, 90 }, material = "Neon" } },
+				addons = {
+					{ kind = "cracks", count = 2, sides = 2, head = 1, color = { 255, 226, 40 }, width = 0.5, length = 1.7, steps = 3, zig = 55 },
+					{ kind = "orbit", count = 6, size = 0.42, reach = 1.15, speed = 0.6, height = 0.7, tilt = 20, colors = { { 255, 240, 80 }, { 140, 230, 255 } } },
+					{ kind = "light", color = { 210, 225, 255 }, range = 1.5, brightness = 1.2 },
+				} },
+			-- Shadow (Eclipse): near-black with a violet sheen, see-through dark spires on the back, puffs of shadow rising,
+			-- a shadow pool on the ground and a dim violet light; the face keeps its own colours.
+			Shadow = { kind = "ramp", from = { 10, 8, 16 }, to = { 64, 48, 92 }, keep = 0, reflectance = 0, glow = { 210, 110, 255 },
+				minChange = 0.12, alts = { { from = { 26, 14, 38 }, to = { 110, 80, 150 } } },
+				addons = {
+					{ kind = "crystals", on = "back", count = 5, length = 3.4, width = 1.3, spread = 34, shift = 0, from = { 30, 20, 44 }, to = { 130, 80, 210 }, transparency = 0.3 },
+					{ kind = "bubbles", count = 0, headCount = 0, rising = 4, size = 1.3, color = { 40, 26, 60 }, fleck = { 150, 90, 230 }, transparency = 0.35 },
+					{ kind = "pool", reach = 2.6, reachZ = 1.8, rim = { 18, 12, 28 }, color = { 70, 36, 120 }, material = "SmoothPlastic", transparency = 0.2 },
+					{ kind = "light", color = { 150, 80, 255 }, range = 1.2, brightness = 0.7 },
+				} },
+			-- Cosmic (Meteor Shower): a deep-space body from navy to blue with white stars (glints), three small planets
+			-- circling slowly and a pale gold ring over the head.
+			Cosmic = { kind = "ramp", from = { 6, 10, 40 }, to = { 60, 100, 210 }, keep = 0, reflectance = 0.04, glow = { 255, 255, 255 },
+				glints = 14, glintSize = 0.22, minChange = 0.14, alts = { { from = { 30, 6, 60 }, to = { 220, 110, 230 } } },
+				addons = {
+					{ kind = "orbit", count = 3, size = 1.1, reach = 1.35, speed = 0.08, height = 0.65, tilt = 18, colors = { { 255, 160, 60 }, { 90, 220, 200 }, { 255, 120, 190 } } },
+					{ kind = "halo", color = { 255, 230, 140 }, segments = 14, thickness = 0.22, speed = 0.05 },
+					{ kind = "light", color = { 160, 120, 255 }, range = 1.4, brightness = 1 },
 				} },
 		},
 	},

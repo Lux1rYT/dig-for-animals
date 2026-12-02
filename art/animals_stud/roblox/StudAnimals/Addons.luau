@@ -466,11 +466,14 @@ end
 function kits.orbit(ctx, look)
 	local centre = Vector3.new((ctx.lo.X + ctx.hi.X) / 2, ctx.lo.Y + ctx.size.Y * (look.height or 0.62), (ctx.lo.Z + ctx.hi.Z) / 2)
 	local radius = math.max(ctx.size.X, ctx.size.Z) * 0.5 * (look.reach or 1.12) + ctx.unit
+	local size = (look.size or 0.62) * ctx.unit
+	-- the tilted ring must clear the ground on a low animal (an eel): its lowest cube is this far below the centre
+	local dip = radius * math.sin(math.rad(math.abs(look.tilt or 12))) + size * 1.1
+	centre = Vector3.new(centre.X, math.max(centre.Y, dip + 0.05), centre.Z)
 	local hub, hubWeld = piece(ctx, ctx.root, CFrame.new(centre) * CFrame.Angles(math.rad(look.tilt or 12), 0, 0), Vector3.one * 0.2, Color3.new(1, 1, 1), "SmoothPlastic", { transparency = 1, name = "OrbitHub" })
 	hub:SetAttribute("Speed", look.speed or 0.35)
 	hub:SetAttribute("BaseCFrame", hubWeld.C0)
 	local n = look.count or 6
-	local size = (look.size or 0.62) * ctx.unit
 	for i = 1, n do
 		local a = (i - 1) / n * math.pi * 2
 		local world = hub.CFrame * CFrame.new(math.cos(a) * radius, math.sin(a * 2) * size * 0.6, math.sin(a) * radius)
@@ -580,6 +583,159 @@ function kits.boots(ctx, look)
 			local c = dark:Lerp(color, rnd(e.index, 4) * 0.6)
 			piece(ctx, e.part, CFrame.new(e.c.X, height / 2 + 0.01, e.c.Z), Vector3.new(e.h.X * 2 + t * 2, height, e.h.Z * 2 + t * 2), c, look.material, { studs = look.studs, shadow = true })
 			made += 1
+		end
+	end
+end
+
+-- The outermost box over a point of a trunk. A back or a head is often a core box under a cap and side steps (the
+-- kit's loaf), so something laid on the core's own faces is buried. Among the body parts on the same bone: the one
+-- whose top is highest over the core's middle, or whose side reaches furthest out (sx = -1 or 1) at its middle.
+local function outerTop(ctx, e)
+	local best, y = e, e.c.Y + e.h.Y
+	for _, p in ctx.parts do
+		if p.role == "body" and p.bone == e.bone and math.abs(p.c.X - e.c.X) <= p.h.X and math.abs(p.c.Z - e.c.Z) <= p.h.Z and p.c.Y + p.h.Y > y then
+			best, y = p, p.c.Y + p.h.Y
+		end
+	end
+	return best
+end
+local function outerSide(ctx, e, sx: number)
+	local best, x = e, e.c.X + sx * e.h.X
+	for _, p in ctx.parts do
+		if p.role == "body" and p.bone == e.bone and math.abs(p.c.Y - e.c.Y) <= p.h.Y and math.abs(p.c.Z - e.c.Z) <= p.h.Z and sx * (p.c.X + sx * p.h.X) > sx * x then
+			best, x = p, p.c.X + sx * p.h.X
+		end
+	end
+	return best
+end
+
+-- glowing cracks (Lava; lightning on Electric): short zig-zags of thin strips laid on the top of the back, down both
+-- flanks and over the back half of the head top (never on the face). count = cracks on the back's top, sides = cracks
+-- down each flank, head = cracks on the head; width, thickness and length (units, per strip), steps (strips per
+-- crack), zig (degrees each strip turns), color, material (Neon)
+function kits.cracks(ctx, look)
+	local color, material = rgb(look.color), look.material or "Neon"
+	local function span(v: number, lo: number, hi: number): number -- math.clamp, but safe on a part thinner than a strip
+		return if lo > hi then (lo + hi) / 2 else math.clamp(v, lo, hi)
+	end
+	local function strip(host, a: Vector3, b: Vector3, normal: Vector3, w: number, t: number)
+		local d = b - a
+		if d.Magnitude < 1e-3 then
+			return
+		end
+		local along, up = d.Unit, normal
+		local cf = CFrame.fromMatrix((a + b) / 2 + up * (t / 2 - 0.02), up:Cross(along), up)
+		piece(ctx, host, cf, Vector3.new(w, t, d.Magnitude + w * 0.8), color, material)
+	end
+	local function crack(core, face: string, i: number, front: number?)
+		local u = unitOn(ctx, core)
+		local e = if face == "top" then outerTop(ctx, core) else outerSide(ctx, core, if face == "left" then -1 else 1)
+		local w, t, seg = (look.width or 0.42) * u, (look.thickness or 0.16) * u, (look.length or 1.3) * u
+		local zig = math.rad(look.zig or 38)
+		local pts, normal = {}, Vector3.yAxis
+		if face == "top" then
+			local y = e.c.Y + e.h.Y
+			local zMin = if front then e.c.Z + e.h.Z * front else e.c.Z - e.h.Z + w -- the head's crack keeps to its back half
+			local p = Vector3.new(e.c.X + (rnd(i, 21) - 0.5) * e.h.X * 1.1, y, math.max(zMin, e.c.Z + (rnd(i, 22) - 0.5) * e.h.Z * 1.3))
+			local heading = rnd(i, 23) * math.pi * 2
+			pts[1] = p
+			for s = 1, look.steps or 3 do
+				local a = heading + (if s % 2 == 0 then zig else -zig)
+				local q = p + Vector3.new(math.cos(a), 0, math.sin(a)) * seg
+				q = Vector3.new(span(q.X, e.c.X - e.h.X + w, e.c.X + e.h.X - w), y, span(q.Z, zMin, e.c.Z + e.h.Z - w))
+				table.insert(pts, q)
+				p = q
+			end
+		else -- down a flank, from near its top edge
+			local sx = if face == "left" then -1 else 1
+			local x = e.c.X + sx * e.h.X
+			local p = Vector3.new(x, e.c.Y + e.h.Y * 0.75, e.c.Z + (rnd(i, 24) - 0.5) * e.h.Z * 1.4)
+			pts[1] = p
+			for s = 1, look.steps or 3 do
+				local a = if s % 2 == 0 then zig else -zig
+				local q = p + Vector3.new(0, -math.cos(a), math.sin(a)) * seg
+				q = Vector3.new(x, span(q.Y, e.c.Y - e.h.Y * 0.8, e.c.Y + e.h.Y - w), span(q.Z, e.c.Z - e.h.Z + w, e.c.Z + e.h.Z - w))
+				table.insert(pts, q)
+				p = q
+			end
+			normal = Vector3.new(sx, 0, 0)
+		end
+		for k = 1, #pts - 1 do
+			strip(e.part, pts[k], pts[k + 1], normal, w, t)
+		end
+	end
+	local back, head = Addons.anchor(ctx, "back"), Addons.anchor(ctx, "head")
+	if back then
+		for i = 1, look.count or 3 do
+			crack(back, "top", i)
+		end
+		for i = 1, look.sides or 2 do
+			crack(back, "left", 10 + i)
+			crack(back, "right", 20 + i)
+		end
+	end
+	if head and ctx.hasHead and head ~= back then
+		for i = 1, look.head or 1 do
+			crack(head, "top", 30 + i, 0.05)
+		end
+	end
+end
+
+-- a pool on the ground under the body (Lava, Toxic, Shadow): five flat blocks of `rim` colour in an uneven blob, each
+-- with a smaller block of `color` on it (Neon by default). Wider than the body (reach, reachZ: times the back's half
+-- size); none under an animal that does not touch the ground (a hovering bee, a swimmer), so it never floats.
+function kits.pool(ctx, look)
+	if ctx.lo.Y > (look.maxLift or 0.1) * ctx.size.Y then
+		return
+	end
+	local e = Addons.anchor(ctx, "back")
+	if not e then
+		return
+	end
+	-- wider than the body, so it shows round the feet (half sizes; the blobs spread a little further)
+	local rx = math.max(e.h.X * (look.reach or 2.2), ctx.size.X * 0.5)
+	local rz = math.max(e.h.Z * (look.reachZ or 1.5), ctx.size.Z * 0.35)
+	local t = math.max((look.thickness or 0.1) * ctx.unit, 0.06)
+	local rim, glow = rgb(look.rim), rgb(look.color)
+	local blobs = { { 0, 0, 1, 1 }, { 0.55, 0.25, 0.55, 0.6 }, { -0.5, -0.3, 0.6, 0.55 }, { 0.2, -0.6, 0.5, 0.45 }, { -0.25, 0.6, 0.5, 0.5 } }
+	for _, b in blobs do
+		local x, z = e.c.X + b[1] * rx, e.c.Z + b[2] * rz
+		local w, d = rx * 1.3 * b[3], rz * 1.3 * b[4]
+		piece(ctx, ctx.root, CFrame.new(x, t / 2 + 0.01, z), Vector3.new(w, t, d), rim, "Plastic")
+		piece(ctx, ctx.root, CFrame.new(x, t + 0.01 + t * 0.3 - 0.02, z), Vector3.new(w * 0.7, t * 0.6, d * 0.7), glow, look.material or "Neon", { transparency = look.transparency })
+	end
+end
+
+-- bubbles (Toxic; puffs of smoke on Shadow): blisters half sunk into the top of the back and the back half of the head
+-- top, and a short column rising from the back, each higher one smaller and clearer. A bubble is a cube with a light
+-- fleck on its top corner. count, headCount, rising, size (units), color, fleck, transparency, material, reflectance
+function kits.bubbles(ctx, look)
+	local color, fleck = rgb(look.color), rgb(look.fleck or { 255, 255, 255 })
+	local function bubble(host, pos: Vector3, s: number, clear: number)
+		piece(ctx, host, CFrame.new(pos), Vector3.one * s, color, look.material or "SmoothPlastic", { transparency = clear, reflectance = look.reflectance or 0.06 })
+		piece(ctx, host, CFrame.new(pos + Vector3.new(-s * 0.2, s * 0.42, -s * 0.2)), Vector3.one * s * 0.24, fleck, "SmoothPlastic", { transparency = clear })
+	end
+	local back, head = Addons.anchor(ctx, "back"), Addons.anchor(ctx, "head")
+	local clear = look.transparency or 0.15
+	if back then
+		local u = unitOn(ctx, back)
+		local top = outerTop(ctx, back) -- the cap over the back's middle, not the buried core
+		for i = 1, look.count or 5 do
+			local s = (look.size or 1) * u * (0.6 + 0.6 * rnd(i, 31))
+			bubble(top.part, Vector3.new(top.c.X + (rnd(i, 32) - 0.5) * top.h.X * 1.3, top.c.Y + top.h.Y + s * 0.15, top.c.Z + (rnd(i, 33) - 0.5) * top.h.Z * 1.4), s, clear)
+		end
+		local from = Vector3.new(top.c.X + top.h.X * 0.25, top.c.Y + top.h.Y, top.c.Z + top.h.Z * 0.35)
+		for k = 1, look.rising or 3 do
+			local s = (look.size or 1) * u * (0.8 - 0.16 * k)
+			bubble(top.part, from + Vector3.new(0.25 * u * k, (0.9 + 1.2 * k) * u, 0.2 * u * k), s, math.min(clear + 0.15 * k, 0.7))
+		end
+	end
+	if head and ctx.hasHead and head ~= back then
+		local u = unitOn(ctx, head)
+		local top = outerTop(ctx, head)
+		for i = 1, look.headCount or 2 do
+			local s = (look.size or 1) * u * (0.5 + 0.4 * rnd(i, 34))
+			bubble(top.part, Vector3.new(top.c.X + (rnd(i, 35) - 0.5) * top.h.X * 1.1, top.c.Y + top.h.Y + s * 0.15, top.c.Z + top.h.Z * (0.1 + 0.6 * rnd(i, 36))), s, clear)
 		end
 	end
 end

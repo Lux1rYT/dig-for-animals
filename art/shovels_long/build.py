@@ -183,7 +183,7 @@ def main():
         for ob in objs + mark:
             ob.data.transform(Matrix.Translation(((n - (count - 1) / 2) * SPACING, 0, 0)))
     bpy.context.view_layer.update()
-    if not ONLY:
+    if not ONLY or "_Fix" in PACK:  # a pack named ..._Fix.. holds only the tiers given: a re-import of those alone
         for mat in bpy.data.materials:  # the preview glow is for the renders only: Roblox must not get it as a glow map
             if mat.node_tree and not mat.name.startswith("LongGlow"):
                 for n in mat.node_tree.nodes:

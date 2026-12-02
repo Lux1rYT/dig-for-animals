@@ -497,8 +497,8 @@ def t18():
     P.grip_t(s, top, white, whites, whites, w=1.2, r=0.2)
     for sd in (-1, 1):  # ice horns on the grip
         s.crystal((sd * 0.5, 0, top + 0.34), (sd * 0.82, 0, top + 0.96), 0.12, [ice, iced, deep], cls="Gem", sides=5, shoulder=0.35, base_r=0.7)
-    for i, (deg, z) in enumerate(((30, 2.5), (150, 2.9), (270, 2.36))):  # ice shards that circle the handle in play
-        x, y = 1.0 * math.cos(math.radians(deg)), 1.0 * math.sin(math.radians(deg))
+    for i, (deg, z) in enumerate(((30, 2.5), (150, 2.9), (270, 2.36))):  # ice shards that circle the handle in play,
+        x, y = 1.36 * math.cos(math.radians(deg)), 1.36 * math.sin(math.radians(deg))  # wide of the shoulder crystals
         s.crystal((x, y, z + 0.16), (x, y, z - 0.24), 0.12, [ice, iced, deep], cls="FloatGem", sides=4, shoulder=0.4, base_r=0.6, back=0.16)
     return s
 
@@ -610,7 +610,7 @@ def t22():
         s.ball((x, 0, top + (0.26 if k == 1 else 0.2)), 0.22, cloud if k == 1 else white, u=6, v=4)
     s.tube([(-0.72, 0, top + 0.72), (-0.42, 0, top + 0.44), (-0.2, 0, top + 0.7), (0.0, 0, top + 0.42), (0.2, 0, top + 0.7), (0.42, 0, top + 0.44), (0.72, 0, top + 0.72)], 0.12, yellow, n=8)
     boltp = [(0.0, 0.5), (0.16, 0.5), (0.06, 0.24), (0.18, 0.24), (-0.06, -0.12), (0.02, 0.14), (-0.1, 0.14)]
-    for sd, z in ((-1, 2.7), (1, 2.3)):  # two bolts that circle the handle in play
+    for sd, z in ((-1, 2.72), (1, 2.56)):  # two bolts that circle the handle in play, above the wings
         s.plate([(sd * 1.05 + x, z + zz) for x, zz in boltp], 0.06, bolt, cls="FloatGlow", bevel=0.0)
     return s
 
@@ -637,26 +637,26 @@ def t23():
     with P.details(s):
         face = s.decal(inlay, emerald, edge, proud=lift, sink=0.02, bevel=0.0, name="emerald face")
         s.decal(inlay, emeraldd, edge, proud=0.03, sink=0.02, bevel=0.0, back=True, name="back scales")
-    s.seat(s.tube([(0, over(0, 1.42) - 0.02, 1.42), (0, over(0, 0.95) - 0.03, 0.95), (0, over(0, 0.52) - 0.03, 0.52)], [0.11, 0.1, 0.08], emeraldl, n=6), face, "snout ridge")
+    s.seat(s.tube([(0, over(0, 1.42) - 0.03, 1.42), (0, over(0, 0.95) - 0.04, 0.95), (0, over(0, 0.52) - 0.04, 0.52)], [0.14, 0.13, 0.11], emeraldl, n=8), face, "snout ridge")
     for sd in (-1, 1):
-        eye = s.stud(over, sd * 0.36, 1.62, (0.18, 0.07, 0.16), eyeglow, cls="Glow", u=8, v=5, name="eye", on=face)
-        ey = over(sd * 0.36, 1.62) - 0.07
+        eye = s.stud(over, sd * 0.36, 1.62, (0.21, 0.08, 0.18), eyeglow, cls="Glow", u=10, v=6, name="eye", on=face)
+        ey = over(sd * 0.36, 1.62) - 0.08
         s.seat(s.ball((sd * 0.36, ey - 0.005, 1.62), (0.035, 0.02, 0.12), dark, u=6, v=4), eye, "pupil")
-        s.seat(s.tube([(sd * 0.12, over(sd * 0.12, 1.86) - 0.04, 1.86), (sd * 0.62, over(sd * 0.62, 1.94) - 0.05, 1.94)], [0.08, 0.06], emeraldd, n=6), face, "brow")
-        s.seat(s.ball((sd * 0.13, over(sd * 0.13, 0.42) - 0.02, 0.42), (0.06, 0.04, 0.05), dark, u=6, v=4), face, "nostril")
-        s.seat(s.tube([(sd * 0.22, over(sd * 0.22, 0.4) - 0.06, 0.42), (sd * 0.2, over(sd * 0.2, 0.2) - 0.1, 0.12)], [0.07, 0.0], horn, n=6), face, "fang")
+        s.seat(s.tube([(sd * 0.12, over(sd * 0.12, 1.86) - 0.05, 1.86), (sd * 0.62, over(sd * 0.62, 1.95) - 0.06, 1.95)], [0.11, 0.08], emeraldd, n=8), face, "brow")
+        s.seat(s.ball((sd * 0.14, over(sd * 0.14, 0.42) - 0.03, 0.42), (0.075, 0.05, 0.065), dark, u=8, v=5), face, "nostril")
+        s.seat(s.tube([(sd * 0.24, over(sd * 0.24, 0.42) - 0.07, 0.44), (sd * 0.22, over(sd * 0.22, 0.2) - 0.11, 0.08)], [0.09, 0.0], horn, n=8), face, "fang")
         hornp = smooth([(sd * 0.5, 0.0, 2.16), (sd * 0.72, 0.02, 2.56), (sd * 0.78, 0.06, 2.92), (sd * 0.62, 0.1, 3.22)], 2)
-        s.seat(s.tube(hornp, P.taper(0.2, 0.05, len(hornp)), horn, n=6), edge, "horn")
+        s.seat(s.tube(hornp, P.taper(0.23, 0.06, len(hornp)), horn, n=8), edge, "horn")
         # a rounded bat wing behind: an arm up to the wrist, three fingers fanning out, the membrane scalloped between
         wing = [(sd * x, z) for x, z in curve2([(0.62, 2.42), (1.26, 3.02), (1.96, 2.83), (1.63, 2.6), (1.8, 2.24), (1.45, 2.33), (1.15, 1.8), (0.86, 1.96), (0.66, 2.16)], 2)]
-        w = s.blade(wing if sd > 0 else wing[::-1], 0.2, membrane, bevel=0.08, y=0.2, centre=(sd * 1.33, 2.66))
+        w = s.blade(wing if sd > 0 else wing[::-1], 0.24, membrane, bevel=0.1, y=0.22, centre=(sd * 1.33, 2.66))
         s.seat(w, edge, "wing")
         with P.details(s):
             back = scaled(wing if sd > 0 else wing[::-1], 0.8, about=(sd * 1.33, 2.6))
             s.decal(back, membraned, w, proud=0.03, bevel=0.0, back=True, name="wing back")
-        s.tube([(sd * 0.66, 0.2, 2.4), (sd * 1.26, 0.2, 3.02)], [0.15, 0.12], gold, n=6)  # the arm
+        s.tube([(sd * 0.66, 0.22, 2.4), (sd * 1.26, 0.22, 3.02)], [0.17, 0.13], gold, n=8)  # the arm
         for x, z in ((1.96, 2.83), (1.8, 2.24), (1.15, 1.8)):  # the fingers
-            s.tube([(sd * 1.26, 0.2, 3.02), (sd * x, 0.2, z)], [0.11, 0.05], gold, n=6)
+            s.tube([(sd * 1.26, 0.22, 3.02), (sd * x, 0.22, z)], [0.13, 0.06], gold, n=8)
     gy = over(0, 1.98)
     s.seat(s.crystal((0, gy + 0.03, 1.98), (0, gy - 0.22, 1.98), 0.17, [ruby, "#C42A40", "#FF6F7F"], cls="Gem", sides=6, shoulder=0.4, base_r=0.85), face, "ruby")
     for z in (1.9, 1.5, 1.1, 0.72):  # spines down its back
@@ -667,14 +667,14 @@ def t23():
     P.band(s, 3.05, 0.12, gold)
     P.band(s, 4.9, 0.12, gold)
     s.tube([(0, 0, top - 0.26), (0, 0, top + 0.1)], P.HR + 0.04, emeraldd, n=P.SIDES)
-    s.ring((0, 0, top + 0.46), 0.42, 0.17, emerald, axis="Y", n=6, m=14)  # its tail, curled into a ring ...
+    s.ring((0, 0, top + 0.46), 0.42, 0.17, emerald, axis="Y", n=8, m=16)  # its tail, curled into a ring ...
     tail = smooth([(0.3, 0, top + 0.76), (0.46, 0, top + 0.92), (0.58, 0, top + 1.08)], 2)
-    s.tube(tail, P.taper(0.15, 0.1, len(tail)), emerald, n=6)
-    spade = [(0.6 + x, top + 1.02 + z) for x, z in P.outline_of([(0, 0.56), (0.27, 0.34), (0.22, 0.08), (0, 0)])]
-    s.blade(spade, 0.16, emeraldd, bevel=0.06, centre=(0.6, top + 1.27))  # ... ending in a spade
+    s.tube(tail, P.taper(0.16, 0.11, len(tail)), emerald, n=8)
+    spade = [(0.6 + x, top + 0.98 + z) for x, z in P.outline_of([(0, 0.66), (0.33, 0.4), (0.27, 0.1), (0, 0)])]
+    s.blade(spade, 0.2, emeraldd, bevel=0.08, centre=(0.6, top + 1.28))  # ... ending in a spade
     for deg, z in ((20, 0.8), (110, 1.2), (200, 0.9), (290, 1.3)):  # round gold coins circling low under the wings
         x, y = 1.2 * math.cos(math.radians(deg)), 1.2 * math.sin(math.radians(deg))
-        s.ball((0, 0, 0), (0.22, 0.08, 0.22), coinc, cls="Float", u=8, v=4, mat=move(x, y, z) @ rot("Z", deg) @ rot("X", 25))
+        s.ball((0, 0, 0), (0.25, 0.09, 0.25), coinc, cls="Float", u=12, v=5, mat=move(x, y, z) @ rot("Z", deg) @ rot("X", 25))
     return s
 
 
