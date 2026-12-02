@@ -22,6 +22,8 @@
 --     `horizon` seconds of smashing away, or when a paid-for rebirth waits on Rebirth.needsBiome's level needsLevel.
 --   * Sky events (D2): every run starts at a random moment of the sky's clock; a throw's mutation is rolled under the
 --     event running then (Pure/SkyEvents, the server's own tables), like the server's DenService.
+--   * Lucky Hour (2026-12-02): the free one only (a bot spends no Robux): every LuckyHour.freeEveryThrows throws the
+--     bot's luck is x LuckyHour.multiplier for LuckyHour.seconds of its time, under Luck.cap.
 --   * Shopping as v1, with the D1 ladders: the cheapest of the next shovel, habitat, backpack, plot spot and boulder
 --     (boulders weighted by boulderBias), while it costs under 40% of the next rebirth. Snacks are not counted as buys.
 -- Run in PLAY mode on the server (Edit mode keeps old module copies):
@@ -200,6 +202,7 @@ end
 local function advance(s: any, seconds: number)
 	s.coins += incomeRate(s) * seconds
 	s.t += seconds
+	s.luckyLeft = math.max((s.luckyLeft or 0) - seconds, 0) -- Lucky Hour counts down with any time in the game
 end
 
 local function spots(s: any): number
@@ -376,7 +379,7 @@ local function throw(s: any, bot: Bot, rng: Random, lastIncome: number, cycle: n
 	local depth = DropMath.reach(D, rows, target, open, s.power, zone.headStart, C.Dive.denMargin, LCOUNT)
 	local line = DropMath.timeline(D, rows, depth)
 	local skipped = rng:NextNumber() < bot.skip
-	local base = GearMath.shovelLuck(C.Shovels, s.shovel) * (C.Snacks[snack].luck or 1)
+	local base = GearMath.shovelLuck(C.Shovels, s.shovel) * (C.Snacks[snack].luck or 1) * (if s.luckyLeft > 0 then C.LuckyHour.multiplier else 1)
 	local luck = math.clamp(base * DropMath.luckAt(D, rows, depth, LV), 1, C.Luck.cap)
 	local animal = roll(rng, rows[target], luck, s.skyStart + s.t)
 	local tap = bot.react + bot.bar
@@ -403,6 +406,9 @@ local function throw(s: any, bot: Bot, rng: Random, lastIncome: number, cycle: n
 	end
 	advance(s, if skipped then AFTER_SKIPPED else AFTER)
 	equipBest(s, bot)
+	if C.LuckyHour.freeEveryThrows > 0 and s.throws % C.LuckyHour.freeEveryThrows == 0 then
+		s.luckyLeft += C.LuckyHour.seconds
+	end
 end
 
 function EconomySimV2.run(bot: Bot, minutes: number, seed: number): (any, { any })
@@ -414,6 +420,7 @@ function EconomySimV2.run(bot: Bot, minutes: number, seed: number): (any, { any 
 		firstAnimal = nil :: number?, firstUncommon = nil :: number?, checkpoints = {}, gateAt = nil :: number?,
 		sells = 0, equips = 0, toPack = 0, throws30 = 0,
 		skyStart = C.Sky.epoch + 1200 * 30 + rng:NextInteger(0, 1199), mutated = 0, boostedHits = 0, lifeThrows = 0,
+		luckyLeft = 0,
 	}
 	local log = {}
 	local horizon = minutes * 60

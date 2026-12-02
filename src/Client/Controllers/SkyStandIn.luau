@@ -9,7 +9,9 @@
 --     for the luck card's event line (the drop's luck already includes the boost: the server rolled under it).
 --   * the day and night: AmbienceController turns the surface's Lighting.ClockTime with the clock (GameConfig.Sky.
 --     standInLight), the biomes keep their own light; until the world chat's sky presets take over.
--- Reads Shared/Sky only; decides nothing.
+--   * Lucky Hour's timer (2026-12-02), under the banner while one runs: "LUCKY HOUR x2  12:34" (FREE for earned time),
+--     from the server's LuckyHourKind and LuckyHourLeft attributes (the GUI chat will put it on the HUD and luck card).
+-- Reads Shared/Sky and the player's attributes; decides nothing.
 -- Status: reviewed, not run.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -48,6 +50,16 @@ function SkyStandIn.Start()
 	}, gui)
 	Ui.corner(frame, 0.25)
 	local label = Ui.label({ Name = "Text", Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -20, 1, -8), Text = "", TextXAlignment = Enum.TextXAlignment.Left }, frame)
+	local player = game:GetService("Players").LocalPlayer
+	local lucky = Ui.label({
+		Name = "LuckyHour",
+		Position = UDim2.fromOffset(16, 52),
+		Size = UDim2.fromOffset(300, 30),
+		Text = "",
+		TextColor3 = Color3.fromRGB(150, 255, 120),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Visible = false,
+	}, gui)
 	local acc = 1
 	RunService.Heartbeat:Connect(function(dt: number)
 		acc += dt
@@ -55,6 +67,12 @@ function SkyStandIn.Start()
 			return
 		end
 		acc = 0
+		local kind = player:GetAttribute("LuckyHourKind")
+		local left = player:GetAttribute("LuckyHourLeft")
+		lucky.Visible = type(kind) == "string" and kind ~= "" and type(left) == "number" and left > 0
+		if lucky.Visible then
+			lucky.Text = `LUCKY HOUR x{GameConfig.LuckyHour.multiplier}  {mmss(left :: number)}{if kind == "free" then "  FREE" else ""}`
+		end
 		local state = Sky.state()
 		local ev = state.event
 		if ev then

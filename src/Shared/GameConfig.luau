@@ -556,6 +556,27 @@ GameConfig.Sky = {
 	standInLight = true,
 }
 
+-- Lucky Hour (Max, 2026-12-02: picked over the Rainbow Carrot, "Lucky Hour boost"): x`multiplier` luck on every throw
+-- for `seconds`, the game's first paid item (a luck modifier, so a paid random item: odds before and after shown before
+-- the prompt, PolicyService gate failing closed, price only from Roblox, one grant per receipt). PLACEHOLDERS to tune.
+--   multiplier       must fit Luck.boostRoom: the luck cap keeps exactly that room above the best coin luck
+--   seconds          one purchase (or one free reward); counts down only while the player is in the game
+--   productKey       the Developer Product's key in LihFolkConfig.Receipts.products (its id is 0 until Max creates it)
+--   maxPaidSeconds   the prompt refuses a purchase that would put more paid time than this in the bank
+--   freeEveryThrows  every this many throws, everyone gets the same time free (the free way to earn it; 0 = none)
+-- One x2 at a time (Pure/LuckyMath): paid time first, free time after; never x4. LuckyHourService.
+GameConfig.LuckyHour = {
+	-- On (Max, 2026-12-02: "Yes, both": Lucky Hour as built, and a rainbow snack beside it). false switches it off: then
+	-- comment its product out of LihFolkConfig.Receipts too (Receipts.Start refuses a product with no grant).
+	enabled = true,
+	multiplier = 2,
+	seconds = 900,
+	productKey = "LuckyHour",
+	maxPaidSeconds = 14400,
+	freeEveryThrows = 200,
+	saveEverySeconds = 10,
+}
+
 -- Sky events: two a day, the same on every server. Each slot starts `at` seconds into the day and lasts `seconds`; its
 -- event is picked by weight from the events allowed in that slot's phase (`when`: "Day", "Night" or "Any"), from a
 -- seeded Random for that slot's number, never the same event as the slot before. While it runs, its mutation's weight
@@ -927,6 +948,7 @@ GameConfig.Guards = {
 		GearUpgrade = { burst = 4, perSecond = 2 },
 		GearSnack = { burst = 4, perSecond = 2 },
 		GearArmSnack = { burst = 4, perSecond = 2 }, -- the snack chip at the bar (D1)
+		LuckyHourPreview = { burst = 4, perSecond = 1 }, -- the shop card's before/after (Lucky Hour)
 		SmashStart = { burst = 3, perSecond = 1 },
 		SmashStop = { burst = 4, perSecond = 2 },
 		RebirthRequest = { burst = 2, perSecond = 0.5 },

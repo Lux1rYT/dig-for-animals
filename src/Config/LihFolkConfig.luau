@@ -69,7 +69,12 @@ Config.Shop = {
 }
 
 Config.Receipts = {
-	products = {}, -- Phase 5
+	products = {
+		-- Lucky Hour (GameConfig.LuckyHour): a luck modifier, so paidRandom (the Shop's prompt path gates it on
+		-- PolicyService, failing closed). id 0 until Max creates the Developer Product on the Creator Dashboard; prices
+		-- are never stored here (the client shows GetProductInfoAsync's PriceInRobux).
+		LuckyHour = { id = 0, paidRandom = true, custom = "LuckyHour" },
+	},
 }
 
 return Config

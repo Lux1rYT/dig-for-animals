@@ -27,6 +27,8 @@
 --            clears it), SkyEvent (D2: a = an event id from GameConfig.SkyEvents: jumps the clock to 2 s after its next
 --            start), SkyPhase (D2: a = "Dawn" | "Day" | "Dusk" | "Night": jumps to 2 s after that phase's next start).
 --            These three need no player.
+--            LuckyHour (a = "paid" | "free", b = seconds, default one purchase: adds that time through the same grant the
+--            Receipts handler calls for "paid"; for testing in Studio, where no Developer Product can be bought)
 -- D1 (2026-12-02): Gear takes Backpack and Habitat too; Animals fits the plot's spots and the backpack.
 -- Power and Gear check their input (Dig Power opens layers, a bad gear tier
 -- would break the loadout) and republish what depends on them.
@@ -65,7 +67,7 @@ local function freePlaces(data: any): number
 	return math.max(0, data.Burrow.Rooms * GameConfig.Burrow.animalsPerRoom + GameConfig.Backpacks[tier].size - owned)
 end
 
-function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> () })
+function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> (), luckyPaid: (Player, any, number) -> (), luckyFree: (Player, number) -> () })
 	assert(RunService:IsStudio(), "DevTools must never run outside Studio")
 	local fn = Instance.new("BindableFunction")
 	fn.Name = "DevTools"
@@ -196,6 +198,19 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 				table.insert(list, { "Bunny" })
 			end
 			return hooks.deposit(player, list)
+		elseif action == "LuckyHour" then
+			if not GameConfig.LuckyHour.enabled then
+				return "Lucky Hour is off (GameConfig.LuckyHour.enabled)"
+			end
+			if a ~= "paid" and a ~= "free" then
+				return "pass \"paid\" or \"free\""
+			end
+			local seconds = if type(b) == "number" and b > 0 then b else GameConfig.LuckyHour.seconds
+			if a == "paid" then
+				hooks.luckyPaid(player, profile, seconds)
+			else
+				hooks.luckyFree(player, seconds)
+			end
 		elseif action == "Snacks" then
 			local def = GameConfig.Snacks[a]
 			if not def or a == "None" or type(b) ~= "number" or b < 1 or b ~= math.floor(b) then

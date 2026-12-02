@@ -12,8 +12,14 @@
 -- the chance of the rarest animal in the deepest open layer.
 -- D1 (2026-12-02): the Habitat and Backpack rows replace the lantern and cage rows (the Upgrade workshop's stand-in);
 -- the room row reads as plot spots. Reviewed, not run.
+-- Lucky Hour (2026-12-02, a greybox stand-in for the GUI chat's Robux SHOP card): a "Boosts (Robux)" row with the effect
+-- before and after (LuckyHour.Preview, the roll's own maths), ODDS (the Odds panel with the boost applied, before
+-- buying), the price from Roblox (GetProductInfoAsync; never stored) and BUY through the LihFolk prompt path
+-- (Shop.PromptProduct: the PolicyService gate and the prompt check run on the server). Hidden for an account that may
+-- not buy paid random items (PaidRandomAllowed). Reviewed, not run.
 -- Status: run in Studio (Phase 2; on screen 2026-11-26: the Training and luck rows, the shovel preview, buying and using a Carrot). Not clicked on screen: the gear rows and the Training-row Buy.
 
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -27,6 +33,7 @@ local Ui = require(script.Parent.Ui)
 local Panel = require(script.Parent.Panel)
 local HudController = require(script.Parent.HudController)
 local Sfx = require(script.Parent.Sfx)
+local LihFolkConfig = require(ReplicatedStorage:WaitForChild("LihFolkConfig")) :: any
 
 local ShopController = {}
 local shopPanel: Panel.Panel? = nil
@@ -37,6 +44,10 @@ local GREY = Color3.fromRGB(90, 95, 110)
 local BLUE = Color3.fromRGB(60, 120, 210)
 local MESSAGES: { [string]: string } = {
 	NotEnough = "Not enough coins yet.",
+	Unavailable = "Lucky Hour is not on sale yet.", -- no Developer Product id in LihFolkConfig yet
+	Restricted = "Lucky Hour is not available on your account.",
+	MaxStock = "You have the most Lucky Hour time you can hold.",
+	MaxLuck = "Your luck is already at the most.",
 	MaxReached = "That is the best one.",
 	NotOwned = "Buy one first.",
 	Busy = "Not right now.",
@@ -50,6 +61,11 @@ local gearRows: { GearRow } = {}
 local snackRows: { SnackRow } = {}
 local busy = false
 local preview: { [string]: any }? = nil -- the server's next-shovel preview (Den.Preview)
+type LuckyRow = { label: TextLabel, odds: TextButton, buy: TextButton, heading: TextLabel }
+local lucky: LuckyRow? = nil
+local luckyPreview: { [string]: any }? = nil -- LuckyHour.Preview
+local luckyPrice: number? = nil -- Robux, from GetProductInfoAsync (nil: not on sale yet)
+local luckyFetching = false
 local fetching = false
 
 local function attr(name: string, default: any): any
@@ -165,6 +181,71 @@ local function request(name: string, ...: any)
 	return result
 end
 
+local function mmss(seconds: number): string
+	local s = math.max(0, math.floor(seconds))
+	return string.format("%d:%02d", s // 60, s % 60)
+end
+
+-- The Lucky Hour row (a stand-in for the GUI chat's card).
+local function refreshLucky()
+	local row = lucky
+	if not row then
+		return
+	end
+	local L = GameConfig.LuckyHour
+	local allowed = attr("PaidRandomAllowed", false) == true
+	local p = luckyPreview
+	local lines = { `<b>Lucky Hour</b>  x{L.multiplier} luck on every throw for {mmss(L.seconds)} (it counts down while you play)` }
+	if not allowed then
+		lines = { "<b>Lucky Hour</b>  not available on your account" }
+	elseif p then
+		if p.extends then
+			table.insert(lines, `Adds {mmss(L.seconds)} to your Lucky Hour: luck stays x{Ui.luck(p.luckNow)} ({mmss(attr("LuckyHourLeft", 0))} left)`)
+		else
+			table.insert(lines, `<font color="#c8f0c8">{p.animal} ({p.layer}): {p.now} -> {p.after}   luck x{Ui.luck(p.luckNow)} -> x{Ui.luck(p.luckWith)} (most x{p.cap})</font>`)
+		end
+		if p.maxed then
+			table.insert(lines, "You have the most Lucky Hour time you can hold.")
+		end
+	end
+	table.insert(lines, `Free: one every {L.freeEveryThrows} throws (next in {attr("LuckyHourFreeIn", L.freeEveryThrows)})`)
+	row.label.Text = table.concat(lines, "\n")
+	row.buy.Visible = allowed
+	row.odds.Visible = allowed
+	row.buy.Text = if luckyPrice then `Buy\nR$ {luckyPrice}` else "Not on\nsale yet"
+	row.buy.BackgroundColor3 = if luckyPrice and not (p and p.maxed) then GREEN else GREY
+end
+
+-- The before/after from the server, and the price from Roblox (regional pricing: never a stored number).
+local function fetchLucky()
+	if luckyFetching or not lucky then
+		return
+	end
+	luckyFetching = true
+	task.spawn(function()
+		local result = Net.Request("LuckyHour.Preview")
+		luckyPreview = if result.ok then result.data else nil
+		local product = LihFolkConfig.Receipts.products[GameConfig.LuckyHour.productKey]
+		local id = if product then product.id else 0
+		luckyPrice = nil
+		if id > 0 then
+			local ok, info = pcall(function()
+				return (MarketplaceService :: any):GetProductInfoAsync(id, Enum.InfoType.Product)
+			end)
+			if not ok then
+				ok, info = pcall(function()
+					return MarketplaceService:GetProductInfo(id, Enum.InfoType.Product)
+				end)
+			end
+			if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
+				luckyPrice = info.PriceInRobux
+			end
+		end
+		luckyFetching = false
+		refreshLucky()
+	end)
+end
+
 -- Asks the server for the next-shovel preview, then redraws.
 local function fetchPreview()
 	if fetching then
@@ -187,6 +268,7 @@ function ShopController.Start()
 	panel.onOpen = function()
 		refresh()
 		fetchPreview()
+		fetchLucky()
 	end
 
 	local order = 0
@@ -238,6 +320,32 @@ function ShopController.Start()
 			request("Gear.EquipSnack", id)
 		end)
 		table.insert(snackRows, row)
+	end
+	-- Lucky Hour: Robux (the paid-random rules: the effect and the odds with it before the prompt, Roblox's price).
+	-- Off with GameConfig.LuckyHour.enabled.
+	if GameConfig.LuckyHour.enabled then
+		local heading = Panel.heading(panel, nextOrder(), "Boosts  (Robux)")
+		local label, buttons = Panel.row(panel, nextOrder(), 2, 96)
+		buttons[1].Text = "Odds"
+		buttons[1].Activated:Connect(function()
+			HudController.OpenOdds("LuckyHour") -- the odds as they would be with it
+		end)
+		buttons[2].Activated:Connect(function()
+			request("Shop.PromptProduct", GameConfig.LuckyHour.productKey)
+		end)
+		lucky = { label = label, odds = buttons[1], buy = buttons[2], heading = heading }
+		for _, name in { "LuckyHourKind", "LuckyHourFreeIn", "PaidRandomAllowed" } do
+			player:GetAttributeChangedSignal(name):Connect(function()
+				if panel.frame.Visible then
+					fetchLucky()
+				end
+			end)
+		end
+		MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId: number, _productId: number, purchased: boolean)
+			if purchased and userId == player.UserId then
+				task.delay(1, fetchLucky)
+			end
+		end)
 	end
 	local footer = Panel.heading(panel, nextOrder(), "Shovels and snacks raise your luck: rarer animals more often. Luck never makes anything certain. Exact odds: the Odds button. Deeper layers open only by training at the boulder.")
 	footer.TextSize = 14

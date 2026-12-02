@@ -41,9 +41,11 @@ local cardName: TextLabel? = nil
 local cardRarity: TextLabel? = nil
 local cardNote: TextLabel? = nil
 local oddsPanel: Frame? = nil
+local openOddsWith: ((string?) -> ())? = nil
 local oddsList: ScrollingFrame? = nil
 local oddsTitle: TextLabel? = nil
 local oddsSnack: string? = nil -- the snack tab shown; nil = the equipped one
+local oddsPreview: string? = nil -- a paid boost's preview (Lucky Hour): the odds as they would be once bought
 local buttonColumn: Frame? = nil
 local buttonCount = 0
 local floatLabel: TextLabel? = nil
@@ -98,6 +100,13 @@ function HudController.Income(species: string, mutation: string?, size: string?)
 end
 
 -- One short line at the bottom of the screen, or nothing.
+-- Opens the Odds panel; `previewName` ("LuckyHour") shows the odds as a purchase would make them.
+function HudController.OpenOdds(previewName: string?)
+	if openOddsWith then
+		openOddsWith(previewName)
+	end
+end
+
 function HudController.SetPrompt(text: string?)
 	if promptLabel then
 		promptLabel.Text = text or ""
@@ -252,7 +261,7 @@ local function renderOdds()
 	if not panel or not list or not title or not panel.Visible then
 		return
 	end
-	local result = Net.Request("Den.GetOdds", oddsSnack or attr("Snack", GameConfig.SnackOrder[1]))
+	local result = Net.Request("Den.GetOdds", oddsSnack or attr("Snack", GameConfig.SnackOrder[1]), oddsPreview)
 	for _, child in list:GetChildren() do
 		if child:IsA("GuiObject") then
 			child:Destroy()
@@ -264,7 +273,7 @@ local function renderOdds()
 	end
 	local odds = result.data
 	local L = GameConfig.Luck
-	title.Text = `Den odds  -  {odds.snackName}  -  Luck x{Ui.luck(odds.luck)}{if odds.paidLuckActive then " (includes paid boosts)" else ""}`
+	title.Text = `Den odds  -  {odds.snackName}  -  Luck x{Ui.luck(odds.luck)}{if odds.preview then "  WITH LUCKY HOUR (not bought yet)" elseif odds.paidLuckActive then " (includes paid boosts)" else ""}`
 	local order = 0
 	local white = Color3.new(1, 1, 1)
 	local O = ArtConfig.Odds
@@ -515,8 +524,20 @@ function HudController.Start()
 	local oddsButton = HudController.AddButton("Odds", Color3.fromRGB(60, 150, 255), function()
 		panel.Visible = not panel.Visible
 		oddsSnack = nil
+		oddsPreview = nil
 		task.spawn(renderOdds)
 	end, "%")
+	-- The shop's Lucky Hour row opens the odds with the boost applied, before the purchase (the paid-random rules).
+	openOddsWith = function(previewName: string?)
+		panel.Visible = true
+		oddsSnack = nil
+		oddsPreview = previewName
+		task.spawn(renderOdds)
+	end
+	-- live odds while a boost starts or ends
+	player:GetAttributeChangedSignal("LuckyHourKind"):Connect(function()
+		task.spawn(renderOdds)
+	end)
 	-- The tile shows the luck the server uses ("x1.05") once a shovel adds some; the name stays "Odds".
 	local oddsIcon = oddsButton:FindFirstChild("Icon")
 	local function refreshLuckIcon()

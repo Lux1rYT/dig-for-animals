@@ -22,7 +22,10 @@
 --     mutation's weight is x SkyEvents.boost in the mutation table (one table per event, built at start). The roll and
 --     the odds panel read the event running at that moment, so the odds shown are the odds rolled; the roll reports
 --     the event it used (the drop's luck card shows it).
--- Remotes: Den.GetOdds(snackId), Den.Preview()
+--   * Paid boost previews (Lucky Hour, 2026-12-02): PreviewBoost gives the before/after a purchase would make, and
+--     Den.GetOdds(snackId, "LuckyHour") the whole odds table with it applied, both from the same computeFinals, so the
+--     odds shown before the purchase are the odds it would roll. Restricted players get no paid boost in either.
+-- Remotes: Den.GetOdds(snackId, preview?), Den.Preview()
 -- D2 (the event tables, Roll's event, GetDisplayOdds' event): reviewed, not run.
 -- Status: run in Studio (2026-11-26, from a client): shovel luck, the ranked rule, Den.GetOdds and Den.Preview; snack luck too (the Odds panel's Carrot tab at x1.21, one Carrot dive). The x8 cap never reached.
 
@@ -75,6 +78,7 @@ local tables: DenTables.Tables = {}
 local heldTables: DenTables.Tables = {} -- each biome without its rarest tier (Levels.holdRarestToLastLevel)
 local mutationTiers: { Odds.Tier } = {}
 local eventTiers: { [string]: { Odds.Tier } } = {} -- the mutation table while each sky event runs (D2)
+local boostPreviews: { [string]: (Player) -> number } = {} -- name -> the multiplier a purchase would add now
 local sizeTiers: { Odds.Tier } = {}
 local deepest = 1
 local rng = Random.new()
@@ -86,15 +90,15 @@ end
 
 -- The one luck number for (player, snack): shovel x snack x boosts, capped.
 -- `extra` multiplies on top (the shop preview's next-shovel step).
-local function luckFor(player: Player, snackId: string, extra: number?): (number, boolean)
+local function luckFor(player: Player, snackId: string, extra: number?, extraPaid: boolean?): (number, boolean)
 	local c = config()
 	local snack = c.snacks[snackId] or c.snacks[NONE]
-	return EggHatch.GetEffectiveLuck(player, (snack.luck or 1) * (extra or 1), snack.paid == true)
+	return EggHatch.GetEffectiveLuck(player, (snack.luck or 1) * (extra or 1), snack.paid == true or extraPaid == true)
 end
 
 -- The single source of truth for (player, layer, snack).
-local function computeFinals(player: Player, layerId: string, snackId: string, extra: number?, lastLevel: boolean?): ({ Odds.Final }, number, boolean)
-	local luck, paidLuck = luckFor(player, snackId, extra)
+local function computeFinals(player: Player, layerId: string, snackId: string, extra: number?, lastLevel: boolean?, extraPaid: boolean?): ({ Odds.Final }, number, boolean)
+	local luck, paidLuck = luckFor(player, snackId, extra, extraPaid)
 	local c = config()
 	-- off by default: the same animals on every level
 	local held = c.levels and c.levels.holdRarestToLastLevel == true and lastLevel == false and heldTables[layerId]
@@ -167,21 +171,24 @@ end
 
 -- What the odds panel shows for one snack: every playable layer's final
 -- outcomes at the player's current luck. Same inputs as the roll.
-function DenService.GetDisplayOdds(player: Player, snackId: string): { [string]: any }?
+function DenService.GetDisplayOdds(player: Player, snackId: string, previewName: string?): { [string]: any }?
 	local c = config()
 	local snack = c.snacks[snackId]
 	if not snack or not PlayerData.Get(player) then
 		return nil
 	end
 	local allowed = DenService.CanUseSnack(player, snackId)
-	local luck, paidLuck = luckFor(player, snackId)
+	-- a paid boost's preview (the shop card's ODDS): its multiplier now, none for a restricted player
+	local boostFn = previewName and boostPreviews[previewName]
+	local boost = if boostFn and Policy.CanBuyPaidRandom(player) then boostFn(player) else 1
+	local luck, paidLuck = luckFor(player, snackId, boost, boost > 1)
 	local mutations, ev = mutationsNow()
 	local baseLuck = EggHatch.GetEffectiveLuck(player) -- without the snack
 	local snackLuck = snack.luck or 1
 	local layers = {}
 	for _, layer in c.layers do
 		if tables[layer.id] then
-			local finals = computeFinals(player, layer.id, snackId, layer.luck)
+			local finals = computeFinals(player, layer.id, snackId, layer.luck * boost, nil, boost > 1)
 			local rows = Odds.Shown(finals)
 			for _, row in rows :: { any } do
 				row.name = c.animals[row.id].name
@@ -206,6 +213,8 @@ function DenService.GetDisplayOdds(player: Player, snackId: string): { [string]:
 		-- is that event's (its mutation boosted) until `event.endsAt`.
 		mutations = Odds.Shown(traitFinals(mutations, luck)),
 		event = eventInfo(ev),
+		preview = if boost > 1 then previewName else nil, -- these odds include a boost not bought yet
+		boost = boost,
 		sizes = Odds.Shown(traitFinals(sizeTiers, luck)),
 		disclaimer = Odds.Disclaimer,
 	}
@@ -245,6 +254,41 @@ local function preview(player: Player): Net.Result
 	})
 end
 
+-- A paid boost registers how much a purchase would add right now (1: nothing, e.g. one is already running).
+function DenService.SetBoostPreview(name: string, fn: (Player) -> number)
+	boostPreviews[name] = fn
+end
+
+-- Before and after a paid boost of `multiplier`: the luck and the rarest animal's chance in the player's deepest open
+-- biome, at base depth, with the snack armed for the next throw. Same computeFinals as the roll. nil without a profile.
+function DenService.PreviewBoost(player: Player, multiplier: number, paid: boolean): { [string]: any }?
+	local c = config()
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return nil
+	end
+	if paid and not Policy.CanBuyPaidRandom(player) then
+		multiplier = 1 -- a restricted player is never shown (or given) paid luck
+	end
+	local gear = profile.Data.Gear
+	local armed = player:GetAttribute("SnackArmed") == true
+	local snackId = if armed and type(gear.Snack) == "string" and c.snacks[gear.Snack] and DenService.CanUseSnack(player, gear.Snack) then gear.Snack else NONE
+	local layer = c.layers[math.min(DigMath.openLayer(profile.Data.Dig.Power, c.layers), deepest)]
+	local tiers = tables[layer.id]
+	local before, luckNow = computeFinals(player, layer.id, snackId)
+	local after, luckWith = computeFinals(player, layer.id, snackId, multiplier, nil, paid and multiplier > 1)
+	return {
+		animal = c.animals[tiers[#tiers].items[1].id].name,
+		layer = layer.name,
+		luckNow = luckNow,
+		luckWith = luckWith,
+		cap = c.maxLuck,
+		now = Odds.OneIn(Odds.ChanceAtOrAbove(before, #tiers)),
+		after = Odds.OneIn(Odds.ChanceAtOrAbove(after, #tiers)),
+		atCap = luckWith <= luckNow + 1e-9,
+	}
+end
+
 function DenService.Init(newConfig: Config)
 	assert(cfg == nil, "DenService.Init called twice")
 	DenTables.validateRule(newConfig.luck)
@@ -275,9 +319,9 @@ function DenService.Init(newConfig: Config)
 
 	Net.Handle("Den.GetOdds", {
 		rate = newConfig.rates.DenGetOdds,
-		args = { T.key(newConfig.snacks) },
-		handler = function(player: Player, snackId: string): Net.Result
-			local odds = DenService.GetDisplayOdds(player, snackId)
+		args = { T.key(newConfig.snacks), T.optional(T.oneOf({ "LuckyHour" })) },
+		handler = function(player: Player, snackId: string, previewName: string?): Net.Result
+			local odds = DenService.GetDisplayOdds(player, snackId, previewName)
 			return if odds then Net.ok(odds) else Net.fail("NotReady")
 		end,
 	})

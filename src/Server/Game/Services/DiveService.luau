@@ -86,6 +86,7 @@ local DenService = require(script.Parent.DenService)
 local BurrowService = require(script.Parent.BurrowService)
 local ShaftService = require(script.Parent.ShaftService)
 local GearService = require(script.Parent.GearService)
+local LuckyHourService = require(script.Parent.LuckyHourService)
 local Funnel = require(script.Parent.Funnel)
 local ActivityService = require(script.Parent.ActivityService)
 
@@ -432,6 +433,7 @@ function DiveService.End(player: Player, reason: string)
 		stats.Animals += #dive.carried
 		PlayerData.MarkDirty(profile)
 		publishStats(player)
+		LuckyHourService.CountThrow(player) -- every LuckyHour.freeEveryThrows throws: a free Lucky Hour
 		if #dive.carried > 0 then
 			Funnel.mark(player, "first_haul_banked")
 		end

@@ -40,6 +40,7 @@ local SmashService = require(Services.SmashService)
 local RebirthService = require(Services.RebirthService)
 local ActivityService = require(Services.ActivityService)
 local LeaderboardService = require(Services.LeaderboardService)
+local LuckyHourService = require(Services.LuckyHourService)
 
 local Guards = GameConfig.Guards
 
@@ -102,6 +103,10 @@ GearService.Init({
 	rates = Guards.rates,
 })
 IncomeService.Init(GameConfig.Income)
+-- Lucky Hour: its luck sources, its Receipts grant and prompt check (before Receipts.Start, below)
+if GameConfig.LuckyHour.enabled then
+	LuckyHourService.Init({ lucky = GameConfig.LuckyHour, luck = GameConfig.Luck, rates = Guards.rates })
+end
 DiveService.Init({
 	layers = biomes,
 	animals = GameConfig.Animals,
@@ -159,6 +164,13 @@ if game:GetService("RunService"):IsStudio() then
 		-- After a test sets the Backpack or Habitat tier (D1): the backpack's size and the plot's income.
 		refreshBurrow = function(player: Player)
 			BurrowService.Refresh(player)
+		end,
+		-- Lucky Hour test grants: "paid" through the same function the Receipts grant calls
+		luckyPaid = function(player: Player, profile: any, seconds: number)
+			LuckyHourService.GrantPaid(player, profile, seconds)
+		end,
+		luckyFree = function(player: Player, seconds: number)
+			LuckyHourService.GrantFree(player, seconds)
 		end,
 	})
 end
