@@ -293,20 +293,39 @@ function kits.cap(ctx, look)
 	piece(ctx, e.part, CFrame.new(e.c.X, top + t / 2 - 0.02, e.c.Z), Vector3.new(e.h.X * 2 * grow, t, e.h.Z * 2 * grow), color, look.material, opts)
 	piece(ctx, e.part, CFrame.new(e.c.X + e.h.X * 0.1, top + t * 1.4, e.c.Z + e.h.Z * 0.12), Vector3.new(e.h.X * 1.2, t * 0.85, e.h.Z * 1.15), color, look.material, opts)
 	local fringe = look.fringe or {}
+	-- a tooth that would cover a face mark (an eye, a nose) is left out: on the T-Rex the head's side drips ran over its
+	-- eyes, which sit on the sides of the head
+	local function onFace(pos: Vector3, size: Vector3): boolean
+		local half = size / 2
+		for _, p in ctx.parts do
+			if p.role == "detail" and math.abs(p.c.X - pos.X) < p.h.X + half.X + 0.02 and math.abs(p.c.Y - pos.Y) < p.h.Y + half.Y + 0.02
+				and math.abs(p.c.Z - pos.Z) < p.h.Z + half.Z + 0.02 then
+				return true
+			end
+		end
+		return false
+	end
+	local function tooth(pos: Vector3, size: Vector3)
+		if not onFace(pos, size) then
+			piece(ctx, e.part, CFrame.new(pos), size, color, look.material, opts)
+		end
+	end
 	local n = fringe.front or 0
 	for i = 1, n do -- over the forehead: short, so the eyes stay clear
 		local len = t * (1 + 0.3 * rnd(i, 7))
 		local w = e.h.X * 2 * grow / n
 		local x = e.c.X - e.h.X * grow + w * (i - 0.5)
-		piece(ctx, e.part, CFrame.new(x, top + t - len / 2, e.c.Z - e.h.Z * grow - t * 0.3), Vector3.new(w * 0.86, len, t * 0.7), color, look.material, opts)
+		tooth(Vector3.new(x, top + t - len / 2, e.c.Z - e.h.Z * grow - t * 0.3), Vector3.new(w * 0.86, len, t * 0.7))
 	end
 	n = fringe.side or 0
+	-- on a head the side drips keep to its back half, away from the eyes; on a back they run its whole length
+	local z0 = if (look.on or "head") == "head" then e.c.Z else e.c.Z - e.h.Z * grow
 	for i = 1, n do
-		local w = e.h.Z * 2 * grow / n
-		local z = e.c.Z - e.h.Z * grow + w * (i - 0.5)
+		local w = (e.c.Z + e.h.Z * grow - z0) / n
+		local z = z0 + w * (i - 0.5)
 		for _, s in { -1, 1 } do
 			local len = t * (1.6 + 1.4 * rnd(i + s, 4))
-			piece(ctx, e.part, CFrame.new(e.c.X + s * (e.h.X * grow + t * 0.3), top + t - len / 2, z), Vector3.new(t * 0.7, len, w * 0.86), color, look.material, opts)
+			tooth(Vector3.new(e.c.X + s * (e.h.X * grow + t * 0.3), top + t - len / 2, z), Vector3.new(t * 0.7, len, w * 0.86))
 		end
 	end
 end
@@ -610,9 +629,10 @@ local function outerSide(ctx, e, sx: number)
 end
 
 -- glowing cracks (Lava; lightning on Electric): short zig-zags of thin strips laid on the top of the back, down both
--- flanks and over the back half of the head top (never on the face). count = cracks on the back's top, sides = cracks
--- down each flank, head = cracks on the head; width, thickness and length (units, per strip), steps (strips per
--- crack), zig (degrees each strip turns), color, material (Neon)
+-- flanks, over the back half of the head top and down the sides of the head behind the eyes (a strip that would touch
+-- a face mark is left out). count = cracks on the back's top, sides = cracks down each flank, head = cracks on the
+-- head top, headSides = cracks down each side of the head; width, thickness and length (units, per strip), steps
+-- (strips per crack), zig (degrees each strip turns), color, material (Neon)
 function kits.cracks(ctx, look)
 	local color, material = rgb(look.color), look.material or "Neon"
 	local function span(v: number, lo: number, hi: number): number -- math.clamp, but safe on a part thinner than a strip
@@ -623,11 +643,19 @@ function kits.cracks(ctx, look)
 		if d.Magnitude < 1e-3 then
 			return
 		end
+		local mid = (a + b) / 2
+		local reach = Vector3.new(math.abs(d.X), math.abs(d.Y), math.abs(d.Z)) / 2 + Vector3.one * w
+		for _, p in ctx.parts do -- never over an eye, a nostril, the mouth or the teeth
+			if p.role == "detail" and math.abs(p.c.X - mid.X) < p.h.X + reach.X and math.abs(p.c.Y - mid.Y) < p.h.Y + reach.Y
+				and math.abs(p.c.Z - mid.Z) < p.h.Z + reach.Z then
+				return
+			end
+		end
 		local along, up = d.Unit, normal
-		local cf = CFrame.fromMatrix((a + b) / 2 + up * (t / 2 - 0.02), up:Cross(along), up)
+		local cf = CFrame.fromMatrix(mid + up * (t / 2 - 0.02), up:Cross(along), up)
 		piece(ctx, host, cf, Vector3.new(w, t, d.Magnitude + w * 0.8), color, material)
 	end
-	local function crack(core, face: string, i: number, front: number?)
+	local function crack(core, face: string, i: number, front: number?) -- front: the crack keeps behind this share of the part
 		local u = unitOn(ctx, core)
 		local e = if face == "top" then outerTop(ctx, core) else outerSide(ctx, core, if face == "left" then -1 else 1)
 		local w, t, seg = (look.width or 0.42) * u, (look.thickness or 0.16) * u, (look.length or 1.3) * u
@@ -649,12 +677,13 @@ function kits.cracks(ctx, look)
 		else -- down a flank, from near its top edge
 			local sx = if face == "left" then -1 else 1
 			local x = e.c.X + sx * e.h.X
-			local p = Vector3.new(x, e.c.Y + e.h.Y * 0.75, e.c.Z + (rnd(i, 24) - 0.5) * e.h.Z * 1.4)
+			local zLo = if front then e.c.Z + e.h.Z * front else e.c.Z - e.h.Z + w
+			local p = Vector3.new(x, e.c.Y + e.h.Y * 0.75, math.max(zLo, e.c.Z + (rnd(i, 24) - 0.5) * e.h.Z * 1.4))
 			pts[1] = p
 			for s = 1, look.steps or 3 do
 				local a = if s % 2 == 0 then zig else -zig
 				local q = p + Vector3.new(0, -math.cos(a), math.sin(a)) * seg
-				q = Vector3.new(x, span(q.Y, e.c.Y - e.h.Y * 0.8, e.c.Y + e.h.Y - w), span(q.Z, e.c.Z - e.h.Z + w, e.c.Z + e.h.Z - w))
+				q = Vector3.new(x, span(q.Y, e.c.Y - e.h.Y * 0.8, e.c.Y + e.h.Y - w), span(q.Z, zLo, e.c.Z + e.h.Z - w))
 				table.insert(pts, q)
 				p = q
 			end
@@ -677,6 +706,10 @@ function kits.cracks(ctx, look)
 	if head and ctx.hasHead and head ~= back then
 		for i = 1, look.head or 1 do
 			crack(head, "top", 30 + i, 0.05)
+		end
+		for i = 1, look.headSides or 0 do -- down the sides of the head, behind the eyes
+			crack(head, "left", 40 + i, 0.05)
+			crack(head, "right", 50 + i, 0.05)
 		end
 	end
 end
@@ -725,9 +758,17 @@ function kits.bubbles(ctx, look)
 			bubble(top.part, Vector3.new(top.c.X + (rnd(i, 32) - 0.5) * top.h.X * 1.3, top.c.Y + top.h.Y + s * 0.15, top.c.Z + (rnd(i, 33) - 0.5) * top.h.Z * 1.4), s, clear)
 		end
 		local from = Vector3.new(top.c.X + top.h.X * 0.25, top.c.Y + top.h.Y, top.c.Z + top.h.Z * 0.35)
-		for k = 1, look.rising or 3 do
-			local s = (look.size or 1) * u * (0.8 - 0.16 * k)
-			bubble(top.part, from + Vector3.new(0.25 * u * k, (0.9 + 1.2 * k) * u, 0.2 * u * k), s, math.min(clear + 0.15 * k, 0.7))
+		if (look.rising or 3) > 0 then
+			-- the rising ones circle slowly round a column over the back (Variants.update turns the hub), so they drift
+			-- instead of hanging still in the air
+			local hub, hubWeld = piece(ctx, top.part, CFrame.new(from), Vector3.one * 0.2, Color3.new(1, 1, 1), "SmoothPlastic", { transparency = 1, name = "BubbleHub" })
+			hub:SetAttribute("Speed", look.swirl or 0.12)
+			hub:SetAttribute("BaseCFrame", hubWeld.C0)
+			for k = 1, look.rising or 3 do
+				local s = (look.size or 1) * u * (0.8 - 0.16 * k)
+				local a = k * 2.1
+				bubble(hub, from + Vector3.new(math.cos(a) * 0.45 * u * k, (0.9 + 1.2 * k) * u, math.sin(a) * 0.45 * u * k), s, math.min(clear + 0.15 * k, 0.7))
+			end
 		end
 	end
 	if head and ctx.hasHead and head ~= back then
@@ -771,6 +812,37 @@ function kits.bolts(ctx, look)
 	end
 end
 
+-- a shooting star (Cosmic): a bright four-pointed star high over the front of the back, behind the head, with a long
+-- tail of glowing blocks streaming back and up from it, each smaller and clearer than the one before, so it reads from
+-- far away. size (the star), rise (above the animal), length (the tail), all in units; count (tail blocks), color (the
+-- star), tail (the tail's end colour)
+function kits.comet(ctx, look)
+	local back = Addons.anchor(ctx, "back")
+	if not back then
+		return
+	end
+	local top = outerTop(ctx, back)
+	local u = ctx.unit
+	local s = (look.size or 1.5) * u
+	local pos = Vector3.new(top.c.X, math.max(top.c.Y + top.h.Y, ctx.lo.Y + ctx.size.Y * 0.8) + (look.rise or 2.6) * u, top.c.Z - top.h.Z * 0.3)
+	local star = rgb(look.color or { 255, 236, 120 })
+	-- the star: a cube stood on a corner and a flat cross through it, so it sparkles from every side
+	piece(ctx, top.part, CFrame.new(pos) * CFrame.Angles(math.rad(45), math.rad(45), 0), Vector3.one * s * 0.72, star, "Neon")
+	piece(ctx, top.part, CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(s * 1.3, s * 0.22, s * 0.22), star, "Neon")
+	piece(ctx, top.part, CFrame.new(pos) * CFrame.Angles(0, 0, math.rad(-45)), Vector3.new(s * 1.3, s * 0.22, s * 0.22), star, "Neon")
+	-- the tail streams back (+z, away from the face) and a little up, as if the star were falling forward
+	local dir = Vector3.new(0, 0.42, 1).Unit
+	local n = look.count or 5
+	local seg = (look.length or 5) * u / n
+	local tail = rgb(look.tail or { 120, 240, 255 })
+	for k = 1, n do
+		local f = (k - 0.5) / n
+		local c = pos + dir * (s * 0.35 + seg * (k - 0.5))
+		local w = s * 0.62 * (1 - 0.7 * f)
+		piece(ctx, top.part, along(c, dir, 0), Vector3.new(w, seg * 1.02, w), star:Lerp(tail, math.min(1, f * 1.6)), "Neon", { transparency = 0.5 * f })
+	end
+end
+
 -- an eclipse behind the head (Shadow): a dark disc standing upright just behind the head, facing forward, with a
 -- bright rim of glowing segments round it that turns slowly, so from the front the head is framed by a corona like a
 -- black sun. size = the disc's radius as a share of the head's bigger half-size, rise (the disc's centre above the
@@ -791,6 +863,13 @@ function kits.eclipse(ctx, look)
 	if not ctx.hasHead then -- above a headless animal's back, not through it
 		centre = Vector3.new(e.c.X, ctx.hi.Y + r * 0.9, e.c.Z)
 	end
+	local t = (look.thickness or 0.26) * u
+	-- on a low, flat animal (a crocodile, an axolotl) the disc would reach into the ground: lift it until its rim clears
+	-- the ground (the full check of 2026-12-02 found it 0.76 studs down on the Thorn Wyvern)
+	local low = centre.Y - (r * 1.06 + t / 2)
+	if low < 0.05 then
+		centre += Vector3.new(0, 0.05 - low, 0)
+	end
 	local dark = rgb(look.disc or { 14, 10, 22 })
 	-- the disc: three overlapping boxes of slightly different depth (no two faces in one plane), a rough circle
 	piece(ctx, e.part, CFrame.new(centre), Vector3.new(r * 2, r * 1.2, d), dark, "SmoothPlastic")
@@ -803,7 +882,6 @@ function kits.eclipse(ctx, look)
 	local n = look.segments or 16
 	local radius = r * 1.06
 	local arc = 2 * math.pi * radius / n
-	local t = (look.thickness or 0.26) * u
 	local c1, c2 = rgb(look.color or { 235, 215, 255 }), rgb(look.color2 or look.color or { 190, 120, 255 })
 	for i = 1, n do
 		local a = (i - 1) / n * math.pi * 2

@@ -133,4 +133,49 @@ function S.swap(look: string)
 	return rex:GetAttribute("Mutation")
 end
 
+-- Every mutation on one Tiger, from a plot's distance (the mix-up check): two rows of six facing the camera, plain first,
+-- with a name over each. Workspace.MutationGrid, rebuilt each run. Returns the camera.
+function S.grid(name: string?)
+	local tmp, Variants = modules()
+	local old = workspace:FindFirstChild("MutationGrid")
+	if old then
+		old:Destroy()
+	end
+	local set = Instance.new("Folder")
+	set.Name = "MutationGrid"
+	set.Parent = workspace
+	local looks = { "None", "Muddy", "Frozen", "Golden", "Neon", "Diamond", "Rainbow", "Lava", "Toxic", "Electric", "Shadow", "Cosmic" }
+	local G = Vector3.new(-60, 0, -232)
+	local data = require(tmp.Data[name or "Tiger"])
+	local fails = {}
+	for i, look in looks do
+		local row = if i <= 6 then 0 else 1
+		local col = (i - 1) % 6
+		local pos = G + Vector3.new((col - 2.5) * 8 + row * 4, 0, if row == 0 then 7 else -9)
+		local ok, m = pcall(Variants.build, data, CFrame.lookAt(pos, pos + Vector3.zAxis), look, { mutation = look })
+		if ok then
+			m.Parent = set
+			local box, size = m:GetBoundingBox()
+			local a = Instance.new("Part")
+			a.Name = "Label"
+			a.Anchored, a.Transparency, a.Size = true, 1, Vector3.one * 0.2
+			a.CanCollide, a.CanQuery, a.CanTouch = false, false, false
+			a.CFrame = CFrame.new(box.Position.X, box.Position.Y + size.Y / 2 + 1.4, box.Position.Z)
+			local g = Instance.new("BillboardGui")
+			g.Size, g.MaxDistance, g.LightInfluence = UDim2.fromOffset(140, 30), 400, 0
+			local tl = Instance.new("TextLabel")
+			tl.BackgroundTransparency, tl.Size, tl.Text = 1, UDim2.fromScale(1, 1), if look == "None" then "Plain" else look
+			tl.TextColor3, tl.TextStrokeTransparency, tl.TextStrokeColor3 = Color3.new(1, 1, 1), 0, Color3.fromRGB(24, 28, 40)
+			tl.FontFace, tl.TextSize = Font.new("rbxasset://fonts/families/FredokaOne.json"), 18
+			tl.Parent = g
+			g.Parent = a
+			a.Parent = set
+		else
+			table.insert(fails, look .. ": " .. tostring(m))
+		end
+	end
+	tmp:Destroy()
+	return { cam = { G.X, 13, G.Z + 40 }, look = { G.X, 2.5, G.Z - 1 } }, fails
+end
+
 return S

@@ -191,6 +191,44 @@ local function refreshAnimated(model: Model)
 	model:SetAttribute("Animated", animated)
 end
 
+-- Nothing a mutation adds may hide an eye (Max's rule): an added piece that covers more than a quarter of an eye part
+-- (EY, IR, WH, SH, PU) is left out. The full check of 2026-12-02 found slime slabs laid over the eyes of animals whose
+-- eyes sit on top of the head (a crocodile, a hippo). A piece that only grazes an eye's edge stays.
+local EYE_KEYS = { EY = true, IR = true, WH = true, SH = true, PU = true }
+local function clearEyes(model: Model): number
+	local eyes = {}
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") and EYE_KEYS[p.Name] then
+			table.insert(eyes, p)
+		end
+	end
+	local removed = 0
+	if #eyes == 0 then
+		return 0
+	end
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") and p:GetAttribute("Addon") and p.Name ~= "Orbiter" and p.Transparency < 1 then
+			local s = p.Size / 2
+			for _, eye in eyes do
+				local rel = eye.CFrame:ToObjectSpace(p.CFrame)
+				local hx = math.abs(rel.XVector.X) * s.X + math.abs(rel.YVector.X) * s.Y + math.abs(rel.ZVector.X) * s.Z
+				local hy = math.abs(rel.XVector.Y) * s.X + math.abs(rel.YVector.Y) * s.Y + math.abs(rel.ZVector.Y) * s.Z
+				local hz = math.abs(rel.XVector.Z) * s.X + math.abs(rel.YVector.Z) * s.Y + math.abs(rel.ZVector.Z) * s.Z
+				local e = eye.Size / 2
+				local ox = math.min(rel.X + hx, e.X) - math.max(rel.X - hx, -e.X)
+				local oy = math.min(rel.Y + hy, e.Y) - math.max(rel.Y - hy, -e.Y)
+				local oz = math.min(rel.Z + hz, e.Z) - math.max(rel.Z - hz, -e.Z)
+				if ox > 0 and oy > 0 and oz > 0 and ox * oy * oz > 0.25 * eye.Size.X * eye.Size.Y * eye.Size.Z then
+					p:Destroy()
+					removed += 1
+					break
+				end
+			end
+		end
+	end
+	return removed
+end
+
 function Variants.apply(model: Model, data, mutation: string?)
 	local id = mutation or "None"
 	local look = mutationLook(id)
@@ -256,6 +294,11 @@ function Variants.apply(model: Model, data, mutation: string?)
 				if look.kind == "ramp" then
 					p.Reflectance = look.reflectance or 0
 				end
+				-- glowing feet (Lava: the animal stands in molten rock): the lowest parts turn to Neon in `feet.color`
+				if look.feet and e.up <= look.feet.share then
+					p.Color = rgb(look.feet.color)
+					p.Material = Enum.Material.Neon
+				end
 			elseif look.kind == "neon" then
 				-- with `accents` only the feet, the top tips and the tail end glow and the rest keeps its studs;
 				-- without it the whole body turns to Neon (Neon has no studs)
@@ -306,6 +349,7 @@ function Variants.apply(model: Model, data, mutation: string?)
 			table.insert(kit, a)
 		end
 		Addons.kit(ctx, kit)
+		clearEyes(model)
 	end
 	model:SetAttribute("Mutation", id)
 	model:SetAttribute("MutationAlt", alt) -- 0 = the main recipe, n = its n-th alternate was needed for this animal

@@ -136,12 +136,21 @@ and `GameConfig.Mutations`; all numbers are in `VariantConfig`.
   moves what moves (rainbow colours, orbiting cubes, aura rings) for models whose `Animated` attribute is true;
   `Variants.describe(model)` gives "Huge Golden Fox" for a nameplate.
 - `VariantConfig.Proposed` holds looks the game does not roll (sizes Massive, Colossal, Titan; mutations Silver,
-  Ruby, Electric, Shadow, Cosmic). Adding one to the game means adding it to `GameConfig` first.
-- **Lava and Toxic** (2026-12-02, Max: "Also add more mutations like lava, toxic and etc.") are in
-  `VariantConfig.Mutations` as looks; `GameConfig` has no odds or income for them yet, so the game does not roll
-  them. They use three kit pieces added for them: `cracks`, `pool` and `bubbles`.
-- `studio/tools/BuildMutationSamples.luau` builds the sample scene of the Lava and Toxic sheet (Fox, Tiger and T-Rex
-  in None, Golden, Lava and Toxic, close and from a plot's distance, and the three proposals).
+  Ruby). Adding one to the game means adding it to `GameConfig` first.
+- **Five new mutations** (2026-12-02, Max: "Also add more mutations like lava, toxic and etc." and "Yes, add all
+  three"): Lava, Toxic, Electric, Shadow and Cosmic are in `VariantConfig.Mutations` as looks. `GameConfig` has their
+  placeholder chances and incomes since the game-code chat's D2 (tag `d2-sky-events`); the game only tints them until
+  it builds animals with `Variants.build`. Kit pieces added for them: `cracks`, `pool`,
+  `bubbles`, `bolts`, `eclipse`, `comet`, and `feet` on a recolour. Max approved all five on 2026-12-02 ("Yes, with
+  that fix": Cosmic made brighter).
+- **Nothing a mutation adds may hide an eye.** A drip on a head keeps behind the eyes, a crack or a drip that would
+  touch a face mark is left out, and `Variants.apply` then leaves out any added piece that still covers more than a
+  quarter of an eye part (EY, IR, WH, SH, PU), in every mutation.
+- `studio/tools/CheckNewMutations.luau` checks every animal in the five new mutations at all 7 sizes (failures, parts
+  under the ground, eyes covered), in two halves of about 15 s each.
+- `studio/tools/BuildMutationSamples.luau` builds the sample scenes of the mutation sheets: `build(looks)` puts a Fox,
+  a Tiger and the T-Rex in four looks (close and from a plot's distance), `swap(look)` changes the T-Rex's mutation
+  between captures, and `grid()` puts every mutation on one tiger.
 - Only Plastic shows Roblox's studs, so a mutation never changes the body's material; shine belongs to added parts.
 
 Checked in the preview place on 2026-12-02: every accepted animal builds at its true size in all 9 mutations and

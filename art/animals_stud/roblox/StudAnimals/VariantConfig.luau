@@ -108,6 +108,7 @@ return {
 	-- Face marks (eyes, nose, mouth, blush, claws, teeth) are never touched, so the animal keeps its face, unless the
 	-- recipe names one in `details` (Frozen and Diamond turn the claws, key CL, to crystal).
 	-- glow = the colour its own Neon parts take. cap = the top share of the animal that gets a second colour (snow).
+	-- feet = { color, share } (ramp only): the parts in the lowest share of the animal's height turn to Neon in that colour.
 	-- glints = small Neon cubes on the corners of its biggest parts. facet = every other part is this much nearer
 	-- white, for a cut-gem look.
 	-- addons = the stud parts it adds (see Addons.luau; lengths in units, one unit is about a tenth of the animal):
@@ -125,14 +126,15 @@ return {
 	--   boots: color, dark, thickness, height (caked mud round every body part that stands on the ground)
 	--   crystals with side = true: a cluster on each shoulder leaning outward
 	--   light: color, range (times the animal's size), brightness
-	--   cracks: count, sides, head, color, width, thickness, length, steps, zig (glowing zig-zags on the back, flanks and
-	--           the back of the head top)
+	--   cracks: count, sides, head, headSides, color, width, thickness, length, steps, zig (glowing zig-zags on the back, flanks and
+	--           the head top and its sides behind the eyes; never over a face mark)
 	--   pool: reach, reachZ, rim, color, material, transparency (a puddle on the ground under the body, wider than it;
 	--         none under a hovering animal)
 	--   bubbles: count, headCount, rising, size, color, fleck, transparency (blisters on the back and head, a rising column)
 	--   eclipse: size, rise, color, color2, disc, segments, thickness, speed (a dark disc behind the head with a turning
 	--            bright rim)
 	--   bolts: count, height, width, lean, color (glowing lightning zig-zags standing up out of the back)
+	--   comet: size, rise, length, count, color, tail (a glowing shooting star over the back, its tail streaming back)
 	-- What the close-ups of 2026-12-02 showed (keep these in mind when tuning):
 	--   * only Plastic shows studs, so the body is never given another material; shine belongs to the added parts.
 	--   * reflectance stays low: a high value mirrors the pale sky and washes the colour out (Golden at 0.32 came out beige).
@@ -189,42 +191,44 @@ return {
 			} },
 		Rainbow = { kind = "rainbow", start = 0.85, bands = 0.15, rise = -0.85, saturation = 0.72, keepLight = 0.6, value = 1, speed = 0.2,
 			addons = { { kind = "crest", count = 7, height = 1.6, width = 0.9 }, { kind = "orbit", count = 5, size = 0.8, reach = 1.3, speed = 0.3, height = 0.7, tilt = 12 } } },
-		-- Max, 2026-12-02: "Also add more mutations like lava, toxic and etc." Built as looks; GameConfig has no odds or income
-		-- for them yet (the game code's part), so the game does not roll them.
-		-- Lava: cooled black rock with glowing cracks, molten drips from the belly, glowing claws, short volcanic spikes
-		-- on the back with molten tips, a lava pool on the ground and an orange light. Red-brown rock on an animal that
-		-- is already dark.
-		Lava = { kind = "ramp", from = { 26, 20, 22 }, to = { 98, 80, 74 }, keep = 0, reflectance = 0, glow = { 255, 150, 40 },
-			minChange = 0.12, alts = { { from = { 70, 26, 16 }, to = { 160, 92, 66 } } },
+		-- Max, 2026-12-02: "Also add more mutations like lava, toxic and etc." Built as looks. GameConfig.Mutations has their
+		-- placeholder chances and incomes (the game code's D2, tag d2-sky-events); the game tints them until it uses Variants.build.
+		-- Lava: cooled charcoal rock with many glowing cracks (back, flanks, back of the head), molten glowing feet, molten
+		-- drips from the belly, glowing claws, tall volcanic spikes on the back with molten tips, a lava pool on the
+		-- ground and an orange light. Glowing red-hot rock on an animal that is already dark.
+		-- (After a blind review: the first body came out chocolate brown, near Muddy, and the glow was too little.)
+		Lava = { kind = "ramp", from = { 16, 14, 16 }, to = { 66, 62, 64 }, keep = 0, reflectance = 0, glow = { 255, 150, 40 },
+			minChange = 0.12, alts = { { from = { 80, 20, 12 }, to = { 186, 64, 26 } } },
 			details = { CL = { color = { 255, 96, 8 }, material = "Neon" } },
+			feet = { color = { 255, 96, 12 }, share = 0.1 },
 			addons = {
-				{ kind = "cracks", count = 3, sides = 2, head = 1, color = { 255, 84, 0 }, width = 0.42, thickness = 0.16, length = 1.3, steps = 3 },
+				{ kind = "cracks", count = 5, sides = 3, head = 2, headSides = 2, color = { 255, 84, 0 }, width = 0.5, thickness = 0.16, length = 1.4, steps = 4 },
 				{ kind = "icicles", on = "back", count = 4, length = 1.4, width = 0.45, from = { 255, 70, 0 }, to = { 255, 176, 40 }, material = "Neon" },
-				{ kind = "crystals", on = "back", count = 3, length = 3.4, width = 1.3, spread = 26, shift = 0, from = { 44, 34, 34 }, to = { 255, 96, 10 }, tip = "Neon" },
-				{ kind = "pool", rim = { 40, 30, 30 }, color = { 255, 80, 0 } },
-				{ kind = "light", color = { 255, 110, 30 }, range = 1.5, brightness = 1.1 },
+				{ kind = "crystals", on = "back", count = 4, length = 4.4, width = 1.5, spread = 28, shift = 0, from = { 34, 28, 28 }, to = { 255, 110, 20 }, tip = "Neon" },
+				{ kind = "pool", rim = { 30, 24, 24 }, color = { 255, 80, 0 } },
+				{ kind = "light", color = { 255, 110, 30 }, range = 1.5, brightness = 1.2 },
 			} },
-		-- Toxic: a poisoned purple body with acid-green slime poured over its head and back (running down the sides, never
-		-- over the face), slime dripping from the belly,
-		-- bubbles on the back and the back of the head and rising from it, a slime puddle and a soft green light. Green
-		-- slime on purple, because a green animal disappears on the game's green ground (seen in Studio). An animal that
-		-- is already purple gets a sickly olive-to-lime body instead.
-		Toxic = { kind = "ramp", from = { 40, 18, 58 }, to = { 176, 118, 228 }, keep = 0, reflectance = 0.04, glow = { 190, 255, 70 },
-			minChange = 0.16, alts = { { from = { 58, 34, 78 }, to = { 172, 224, 70 } } },
+		-- Toxic: a poisoned blue-violet body with acid-green slime poured over its head and back (running down the sides of
+		-- the back and the back half of the head, never over an eye), slime dripping from the belly, bubbles on the back
+		-- and the back of the head and more swirling up from it, a puddle of dark ooze with a glowing lime middle, and a
+		-- soft green light. Green slime on violet, because a green animal disappears on the game's green ground (seen in
+		-- Studio). An animal that is already violet gets a dark teal body instead.
+		Toxic = { kind = "ramp", from = { 34, 16, 56 }, to = { 140, 104, 230 }, keep = 0, reflectance = 0.04, glow = { 190, 255, 70 },
+			minChange = 0.16, alts = { { from = { 16, 34, 30 }, to = { 70, 130, 116 } } },
 			addons = {
-				{ kind = "cap", on = "head", color = { 132, 255, 46 }, thickness = 0.45, material = "SmoothPlastic", reflectance = 0.08, fringe = { front = 0, side = 3 } },
-				{ kind = "cap", on = "back", color = { 132, 255, 46 }, thickness = 0.4, material = "SmoothPlastic", reflectance = 0.08, fringe = { side = 4 } },
+				{ kind = "cap", on = "head", color = { 132, 255, 46 }, thickness = 0.55, material = "SmoothPlastic", reflectance = 0.08, fringe = { front = 0, side = 3 } },
+				{ kind = "cap", on = "back", color = { 132, 255, 46 }, thickness = 0.5, material = "SmoothPlastic", reflectance = 0.08, fringe = { side = 4 } },
 				{ kind = "icicles", on = "back", count = 5, length = 1.9, width = 0.55, from = { 120, 220, 30 }, to = { 190, 255, 80 }, transparency = 0.1, tip = "Neon" },
-				{ kind = "bubbles", count = 5, headCount = 2, rising = 3, size = 1.3, color = { 150, 255, 60 }, transparency = 0.12 },
-				{ kind = "pool", rim = { 64, 104, 18 }, color = { 70, 210, 20 } },
+				{ kind = "bubbles", count = 5, headCount = 2, rising = 3, size = 1.3, color = { 150, 255, 60 }, transparency = 0.12, swirl = 0.12 },
+				{ kind = "pool", rim = { 46, 18, 66 }, color = { 120, 255, 40 } },
 				{ kind = "light", color = { 150, 255, 80 }, range = 1.2, brightness = 0.55 },
 			} },
 		-- Electric, Shadow and Cosmic: the master chat's suggestions, each tied to a sky event in "Dig for Animals - Sky,
-		-- Events and Mutations"; Max approved all three on 2026-12-02 ("Yes, add all three"). No odds or income yet either.
+		-- Events and Mutations"; Max approved all three on 2026-12-02 ("Yes, add all three"). Chances and incomes as above.
 		-- Electric (Thunderstorm): a storm-cloud grey body, three yellow lightning bolts standing up out of the back (the
 		-- middle one tallest), lightning zig-zags down the flanks and over the back of the head, yellow claws, sparks
 		-- circling fast and a pale blue-white light (grey, not blue: a blue Electric looked like Cosmic in Studio).
-		Electric = { kind = "ramp", from = { 30, 30, 40 }, to = { 128, 132, 150 }, keep = 0, reflectance = 0.04, glow = { 255, 245, 140 },
+		Electric = { kind = "ramp", from = { 40, 42, 54 }, to = { 150, 156, 174 }, keep = 0, reflectance = 0.04, glow = { 255, 245, 140 },
 			minChange = 0.14, alts = { { from = { 18, 22, 60 }, to = { 70, 92, 168 } } },
 			details = { CL = { color = { 255, 240, 90 }, material = "Neon" } },
 			addons = {
@@ -245,15 +249,22 @@ return {
 				{ kind = "pool", reach = 2.6, reachZ = 1.8, rim = { 18, 12, 28 }, color = { 70, 36, 120 }, material = "SmoothPlastic", transparency = 0.2 },
 				{ kind = "light", color = { 150, 80, 255 }, range = 1.2, brightness = 0.7 },
 			} },
-		-- Cosmic (Meteor Shower): a night-sky body, deep navy to indigo with a nebula-purple top, many small white stars
-		-- (glints), a ring of tiny stars circling slowly round it and two planets on a wider, slower orbit, and a violet light.
-		Cosmic = { kind = "ramp", from = { 8, 10, 34 }, to = { 52, 46, 140 }, keep = 0, reflectance = 0.04, glow = { 255, 255, 255 },
-			cap = { color = { 176, 92, 230 }, top = 0.12, strength = 0.6 },
-			glints = 24, glintSize = 0.2, minChange = 0.14, alts = { { from = { 30, 6, 60 }, to = { 220, 110, 230 } } },
+		-- Cosmic (Meteor Shower), the rarest of the eleven. Made brighter after Max's verdict (2026-12-02, "Yes, with that
+		-- fix"): from a plot's distance the first one read as a dark blue-violet animal, like Shadow. Now a bright starlit
+		-- body (vivid ultramarine to periwinkle, a violet-pink nebula on the ears and the tail tip) with many white stars,
+		-- a shooting star streaking over its back (a gold star with a long glowing cyan tail), three big glowing planets
+		-- circling it (gold, cyan, pink), a ring of bright stars and a strong blue light. An animal that is already
+		-- blue (the Void Pup) gets a violet-magenta galaxy instead.
+		Cosmic = { kind = "ramp", from = { 44, 54, 190 }, to = { 150, 170, 255 }, keep = 0, reflectance = 0.04, glow = { 255, 255, 255 },
+			cap = { color = { 214, 120, 255 }, top = 0.07, strength = 0.75 }, -- only the very top (ears, tail tip): 0.14 turned a tiger's whole head top violet
+			glints = 24, glintSize = 0.22, minChange = 0.14, alts = { { from = { 90, 20, 140 }, to = { 236, 150, 255 } } },
 			addons = {
-				{ kind = "orbit", count = 12, size = 0.3, reach = 1.05, speed = 0.06, height = 0.62, tilt = 22, colors = { { 255, 255, 255 }, { 255, 240, 170 } } },
-				{ kind = "orbit", count = 2, size = 0.85, reach = 1.3, speed = 0.035, height = 0.75, tilt = -14, colors = { { 255, 150, 60 }, { 90, 220, 200 } } },
-				{ kind = "light", color = { 160, 120, 255 }, range = 1.4, brightness = 1 },
+				{ kind = "comet", size = 1.5, rise = 2.6, length = 5, count = 5, color = { 255, 236, 120 }, tail = { 120, 240, 255 } },
+				-- both rings circle above the head, so no star or planet passes over the face (a planet at head height crossed
+				-- the fox's face in the close view)
+				{ kind = "orbit", count = 10, size = 0.5, reach = 1.12, speed = 0.06, height = 1.0, tilt = 12, colors = { { 255, 255, 255 }, { 255, 240, 170 } } },
+				{ kind = "orbit", count = 3, size = 1.5, reach = 1.3, speed = 0.03, height = 1.18, tilt = -8, colors = { { 255, 190, 60 }, { 90, 230, 255 }, { 255, 120, 210 } } },
+				{ kind = "light", color = { 140, 150, 255 }, range = 1.6, brightness = 1.6 },
 			} },
 	},
 
