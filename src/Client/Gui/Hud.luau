@@ -105,8 +105,7 @@ function Hud.Number(value: number): string
 end
 
 local function luckText(luck: number): string
-	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
-	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+	return Kit.luckText(luck) -- round 22c: one rule (whole numbers with commas from x100)
 end
 
 -- Round 14: a wooden sign (the panels' title signs, small): boards on a darker lip, grain, an ink
@@ -455,8 +454,15 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 	local currentAction = "dig"
 	local artHome = { x = 28, y = -2, size = 84, rotation = 0 } -- the job picture's resting place (the hop starts here)
 
+	-- round 22c (Max: pressing DIG many times piled the dirt up and lagged): one throw of dirt per 0.25 s, whatever
+	-- the tap rate (Motion.burst also caps the clods one layer holds)
+	local lastDirt = -1
 	local function digPress()
 		Kit.sound("dig", 0.95 + math.random() * 0.1)
+		if Motion.now() - lastDirt < 0.25 then
+			return
+		end
+		lastDirt = Motion.now()
 		-- the dirt flies off the shovel's blade, at the button's lower left
 		local h = if digBig then DIG_H else SMALL_H
 		Motion.burst(digFx, Vector2.new(artHome.x - artHome.size * 0.18, h * 0.7), { count = 7, spread = 40, up = 300, side = 210, size = 22, life = 0.5, puffs = 1, zIndex = 10 })

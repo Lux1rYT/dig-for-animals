@@ -53,8 +53,7 @@ local function short(value: number): string
 end
 
 local function luckText(luck: number): string
-	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
-	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+	return Kit.luckText(luck) -- round 22c: one rule (whole numbers with commas from x100)
 end
 
 local function clear(container: Instance)

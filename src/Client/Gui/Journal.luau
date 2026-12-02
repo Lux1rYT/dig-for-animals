@@ -138,7 +138,9 @@ function Journal.new(gui: ScreenGui): Journal
 
 	-------------------------------------------------------------------- the animal's card (pop-up)
 	local scrim = Kit.new("TextButton", { Name = "Detail", Text = "", AutoButtonColor = false, BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.35, Size = UDim2.fromScale(1, 1), ZIndex = 20, Visible = false, Parent = body })
-	local card = Kit.frame({ Name = "Card", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(680, 334), BackgroundColor3 = Theme.Color.Paper, Rotation = -0.6, Active = true, ZIndex = 21, Parent = scrim })
+	-- round 22c: no tilt (it was -0.6): Roblox ignores ClipsDescendants under a rotated ancestor, and the mutations' grid
+	-- now scrolls inside the card
+	local card = Kit.frame({ Name = "Card", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(680, 334), BackgroundColor3 = Theme.Color.Paper, Rotation = 0, Active = true, ZIndex = 21, Parent = scrim })
 	Kit.corner(card, 16)
 	Kit.stroke(card, 3.5)
 	local paperTile = Kit.tile("paper", 256, { Name = "Paper", ZIndex = 21, Parent = card })
@@ -172,7 +174,10 @@ function Journal.new(gui: ScreenGui): Journal
 	local note = Kit.text({ Name = "Note", Text = "", Position = UDim2.fromOffset(222, 160), Size = UDim2.new(1, -240, 0, 44), TextSize = 20, Font = "Hand", Color = PAPER_INK, Stroke = 0, X = "left", Y = "top", Wrap = true, ZIndex = 22, Parent = card })
 	Kit.text({ Name = "MutationsTitle", Text = "MUTATIONS", Position = UDim2.fromOffset(222, 208), Size = UDim2.fromOffset(200, 22), TextSize = 19, Font = "Display", Color = FAINT, Stroke = 0, X = "left", ZIndex = 22, Parent = card })
 	local mutCount = Kit.text({ Name = "MutationsCount", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 208), Size = UDim2.fromOffset(80, 22), TextSize = 19, Font = "Display", Color = FAINT, Stroke = 0, X = "right", ZIndex = 22, Parent = card })
-	local mutGrid = Kit.frame({ Name = "Mutations", Position = UDim2.fromOffset(218, 234), Size = UDim2.new(1, -232, 0, 90), ZIndex = 22, Parent = card })
+	-- round 22c: eleven mutations since D2 (the two rows here held six; the last ones spilled past the card): the grid
+	-- scrolls, two rows in view, its yellow bar saying there is more
+	local mutGrid = Kit.scroll({ Name = "Mutations", Position = UDim2.fromOffset(214, 234), Size = UDim2.new(1, -218, 0, 90), ScrollBarThickness = 8, ScrollBarImageColor3 = PAPER_INK, ScrollBarImageTransparency = 0.35, ZIndex = 22, Parent = card })
+	Kit.padding(mutGrid, 4, 0, 0, 0) -- the first coins' ink edge stays inside the clip
 	local mutLayout = Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(146, 40), CellPadding = UDim2.fromOffset(8, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = mutGrid })
 	-- 62 units, like every close button (46 px on the smallest phone)
 	local cardClose = Kit.closeButton(card, 62, UDim2.new(1, -42, 0, 42), 30)
@@ -306,8 +311,13 @@ function Journal.new(gui: ScreenGui): Journal
 				got += 1
 			end
 			local cell = Kit.frame({ Name = m.id, LayoutOrder = order, ZIndex = 22, Parent = mutGrid })
-			local coin = Kit.frame({ Name = "Coin", Position = UDim2.fromOffset(0, 3), Size = UDim2.fromOffset(34, 34), BackgroundColor3 = if has then m.color else Color3.fromRGB(190, 178, 160), ZIndex = 22, Parent = cell })
+			-- round 22c: a mutation drawn in a gradient (Rainbow) shows it on its coin too
+			local special = if has then Theme.MutationGradients[string.upper(m.id)] else nil
+			local coin = Kit.frame({ Name = "Coin", Position = UDim2.fromOffset(0, 3), Size = UDim2.fromOffset(34, 34), BackgroundColor3 = if special then WHITE elseif has then m.color else Color3.fromRGB(190, 178, 160), ZIndex = 22, Parent = cell })
 			Kit.round(coin)
+			if special then
+				Kit.new("UIGradient", { Name = "Special", Color = special, Rotation = 45, Parent = coin })
+			end
 			Kit.stroke(coin, 2.5)
 			if has then
 				local shine = Kit.frame({ Position = UDim2.fromOffset(6, 4), Size = UDim2.fromOffset(14, 9), BackgroundColor3 = WHITE, BackgroundTransparency = 0.35, ZIndex = 23, Parent = coin })
@@ -319,6 +329,7 @@ function Journal.new(gui: ScreenGui): Journal
 			Kit.text({ Text = m.oneIn, Position = UDim2.fromOffset(40, 20), Size = UDim2.new(1, -40, 0, 20), TextSize = 17, Font = "Body", Color = FAINT, Stroke = 0, X = "left", ZIndex = 23, Parent = cell })
 		end
 		mutCount.Text = `{got}/{#s.mutations}`
+		mutGrid.CanvasPosition = Vector2.zero
 	end
 
 	render = function(s: State)
@@ -368,7 +379,7 @@ function Journal.new(gui: ScreenGui): Journal
 		local cardW = math.min(bodyW - 32, 700)
 		local cardH = math.min(bodyH - 14, 334)
 		card.Size = UDim2.fromOffset(cardW, cardH)
-		mutLayout.CellSize = UDim2.fromOffset(math.floor((cardW - 232 - 16) / 3), 40)
+		mutLayout.CellSize = UDim2.fromOffset(math.floor((cardW - 222 - 16 - 12) / 3), 40) -- 12: room for the scroll bar
 		if state then
 			render(state)
 		end

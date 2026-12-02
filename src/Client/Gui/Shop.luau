@@ -80,6 +80,7 @@ export type State = {
 	boulders: { Gear },
 	boosts: { Boost },
 	examples: boolean?, -- the preview: headings say the items and prices are examples
+	focus: string?, -- round 22c: an item's id to open on (the snack bar's BUY opens the rainbow snack's card)
 }
 
 export type Shop = {
@@ -114,8 +115,7 @@ local function short(value: number): string
 end
 
 local function luckText(luck: number): string
-	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
-	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+	return Kit.luckText(luck) -- round 22c: one rule (whole numbers with commas from x100)
 end
 
 local ROBUX = utf8.char(0xE002)
@@ -606,6 +606,18 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 				Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(cardW, h), CellPadding = UDim2.fromOffset(gap, 14), SortOrder = Enum.SortOrder.LayoutOrder, Parent = gridFrame })
 				for i, b in items do
 					boostCard(gridFrame, b, cardW, i)
+				end
+				-- round 22c: open on the asked-for card, whole, just under the list's top (CanvasPosition is in pixels)
+				local focus = s.focus
+				if focus then
+					task.defer(function()
+						local target = gridFrame:FindFirstChild(focus)
+						if target and target:IsA("GuiObject") then
+							local scale = panel.fit.Scale
+							local y = target.AbsolutePosition.Y - list.AbsolutePosition.Y + list.CanvasPosition.Y
+							list.CanvasPosition = Vector2.new(0, math.max(y - 8 * scale, 0))
+						end
+					end)
 				end
 			end
 			if s.tab == "PASSES" then

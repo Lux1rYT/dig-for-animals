@@ -744,6 +744,22 @@ end
 
 local ENUM_FONT = { Display = Enum.Font.LuckiestGuy, Body = Enum.Font.FredokaOne, Hand = Enum.Font.PatrickHand }
 
+-- Round 22c: luck as text, one rule for every screen. Below x100 as before ("x1.25", "x31.25"); from x100 whole
+-- numbers with thousands commas ("x250", "x2,000"): Max's Robux rainbow snack lifts the luck cap for its throw (x32 is the
+-- cap for everything else), so a throw's luck can pass x1,000.
+function Kit.luckText(luck: number): string
+	if luck >= 100 then
+		local digits = tostring(math.floor(luck + 1e-6))
+		local grouped = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+		if string.sub(grouped, 1, 1) == "," then
+			grouped = string.sub(grouped, 2)
+		end
+		return "x" .. grouped
+	end
+	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
+	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+end
+
 -- How wide a line of text draws, in units (TextService; a guess if that fails).
 function Kit.textWidth(text: string, size: number, font: string?): number
 	local ok, v = pcall(function()
@@ -1655,24 +1671,30 @@ function Kit.paperRow(o: { Parent: Instance, Title: string, Note: string?, Heigh
 	return row, slot, note
 end
 
--- A small rounded chip in a colour, white text with an ink edge (rarity, mutation, size).
+-- A small rounded chip in a colour, white text with an ink edge (rarity, mutation, size). Round 22c: a mutation drawn
+-- in a gradient (Theme.MutationGradients, by its upper-case name: RAINBOW) gets that gradient instead of its colour.
 function Kit.chip(o: { Parent: Instance, Text: string, Color: Color3, Height: number?, TextSize: number?, LayoutOrder: number?, Position: UDim2?, AnchorPoint: Vector2?, ZIndex: number? }): Frame
 	local z = o.ZIndex or 6
 	local h = o.Height or 26
+	local special = Theme.MutationGradients[string.upper(o.Text)]
 	local chip = Kit.frame({
 		Name = "Chip",
 		Size = UDim2.fromOffset(0, h),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Position = o.Position or UDim2.new(),
 		AnchorPoint = o.AnchorPoint or Vector2.zero,
-		BackgroundColor3 = o.Color,
+		BackgroundColor3 = if special then WHITE else o.Color,
 		LayoutOrder = o.LayoutOrder or 0,
 		ZIndex = z,
 		Parent = o.Parent,
 	})
 	Kit.round(chip)
 	Kit.stroke(chip, 2)
-	Kit.gradient(chip, WHITE, Color3.fromRGB(205, 205, 215))
+	if special then
+		Kit.new("UIGradient", { Name = "Special", Color = special, Rotation = 0, Parent = chip })
+	else
+		Kit.gradient(chip, WHITE, Color3.fromRGB(205, 205, 215))
+	end
 	Kit.padding(chip, math.floor(h * 0.42), 0, math.floor(h * 0.42), 0)
 	Kit.text({ Text = o.Text, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = o.TextSize or math.floor(h * 0.62), Font = "Body", Stroke = 2, ZIndex = z + 1, Parent = chip })
 	return chip

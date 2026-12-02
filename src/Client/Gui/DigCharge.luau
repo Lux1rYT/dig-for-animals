@@ -39,6 +39,14 @@
 -- button's spade); arming throws it, spinning in an arc, onto the shovel on the marker, where it rides and wiggles
 -- (disarming throws it back); the throw bursts it into bits and its luck pops up from the shovel ("x1.3 LUCK!"); the
 -- chip drops in with the bar. The animations follow the server's state: setSnack with a new `armed` starts the flight.
+-- Round 22c (Max: "make a bar for the snacks somewhere that fits. And ofcourse if u only have carrots theres only carrots
+-- in the bar. Then put some rainbow 100x luck also in their with an option to buy with robux and if u have some rainbow
+-- 100x luck snack u dont have to pay robux"; his toss reference has a "100x LUCK / TAP TO USE 1 / 2 LEFT" card at the
+-- throw): the chip became a snack bar, a tray of round slots where the chip was. setSnacks({ snacks, armed, rainbow })
+-- replaces setSnack: only owned snacks show (strongest first, three at most), and the Robux snack on top with a turning
+-- rainbow ring and its "x100"; with none left it shows Roblox's price and a tap fires buyPressed (the game shows the
+-- purchase, with the luck before and after and ODDS, before Roblox's prompt). snackPressed fires the tapped id (the
+-- armed one again: disarm). The Robux snack bursts bigger, in rainbow gems, and its luck pops in its rainbow.
 -- Status: draft, run in the UI preview place with a frozen clock; input written but not tried by hand.
 
 local UserInputService = game:GetService("UserInputService")
@@ -68,13 +76,30 @@ export type Opts = {
 	shovel: string?, -- round 16: the player's shovel on the marker (an Assets name; a Field Spade when nil)
 }
 export type Result = { zone: Zone, height: number, value: number, text: string, t: number } -- t: seconds the marker had moved
--- round 22: the snack chip. count 0: none left (grey). icon: an Assets name ("snack_Carrot")
-export type Snack = { icon: string?, count: number, armed: boolean?, luck: number? }
+-- round 22c: the snack bar's data. Only snacks the player owns (count > 0), and the Robux snack
+export type SnackSlot = {
+	id: string, -- GameConfig.Snacks id ("Carrot")
+	icon: string, -- "snack_Carrot"
+	count: number, -- how many are left
+	luck: number, -- GameConfig.Snacks[id].luck
+}
+export type RainbowSnack = {
+	id: string, -- the Robux rainbow snack Max picks ("RainbowCake" in the preview; never "Rainbow": that is the
+	-- mutation's and its sky event's id)
+	icon: string, -- "snack_RainbowCake"
+	count: number, -- owned; 0 shows its Robux price
+	luck: number, -- 100
+	price: number?, -- Roblox's price at runtime (GetProductInfoAsync); nil: the pill says BUY
+	restricted: boolean?, -- PolicyService (paid random items): no Robux path, so the slot shows only while owned
+	maxBar: boolean?, -- round 22c (Max: "max digging on the digging bar"): armed, the bar fills to the top by itself
+}
+export type SnackBar = { snacks: { SnackSlot }, armed: string?, rainbow: RainbowSnack? }
 export type DigCharge = {
 	root: Frame,
 	start: (Opts?) -> (),
 	press: () -> Result?,
 	hide: () -> (),
+	cancel: () -> (), -- round 22c: sink the bar without `finished` (the game drops the throw), as BUY does
 	wipe: ((() -> ())?) -> (),
 	layout: (Device.Profile, { GuiObject }?) -> (),
 	bindButton: (GuiButton) -> (),
@@ -83,8 +108,10 @@ export type DigCharge = {
 	finished: BindableEvent, -- the bar has sunk: the dig starts
 	heightAt: (number) -> number, -- marker height (0 to 1) t seconds after it starts moving
 	timeFor: (number) -> number, -- the first time it reaches a height
-	setSnack: (Snack?) -> (), -- round 22: the snack chip's state (nil hides it)
-	snackPressed: BindableEvent, -- round 22: the chip was tapped while the bar charges with snacks left (arm or disarm)
+	setSnacks: (SnackBar?) -> (), -- round 22c: the snack bar's state (nil hides it)
+	snackPressed: BindableEvent, -- Fire(id): an owned snack tapped while the bar charges (the armed one: disarm it)
+	buyPressed: BindableEvent, -- Fire(id): the Robux snack tapped with none left (not restricted). The bar has already
+	-- sunk like a cancel (no auto press, no `finished`): the game drops the throw (Dive.Surface) and shows the purchase
 }
 
 local WHITE = Color3.new(1, 1, 1)
@@ -105,11 +132,19 @@ local WORD_Y = 348 -- centre of TAP TO DIG! and the result word
 
 -- round 22: the snack chip, left of the root (the shovel on the marker swings through the tube's left side), at the
 -- tube's middle height: clear of the move stick on phones
-local SNACK_W, SNACK_H = 124, 150
+local SNACK_W = 124 -- the bar's footprint (its words are wider than the tray)
 local SNACK_GAP = 10 -- from the root's left edge
-local SNACK_Y = 150 -- its centre
-local SNACK_BUTTON = 76
-local SNACK_ICON = 56 -- the snack's picture on the button
+local SNACK_Y = 190 -- its centre (the root's middle)
+local SNACK_ICON = 56 -- a flying snack's size as it leaves a slot
+-- round 22c: the snack bar's slots. 64-unit round buttons 12 apart (8 px between taps on the Galaxy A16), four at
+-- most (the Robux snack and the three strongest owned), so the column fits a phone's height beside the stick
+local SLOT, SLOT_PIC, SLOT_GAP, SLOTS_MAX = 64, 48, 12, 4
+local TRAY_W, TRAY_PAD = SLOT + 20, 10
+local MAX_CLIMB = 0.45 -- round 22c: seconds the marker takes to climb to the top when the max-digging snack is armed
+local STICK_CLEAR = 160 -- px from the left on phones: Roblox's thumbstick area (about 150) and 8 px more for taps
+local RAINBOW_ROOM = 10 -- extra room under the Robux slot for its price pill
+local RAINBOW = Theme.Rainbow -- round 22c: one rainbow for the game
+local ROBUX = utf8.char(0xE002)
 -- round 22b: the armed snack rides the shovel on the marker (marker-row units: on the blade, left of the tube)
 local RIDE_X, RIDE_BOTTOM, RIDE_SIZE = CX - TUBE_W / 2 - 36, -6, 42
 -- round 22b: the snack's hop while it waits (like the DIG button's spade): crouch, rise, fall, land (seconds), then rest
@@ -166,8 +201,7 @@ local function defaultFormat(headStart: number): string
 end
 
 local function luckText(luck: number): string
-	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
-	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+	return Kit.luckText(luck) -- round 22c: one rule (whole numbers with commas from x100)
 end
 
 -- round 22b: the waiting snack's hop at u seconds into its period: its lift (units, negative is up), its squash (+ wide
@@ -240,6 +274,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local pressed = Instance.new("BindableEvent")
 	local finished = Instance.new("BindableEvent")
 	local snackPressed = Instance.new("BindableEvent")
+	local buyPressed = Instance.new("BindableEvent")
 	local zones: { Zone } = merge({ { id = "Bad", from = 0 } })
 	local M = Theme.Motion
 
@@ -325,34 +360,38 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	end
 	local fx = Kit.frame({ Name = "Fx", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = root })
 
-	-------------------------------------------------------------------- the snack chip (round 22)
-	-- a round brick button like the HUD's MY ANIMALS, the snack's picture hopping on it, how many are left on a dark pill
-	-- across its foot (round 22b: Max read the old "X3" badge as digging up three animals), two words under it
-	local snackBox = Kit.frame({ Name = "Snack", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromOffset(-SNACK_GAP, SNACK_Y), Size = UDim2.fromOffset(SNACK_W, SNACK_H), Visible = false, ZIndex = 13, Parent = root })
+	-------------------------------------------------------------------- the snack bar (round 22c)
+	-- Round 22 drew one snack chip; 22b made it move; 22c (Max: "make a bar for the snacks somewhere that fits ... if u
+	-- only have carrots theres only carrots in the bar. Then put some rainbow 100x luck also in their with an option to
+	-- buy with robux"): a column of round snack buttons in a dug-out tray where the chip was, left of the tube. The Robux
+	-- snack on top (a turning rainbow ring, "x100", its price while you have none), then the snacks you own, strongest
+	-- first. A tap arms that one: it flies onto the shovel. Two words under the tray say what is armed.
+	local snackBox = Kit.frame({ Name = "Snacks", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromOffset(-SNACK_GAP, SNACK_Y), Size = UDim2.fromOffset(SNACK_W, 200), Visible = false, ZIndex = 13, Parent = root })
 	local snackPop = Kit.new("UIScale", { Name = "Pop", Parent = snackBox })
 	local snackInner = Kit.frame({ Name = "Inner", Size = UDim2.fromScale(1, 1), ZIndex = 13, Parent = snackBox })
-	local snackPulse = Kit.new("UIScale", { Name = "Pulse", Parent = snackInner })
-	-- armed: a crisp ring in the luck colour pings out of the button (a soft glow read as nothing on the capture)
-	local snackRing = Kit.frame({ Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, 4 + SNACK_BUTTON / 2), Size = UDim2.fromOffset(SNACK_BUTTON, SNACK_BUTTON), Visible = false, ZIndex = 13, Parent = snackInner })
+	local tray = Kit.frame({ Name = "Tray", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 0), Size = UDim2.fromOffset(TRAY_W, 100), BackgroundColor3 = Theme.Color.Trench, BackgroundTransparency = 0.12, ZIndex = 13, Parent = snackInner })
+	Kit.corner(tray, 24)
+	Kit.stroke(tray, 3)
+	local trayRim = Kit.frame({ Name = "Rim", Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), ZIndex = 13, Parent = tray })
+	Kit.corner(trayRim, 21)
+	Kit.stroke(trayRim, 2, WHITE, 0.82)
+	-- the armed slot's ring: one ring, placed on the armed slot
+	local snackRing = Kit.frame({ Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(SLOT, SLOT), Visible = false, ZIndex = 14, Parent = snackInner })
 	Kit.round(snackRing)
 	local snackRingStroke = Kit.stroke(snackRing, 4, Theme.Color.Luck, 0.3)
-	local snackButton = Kit.button({ Name = "SnackButton", Swatch = "Purple", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 4), Size = UDim2.fromOffset(SNACK_BUTTON, SNACK_BUTTON), Corner = SNACK_BUTTON / 2, Lip = 5, Studs = false, ZIndex = 14, Parent = snackInner })
-	-- the picture stands on the face's floor (anchored at its feet) so it can hop and squash
-	local PIC_FEET = SNACK_ICON / 2 - 2 -- from the face's centre
-	local snackPic = Kit.image("snack_Carrot", { Name = "Snack", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.5, PIC_FEET), Size = UDim2.fromOffset(SNACK_ICON, SNACK_ICON), ZIndex = 15, Parent = snackButton.face })
-	local snackLeft = Kit.frame({ Name = "Left", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, 4 + SNACK_BUTTON - 2), Size = UDim2.fromOffset(72, 26), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.08, ZIndex = 16, Parent = snackInner })
-	Kit.round(snackLeft)
-	Kit.stroke(snackLeft, 2, WHITE, 0.55)
-	local snackLeftText = Kit.text({ Name = "Text", Text = "", Size = UDim2.fromScale(1, 1), TextSize = 18, Font = "Body", Stroke = 0, ZIndex = 17, Parent = snackLeft })
-	local snackWord = Kit.text({ Name = "Word", Text = "USE SNACK", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 96), Size = UDim2.fromOffset(SNACK_W, 26), TextSize = 19, Font = "Display", Stroke = 3, ZIndex = 14, Parent = snackInner })
-	local snackLuck = Kit.text({ Name = "Luck", Text = "", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 122), Size = UDim2.fromOffset(SNACK_W, 22), TextSize = 18, Font = "Body", Color = Theme.Color.Luck, Stroke = 2.5, ZIndex = 14, Parent = snackInner })
-	-- round 22b: the armed snack rides the shovel on the marker; a copy flies between the chip and the shovel; its luck
+	local snackWord = Kit.text({ Name = "Word", Text = "", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(SNACK_W, 26), TextSize = 19, Font = "Display", Stroke = 3, ZIndex = 14, Parent = snackInner })
+	local snackLuck = Kit.text({ Name = "Luck", Text = "", AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(SNACK_W, 22), TextSize = 18, Font = "Body", Color = Theme.Color.Luck, Stroke = 2.5, ZIndex = 14, Parent = snackInner })
+	-- the Robux snack's words are in its rainbow
+	local wordRainbow = Kit.new("UIGradient", { Name = "Rainbow", Color = RAINBOW, Enabled = false, Parent = snackWord })
+	local luckRainbow = Kit.new("UIGradient", { Name = "Rainbow", Color = RAINBOW, Enabled = false, Parent = snackLuck })
+	-- round 22b: the armed snack rides the shovel on the marker; a copy flies between its slot and the shovel; its luck
 	-- pops up from the shovel on the throw
 	local snackRide = Kit.image("snack_Carrot", { Name = "SnackRide", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(RIDE_X, RIDE_BOTTOM), Size = UDim2.fromOffset(RIDE_SIZE, RIDE_SIZE), Visible = false, ZIndex = 10, Parent = markerRow })
 	local snackFly = Kit.image("snack_Carrot", { Name = "SnackFly", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(SNACK_ICON, SNACK_ICON), Visible = false, ZIndex = 15, Parent = root })
 	-- Body, not Display: Luckiest Guy is all caps and "X1.3" reads as a multiplier of animals (round 22b)
-	local luckPop = Kit.text({ Name = "LuckPop", Text = "", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(190, 34), TextSize = 28, Font = "Body", Color = Theme.Color.Luck, Stroke = 3, Visible = false, ZIndex = 12, Parent = root })
+	local luckPop = Kit.text({ Name = "LuckPop", Text = "", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(220, 40), TextSize = 28, Font = "Body", Color = Theme.Color.Luck, Stroke = 3, Visible = false, ZIndex = 22, Parent = root }) -- over the burst (Fx, 20)
 	local luckPopScale = Kit.new("UIScale", { Name = "Pop", Parent = luckPop })
+	local luckPopRainbow = Kit.new("UIGradient", { Name = "Rainbow", Color = RAINBOW, Enabled = false, Parent = luckPop })
 
 	-------------------------------------------------------------------- the soil wipe (optional, full screen)
 	local cover: Frame? = nil
@@ -366,7 +405,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 
 	-------------------------------------------------------------------- state
 	local press: () -> Result?
-	local hide: () -> ()
+	local hide: (boolean?) -> ()
 	local layout: (Device.Profile, { GuiObject }?) -> ()
 	local opts: Opts = { zones = {}, swing = 1, startDelay = 0 }
 	local swing = 1
@@ -382,19 +421,72 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local inputConn: RBXScriptConnection? = nil
 	local lastProfile: Device.Profile? = nil
 	local lastAvoid: { GuiObject }? = nil
-	local snack: Snack? = nil
-	local wasArmed = false -- the armed state last drawn (a change while the bar charges flies the snack)
+	-- round 22c: the snack bar's state
+	type SlotUi = { id: string, order: number, rainbow: boolean, y: number, button: any, pic: ImageLabel, count: Frame, countText: TextLabel, price: Frame?, priceText: TextLabel?, ringGradient: UIGradient? }
+	local bar: SnackBar? = nil
+	local slotList: { SlotUi } = {} -- top to bottom
+	local slotById: { [string]: SlotUi } = {}
+	local slotKey = "" -- the ids (and whether the Robux snack is owned) the slots were built for
+	local blockH = 200
+	local wasArmed: string? = nil -- the armed id last drawn (a change while the bar charges flies a snack)
+	local maxLevel = 0 -- round 22c: 0..1, how far the max-digging snack has pulled the marker to the top
+	local maxLocked = false -- the marker has reached the top (its shine has swept)
+	local wasArmedIcon = "snack_Carrot"
 	local flyIntent = 0
 	local rideLandedAt = -10 -- Motion clock: the ride's landing pop
 
-	local function snackArmed(): boolean
-		local sn = snack
-		return sn ~= nil and sn.count > 0 and sn.armed == true
+	-- the slots to show: the Robux snack (unless restricted with none), then the strongest owned snacks
+	local function shownSlots(b: SnackBar): { { id: string, icon: string, count: number, luck: number, rainbow: boolean } }
+		local out = {}
+		local r = b.rainbow
+		if r and (r.count > 0 or not r.restricted) then
+			table.insert(out, { id = r.id, icon = r.icon, count = r.count, luck = r.luck, rainbow = true })
+		end
+		local owned = {}
+		for _, sn in b.snacks do
+			if sn.count > 0 then
+				table.insert(owned, sn)
+			end
+		end
+		table.sort(owned, function(x, y)
+			return x.luck > y.luck
+		end)
+		for _, sn in owned do
+			if #out >= SLOTS_MAX then
+				break
+			end
+			table.insert(out, { id = sn.id, icon = sn.icon, count = sn.count, luck = sn.luck, rainbow = false })
+		end
+		return out
 	end
 
-	local function snackIcon(): string
-		local sn = snack
-		return if sn and sn.icon then sn.icon else "snack_Carrot"
+	local function armedEntry(): any
+		local b = bar
+		if not b or not b.armed then
+			return nil
+		end
+		if b.rainbow and b.rainbow.id == b.armed and b.rainbow.count > 0 then
+			return b.rainbow
+		end
+		for _, sn in b.snacks do
+			if sn.id == b.armed and sn.count > 0 then
+				return sn
+			end
+		end
+		return nil
+	end
+
+	local function armedIcon(): string
+		local e = armedEntry()
+		return if e then e.icon else "snack_Carrot"
+	end
+
+	-- round 22c (Max: "another rainbow snack that gives 100x luck and max digging on the digging bar"; the master chat
+	-- reads max digging as a PERFECT without the timing, which the game-code chat is confirming): while the rainbow
+	-- snack with maxBar is armed, the marker climbs to the top by itself and stays; every press is the best zone
+	local function maxArmed(): boolean
+		local b, e = bar, armedEntry()
+		return e ~= nil and b ~= nil and b.rainbow ~= nil and e.id == b.rainbow.id and b.rainbow.maxBar == true
 	end
 
 	-- where the riding snack's centre is, in root units (the marker row sits in the lift, the lift in the clip at -40)
@@ -403,19 +495,21 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		return Vector2.new(RIDE_X, y + RIDE_BOTTOM - RIDE_SIZE / 2)
 	end
 
-	-- the chip's picture centre, in root units (the chip hangs left of the root by its right middle)
-	local function chipCentre(): Vector2
-		return Vector2.new(-SNACK_GAP - SNACK_W / 2, SNACK_Y - SNACK_H / 2 + 4 + SNACK_BUTTON / 2 - 4)
+	-- a slot's centre, in root units (the bar hangs left of the root by its right middle)
+	local function slotCentre(id: string?): Vector2
+		local slot = if id then slotById[id] else nil
+		local y = if slot then slot.y else blockH / 2
+		return Vector2.new(-SNACK_GAP - SNACK_W / 2, SNACK_Y - blockH / 2 + y)
 	end
 
-	-- round 22b: arming throws a copy of the snack, spinning, in an arc onto the shovel (where it rides); disarming
-	-- throws it back. Reduced Motion: it just appears or goes.
-	local function fly(toShovel: boolean)
+	-- round 22b/c: arming throws a copy of the snack, spinning, in an arc from its slot onto the shovel (where it rides);
+	-- disarming throws it back. Reduced Motion: it just appears or goes.
+	local function fly(toShovel: boolean, id: string, icon: string)
 		flyIntent += 1
 		local mine = flyIntent
 		snackRide.Visible = false
-		Assets.Apply(snackFly, snackIcon())
-		Assets.Apply(snackRide, snackIcon())
+		Assets.Apply(snackFly, icon)
+		Assets.Apply(snackRide, icon)
 		if Motion.reduced() then
 			snackFly.Visible = false
 			snackRide.Visible = toShovel
@@ -428,7 +522,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				return true
 			end
 			local u = math.clamp(t / DURATION, 0, 1)
-			local from, to = chipCentre(), rideCentre()
+			local from, to = slotCentre(id), rideCentre()
 			if not toShovel then
 				from, to = to, from
 			end
@@ -451,34 +545,166 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end, snackFly)
 	end
 
-	-- the chip from its state: purple with snacks, green armed, grey with none left
+	local function clearSlots()
+		for _, slot in slotList do
+			slot.button.button:Destroy()
+			if slot.price then
+				slot.price:Destroy()
+			end
+			local ring = snackInner:FindFirstChild("RainbowRing_" .. slot.id)
+			if ring then
+				ring:Destroy()
+			end
+			local tag = snackInner:FindFirstChild("Tag_" .. slot.id)
+			if tag then
+				tag:Destroy()
+			end
+		end
+		table.clear(slotList)
+		table.clear(slotById)
+	end
+
+	-- builds the slots for this list (only when the ids change: a new count or the armed one just repaints)
+	local function buildSlots(list: { any })
+		clearSlots()
+		local y = TRAY_PAD
+		for i, entry in list do
+			local cy = y + SLOT / 2
+			local b = Kit.button({ Name = "Slot_" .. entry.id, Swatch = "Purple", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, cy), Size = UDim2.fromOffset(SLOT, SLOT), Corner = SLOT / 2, Lip = 5, Studs = false, ZIndex = 15, Parent = snackInner })
+			local pic = Kit.image(entry.icon, { Name = "Snack", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.5, SLOT_PIC / 2 - 2), Size = UDim2.fromOffset(SLOT_PIC, SLOT_PIC), ZIndex = 16, Parent = b.face })
+			-- how many are left: a plain number on a dark tag at the slot's foot (no "x": round 22b)
+			local count = Kit.frame({ Name = "Count", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 8, 1, 6), Size = UDim2.fromOffset(30, 24), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.05, ZIndex = 20, Parent = b.visual })
+			Kit.round(count)
+			Kit.stroke(count, 2, WHITE, 0.55)
+			local countText = Kit.text({ Name = "Text", Text = "", Size = UDim2.fromScale(1, 1), TextSize = 18, Font = "Body", Stroke = 0, ZIndex = 21, Parent = count })
+			local slot: SlotUi = { id = entry.id, order = i, rainbow = entry.rainbow, y = cy, button = b, pic = pic, count = count, countText = countText }
+			if entry.rainbow then
+				-- a turning rainbow ring round it, its "x100" on a rainbow tag, its price under it while you have none
+				local ring = Kit.frame({ Name = "RainbowRing_" .. entry.id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, cy), Size = UDim2.fromOffset(SLOT + 12, SLOT + 12), ZIndex = 14, Parent = snackInner })
+				Kit.round(ring)
+				local ringStroke = Kit.stroke(ring, 5, WHITE, 0)
+				slot.ringGradient = Kit.new("UIGradient", { Color = RAINBOW, Parent = ringStroke })
+				local tagText = `x{math.floor(entry.luck + 0.5)}`
+				local tagW = math.ceil(Kit.textWidth(tagText, 18, "Body")) + 18
+				local tag = Kit.frame({ Name = "Tag_" .. entry.id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2 + 30, cy - 30), Size = UDim2.fromOffset(tagW, 26), Rotation = 10, BackgroundColor3 = WHITE, ZIndex = 22, Parent = snackInner })
+				Kit.corner(tag, 8)
+				Kit.stroke(tag, 2.5)
+				Kit.new("UIGradient", { Color = RAINBOW, Parent = tag })
+				Kit.text({ Name = "Text", Text = tagText, Size = UDim2.fromScale(1, 1), TextSize = 18, Font = "Body", Stroke = 2, ZIndex = 23, Parent = tag })
+				local price = Kit.frame({ Name = "Price_" .. entry.id, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, cy + SLOT / 2 + 2), Size = UDim2.fromOffset(70, 26), BackgroundColor3 = WHITE, Visible = false, ZIndex = 22, Parent = snackInner })
+				Kit.round(price)
+				Kit.stroke(price, 2.5)
+				Kit.gradient(price, Theme.Swatch.Green.top, Theme.Swatch.Green.bottom)
+				slot.price = price
+				slot.priceText = Kit.text({ Name = "Text", Text = "", Size = UDim2.fromScale(1, 1), TextSize = 18, Font = "Body", Stroke = 2, ZIndex = 23, Parent = price })
+				y += RAINBOW_ROOM
+			end
+			local id = entry.id
+			b.button.Activated:Connect(function()
+				local now = bar
+				if not now or not isCharging then
+					return
+				end
+				local r = now.rainbow
+				if r and r.id == id and r.count <= 0 then
+					if not r.restricted then
+						-- the game-code chat: the server strikes by itself after DigBar.timeoutSeconds, and a purchase
+						-- prompt cannot pause that, so BUY drops this throw: the bar sinks like a cancel (no auto press,
+						-- no `finished`), the game sends Dive.Surface and opens the purchase
+						hide(true)
+						buyPressed:Fire(id)
+					end
+					return
+				end
+				snackPressed:Fire(id)
+			end)
+			table.insert(slotList, slot)
+			slotById[entry.id] = slot
+			y += SLOT + SLOT_GAP
+		end
+		local trayH = y - SLOT_GAP + TRAY_PAD
+		tray.Size = UDim2.fromOffset(TRAY_W, trayH)
+		snackWord.Position = UDim2.fromOffset(SNACK_W / 2, trayH + 8)
+		snackLuck.Position = UDim2.fromOffset(SNACK_W / 2, trayH + 34)
+		blockH = trayH + 58
+		snackBox.Size = UDim2.fromOffset(SNACK_W, blockH)
+	end
+
+	-- the bar from its state: purple slots, the armed one green with a ring, the words under the tray
 	local function drawSnack()
-		local sn = snack
-		snackBox.Visible = sn ~= nil
-		if not sn then
+		local b = bar
+		snackBox.Visible = b ~= nil
+		if not b then
 			snackRide.Visible = false
+			wasArmed = nil
 			return
 		end
-		local has = sn.count > 0
-		local armed = snackArmed()
-		Kit.setSwatch(snackButton, if armed then "Green" elseif has then "Purple" else "Grey")
-		Assets.Apply(snackPic, snackIcon())
-		snackPic.ImageColor3 = if has then WHITE else Color3.fromRGB(120, 120, 130)
-		snackPic.ImageTransparency = if has then 0 else 0.35
-		snackLeft.Visible = has
-		local left = `{sn.count} LEFT`
-		snackLeftText.Text = left
-		snackLeft.Size = UDim2.fromOffset(math.ceil(Kit.textWidth(left, 18, "Body")) + 22, 26)
-		snackWord.Text = if armed then "READY!" elseif has then "USE SNACK" else "NO SNACKS"
-		snackWord.Position = UDim2.fromOffset(SNACK_W / 2, if has then 96 else 86) -- no count pill: closer to the button
-		snackWord.TextColor3 = if armed then Theme.Color.Luck elseif has then WHITE else Color3.fromRGB(215, 215, 225)
-		snackLuck.Text = if has and sn.luck then `{luckText(sn.luck)} LUCK` else ""
+		local list = shownSlots(b)
+		local key = ""
+		for _, e in list do
+			key ..= e.id .. (if e.rainbow and e.count > 0 then "+" else "") .. ","
+		end
+		if key ~= slotKey then
+			slotKey = key
+			buildSlots(list)
+		end
+		local armed = armedEntry()
+		local armedId = if armed then armed.id else nil
+		for _, e in list do
+			local slot = slotById[e.id]
+			if slot then
+				local isArmed = e.id == armedId
+				Kit.setSwatch(slot.button, if isArmed then "Green" else "Purple")
+				Assets.Apply(slot.pic, e.icon)
+				local owned = e.count > 0
+				slot.count.Visible = owned
+				slot.countText.Text = tostring(e.count)
+				slot.count.Size = UDim2.fromOffset(math.max(30, math.ceil(Kit.textWidth(tostring(e.count), 18, "Body")) + 16), 24)
+				if slot.price and slot.priceText then
+					local r = b.rainbow
+					slot.price.Visible = not owned and r ~= nil and not r.restricted
+					local text = if r and r.price then `{ROBUX} {r.price}` else "BUY"
+					slot.priceText.Text = text
+					slot.price.Size = UDim2.fromOffset(math.ceil(Kit.textWidth(text, 18, "Body")) + 26, 26)
+				end
+			end
+		end
+		-- the ring on the armed slot
+		local armedSlot = if armedId then slotById[armedId] else nil
+		snackRing.Visible = armedSlot ~= nil
+		if armedSlot then
+			snackRing.Position = UDim2.fromOffset(SNACK_W / 2, armedSlot.y)
+		end
+		-- the words: what is armed, or what to do
+		local rainbowArmed = armed ~= nil and b.rainbow ~= nil and armed.id == b.rainbow.id
+		wordRainbow.Enabled = rainbowArmed
+		luckRainbow.Enabled = rainbowArmed
+		if armed then
+			snackWord.Text = "READY!"
+			snackWord.TextColor3 = if rainbowArmed then WHITE else Theme.Color.Luck
+			snackLuck.Text = `{luckText(armed.luck)} LUCK`
+			snackLuck.TextColor3 = if rainbowArmed then WHITE else Theme.Color.Luck
+		elseif #b.snacks > 0 or (b.rainbow and b.rainbow.count > 0) then
+			snackWord.Text = "TAP A SNACK"
+			snackWord.TextColor3 = WHITE
+			snackLuck.Text = ""
+		else
+			snackWord.Text = "NO SNACKS"
+			snackWord.TextColor3 = Color3.fromRGB(215, 215, 225)
+			snackLuck.Text = ""
+		end
 		snackLuck.Visible = snackLuck.Text ~= ""
-		-- a change of the armed state while the bar charges throws the snack onto the shovel or back
-		if armed ~= wasArmed then
-			wasArmed = armed
+		-- a change of the armed snack while the bar charges throws it onto the shovel (or back)
+		if armedId ~= wasArmed then
+			local old, oldIcon = wasArmed, wasArmedIcon
+			wasArmed = armedId
+			wasArmedIcon = if armed then armed.icon else "snack_Carrot"
 			if isCharging then
-				fly(armed)
+				if armedId and armed then
+					fly(true, armedId, armed.icon)
+				elseif old then
+					fly(false, old, oldIcon)
+				end
 			else
 				snackRide.Visible = false
 			end
@@ -578,11 +804,14 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		flyIntent += 1
 		snackFly.Visible = false
 		luckPop.Visible = false
-		wasArmed = snackArmed()
+		local startArmed = armedEntry()
+		maxLevel, maxLocked = 0, false
+		wasArmed = if startArmed then startArmed.id else nil
+		wasArmedIcon = if startArmed then startArmed.icon else "snack_Carrot"
 		drawSnack()
-		Assets.Apply(snackRide, snackIcon())
+		Assets.Apply(snackRide, armedIcon())
 		snackRide.Size = UDim2.fromOffset(RIDE_SIZE, RIDE_SIZE)
-		snackRide.Visible = wasArmed
+		snackRide.Visible = startArmed ~= nil
 		local reduced = Motion.reduced()
 		-- the entrance: the mound pops, the tube rises out of it, the grass pops, the prompt appears
 		Motion.run(function(t)
@@ -619,16 +848,44 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end
 		-- the marker swings from the bottom once the tube stands
 		startedAt = Motion.now() + startDelay
-		Motion.run(function()
+		Motion.run(function(_, dt)
 			if intent ~= mine or not isCharging then
 				return true
 			end
 			local t = Motion.now() - startedAt
+			-- round 22c: the max-digging snack pulls the marker to the top (and lets it go when disarmed)
+			local target = if maxArmed() then 1 else 0
+			if reduced then
+				maxLevel = target
+			elseif t >= 0 then
+				local step = (dt or 0) / MAX_CLIMB
+				maxLevel = if target > maxLevel then math.min(maxLevel + step, 1) else math.max(maxLevel - step, 0)
+			end
 			if t < 0 then
 				placeMarker(0)
 				return false
 			end
 			local h = hAt(t)
+			if maxLevel > 0 then
+				h += (1 - h) * Motion.ease(maxLevel, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			end
+			if maxLevel >= 1 and not maxLocked then
+				maxLocked = true
+				if not reduced then
+					-- it locks at the top: a shine sweeps up the tube once
+					Motion.run(function(st)
+						if intent ~= mine then
+							sweepGradient.Offset = Vector2.new(0, 1)
+							return true
+						end
+						local a = math.clamp(st / 0.45, 0, 1)
+						sweepGradient.Offset = Vector2.new(0, 1 - 2 * Motion.ease(a, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut))
+						return a >= 1
+					end, root)
+				end
+			elseif maxLevel < 1 then
+				maxLocked = false
+			end
 			placeMarker(h)
 			local nearTop = math.clamp((h - 0.72) / 0.22, 0, 1)
 			topGlow.ImageTransparency = 1 - 0.55 * nearTop
@@ -737,8 +994,9 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end, root)
 	end
 
-	-- round 22: on the press the chip goes. Round 22b: an armed snack, riding the shovel, bursts into bits as it is
-	-- thrown and its luck pops up from the shovel ("x1.3 LUCK!"); the chip shrinks away
+	-- round 22: on the press the snacks go. Round 22b: an armed snack, riding the shovel, bursts into bits as it is
+	-- thrown and its luck pops up from the shovel ("x1.3 LUCK!"); the bar shrinks away. Round 22c: the Robux snack bursts
+	-- bigger, in rainbow gems, and its luck pops in its rainbow
 	local function snackExit()
 		flyIntent += 1
 		snackFly.Visible = false
@@ -746,14 +1004,22 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 			return
 		end
 		local mine = intent
-		local armed = snackArmed()
+		local armed = armedEntry()
+		local b = bar
+		local rainbow = armed ~= nil and b ~= nil and b.rainbow ~= nil and armed.id == b.rainbow.id
 		local reduced = Motion.reduced()
 		local at = rideCentre()
 		if armed then
 			snackRide.Visible = false
-			Motion.burst(fx, at, { count = 8, spread = 36, up = 330, side = 240, size = 24, life = 0.62, puffs = 0, zIndex = 21, images = { snackIcon() } })
-			local sn = snack
-			luckPop.Text = `{luckText(if sn and sn.luck then sn.luck else 1)} LUCK!`
+			if rainbow then
+				Motion.burst(fx, at, { count = 14, spread = 50, up = 430, side = 300, size = 26, life = 0.7, puffs = 0, zIndex = 21, images = { armed.icon, "decor_gem_red", "decor_gem_gold", "decor_gem_green", "decor_gem_blue", "decor_gem_purple" } })
+			else
+				Motion.burst(fx, at, { count = 8, spread = 36, up = 330, side = 240, size = 24, life = 0.62, puffs = 0, zIndex = 21, images = { armed.icon } })
+			end
+			luckPop.Text = `{luckText(armed.luck)} LUCK!`
+			luckPop.TextSize = if rainbow then 34 else 28
+			luckPop.TextColor3 = if rainbow then WHITE else Theme.Color.Luck
+			luckPopRainbow.Enabled = rainbow
 			luckPop.Position = UDim2.fromOffset(at.X, at.Y - 30)
 			luckPopScale.Scale = if reduced then 1 else 0.5
 			setTransparency(luckPop, 0)
@@ -778,7 +1044,8 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				return t >= 0.2
 			end
 			if not reduced then
-				luckPopScale.Scale = 0.5 + 0.5 * Motion.ease(t / 0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+				local pop = Motion.ease(t / 0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+				luckPopScale.Scale = (0.5 + 0.5 * pop) * (if rainbow then 1.08 else 1)
 				luckPop.Position = UDim2.fromOffset(at.X, at.Y - 30 - 50 * Motion.ease(t / 0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
 			end
 			-- gone by 0.7 s: the bar starts sinking at Theme.Motion.digHold (0.75)
@@ -800,7 +1067,8 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 			return nil -- the tube is still rising: too early to count
 		end
 		isCharging = false
-		local h = hAt(t)
+		-- round 22c: with the max-digging snack armed the press is always the best zone
+		local h = if maxArmed() then 1 else hAt(t)
 		placeMarker(h)
 		local zone = zoneAt(h)
 		-- the zone's head start (what the server will give, if it agrees with the press time)
@@ -825,7 +1093,8 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	end
 
 	-------------------------------------------------------------------- hide
-	hide = function()
+	-- cancelled (round 22c): the bar sinks without `finished` (no dig starts); the game drops the throw itself
+	hide = function(cancelled: boolean?)
 		intent += 1
 		local mine = intent
 		isCharging = false
@@ -834,7 +1103,9 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		snackFly.Visible = false
 		if Motion.reduced() or not root.Visible then
 			root.Visible = false
-			finished:Fire()
+			if not cancelled then
+				finished:Fire()
+			end
 			return
 		end
 		local y0 = lift.Position.Y.Offset
@@ -854,7 +1125,9 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				setTransparency(word, 0)
 				setTransparency(prompt, 0)
 				word.Position = UDim2.fromOffset(CX, WORD_Y)
-				finished:Fire()
+				if not cancelled then
+					finished:Fire()
+				end
 				return true
 			end
 			return false
@@ -908,35 +1181,38 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 
 	-------------------------------------------------------------------- idle: the grass sways, the best zone twinkles
 	Motion.idle(root, function(t)
-		-- round 22b: the snack hops on its button while it waits to be used (like the DIG button's spade)
-		local waiting = snack
-		if snackBox.Visible and waiting and waiting.count > 0 and not snackArmed() and not Motion.reduced() then
-			local hopY, squash, tilt = snackHop(t % SNACK_HOP.period)
-			snackPic.Position = UDim2.new(0.5, 0, 0.5, PIC_FEET + hopY)
-			snackPic.Size = UDim2.fromOffset(SNACK_ICON * (1 + squash), SNACK_ICON * (1 - squash))
-			snackPic.Rotation = tilt
-		else
-			snackPic.Position = UDim2.new(0.5, 0, 0.5, PIC_FEET)
-			snackPic.Size = UDim2.fromOffset(SNACK_ICON, SNACK_ICON)
-			snackPic.Rotation = 0
+		-- round 22b/c: the snacks hop on their buttons while they wait, one after another down the bar (like the DIG
+		-- button's spade); the armed one rests (it is on the shovel); the Robux snack's rainbow ring turns
+		local b = bar
+		local still = Motion.reduced()
+		local armedNow = armedEntry()
+		for _, slot in slotList do
+			local hop = snackBox.Visible and not still and b ~= nil and (armedNow == nil or armedNow.id ~= slot.id)
+			if hop then
+				local hopY, squash, tilt = snackHop((t - (slot.order - 1) * 0.22) % SNACK_HOP.period)
+				slot.pic.Position = UDim2.new(0.5, 0, 0.5, SLOT_PIC / 2 - 2 + hopY * 0.8)
+				slot.pic.Size = UDim2.fromOffset(SLOT_PIC * (1 + squash), SLOT_PIC * (1 - squash))
+				slot.pic.Rotation = tilt
+			else
+				slot.pic.Position = UDim2.new(0.5, 0, 0.5, SLOT_PIC / 2 - 2)
+				slot.pic.Size = UDim2.fromOffset(SLOT_PIC, SLOT_PIC)
+				slot.pic.Rotation = 0
+			end
+			if slot.ringGradient then
+				slot.ringGradient.Rotation = if still then 45 else (t * 120) % 360
+			end
 		end
-		-- round 22: an armed snack breathes and a ring pings out of it every 1.1 s (a still ring with Reduced Motion)
-		if snackBox.Visible and snackArmed() then
-			snackRing.Visible = true
-			if Motion.reduced() then
-				snackRing.Size = UDim2.fromOffset(SNACK_BUTTON + 14, SNACK_BUTTON + 14)
+		-- the armed slot: a ring pings out of it every 1.1 s (a still ring with Reduced Motion)
+		if snackRing.Visible then
+			if still then
+				snackRing.Size = UDim2.fromOffset(SLOT + 14, SLOT + 14)
 				snackRingStroke.Transparency = 0.3
-				snackPulse.Scale = 1
 			else
 				local u = (t % 1.1) / 1.1
-				local grow = SNACK_BUTTON + 4 + 30 * Motion.ease(u, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+				local grow = SLOT + 4 + 26 * Motion.ease(u, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 				snackRing.Size = UDim2.fromOffset(grow, grow)
 				snackRingStroke.Transparency = 0.15 + 0.85 * u
-				snackPulse.Scale = 1 + 0.04 * math.sin(t * math.pi * 2 / 1.1)
 			end
-		else
-			snackRing.Visible = false
-			snackPulse.Scale = 1
 		end
 		if Motion.reduced() then
 			sparkle.ImageTransparency = 1
@@ -965,31 +1241,32 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		local area = gui.AbsoluteSize
 		local top = p.insetTop or 0
 		local room = area.Y - top
-		local u = math.min(p.hud, (room - 16) / H)
-		fit.Scale = u
-		local half = W * u / 2
-		local cx = area.X * (if p.kind == "phone" then 0.55 else 0.6)
 		local maxRight = area.X - 8
 		for _, g in avoid or {} do
 			if g.Visible and g.AbsoluteSize.X > 0 then
 				maxRight = math.min(maxRight, g.AbsolutePosition.X - 12)
 			end
 		end
-		-- round 22: room for the snack chip on the left
-		local leftRoom = if snack ~= nil then (SNACK_GAP + SNACK_W) * u else 0
-		cx = math.max(math.min(cx, maxRight - half), half + leftRoom + 8)
+		local u = math.min(p.hud, (room - 16) / H)
+		-- round 22c: the snack bar's slots (their left edge SLOTS_LEFT units left of the root) keep clear of the move
+		-- stick on phones (Roblox's thumb area ends about 150 px from the left; taps keep 8 px from it). On a narrow
+		-- phone (the iPhone 7) the stick and DIG leave too little room, so the whole dig bar draws a little smaller.
+		local slotsLeft = if bar ~= nil then SNACK_GAP + SNACK_W / 2 + SLOT / 2 else 0
+		local leftLimit = if bar ~= nil and p.touch and p.kind == "phone" then STICK_CLEAR else 8
+		if bar ~= nil then
+			u = math.min(u, (maxRight - leftLimit) / (W + slotsLeft))
+		end
+		fit.Scale = u
+		local half = W * u / 2
+		local cx = area.X * (if p.kind == "phone" then 0.55 else 0.6)
+		-- room for the snack bar on the left: its slots clear of the stick, its words on the screen
+		local leftRoom = math.max(slotsLeft * u + leftLimit, if bar ~= nil then (SNACK_GAP + SNACK_W) * u + 8 else 8)
+		cx = math.max(math.min(cx, maxRight - half), half + leftRoom)
 		root.Position = UDim2.fromOffset(cx, top + room / 2)
 	end
 
-	snackButton.button.Activated:Connect(function()
-		local sn = snack
-		if isCharging and sn and sn.count > 0 then
-			snackPressed:Fire()
-		end
-	end)
-
-	local function setSnack(sn: Snack?)
-		snack = sn
+	local function setSnacks(b: SnackBar?)
+		bar = b
 		drawSnack()
 		if lastProfile then
 			layout(lastProfile, lastAvoid)
@@ -1002,7 +1279,12 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		press = function()
 			return press()
 		end,
-		hide = hide,
+		hide = function()
+			hide()
+		end,
+		cancel = function()
+			hide(true)
+		end,
 		wipe = wipe,
 		layout = layout,
 		bindButton = function(button: GuiButton)
@@ -1023,8 +1305,9 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		timeFor = function(h: number)
 			return timeFor(swing, h)
 		end,
-		setSnack = setSnack,
+		setSnacks = setSnacks,
 		snackPressed = snackPressed,
+		buyPressed = buyPressed,
 	}
 end
 

@@ -245,6 +245,12 @@ export type BurstOpts = {
 	images: { string }?, -- what is thrown (dirt clods unless given; gems for big rewards)
 }
 
+-- Round 22c (Max: "When u press the dig button many times the dirt piles up and can cause lagging"): one layer holds
+-- at most MAX_LIVE clods and puffs at a time, so a burst on a busy layer throws only what is left of the room (none
+-- when it is full); and with the clock running, a real-time timer clears a burst even if its animation stalls.
+local MAX_LIVE = 24 -- the biggest single burst is PERFECT's 18 gems and 2 puffs
+local LIVE: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+
 -- Throws dirt clods up from a point (in layer's own units) and lets them fall and fade, with a
 -- few dust puffs. layer is a see-through frame that does not take input. No-op under Reduced Motion.
 function Motion.burst(layer: GuiObject, at: Vector2, opts: BurstOpts?): Handle?
@@ -252,7 +258,13 @@ function Motion.burst(layer: GuiObject, at: Vector2, opts: BurstOpts?): Handle?
 		return nil
 	end
 	local o: BurstOpts = opts or {}
-	local count = o.count or 12
+	local room = MAX_LIVE - (LIVE[layer] or 0)
+	local count = math.min(o.count or 12, room)
+	if count <= 0 then
+		return nil
+	end
+	local puffCount = math.clamp(room - count, 0, o.puffs or 3)
+	LIVE[layer] = (LIVE[layer] or 0) + count + puffCount
 	local spread = o.spread or 200
 	local up = o.up or 420
 	local side = o.side or 260
@@ -287,7 +299,7 @@ function Motion.burst(layer: GuiObject, at: Vector2, opts: BurstOpts?): Handle?
 		image.Parent = layer
 	end
 	local puffs = {}
-	for i = 1, (o.puffs or 3) do
+	for i = 1, puffCount do
 		local image = Instance.new("ImageLabel")
 		image.Name = "Puff"
 		image.BackgroundTransparency = 1
@@ -295,8 +307,26 @@ function Motion.burst(layer: GuiObject, at: Vector2, opts: BurstOpts?): Handle?
 		image.ImageColor3 = o.color or Color3.fromRGB(214, 176, 132)
 		image.ZIndex = z - 1
 		Assets.Apply(image, "glow")
-		puffs[i] = { image = image, x = at.X + (i - ((o.puffs or 3) + 1) / 2) * spread * 0.32, s = rnd:NextNumber(0.8, 1.2) }
+		puffs[i] = { image = image, x = at.X + (i - (puffCount + 1) / 2) * spread * 0.32, s = rnd:NextNumber(0.8, 1.2) }
 		image.Parent = layer
+	end
+	-- clears the burst once: at the end of its animation, or on the timer
+	local done = false
+	local function finish()
+		if done then
+			return
+		end
+		done = true
+		for _, c in clods do
+			c.image:Destroy()
+		end
+		for _, p in puffs do
+			p.image:Destroy()
+		end
+		LIVE[layer] = math.max((LIVE[layer] or 0) - count - puffCount, 0)
+	end
+	if not frozen then
+		task.delay(life + 1, finish)
 	end
 	return Motion.run(function(t)
 		for _, c in clods do
@@ -313,12 +343,7 @@ function Motion.burst(layer: GuiObject, at: Vector2, opts: BurstOpts?): Handle?
 			p.image.ImageTransparency = 0.35 + 0.65 * a
 		end
 		if t >= life + 0.08 then
-			for _, c in clods do
-				c.image:Destroy()
-			end
-			for _, p in puffs do
-				p.image:Destroy()
-			end
+			finish()
 			return true
 		end
 		return false

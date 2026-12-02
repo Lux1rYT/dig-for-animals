@@ -87,8 +87,7 @@ local function hex(c: Color3): string
 end
 
 local function luckText(luck: number): string
-	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
-	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+	return Kit.luckText(luck) -- round 22c: one rule (whole numbers with commas from x100)
 end
 
 local function metres(d: number): string
@@ -516,6 +515,12 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		local lt = luckText(r.luck)
 		if lt ~= shown.luck then
 			shown.luck = lt
+			-- round 22c: a long number (the rainbow snack's x2,000) steps down so it stays on the card
+			local size = 40
+			while size > 28 and Kit.textWidth(lt, size, "Body") + Kit.textWidth(" LUCK", 22, "Body") > LUCK_W - 80 do
+				size -= 2
+			end
+			luckValue.TextSize = size
 			luckValue.Text = `{lt}<font size="22"> LUCK</font>`
 			local now = Motion.now()
 			if now - lastPulse > 0.12 then
@@ -680,6 +685,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 			mutationChip = Kit.chip({ Parent = facts, Text = string.upper(c.mutation.name), Color = c.mutation.color, Height = 36, TextSize = 20, LayoutOrder = 2, ZIndex = 6 })
 		end
 		catchLuck.Text = `{luckText(c.luck)} LUCK`
+		catchLuck.TextSize = if c.luck >= 1000 then 22 else 26 -- round 22c: "x2,000 LUCK" keeps clear of the chips
 		incomePill.Visible = c.income ~= nil
 		catchIncome.Text = c.income or ""
 		newTag.Visible = c.new == true

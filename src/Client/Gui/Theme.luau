@@ -217,4 +217,20 @@ Theme.DigZoneStyles = {
 Theme.Motion.digRise = 0.30 -- the bar rises out of its mound
 Theme.Motion.digHold = 0.75 -- the result stays up this long before the bar sinks
 
+-- Round 22c: the rainbow, one sequence for the Rainbow mutation's chips and coins and the Robux rainbow snack.
+Theme.Rainbow = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, rgb(240, 72, 72)),
+	ColorSequenceKeypoint.new(0.2, rgb(255, 154, 46)),
+	ColorSequenceKeypoint.new(0.4, rgb(255, 216, 58)),
+	ColorSequenceKeypoint.new(0.6, rgb(95, 208, 74)),
+	ColorSequenceKeypoint.new(0.8, rgb(63, 140, 240)),
+	ColorSequenceKeypoint.new(1, rgb(163, 91, 232)),
+})
+-- Mutations drawn in a gradient instead of their one config colour, by upper-case name (the game-code chat,
+-- 2026-12-02: Neon became hot pink (255, 40, 200), next to Rainbow's pink fallback (255, 90, 200), so Rainbow is drawn
+-- as a rainbow; its config colour stays only as a fallback).
+Theme.MutationGradients = {
+	RAINBOW = Theme.Rainbow,
+} :: { [string]: ColorSequence }
+
 return Theme
