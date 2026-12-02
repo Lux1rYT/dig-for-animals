@@ -301,13 +301,13 @@ local function rareEffect(animal: { [string]: any }, rarity: string, body: Vecto
 		return
 	end
 	-- Each layer bursts from points round the animal's outline, not from its middle (seen 2026-11-30: from the middle
-	-- of a big animal the flames, smoke and splash were hidden inside its body). One emitter per layer, moved from
-	-- point to point between bursts.
+	-- of a big animal the flames, smoke and splash were hidden inside its body). One attachment and emitter per point:
+	-- moving one attachment between Emit calls in the same frame puts every particle at the last point (measured
+	-- 2026-12-02), so the first version burst each layer from a single spot.
 	local points = C.LayerPoints
 	for _, layer in recipe.layers do
 		local anchor = FxKit.anchor(CFrame.new(body), parent)
-		local attach = FxKit.make("Attachment", {}, anchor)
-		local emitter = FxKit.emitter(attach, {
+		local spec = {
 			texture = layer.texture,
 			color = colourList(layer.color),
 			life = layer.life,
@@ -321,13 +321,14 @@ local function rareEffect(animal: { [string]: any }, rarity: string, body: Vecto
 			alpha = { { 0, 0 }, { 0.7, 0.1 }, { 1, 1 } },
 			le = layer.glow or 0,
 			bright = if (layer.glow or 0) > 0.5 then 1.6 else 1.05,
-		})
+		}
 		local turn = rng:NextNumber(0, math.pi * 2)
 		local each = math.max(1, math.ceil(layer.count / points))
 		for j = 1, points do
 			local a = turn + (j - 1) / points * math.pi * 2
+			local attach = FxKit.make("Attachment", {}, anchor)
 			attach.WorldPosition = body + UP * h * (layer.y or 0) + Vector3.new(math.cos(a), 0, math.sin(a)) * radius
-			emitter:Emit(each)
+			FxKit.emitter(attach, spec):Emit(each)
 		end
 	end
 	local ring = recipe.ring

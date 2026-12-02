@@ -5,7 +5,7 @@
 -- Effect textures by name. Every id was read on 2026-11-26 from the texture library of the "VFX Studio" plugin
 -- that Max installed in Studio (its window lists 9,178 textures; these were picked from contact sheets). They are
 -- other creators' public images, offered by that plugin for use in effects. If one is ever taken down its layer
--- simply draws nothing: swap the id here. Nothing in this list was uploaded by us.
+-- simply draws nothing: swap the id here. Only `dropCrack` is our own (drawn by us, uploaded by Max under SlopLab).
 --   alpha = false  the image has a black background: only for glowing (additive) layers
 --   grid           flipbook layout, for sheets that hold several pictures
 --   lift           the picture is dark grey: its colour is brightened by this much so a tint still shows
@@ -23,6 +23,9 @@ local VfxTextures = {
 	-- rings and ground marks
 	ringThin = { id = id(100035775651006) }, ringSpiral = { id = id(12362687183) }, ringSmoke = { id = id(10372847108) }, ringArc = { id = id(15814661677) },
 	cracks = { id = id(13530570401) }, rays = { id = id(15773612675) }, rainbowRing = { id = id(103830849790057) },
+	-- the shovel drop's landing crack: art/vfx/drop_crack.png (white on clean alpha, one image), uploaded 2026-12-02 as
+	-- Decal 83985837695588; this is the image inside it (particles and Decals need the image id)
+	dropCrack = { id = id(129621164326508) },
 	-- slashes
 	slash = { id = id(125684208797806) }, slashThin = { id = id(14734941171) }, slashSoft = { id = id(88807999398470) }, slashSmall = { id = id(124078039022858) },
 	-- lightning
