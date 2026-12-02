@@ -1,13 +1,14 @@
--- The mutation sample scene (2026-12-02, Lava and Toxic for Max): Fox (small), Tiger (medium) and T-Rex (showpiece)
--- at their true size in None, Golden, Lava and Toxic, each on its own stage for a close "reveal" view, the Fox and
--- Tiger also in a lineup with a player figure for the plot view, and a Tiger lineup of the three proposals
--- (Electric, Shadow, Cosmic). The T-Rex has one stage: swap(look) re-applies its mutation between captures.
--- Usage: local S = require(game.ServerStorage.BuildMutationSamples:Clone()); local cams = S.build(); S.swap("Lava")
+-- The mutation sample scenes (2026-12-02): Fox (small), Tiger (medium) and T-Rex (showpiece) at their true size in
+-- four looks, each on its own stage for a close "reveal" view, the Fox and Tiger also in a lineup with a player figure
+-- for the plot view. Sheet 1: None, Golden, Lava, Toxic (the default). Sheet 2: None, Electric, Shadow, Cosmic.
+-- The T-Rex has one stage: swap(look) re-applies its mutation between captures.
+-- Usage: local S = require(game.ServerStorage.BuildMutationSamples:Clone()); local cams = S.build({ "None", "Electric",
+-- "Shadow", "Cosmic" }); S.swap("Shadow")
 -- Everything goes into Workspace.MutationSamples (rebuilt each run). West of the parade: cameras look west (-X).
 local S = {}
 local SS = game:GetService("ServerStorage")
 local FACES = { "TopSurface", "BottomSurface", "FrontSurface", "BackSurface", "LeftSurface", "RightSurface" }
-local LOOKS = { "None", "Golden", "Lava", "Toxic" }
+local DEFAULT_LOOKS = { "None", "Golden", "Lava", "Toxic" }
 local FACING, SIDE = Vector3.xAxis, -Vector3.zAxis -- the animals face +X; the 3/4 views come from the -Z side
 local state = {}
 
@@ -59,7 +60,8 @@ local function closeCam(box: CFrame, size: Vector3)
 	return dir * 1.6 * R + Vector3.new(0, 0.55 * R, 0), box.Position
 end
 
-function S.build()
+function S.build(looks: { string }?)
+	local LOOKS = looks or DEFAULT_LOOKS
 	local tmp, Variants = modules()
 	local old = workspace:FindFirstChild("MutationSamples")
 	if old then
@@ -117,20 +119,6 @@ function S.build()
 		local dir = (FACING * math.cos(math.rad(20)) + SIDE * math.sin(math.rad(20))).Unit
 		cams[name .. "_plot"] = { cam = vec(mid + dir * 40 + Vector3.new(0, 12, 0)), look = vec(mid + Vector3.new(0, 1.5, 0)) }
 	end
-	-- the proposals: three Tigers south of the parade, cameras looking south
-	local props = { "Electric", "Shadow", "Cosmic" }
-	for i, look in props do
-		local data = require(tmp.Data.Tiger)
-		local pos = Vector3.new(-120 + (i - 1) * 16, 0, -240)
-		local ok, m = pcall(Variants.build, data, CFrame.lookAt(pos, pos + Vector3.zAxis), "Tiger", { mutation = look })
-		if ok then
-			m.Name = "Tiger_" .. look
-			m.Parent = set
-		else
-			table.insert(fails, "Tiger_" .. look .. ": " .. tostring(m))
-		end
-	end
-	cams.Proposals = { cam = vec(Vector3.new(-104 + 6, 7, -240 + 26)), look = vec(Vector3.new(-104, 2.6, -240)) }
 	tmp:Destroy()
 	return cams, fails
 end

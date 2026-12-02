@@ -289,7 +289,7 @@ function kits.cap(ctx, look)
 	local color = rgb(look.color)
 	local grow = look.grow or 1.03
 	local top = e.c.Y + e.h.Y
-	local opts = { studs = look.studs, shadow = true }
+	local opts = { studs = look.studs, shadow = true, transparency = look.transparency, reflectance = look.reflectance }
 	piece(ctx, e.part, CFrame.new(e.c.X, top + t / 2 - 0.02, e.c.Z), Vector3.new(e.h.X * 2 * grow, t, e.h.Z * 2 * grow), color, look.material, opts)
 	piece(ctx, e.part, CFrame.new(e.c.X + e.h.X * 0.1, top + t * 1.4, e.c.Z + e.h.Z * 0.12), Vector3.new(e.h.X * 1.2, t * 0.85, e.h.Z * 1.15), color, look.material, opts)
 	local fringe = look.fringe or {}
@@ -737,6 +737,78 @@ function kits.bubbles(ctx, look)
 			local s = (look.size or 1) * u * (0.5 + 0.4 * rnd(i, 34))
 			bubble(top.part, Vector3.new(top.c.X + (rnd(i, 35) - 0.5) * top.h.X * 1.1, top.c.Y + top.h.Y + s * 0.15, top.c.Z + top.h.Z * (0.1 + 0.6 * rnd(i, 36))), s, clear)
 		end
+	end
+end
+
+-- lightning bolts standing up out of the back (Electric): zig-zags of three glowing segments, the middle one tallest,
+-- leaning a little outward, in a diagonal plane so the zig-zag shows from the front and from the side. count, height
+-- and width (units), lean (sideways share), color
+function kits.bolts(ctx, look)
+	local back = Addons.anchor(ctx, "back")
+	if not back then
+		return
+	end
+	local top = outerTop(ctx, back)
+	local u = unitOn(ctx, back)
+	local w = (look.width or 0.5) * u
+	local color = rgb(look.color)
+	local n = look.count or 3
+	for i = 1, n do
+		local t = (i - 0.5) / n
+		local sx = if i % 2 == 0 then 1 else -1
+		local h = (look.height or 3.2) * u * (0.7 + 0.3 * math.sin(t * math.pi)) -- the middle bolt the tallest
+		local base = Vector3.new(top.c.X + sx * top.h.X * 0.3, top.c.Y + top.h.Y - 0.05, top.c.Z - top.h.Z * 0.7 + t * top.h.Z * 1.4)
+		local zig = Vector3.new(sx * 0.7, 0, 0.7).Unit
+		local up = Vector3.new(sx * (look.lean or 0.25), 1, 0).Unit
+		local p1 = base + up * h * 0.42 + zig * h * 0.22
+		local p2 = p1 + up * h * 0.16 - zig * h * 0.34
+		local p3 = p2 + up * h * 0.42 + zig * h * 0.22
+		for k, seg in { { base, p1, 1 }, { p1, p2, 0.85 }, { p2, p3, 0.65 } } do
+			local a, b = seg[1], seg[2]
+			local d = b - a
+			piece(ctx, top.part, along((a + b) / 2, d, 0), Vector3.new(w * seg[3], d.Magnitude + w * 0.5, w * seg[3]), color, "Neon")
+		end
+	end
+end
+
+-- an eclipse behind the head (Shadow): a dark disc standing upright just behind the head, facing forward, with a
+-- bright rim of glowing segments round it that turns slowly, so from the front the head is framed by a corona like a
+-- black sun. size = the disc's radius as a share of the head's bigger half-size, rise (the disc's centre above the
+-- head's middle, in head heights), color (the rim), color2 (every other rim segment), disc (its colour), segments,
+-- thickness (units), speed (turns a second). An animal with no head bone gets it above its back.
+function kits.eclipse(ctx, look)
+	local e = Addons.anchor(ctx, "head")
+	if not e or not ctx.hasHead then
+		e = Addons.anchor(ctx, "back")
+	end
+	if not e then
+		return
+	end
+	local u = unitOn(ctx, e)
+	local r = math.max(e.h.X, e.h.Y) * (look.size or 1.35)
+	local d = math.max(0.12 * u, 0.06)
+	local centre = Vector3.new(e.c.X, e.c.Y + e.h.Y * (look.rise or 0.35), e.c.Z + e.h.Z + d * 0.9)
+	if not ctx.hasHead then -- above a headless animal's back, not through it
+		centre = Vector3.new(e.c.X, ctx.hi.Y + r * 0.9, e.c.Z)
+	end
+	local dark = rgb(look.disc or { 14, 10, 22 })
+	-- the disc: three overlapping boxes of slightly different depth (no two faces in one plane), a rough circle
+	piece(ctx, e.part, CFrame.new(centre), Vector3.new(r * 2, r * 1.2, d), dark, "SmoothPlastic")
+	piece(ctx, e.part, CFrame.new(centre), Vector3.new(r * 1.2, r * 2, d * 1.15), dark, "SmoothPlastic")
+	piece(ctx, e.part, CFrame.new(centre), Vector3.new(r * 1.72, r * 1.72, d * 1.3), dark, "SmoothPlastic")
+	-- the rim: a hub whose own Y axis points out of the disc, so Variants.update turns the ring in its own plane
+	local hub, hubWeld = piece(ctx, e.part, CFrame.new(centre) * CFrame.Angles(math.rad(90), 0, 0), Vector3.one * 0.2, Color3.new(1, 1, 1), "SmoothPlastic", { transparency = 1, name = "EclipseHub" })
+	hub:SetAttribute("Speed", look.speed or 0.05)
+	hub:SetAttribute("BaseCFrame", hubWeld.C0)
+	local n = look.segments or 16
+	local radius = r * 1.06
+	local arc = 2 * math.pi * radius / n
+	local t = (look.thickness or 0.26) * u
+	local c1, c2 = rgb(look.color or { 235, 215, 255 }), rgb(look.color2 or look.color or { 190, 120, 255 })
+	for i = 1, n do
+		local a = (i - 1) / n * math.pi * 2
+		local world = hub.CFrame * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, radius)
+		piece(ctx, hub, ctx.rootCF:ToObjectSpace(world), Vector3.new(arc * 0.8, d * 1.6, t), if i % 2 == 0 then c2 else c1, "Neon")
 	end
 end
 

@@ -114,7 +114,7 @@ return {
 	--   crystals (on head | back): count, length, width, spread (degrees), from..to colours, material, reflectance,
 	--                              tip (the material of the top step)
 	--   cap (on head | back): a slab with a smaller lump on it; thickness, grow, fringe = { front, side } teeth hanging
-	--                         over the edges
+	--                         over the edges; material, transparency, reflectance (Toxic's slime is glossy)
 	--   icicles (on back): count, length, width, hanging from the lower edges of the trunk
 	--   clumps: count, size; follow = take the recipe's colours
 	--   crown: color, material, gem, gem2     stripes: count, color (glowing strips along the back)
@@ -130,6 +130,9 @@ return {
 	--   pool: reach, reachZ, rim, color, material, transparency (a puddle on the ground under the body, wider than it;
 	--         none under a hovering animal)
 	--   bubbles: count, headCount, rising, size, color, fleck, transparency (blisters on the back and head, a rising column)
+	--   eclipse: size, rise, color, color2, disc, segments, thickness, speed (a dark disc behind the head with a turning
+	--            bright rim)
+	--   bolts: count, height, width, lean, color (glowing lightning zig-zags standing up out of the back)
 	-- What the close-ups of 2026-12-02 showed (keep these in mind when tuning):
 	--   * only Plastic shows studs, so the body is never given another material; shine belongs to the added parts.
 	--   * reflectance stays low: a high value mirrors the pale sky and washes the colour out (Golden at 0.32 came out beige).
@@ -201,18 +204,56 @@ return {
 				{ kind = "pool", rim = { 40, 30, 30 }, color = { 255, 80, 0 } },
 				{ kind = "light", color = { 255, 110, 30 }, range = 1.5, brightness = 1.1 },
 			} },
-		-- Toxic: a poisoned purple body under a coat of acid-green slime on its top, slime dripping from the belly,
+		-- Toxic: a poisoned purple body with acid-green slime poured over its head and back (running down the sides, never
+		-- over the face), slime dripping from the belly,
 		-- bubbles on the back and the back of the head and rising from it, a slime puddle and a soft green light. Green
 		-- slime on purple, because a green animal disappears on the game's green ground (seen in Studio). An animal that
 		-- is already purple gets a sickly olive-to-lime body instead.
 		Toxic = { kind = "ramp", from = { 40, 18, 58 }, to = { 176, 118, 228 }, keep = 0, reflectance = 0.04, glow = { 190, 255, 70 },
-			cap = { color = { 132, 255, 46 }, top = 0.18, strength = 0.9 },
 			minChange = 0.16, alts = { { from = { 58, 34, 78 }, to = { 172, 224, 70 } } },
 			addons = {
+				{ kind = "cap", on = "head", color = { 132, 255, 46 }, thickness = 0.45, material = "SmoothPlastic", reflectance = 0.08, fringe = { front = 0, side = 3 } },
+				{ kind = "cap", on = "back", color = { 132, 255, 46 }, thickness = 0.4, material = "SmoothPlastic", reflectance = 0.08, fringe = { side = 4 } },
 				{ kind = "icicles", on = "back", count = 5, length = 1.9, width = 0.55, from = { 120, 220, 30 }, to = { 190, 255, 80 }, transparency = 0.1, tip = "Neon" },
 				{ kind = "bubbles", count = 5, headCount = 2, rising = 3, size = 1.3, color = { 150, 255, 60 }, transparency = 0.12 },
 				{ kind = "pool", rim = { 64, 104, 18 }, color = { 70, 210, 20 } },
 				{ kind = "light", color = { 150, 255, 80 }, range = 1.2, brightness = 0.55 },
+			} },
+		-- Electric, Shadow and Cosmic: the master chat's suggestions, each tied to a sky event in "Dig for Animals - Sky,
+		-- Events and Mutations"; Max approved all three on 2026-12-02 ("Yes, add all three"). No odds or income yet either.
+		-- Electric (Thunderstorm): a storm-cloud grey body, three yellow lightning bolts standing up out of the back (the
+		-- middle one tallest), lightning zig-zags down the flanks and over the back of the head, yellow claws, sparks
+		-- circling fast and a pale blue-white light (grey, not blue: a blue Electric looked like Cosmic in Studio).
+		Electric = { kind = "ramp", from = { 30, 30, 40 }, to = { 128, 132, 150 }, keep = 0, reflectance = 0.04, glow = { 255, 245, 140 },
+			minChange = 0.14, alts = { { from = { 18, 22, 60 }, to = { 70, 92, 168 } } },
+			details = { CL = { color = { 255, 240, 90 }, material = "Neon" } },
+			addons = {
+				{ kind = "bolts", count = 3, height = 3.4, width = 0.55, lean = 0.25, color = { 255, 230, 40 } },
+				{ kind = "cracks", count = 1, sides = 3, head = 1, color = { 255, 226, 40 }, width = 0.55, length = 1.7, steps = 3, zig = 55 },
+				{ kind = "orbit", count = 8, size = 0.36, reach = 1.1, speed = 0.7, height = 0.6, tilt = 20, colors = { { 255, 240, 80 }, { 200, 240, 255 } } },
+				{ kind = "light", color = { 210, 225, 255 }, range = 1.5, brightness = 1.2 },
+			} },
+		-- Shadow (Eclipse): near-black with a violet sheen, an eclipse behind the head (a dark disc with a bright violet-
+		-- white rim that turns slowly: a black sun framing the face), see-through dark spires on the back, puffs of shadow
+		-- rising, a shadow pool on the ground and a dim violet light; the face keeps its own colours.
+		Shadow = { kind = "ramp", from = { 10, 8, 16 }, to = { 64, 48, 92 }, keep = 0, reflectance = 0, glow = { 210, 110, 255 },
+			minChange = 0.12, alts = { { from = { 26, 14, 38 }, to = { 110, 80, 150 } } },
+			addons = {
+				{ kind = "eclipse", size = 1.35, rise = 0.35, color = { 240, 225, 255 }, color2 = { 180, 110, 255 }, segments = 16, thickness = 0.26, speed = 0.05 },
+				{ kind = "crystals", on = "back", count = 5, length = 3.4, width = 1.3, spread = 34, shift = 0, from = { 30, 20, 44 }, to = { 130, 80, 210 }, transparency = 0.3 },
+				{ kind = "bubbles", count = 0, headCount = 0, rising = 4, size = 1.3, color = { 40, 26, 60 }, fleck = { 150, 90, 230 }, transparency = 0.35 },
+				{ kind = "pool", reach = 2.6, reachZ = 1.8, rim = { 18, 12, 28 }, color = { 70, 36, 120 }, material = "SmoothPlastic", transparency = 0.2 },
+				{ kind = "light", color = { 150, 80, 255 }, range = 1.2, brightness = 0.7 },
+			} },
+		-- Cosmic (Meteor Shower): a night-sky body, deep navy to indigo with a nebula-purple top, many small white stars
+		-- (glints), a ring of tiny stars circling slowly round it and two planets on a wider, slower orbit, and a violet light.
+		Cosmic = { kind = "ramp", from = { 8, 10, 34 }, to = { 52, 46, 140 }, keep = 0, reflectance = 0.04, glow = { 255, 255, 255 },
+			cap = { color = { 176, 92, 230 }, top = 0.12, strength = 0.6 },
+			glints = 24, glintSize = 0.2, minChange = 0.14, alts = { { from = { 30, 6, 60 }, to = { 220, 110, 230 } } },
+			addons = {
+				{ kind = "orbit", count = 12, size = 0.3, reach = 1.05, speed = 0.06, height = 0.62, tilt = 22, colors = { { 255, 255, 255 }, { 255, 240, 170 } } },
+				{ kind = "orbit", count = 2, size = 0.85, reach = 1.3, speed = 0.035, height = 0.75, tilt = -14, colors = { { 255, 150, 60 }, { 90, 220, 200 } } },
+				{ kind = "light", color = { 160, 120, 255 }, range = 1.4, brightness = 1 },
 			} },
 	},
 
@@ -237,36 +278,6 @@ return {
 				addons = {
 					{ kind = "crystals", on = "back", count = 4, length = 4, width = 1.6, spread = 30, shift = 0, from = { 200, 0, 50 }, to = { 255, 150, 170 }, reflectance = 0.2, tip = "Neon" },
 					{ kind = "light", color = { 255, 60, 80 }, range = 1.4, brightness = 0.9 },
-				} },
-			-- The master chat's suggestions for more mutations (2026-12-02), each tied to a sky event in
-			-- "Dig for Animals - Sky, Events and Mutations": Max has not approved them.
-			-- Electric (Thunderstorm): a dark storm-blue body with yellow lightning zig-zags, yellow claws and sparks circling fast.
-			Electric = { kind = "ramp", from = { 18, 22, 60 }, to = { 70, 92, 168 }, keep = 0, reflectance = 0.04, glow = { 255, 245, 140 },
-				minChange = 0.14, alts = { { from = { 30, 26, 40 }, to = { 110, 100, 150 } } },
-				details = { CL = { color = { 255, 240, 90 }, material = "Neon" } },
-				addons = {
-					{ kind = "cracks", count = 2, sides = 2, head = 1, color = { 255, 226, 40 }, width = 0.5, length = 1.7, steps = 3, zig = 55 },
-					{ kind = "orbit", count = 6, size = 0.42, reach = 1.15, speed = 0.6, height = 0.7, tilt = 20, colors = { { 255, 240, 80 }, { 140, 230, 255 } } },
-					{ kind = "light", color = { 210, 225, 255 }, range = 1.5, brightness = 1.2 },
-				} },
-			-- Shadow (Eclipse): near-black with a violet sheen, see-through dark spires on the back, puffs of shadow rising,
-			-- a shadow pool on the ground and a dim violet light; the face keeps its own colours.
-			Shadow = { kind = "ramp", from = { 10, 8, 16 }, to = { 64, 48, 92 }, keep = 0, reflectance = 0, glow = { 210, 110, 255 },
-				minChange = 0.12, alts = { { from = { 26, 14, 38 }, to = { 110, 80, 150 } } },
-				addons = {
-					{ kind = "crystals", on = "back", count = 5, length = 3.4, width = 1.3, spread = 34, shift = 0, from = { 30, 20, 44 }, to = { 130, 80, 210 }, transparency = 0.3 },
-					{ kind = "bubbles", count = 0, headCount = 0, rising = 4, size = 1.3, color = { 40, 26, 60 }, fleck = { 150, 90, 230 }, transparency = 0.35 },
-					{ kind = "pool", reach = 2.6, reachZ = 1.8, rim = { 18, 12, 28 }, color = { 70, 36, 120 }, material = "SmoothPlastic", transparency = 0.2 },
-					{ kind = "light", color = { 150, 80, 255 }, range = 1.2, brightness = 0.7 },
-				} },
-			-- Cosmic (Meteor Shower): a deep-space body from navy to blue with white stars (glints), three small planets
-			-- circling slowly and a pale gold ring over the head.
-			Cosmic = { kind = "ramp", from = { 6, 10, 40 }, to = { 60, 100, 210 }, keep = 0, reflectance = 0.04, glow = { 255, 255, 255 },
-				glints = 14, glintSize = 0.22, minChange = 0.14, alts = { { from = { 30, 6, 60 }, to = { 220, 110, 230 } } },
-				addons = {
-					{ kind = "orbit", count = 3, size = 1.1, reach = 1.35, speed = 0.08, height = 0.65, tilt = 18, colors = { { 255, 160, 60 }, { 90, 220, 200 }, { 255, 120, 190 } } },
-					{ kind = "halo", color = { 255, 230, 140 }, segments = 14, thickness = 0.22, speed = 0.05 },
-					{ kind = "light", color = { 160, 120, 255 }, range = 1.4, brightness = 1 },
 				} },
 		},
 	},
