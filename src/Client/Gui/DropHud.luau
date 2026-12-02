@@ -53,6 +53,7 @@ export type Card = {
 	new: boolean?, -- a first find (the Index's NEW!)
 	luck: number, -- the luck it was rolled at
 	income: string?, -- "+90/s"
+	goes: string?, -- round 22: "plot" | "pack" (the strike reply's goes); "pack" shows a TO BACKPACK tag
 }
 export type DropHud = {
 	start: (Start) -> (),
@@ -280,6 +281,20 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	local catchIncome = Kit.text({ Name = "Text", Text = "", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 24, Font = "Body", Color = Theme.Color.Coin, Stroke = 2.5, LayoutOrder = 2, ZIndex = 6, Parent = incomePill })
 	local newTag = Kit.tag({ Text = "NEW!", Swatch = "Yellow", Position = UDim2.new(0, 16, 0, -4), Rotation = -10, TextSize = 21, Height = 32, ZIndex = 9, Parent = catchPopFrame })
 	Kit.rock(newTag, 7, 1.3)
+	-- round 22 (the game-code chat: "to your backpack" after the income overran the pill and covered the mutation chip):
+	-- a blue tag on the top right corner, opposite NEW!, when the animal goes to the backpack (the plot needs no tag)
+	local PACK_TEXT = "TO BACKPACK"
+	local PACK_SIZE = 20 -- 18 drew 11.5 px on the iPhone 7 (the card's scale there is 0.64)
+	local packTextW = math.ceil(Kit.textWidth(PACK_TEXT, PACK_SIZE, "Display")) + 4
+	local packTag = Kit.frame({ Name = "PackTag", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0, -10), Size = UDim2.fromOffset(30 + 5 + packTextW + 22, 36), Rotation = 5, BackgroundColor3 = WHITE, Visible = false, ZIndex = 9, Parent = catchPopFrame })
+	Kit.corner(packTag, 8)
+	Kit.stroke(packTag, 2.5)
+	Kit.gradient(packTag, Theme.Swatch.Blue.top, Theme.Swatch.Blue.bottom)
+	Kit.list(packTag, true, 5, "center")
+	Kit.image("icon_backpack", { Name = "Icon", Size = UDim2.fromOffset(30, 30), LayoutOrder = 1, ZIndex = 10, Parent = packTag })
+	local packLabel = Kit.text({ Name = "Text", Text = PACK_TEXT, Size = UDim2.fromOffset(packTextW, 36), TextSize = PACK_SIZE, Font = "Display", Stroke = 2, LayoutOrder = 2, ZIndex = 10, Parent = packTag })
+	-- Luckiest Guy sits high in its box (Kit.DisplayLift)
+	Kit.padding(packLabel, 0, math.floor(PACK_SIZE * Kit.DisplayLift + 0.5), 0, 0)
 	catch.Visible = false
 
 	-------------------------------------------------------------------- lines (the viewport gui)
@@ -668,6 +683,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		incomePill.Visible = c.income ~= nil
 		catchIncome.Text = c.income or ""
 		newTag.Visible = c.new == true
+		packTag.Visible = c.goes == "pack"
 		skip.Visible = false
 		catch.Visible = true
 		if Motion.reduced() then

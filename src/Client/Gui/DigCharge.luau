@@ -33,6 +33,12 @@
 -- game asks the server, Gear.ArmSnack); armed it turns green, says READY! and glows; a second tap disarms. On the press
 -- an armed snack hops into the throw, otherwise the chip just shrinks away. With none left it is grey (NO SNACKS).
 -- setSnack(nil) hides it. Tapping it never counts as the press (a GUI button sinks the tap).
+-- Round 22b (Max: "make it so u can only dig up one animal, but make some more changes and make it better and a lot
+-- cooler, maybe some animations will top it off"; he had read the "X3" badge as a triple dig): the count is a dark pill
+-- across the button's foot ("3 LEFT"); the snack hops on its button while it waits (crouch, jump, squash, like the DIG
+-- button's spade); arming throws it, spinning in an arc, onto the shovel on the marker, where it rides and wiggles
+-- (disarming throws it back); the throw bursts it into bits and its luck pops up from the shovel ("x1.3 LUCK!"); the
+-- chip drops in with the bar. The animations follow the server's state: setSnack with a new `armed` starts the flight.
 -- Status: draft, run in the UI preview place with a frozen clock; input written but not tried by hand.
 
 local UserInputService = game:GetService("UserInputService")
@@ -99,10 +105,15 @@ local WORD_Y = 348 -- centre of TAP TO DIG! and the result word
 
 -- round 22: the snack chip, left of the root (the shovel on the marker swings through the tube's left side), at the
 -- tube's middle height: clear of the move stick on phones
-local SNACK_W, SNACK_H = 124, 134
+local SNACK_W, SNACK_H = 124, 150
 local SNACK_GAP = 10 -- from the root's left edge
 local SNACK_Y = 150 -- its centre
 local SNACK_BUTTON = 76
+local SNACK_ICON = 56 -- the snack's picture on the button
+-- round 22b: the armed snack rides the shovel on the marker (marker-row units: on the blade, left of the tube)
+local RIDE_X, RIDE_BOTTOM, RIDE_SIZE = CX - TUBE_W / 2 - 36, -6, 42
+-- round 22b: the snack's hop while it waits (like the DIG button's spade): crouch, rise, fall, land (seconds), then rest
+local SNACK_HOP = { period = 2.4, crouch = 0.08, rise = 0.18, fall = 0.16, land = 0.12, height = 16, squash = 0.16, tilt = 8 }
 
 local GEMS = { "decor_gem_green", "decor_clod1", "decor_gem_gold", "decor_clod2", "decor_gem_blue", "decor_clod3", "decor_gem_purple" }
 
@@ -157,6 +168,29 @@ end
 local function luckText(luck: number): string
 	local text = string.format("%.2f", math.floor(luck * 100 + 1e-6) / 100)
 	return "x" .. (text:gsub("0+$", ""):gsub("%.$", ""))
+end
+
+-- round 22b: the waiting snack's hop at u seconds into its period: its lift (units, negative is up), its squash (+ wide
+-- and short, - tall and thin) and its tilt (degrees). It crouches, jumps stretched, falls, lands squashed, rests.
+local function snackHop(u: number): (number, number, number)
+	local H = SNACK_HOP
+	local t1 = H.crouch
+	local t2 = t1 + H.rise
+	local t3 = t2 + H.fall
+	local t4 = t3 + H.land
+	if u < t1 then
+		return 0, H.squash * 0.7 * math.sin(math.pi / 2 * u / t1), 0
+	elseif u < t2 then
+		local a = (u - t1) / H.rise
+		return -H.height * Motion.ease(a, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), -H.squash * 0.6 * (1 - a), H.tilt * a
+	elseif u < t3 then
+		local a = (u - t2) / H.fall
+		return -H.height * (1 - Motion.ease(a, Enum.EasingStyle.Quad, Enum.EasingDirection.In)), -H.squash * 0.3 * a, H.tilt * (1 - 2 * a)
+	elseif u < t4 then
+		local a = (u - t3) / H.land
+		return 0, H.squash * Motion.hump(a), -H.tilt * 0.5 * (1 - a)
+	end
+	return 0, 0, 0
 end
 
 local function timeFor(swing: number, h: number): number
@@ -292,7 +326,8 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local fx = Kit.frame({ Name = "Fx", Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = root })
 
 	-------------------------------------------------------------------- the snack chip (round 22)
-	-- a round brick button like the HUD's MY ANIMALS, the snack's picture on it, its count on a badge, two words under it
+	-- a round brick button like the HUD's MY ANIMALS, the snack's picture hopping on it, how many are left on a dark pill
+	-- across its foot (round 22b: Max read the old "X3" badge as digging up three animals), two words under it
 	local snackBox = Kit.frame({ Name = "Snack", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.fromOffset(-SNACK_GAP, SNACK_Y), Size = UDim2.fromOffset(SNACK_W, SNACK_H), Visible = false, ZIndex = 13, Parent = root })
 	local snackPop = Kit.new("UIScale", { Name = "Pop", Parent = snackBox })
 	local snackInner = Kit.frame({ Name = "Inner", Size = UDim2.fromScale(1, 1), ZIndex = 13, Parent = snackBox })
@@ -301,12 +336,23 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local snackRing = Kit.frame({ Name = "Ring", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, 4 + SNACK_BUTTON / 2), Size = UDim2.fromOffset(SNACK_BUTTON, SNACK_BUTTON), Visible = false, ZIndex = 13, Parent = snackInner })
 	Kit.round(snackRing)
 	local snackRingStroke = Kit.stroke(snackRing, 4, Theme.Color.Luck, 0.3)
-	local snackButton = Kit.button({ Name = "SnackButton", Swatch = "Purple", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 4), Size = UDim2.fromOffset(SNACK_BUTTON, SNACK_BUTTON), Corner = SNACK_BUTTON / 2, Lip = 5, Icon = "snack_Carrot", IconSize = 58, Studs = false, ZIndex = 14, Parent = snackInner })
-	local snackBadge = Kit.badge(snackButton.visual, "x0", "Red", 28)
-	snackBadge.ZIndex = 20 -- over the button's body (its layer is the button's ZIndex, 14)
-	local snackCount = snackBadge:FindFirstChildOfClass("TextLabel") :: TextLabel
-	local snackWord = Kit.text({ Name = "Word", Text = "USE SNACK", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 84), Size = UDim2.fromOffset(SNACK_W, 26), TextSize = 19, Font = "Display", Stroke = 3, ZIndex = 14, Parent = snackInner })
-	local snackLuck = Kit.text({ Name = "Luck", Text = "", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 110), Size = UDim2.fromOffset(SNACK_W, 22), TextSize = 18, Font = "Body", Color = Theme.Color.Luck, Stroke = 2.5, ZIndex = 14, Parent = snackInner })
+	local snackButton = Kit.button({ Name = "SnackButton", Swatch = "Purple", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 4), Size = UDim2.fromOffset(SNACK_BUTTON, SNACK_BUTTON), Corner = SNACK_BUTTON / 2, Lip = 5, Studs = false, ZIndex = 14, Parent = snackInner })
+	-- the picture stands on the face's floor (anchored at its feet) so it can hop and squash
+	local PIC_FEET = SNACK_ICON / 2 - 2 -- from the face's centre
+	local snackPic = Kit.image("snack_Carrot", { Name = "Snack", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.5, PIC_FEET), Size = UDim2.fromOffset(SNACK_ICON, SNACK_ICON), ZIndex = 15, Parent = snackButton.face })
+	local snackLeft = Kit.frame({ Name = "Left", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(SNACK_W / 2, 4 + SNACK_BUTTON - 2), Size = UDim2.fromOffset(72, 26), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.08, ZIndex = 16, Parent = snackInner })
+	Kit.round(snackLeft)
+	Kit.stroke(snackLeft, 2, WHITE, 0.55)
+	local snackLeftText = Kit.text({ Name = "Text", Text = "", Size = UDim2.fromScale(1, 1), TextSize = 18, Font = "Body", Stroke = 0, ZIndex = 17, Parent = snackLeft })
+	local snackWord = Kit.text({ Name = "Word", Text = "USE SNACK", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 96), Size = UDim2.fromOffset(SNACK_W, 26), TextSize = 19, Font = "Display", Stroke = 3, ZIndex = 14, Parent = snackInner })
+	local snackLuck = Kit.text({ Name = "Luck", Text = "", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(SNACK_W / 2, 122), Size = UDim2.fromOffset(SNACK_W, 22), TextSize = 18, Font = "Body", Color = Theme.Color.Luck, Stroke = 2.5, ZIndex = 14, Parent = snackInner })
+	-- round 22b: the armed snack rides the shovel on the marker; a copy flies between the chip and the shovel; its luck
+	-- pops up from the shovel on the throw
+	local snackRide = Kit.image("snack_Carrot", { Name = "SnackRide", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromOffset(RIDE_X, RIDE_BOTTOM), Size = UDim2.fromOffset(RIDE_SIZE, RIDE_SIZE), Visible = false, ZIndex = 10, Parent = markerRow })
+	local snackFly = Kit.image("snack_Carrot", { Name = "SnackFly", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(SNACK_ICON, SNACK_ICON), Visible = false, ZIndex = 15, Parent = root })
+	-- Body, not Display: Luckiest Guy is all caps and "X1.3" reads as a multiplier of animals (round 22b)
+	local luckPop = Kit.text({ Name = "LuckPop", Text = "", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(190, 34), TextSize = 28, Font = "Body", Color = Theme.Color.Luck, Stroke = 3, Visible = false, ZIndex = 12, Parent = root })
+	local luckPopScale = Kit.new("UIScale", { Name = "Pop", Parent = luckPop })
 
 	-------------------------------------------------------------------- the soil wipe (optional, full screen)
 	local cover: Frame? = nil
@@ -337,10 +383,72 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	local lastProfile: Device.Profile? = nil
 	local lastAvoid: { GuiObject }? = nil
 	local snack: Snack? = nil
+	local wasArmed = false -- the armed state last drawn (a change while the bar charges flies the snack)
+	local flyIntent = 0
+	local rideLandedAt = -10 -- Motion clock: the ride's landing pop
 
 	local function snackArmed(): boolean
 		local sn = snack
 		return sn ~= nil and sn.count > 0 and sn.armed == true
+	end
+
+	local function snackIcon(): string
+		local sn = snack
+		return if sn and sn.icon then sn.icon else "snack_Carrot"
+	end
+
+	-- where the riding snack's centre is, in root units (the marker row sits in the lift, the lift in the clip at -40)
+	local function rideCentre(): Vector2
+		local y = markerRow.Position.Y.Offset + lift.Position.Y.Offset - 40
+		return Vector2.new(RIDE_X, y + RIDE_BOTTOM - RIDE_SIZE / 2)
+	end
+
+	-- the chip's picture centre, in root units (the chip hangs left of the root by its right middle)
+	local function chipCentre(): Vector2
+		return Vector2.new(-SNACK_GAP - SNACK_W / 2, SNACK_Y - SNACK_H / 2 + 4 + SNACK_BUTTON / 2 - 4)
+	end
+
+	-- round 22b: arming throws a copy of the snack, spinning, in an arc onto the shovel (where it rides); disarming
+	-- throws it back. Reduced Motion: it just appears or goes.
+	local function fly(toShovel: boolean)
+		flyIntent += 1
+		local mine = flyIntent
+		snackRide.Visible = false
+		Assets.Apply(snackFly, snackIcon())
+		Assets.Apply(snackRide, snackIcon())
+		if Motion.reduced() then
+			snackFly.Visible = false
+			snackRide.Visible = toShovel
+			return
+		end
+		snackFly.Visible = true
+		local DURATION = 0.42
+		Motion.run(function(t)
+			if flyIntent ~= mine then
+				return true
+			end
+			local u = math.clamp(t / DURATION, 0, 1)
+			local from, to = chipCentre(), rideCentre()
+			if not toShovel then
+				from, to = to, from
+			end
+			local e = Motion.ease(u, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+			local p = from:Lerp(to, e)
+			snackFly.Position = UDim2.fromOffset(p.X, p.Y - 76 * 4 * u * (1 - u))
+			local size = if toShovel then SNACK_ICON + (RIDE_SIZE - SNACK_ICON) * e else RIDE_SIZE + (SNACK_ICON - RIDE_SIZE) * e
+			snackFly.Size = UDim2.fromOffset(size, size)
+			snackFly.Rotation = (if toShovel then 360 else -360) * e
+			if u >= 1 then
+				snackFly.Visible = false
+				if toShovel then
+					snackRide.Visible = true
+					rideLandedAt = Motion.now()
+					Motion.burst(fx, to, { count = 5, spread = 24, up = 150, side = 110, size = 14, life = 0.4, puffs = 0, zIndex = 21 })
+				end
+				return true
+			end
+			return false
+		end, snackFly)
 	end
 
 	-- the chip from its state: purple with snacks, green armed, grey with none left
@@ -348,23 +456,33 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		local sn = snack
 		snackBox.Visible = sn ~= nil
 		if not sn then
+			snackRide.Visible = false
 			return
 		end
 		local has = sn.count > 0
 		local armed = snackArmed()
 		Kit.setSwatch(snackButton, if armed then "Green" elseif has then "Purple" else "Grey")
-		local icon = snackButton.icon
-		if icon then
-			Assets.Apply(icon, sn.icon or "snack_Carrot")
-			icon.ImageColor3 = if has then WHITE else Color3.fromRGB(120, 120, 130)
-			icon.ImageTransparency = if has then 0 else 0.35
-		end
-		snackBadge.Visible = has
-		snackCount.Text = `x{sn.count}`
+		Assets.Apply(snackPic, snackIcon())
+		snackPic.ImageColor3 = if has then WHITE else Color3.fromRGB(120, 120, 130)
+		snackPic.ImageTransparency = if has then 0 else 0.35
+		snackLeft.Visible = has
+		local left = `{sn.count} LEFT`
+		snackLeftText.Text = left
+		snackLeft.Size = UDim2.fromOffset(math.ceil(Kit.textWidth(left, 18, "Body")) + 22, 26)
 		snackWord.Text = if armed then "READY!" elseif has then "USE SNACK" else "NO SNACKS"
+		snackWord.Position = UDim2.fromOffset(SNACK_W / 2, if has then 96 else 86) -- no count pill: closer to the button
 		snackWord.TextColor3 = if armed then Theme.Color.Luck elseif has then WHITE else Color3.fromRGB(215, 215, 225)
 		snackLuck.Text = if has and sn.luck then `{luckText(sn.luck)} LUCK` else ""
 		snackLuck.Visible = snackLuck.Text ~= ""
+		-- a change of the armed state while the bar charges throws the snack onto the shovel or back
+		if armed ~= wasArmed then
+			wasArmed = armed
+			if isCharging then
+				fly(armed)
+			else
+				snackRide.Visible = false
+			end
+		end
 	end
 
 	local function zoneAt(h: number): Zone
@@ -456,7 +574,15 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		isCharging = true
 		snackBox.Position = UDim2.fromOffset(-SNACK_GAP, SNACK_Y)
 		snackPop.Scale = 0
+		-- an armed snack is already on the shovel when the bar comes up (no flight)
+		flyIntent += 1
+		snackFly.Visible = false
+		luckPop.Visible = false
+		wasArmed = snackArmed()
 		drawSnack()
+		Assets.Apply(snackRide, snackIcon())
+		snackRide.Size = UDim2.fromOffset(RIDE_SIZE, RIDE_SIZE)
+		snackRide.Visible = wasArmed
 		local reduced = Motion.reduced()
 		-- the entrance: the mound pops, the tube rises out of it, the grass pops, the prompt appears
 		Motion.run(function(t)
@@ -474,7 +600,10 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				return true
 			end
 			moundPop.Scale = 0.35 + 0.65 * Motion.ease(t / 0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-			snackPop.Scale = Motion.ease((t - 0.3) / 0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			-- round 22b: the chip drops in from above and bounces as the tube stands
+			local drop = Motion.ease((t - 0.28) / 0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			snackPop.Scale = if t < 0.28 then 0 else 0.6 + 0.4 * drop
+			snackBox.Position = UDim2.fromOffset(-SNACK_GAP, SNACK_Y - 46 * (1 - drop))
 			local rise = Motion.ease((t - 0.06) / M.digRise, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 			lift.Position = UDim2.fromOffset(0, (TUBE_H + 70) * (1 - rise))
 			for i, tf in tufts do
@@ -503,6 +632,13 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 			placeMarker(h)
 			local nearTop = math.clamp((h - 0.72) / 0.22, 0, 1)
 			topGlow.ImageTransparency = 1 - 0.55 * nearTop
+			-- round 22b: the snack riding the shovel wiggles with it and pops when it lands
+			if snackRide.Visible then
+				local since = Motion.now() - rideLandedAt
+				local bump = if since < 0.22 and not reduced then 0.4 * Motion.hump(since / 0.22) else 0
+				snackRide.Size = UDim2.fromOffset(RIDE_SIZE * (1 + bump), RIDE_SIZE * (1 - 0.4 * bump))
+				snackRide.Rotation = if reduced then 0 else 9 * math.sin(t * math.pi * 2 / 0.5 + 1.2)
+			end
 			if not reduced then
 				shovel.Rotation = SHOVEL_TURN + 6 * math.sin(t * math.pi * 2 / 0.5)
 				promptPop.Scale = if t > 0.1 then 1 + 0.05 * math.sin(t * math.pi * 2 / 1.1) else promptPop.Scale
@@ -601,38 +737,58 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end, root)
 	end
 
-	-- round 22: on the press the chip goes; an armed snack swells and hops right into the throw, otherwise it shrinks
+	-- round 22: on the press the chip goes. Round 22b: an armed snack, riding the shovel, bursts into bits as it is
+	-- thrown and its luck pops up from the shovel ("x1.3 LUCK!"); the chip shrinks away
 	local function snackExit()
+		flyIntent += 1
+		snackFly.Visible = false
 		if not snackBox.Visible then
 			return
 		end
 		local mine = intent
 		local armed = snackArmed()
-		if Motion.reduced() then
+		local reduced = Motion.reduced()
+		local at = rideCentre()
+		if armed then
+			snackRide.Visible = false
+			Motion.burst(fx, at, { count = 8, spread = 36, up = 330, side = 240, size = 24, life = 0.62, puffs = 0, zIndex = 21, images = { snackIcon() } })
+			local sn = snack
+			luckPop.Text = `{luckText(if sn and sn.luck then sn.luck else 1)} LUCK!`
+			luckPop.Position = UDim2.fromOffset(at.X, at.Y - 30)
+			luckPopScale.Scale = if reduced then 1 else 0.5
+			setTransparency(luckPop, 0)
+			luckPop.Visible = true
+		end
+		if reduced then
 			snackPop.Scale = 0
 			snackBox.Visible = false
-			return
 		end
 		Motion.run(function(t)
 			if intent ~= mine then
+				luckPop.Visible = false
 				return true
 			end
-			if armed and t < 0.12 then
-				snackPop.Scale = 1 + 0.15 * Motion.ease(t / 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-				return false
+			if not reduced then
+				snackPop.Scale = 1 - Motion.ease(t / 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				if t >= 0.2 then
+					snackBox.Visible = false -- gone until the next start()
+				end
 			end
-			local t0 = if armed then 0.12 else 0
-			local e = Motion.ease((t - t0) / 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-			snackPop.Scale = (if armed then 1.15 else 1) * (1 - e)
-			if armed then
-				snackBox.Position = UDim2.fromOffset(-SNACK_GAP + 80 * e, SNACK_Y)
+			if not armed then
+				return t >= 0.2
 			end
-			if t >= t0 + 0.2 then
-				snackBox.Visible = false -- gone until the next start()
+			if not reduced then
+				luckPopScale.Scale = 0.5 + 0.5 * Motion.ease(t / 0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+				luckPop.Position = UDim2.fromOffset(at.X, at.Y - 30 - 50 * Motion.ease(t / 0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
+			end
+			-- gone by 0.7 s: the bar starts sinking at Theme.Motion.digHold (0.75)
+			setTransparency(luckPop, math.clamp((t - 0.45) / 0.25, 0, 1))
+			if t >= 0.7 then
+				luckPop.Visible = false
 				return true
 			end
 			return false
-		end, snackBox)
+		end, root)
 	end
 
 	press = function(): Result?
@@ -674,6 +830,8 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		local mine = intent
 		isCharging = false
 		listen(false)
+		flyIntent += 1
+		snackFly.Visible = false
 		if Motion.reduced() or not root.Visible then
 			root.Visible = false
 			finished:Fire()
@@ -750,6 +908,18 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 
 	-------------------------------------------------------------------- idle: the grass sways, the best zone twinkles
 	Motion.idle(root, function(t)
+		-- round 22b: the snack hops on its button while it waits to be used (like the DIG button's spade)
+		local waiting = snack
+		if snackBox.Visible and waiting and waiting.count > 0 and not snackArmed() and not Motion.reduced() then
+			local hopY, squash, tilt = snackHop(t % SNACK_HOP.period)
+			snackPic.Position = UDim2.new(0.5, 0, 0.5, PIC_FEET + hopY)
+			snackPic.Size = UDim2.fromOffset(SNACK_ICON * (1 + squash), SNACK_ICON * (1 - squash))
+			snackPic.Rotation = tilt
+		else
+			snackPic.Position = UDim2.new(0.5, 0, 0.5, PIC_FEET)
+			snackPic.Size = UDim2.fromOffset(SNACK_ICON, SNACK_ICON)
+			snackPic.Rotation = 0
+		end
 		-- round 22: an armed snack breathes and a ring pings out of it every 1.1 s (a still ring with Reduced Motion)
 		if snackBox.Visible and snackArmed() then
 			snackRing.Visible = true

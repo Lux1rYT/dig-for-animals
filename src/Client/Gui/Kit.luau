@@ -1090,6 +1090,8 @@ end
 -- One backdrop per panel gui: the dim and the edge art, in its own gui with no insets (edge art
 -- never goes in the safe-area gui), one DisplayOrder below the panel's, shown and hidden with it.
 local BACKDROPS: { [ScreenGui]: ScreenGui } = setmetatable({}, { __mode = "k" }) :: any
+-- round 22: each backdrop's refresh (it shows while its gui is on and one of the gui's panels is open)
+local BACKDROP_REFRESH: { [ScreenGui]: () -> () } = setmetatable({}, { __mode = "k" }) :: any
 
 function Kit.backdrop(gui: ScreenGui): ScreenGui?
 	if BACKDROPS[gui] then
@@ -1136,9 +1138,23 @@ function Kit.backdrop(gui: ScreenGui): ScreenGui?
 		})
 		Kit.new("UIAspectRatioConstraint", { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height, Parent = roots })
 	end
-	gui:GetPropertyChangedSignal("Enabled"):Connect(function()
-		back.Enabled = gui.Enabled
-	end)
+	-- round 22 (the game-code chat, wiring My Animals: the dim covered the screen while the panel was closed): the dim
+	-- shows while the gui is on and one of its panels (a root marked KitPanel) is open
+	local function refresh()
+		local open = false
+		if gui.Enabled then
+			for _, child in gui:GetChildren() do
+				if child:IsA("GuiObject") and child.Visible and child:GetAttribute("KitPanel") then
+					open = true
+					break
+				end
+			end
+		end
+		back.Enabled = open
+	end
+	gui:GetPropertyChangedSignal("Enabled"):Connect(refresh)
+	BACKDROP_REFRESH[gui] = refresh
+	refresh()
 	back.Parent = gui.Parent
 	BACKDROPS[gui] = back
 	return back
@@ -1265,7 +1281,9 @@ function Kit.panel(o: { Name: string, Title: string, Icon: string?, IconSize: nu
 	local W, H = o.Width, o.Height or Theme.Size.panelHeight
 	local headerH = o.HeaderHeight or 58
 	local C = Theme.Color
-	local root = Kit.frame({ Name = o.Name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H), Active = true, Parent = o.Parent })
+	-- round 22: a panel starts closed; open() shows it (the game-code chat found My Animals open from new())
+	local root = Kit.frame({ Name = o.Name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(W, H), Active = true, Visible = false, Parent = o.Parent })
+	root:SetAttribute("KitPanel", true)
 	local fit = Kit.new("UIScale", { Name = "Fit", Parent = root })
 	local popFrame = Kit.frame({ Name = "Pop", Size = UDim2.fromScale(1, 1), Parent = root })
 	local pop = Kit.new("UIScale", { Name = "Pop", Parent = popFrame })
@@ -1326,7 +1344,15 @@ function Kit.panel(o: { Name: string, Title: string, Icon: string?, IconSize: nu
 	PANELS[root] = panel
 	animateDecor(root, decor)
 	if o.Parent:IsA("ScreenGui") then
-		Kit.backdrop(o.Parent)
+		local gui = o.Parent :: ScreenGui
+		Kit.backdrop(gui)
+		-- the dim follows the panel: on when it opens, off once it has closed
+		root:GetPropertyChangedSignal("Visible"):Connect(function()
+			local refresh = BACKDROP_REFRESH[gui]
+			if refresh then
+				refresh()
+			end
+		end)
 	end
 	return panel
 end

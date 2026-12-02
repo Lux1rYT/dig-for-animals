@@ -21,7 +21,7 @@ local Hud = require(script.Parent.Hud)
 local Upgrades = {}
 
 export type Ladder = {
-	id: string, -- "Backpack" | "Habitat" | "Plot" (the Gear.Upgrade name)
+	id: string, -- "Backpack" | "Habitat" | "Room": Gear.Upgrade's kind
 	title: string, -- "BACKPACK"
 	icon: string,
 	color: Color3, -- the plate behind the icon
@@ -31,6 +31,7 @@ export type Ladder = {
 	next: string?, -- "Explorer Pack"; nil: nothing left to buy
 	gain: string?, -- "+10 ROOM"
 	price: number?,
+	expected: number?, -- Gear.Upgrade's expectedTier for the next buy (the server's count after it: gear tier, or rooms)
 }
 export type State = { coins: number, ladders: { Ladder } }
 export type Upgrades = {
@@ -40,7 +41,7 @@ export type Upgrades = {
 	open: () -> (),
 	close: () -> (),
 	closeButton: TextButton,
-	pressed: BindableEvent, -- Fire(ladderId) when an affordable BUY is tapped
+	pressed: BindableEvent, -- Fire(ladderId, expected) when an affordable BUY is tapped: Gear.Upgrade(ladderId, expected)
 }
 
 local WIDTH, HEIGHT = 800, 430
@@ -136,7 +137,7 @@ function Upgrades.new(gui: ScreenGui): Upgrades
 		end
 		b.button.Activated:Connect(function()
 			if state == "buy" then
-				pressed:Fire(l.id)
+				pressed:Fire(l.id, l.expected)
 			end
 		end)
 	end

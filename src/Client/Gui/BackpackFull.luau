@@ -37,7 +37,8 @@ export type State = {
 	weakest: Weakest?, -- nil: nothing to sell (the card and SELL hide)
 	plot: { used: number, capacity: number },
 	backpack: { used: number, size: number },
-	nextPack: { name: string, size: number, price: number, affordable: boolean }?, -- nil: the biggest is owned
+	-- the next backpack (GameConfig.Backpacks); expected: Gear.Upgrade's expectedTier for it. nil: the biggest is owned
+	nextPack: { name: string, size: number, price: number, affordable: boolean, expected: number? }?,
 }
 export type BackpackFull = {
 	root: Frame,
@@ -48,7 +49,7 @@ export type BackpackFull = {
 	closeButton: TextButton,
 	sell: BindableEvent, -- Fire(uid) when SELL is tapped
 	myAnimals: BindableEvent, -- Fire() when MY ANIMALS is tapped
-	upgrade: BindableEvent, -- Fire() when an affordable BIGGER BACKPACK is tapped
+	upgrade: BindableEvent, -- Fire(expected) when an affordable BIGGER BACKPACK is tapped: Gear.Upgrade("Backpack", expected)
 }
 
 local WIDTH, HEIGHT = 760, 430
@@ -214,8 +215,9 @@ function BackpackFull.new(gui: ScreenGui): BackpackFull
 				price.TextColor3 = POOR
 			end
 			b.button.Activated:Connect(function()
-				if current and current.nextPack and current.nextPack.affordable then
-					upgrade:Fire()
+				local np = current and current.nextPack
+				if np and np.affordable then
+					upgrade:Fire(np.expected)
 				end
 			end)
 		end

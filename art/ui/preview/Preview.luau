@@ -491,9 +491,9 @@ function Preview.sample(): { [string]: any }
 		end
 		local roomTier = rooms - 1 -- 2 rooms is the first step
 		return {
-			{ id = "Backpack", title = "BACKPACK", icon = "icon_backpack", color = rgb(110, 190, 245), tier = backpack, tiers = #B, now = `{b[1]}, room for {b[3]}`, next = nb and nb[1], gain = nb and `+{nb[3] - b[3]} ROOM`, price = nb and nb[2] },
-			{ id = "Habitat", title = "HABITAT", icon = "icon_habitat", color = rgb(140, 220, 110), tier = habitat, tiers = #H, now = `{h[1]}, income {times(h[3])}`, next = nh and nh[1], gain = nh and `+{math.floor((nh[3] / h[3] - 1) * 100 + 0.5)}% INCOME`, price = nh and nh[2] },
-			{ id = "Plot", title = "PLOT SPACE", icon = "icon_fence", color = rgb(255, 204, 90), tier = roomTier, tiers = 1 + #roomPrices, now = `{rooms * 3} animals on your plot`, next = if roomPrices[rooms - 1] then `{(rooms + 1) * 3} animals` else nil, gain = if roomPrices[rooms - 1] then "+3 ANIMALS" else nil, price = roomPrices[rooms - 1] },
+			{ id = "Backpack", title = "BACKPACK", icon = "icon_backpack", color = rgb(110, 190, 245), tier = backpack, tiers = #B, now = `{b[1]}, room for {b[3]}`, next = nb and nb[1], gain = nb and `+{nb[3] - b[3]} ROOM`, price = nb and nb[2], expected = nb and backpack + 1 },
+			{ id = "Habitat", title = "HABITAT", icon = "icon_habitat", color = rgb(140, 220, 110), tier = habitat, tiers = #H, now = `{h[1]}, income {times(h[3])}`, next = nh and nh[1], gain = nh and `+{math.floor((nh[3] / h[3] - 1) * 100 + 0.5)}% INCOME`, price = nh and nh[2], expected = nh and habitat + 1 },
+			{ id = "Room", title = "PLOT SPACE", icon = "icon_fence", color = rgb(255, 204, 90), tier = roomTier, tiers = 1 + #roomPrices, now = `{rooms * 3} animals on your plot`, next = if roomPrices[rooms - 1] then `{(rooms + 1) * 3} animals` else nil, gain = if roomPrices[rooms - 1] then "+3 ANIMALS" else nil, price = roomPrices[rooms - 1], expected = if roomPrices[rooms - 1] then rooms + 1 else nil },
 		}
 	end
 	return {
@@ -510,9 +510,9 @@ function Preview.sample(): { [string]: any }
 		myAnimalsEmpty = { capacity = 6, animals = {}, spot = { gain = 3, price = 400, affordable = true } },
 		-- round 22: BACKPACK FULL (the throw refused). A Satchel (15) and 3 rooms (9): the weakest is a Meerkat on the plot;
 		-- the next backpack, the Rucksack (20 for 1.2K), is affordable
-		backpackFull = { weakest = { uid = "u2", id = "Meerkat", name = "Meerkat", rarity = "Common", coins = 30, onPlot = true, income = "+3/s" }, plot = { used = 9, capacity = 9 }, backpack = { used = 15, size = 15 }, nextPack = { name = "Rucksack", size = 20, price = 1200, affordable = true } },
+		backpackFull = { weakest = { uid = "u2", id = "Meerkat", name = "Meerkat", rarity = "Common", coins = 30, onPlot = true, income = "+3/s" }, plot = { used = 9, capacity = 9 }, backpack = { used = 15, size = 15 }, nextPack = { name = "Rucksack", size = 20, price = 1200, affordable = true, expected = 3 } },
 		-- the longest name the game has, in the backpack (it earns nothing there), and a Travel Trunk the player cannot pay
-		backpackFullLong = { weakest = { uid = "b9", id = "AlbinoCrocodile", name = "Albino Crocodile", rarity = "Legendary", mutation = { name = "Rainbow", color = rgb(255, 90, 200) }, coins = 1_240_000, onPlot = false, income = "+12.4K/s" }, plot = { used = 27, capacity = 27 }, backpack = { used = 30, size = 30 }, nextPack = { name = "Travel Trunk", size = 45, price = 250_000, affordable = false } },
+		backpackFullLong = { weakest = { uid = "b9", id = "AlbinoCrocodile", name = "Albino Crocodile", rarity = "Legendary", mutation = { name = "Rainbow", color = rgb(255, 90, 200) }, coins = 1_240_000, onPlot = false, income = "+12.4K/s" }, plot = { used = 27, capacity = 27 }, backpack = { used = 30, size = 30 }, nextPack = { name = "Travel Trunk", size = 45, price = 250_000, affordable = false, expected = 5 } },
 		-- the Animal Wagon (60) owned: no bigger backpack
 		backpackFullMax = { weakest = { uid = "b2", id = "CaveFrog", name = "Cave Frog", rarity = "Common", mutation = { name = "Neon", color = rgb(60, 255, 140) }, coins = 240, onPlot = false, income = "+24/s" }, plot = { used = 27, capacity = 27 }, backpack = { used = 60, size = 60 } },
 		-- round 20, phase 4: the advent calendar on 2 December (door 1 open, door 2 today), on the 14th with doors 5 and 9
@@ -840,6 +840,16 @@ function Preview.build(): string
 	loading.set({ progress = 0.64, tip = "Tip: snacks make rare animals more likely. Pick one before you dig!", done = false })
 	-- the first rebirth (GameConfig.Rebirth: x2 coins); kept and reset by decision Q8, in short words
 	rebirthDone.set({ rebirths = 1, multiplier = 2, keep = { "Shovels", "Boulders", "Index", "Deepest record" }, reset = { "Coins", "Dig Power", "Snacks", "Plot animals" } })
+	-- round 22: Kit panels start closed (the game opens them); the preview shows each one, and P.show turns its gui on
+	for _, g in StarterGui:GetChildren() do
+		if g:IsA("ScreenGui") and string.sub(g.Name, 1, 5) == "Draft" then
+			for _, child in g:GetChildren() do
+				if child:IsA("GuiObject") and child:GetAttribute("KitPanel") then
+					child.Visible = true
+				end
+			end
+		end
+	end
 	-- round 13: idle animation time is counted from here (Preview.at)
 	G.GuiDraftBuildClock = mods.Motion.now()
 	return "built"
@@ -997,7 +1007,8 @@ function Preview.show(which: string): string
 	-- a long name, and a later entry while digging
 	-- round 21: the shovel drop's readouts over a view down this copy's pit (the camera above the shovel, like the
 	-- block-out's fall camera); the HUD hidden as the drop hides it; Roblox's controls (ghosts) stay, as in the drop
-	local dropStates = { drop_fall = true, drop_deep = true, drop_record = true, drop_catch = true, drop_catch_typing = true }
+	-- round 22: drop_catch_pack, the card of an animal that goes to the backpack (TO BACKPACK), with NEW! too
+	local dropStates = { drop_fall = true, drop_deep = true, drop_record = true, drop_catch = true, drop_catch_typing = true, drop_catch_pack = true }
 	if dropStates[which] then
 		local Motion = d.mods.Motion
 		local Theme = d.mods.Theme
@@ -1012,7 +1023,7 @@ function Preview.show(which: string): string
 		d.panelOpen = false
 		ghost(d.guis.ghost, d.kind, false)
 		local depth = if which == "drop_fall" then 44.9 elseif which == "drop_deep" then 124.1 else 136.8
-		local stopped = which == "drop_catch" or which == "drop_catch_typing"
+		local stopped = which == "drop_catch" or which == "drop_catch_typing" or which == "drop_catch_pack"
 		local function worldY(m: number): number
 			return DROP_REST_Y - m / 0.28
 		end
@@ -1041,7 +1052,7 @@ function Preview.show(which: string): string
 			hud.newRecord()
 		end
 		if stopped then
-			hud.card({ name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 7.59, income = "+90/s" })
+			hud.card({ name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 7.59, income = "+90/s", goes = if which == "drop_catch_pack" then "pack" else "plot" })
 		end
 		Preview.advance(Motion, Motion.now() + (if which == "drop_record" then 0.45 else 0.6))
 		if which == "drop_catch_typing" then
@@ -1125,7 +1136,8 @@ function Preview.show(which: string): string
 	local revealState = which == "reveal" or which == "reveal_unlock" or which == "reveal_chest"
 	-- round 15: walking up to the pit and the dig bar
 	-- round 22: the snack chip's states charge like dig_charge (dig_snack: a snack to use; armed; none left)
-	local DIG_HEIGHTS = { dig_charge = 0.62, dig_perfect = 0.95, dig_great = 0.79, dig_good = 0.55, dig_bad = 0.22, dig_snack = 0.45, dig_snack_armed = 0.7, dig_snack_none = 0.3 }
+	-- round 22b: dig_snack_arming (the snack mid-flight to the shovel), dig_snack_throw (an armed throw: the burst and the luck)
+	local DIG_HEIGHTS = { dig_charge = 0.62, dig_perfect = 0.95, dig_great = 0.79, dig_good = 0.55, dig_bad = 0.22, dig_snack = 0.45, dig_snack_armed = 0.7, dig_snack_none = 0.3, dig_snack_arming = 0.5, dig_snack_throw = 0.84 }
 	local pitState = which == "pit_away" or which == "pit_arrive" or DIG_HEIGHTS[which] ~= nil
 	local onHud = pitState or revealState or which == "hud" or which == "catch" or which == "catch_rare" or which == "toasts" or which == "smash" or which == "smash_warn" or digStates[which] == true or firstStates[which] == true or loadingState or announceStates[which] == true or which == "hud_boost" or which == "hud_menu_open"
 	local panel = not onHud
@@ -1191,12 +1203,18 @@ function Preview.show(which: string): string
 		if h then
 			d.hud.setOnly({ "Dig" })
 			-- round 22: the snack chip (GameConfig.Snacks: Berries x1.2, Fish x1.3); before the layout, which makes room for it
-			d.digCharge.setSnack(if which == "dig_snack_none" then { icon = "snack_Carrot", count = 0 } elseif which == "dig_snack_armed" then { icon = "snack_Fish", count = 4, armed = true, luck = 1.3 } else { icon = "snack_Berries", count = 3, armed = false, luck = 1.2 })
+			local armedSnack = { icon = "snack_Fish", count = 4, armed = true, luck = 1.3 }
+			d.digCharge.setSnack(if which == "dig_snack_none" then { icon = "snack_Carrot", count = 0 } elseif which == "dig_snack_armed" or which == "dig_snack_throw" then armedSnack elseif which == "dig_snack_arming" then { icon = "snack_Fish", count = 4, armed = false, luck = 1.3 } else { icon = "snack_Berries", count = 3, armed = false, luck = 1.2 })
 			task.wait(0.05)
 			Preview.relayout()
 			d.digCharge.start(digBarOpts(d))
 			Preview.advance(Motion, Motion.now() + DIG_BAR.startDelay + d.digCharge.timeFor(h))
-			local PRESSED = { dig_perfect = true, dig_great = true, dig_good = true, dig_bad = true }
+			if which == "dig_snack_arming" then
+				-- the server said yes: the snack is thrown onto the shovel; frozen just past the top of its arc
+				d.digCharge.setSnack(armedSnack)
+				Preview.advance(Motion, Motion.now() + 0.24)
+			end
+			local PRESSED = { dig_perfect = true, dig_great = true, dig_good = true, dig_bad = true, dig_snack_throw = true }
 			if PRESSED[which] then
 				d.digCharge.press()
 				Preview.advance(Motion, Motion.now() + 0.34)
