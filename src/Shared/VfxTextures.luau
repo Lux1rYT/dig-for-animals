@@ -5,7 +5,8 @@
 -- Effect textures by name. Every id was read on 2026-11-26 from the texture library of the "VFX Studio" plugin
 -- that Max installed in Studio (its window lists 9,178 textures; these were picked from contact sheets). They are
 -- other creators' public images, offered by that plugin for use in effects. If one is ever taken down its layer
--- simply draws nothing: swap the id here. Only `dropCrack` is our own (drawn by us, uploaded by Max under SlopLab).
+-- simply draws nothing: swap the id here. Our own (drawn by us, uploaded by Max under SlopLab): `dropCrack` and the
+-- four crater crack textures.
 --   alpha = false  the image has a black background: only for glowing (additive) layers
 --   grid           flipbook layout, for sheets that hold several pictures
 --   lift           the picture is dark grey: its colour is brightened by this much so a tint still shows
@@ -26,6 +27,11 @@ local VfxTextures = {
 	-- the shovel drop's landing crack: art/vfx/drop_crack.png (white on clean alpha, one image), uploaded 2026-12-02 as
 	-- Decal 83985837695588; this is the image inside it (particles and Decals need the image id)
 	dropCrack = { id = id(129621164326508) },
+	-- big ground cracks (our own art, art/vfx/cracks/, drawn by oneshot-vfx scripts/cracks/; uploaded by Max under
+	-- SlopLab as Images 2026-12-03). Use the ink (Color dark, LightEmission 0, ZOffset 0.3) over its glow copy
+	-- (additive, ZOffset 0.25) at ONE fixed rotation; tested in the vortex crater at 18-30 Size.
+	craterNetwork = { id = id(77871678725808) }, craterNetworkGlow = { id = id(138608281286961) },
+	craterCrack = { id = id(113827915999917) }, craterCrackGlow = { id = id(109239400989904) },
 	-- slashes
 	slash = { id = id(125684208797806) }, slashThin = { id = id(14734941171) }, slashSoft = { id = id(88807999398470) }, slashSmall = { id = id(124078039022858) },
 	-- lightning

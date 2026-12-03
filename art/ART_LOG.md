@@ -153,3 +153,5 @@ Dated log of art and world decisions and progress (brief: `art/ART_BRIEF.md`).
   - **Cause:** the first view from the top floor is half dig floor, with the biome a strip of about 24 studs. Round 3's landmarks pass the vault's size rule two to three times over and did not move W1 or W2.
   - **Decision for Max:** in `world/CP3A_REPORT.md`; the recommendation is a reveal camera on breaking into a biome.
   - **Pictures:** `world/screens/cp3_fix3/`; the contact sheet is `world/screens/CP3A_first_view_vs_raised_v001.png`.
+
+- 2026-12-03 - VFX: `art/vfx/cracks/` crater crack textures (our own, drawn in code by oneshot-vfx `scripts/cracks/`). Max uploaded four under SlopLab as Images: `crater_network.png` 77871678725808, `crater_network_glow.png` 138608281286961, `crater_crack.png` 113827915999917, `crater_crack_glow.png` 109239400989904 (VfxTextures craterNetwork / craterNetworkGlow / craterCrack / craterCrackGlow). The other PNGs there (rim, 2x2 sheets, hairline) are unused extras.
