@@ -1,0 +1,77 @@
+{
+ "pack": "ShovelsLab_Fix",
+ "spacing": 3.4,
+ "mark": 0.04,
+ "markFront": 0.5,
+ "outline": 0.055,
+ "order": [
+  "Shovel09",
+  "Lab01"
+ ],
+ "palette": [
+  "#B9C4D6",
+  "#E8B93A",
+  "#D5DEEA",
+  "#8E9BB0",
+  "#2E3442",
+  "#F2C230",
+  "#808080",
+  "#C96A3B",
+  "#9C4A2A",
+  "#62666E",
+  "#D8DBE0",
+  "#B9783E",
+  "#D9B77A",
+  "#6B3A1F",
+  "#4A86D6",
+  "#3566AE",
+  "#8A8D94"
+ ],
+ "shovels": [
+  {
+   "tier": 1,
+   "id": "Lab01",
+   "key": "RustySpade",
+   "name": "Rusty Spade",
+   "rarity": "Common",
+   "luck": 1,
+   "price": 0,
+   "tris": 1590,
+   "height": 6.713,
+   "width": 1.689,
+   "gripZ": 3.75,
+   "tipZ": 0.0,
+   "handRadius": 0.256,
+   "symmetric": false,
+   "meshes": [
+    {
+     "name": "Lab01_Mark",
+     "class": "Mark",
+     "kind": "mark",
+     "float": false,
+     "color": null,
+     "alpha": null,
+     "tris": 36
+    },
+    {
+     "name": "Lab01_Body",
+     "class": "Body",
+     "kind": "body",
+     "float": false,
+     "color": "#C96A3B",
+     "alpha": null,
+     "tris": 1162
+    },
+    {
+     "name": "Lab01_Outline",
+     "class": "Outline",
+     "kind": "outline",
+     "float": false,
+     "color": "#2B1A10",
+     "alpha": null,
+     "tris": 428
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "pack": "CarrotHelper_Fix",
+ "spacing": 3.4,
+ "mark": 0.04,
+ "markFront": 0.5,
+ "outline": 0.055,
+ "order": [
+  "Shovel09",
+  "Help05"
+ ],
+ "palette": [
+  "#B9C4D6",
+  "#E8B93A",
+  "#D5DEEA",
+  "#8E9BB0",
+  "#2E3442",
+  "#F2C230",
+  "#808080",
+  "#F07F22",
+  "#B8501A",
+  "#4FA83D",
+  "#B9783E"
+ ],
+ "shovels": [
+  {
+   "tier": 5,
+   "id": "Help05",
+   "key": "CarrotDigger",
+   "name": "Carrot Digger",
+   "rarity": "Uncommon",
+   "luck": 1.6,
+   "price": 2500,
+   "tris": 1578,
+   "height": 6.725,
+   "width": 1.55,
+   "gripZ": 3.75,
+   "tipZ": 0.0,
+   "handRadius": 0.256,
+   "symmetric": false,
+   "meshes": [
+    {
+     "name": "Help05_Mark",
+     "class": "Mark",
+     "kind": "mark",
+     "float": false,
+     "color": null,
+     "alpha": null,
+     "tris": 36
+    },
+    {
+     "name": "Help05_Body",
+     "class": "Body",
+     "kind": "body",
+     "float": false,
+     "color": "#F07F22",
+     "alpha": null,
+     "tris": 1226
+    },
+    {
+     "name": "Help05_Outline",
+     "class": "Outline",
+     "kind": "outline",
+     "float": false,
+     "color": "#3A1A08",
+     "alpha": null,
+     "tris": 352
+    }
+   ]
+  }
+ ]
+}

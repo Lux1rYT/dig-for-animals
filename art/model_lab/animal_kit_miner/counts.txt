@@ -1,0 +1,15 @@
+Miner kit: boxes added per animal (12 triangles each), budget 24 boxes = 288 triangles
+kit as data: hat 5 + neckerchief 3 + pack 8 = 16 boxes (holes split the dome and the brim; two saddlebags are 2 x 6); a COMPACT animal leaves out drape, drape_tip, pack, pocket_side, pocket_rear, bedroll, bedroll_strap, girth
+
+Fox   Uncommon  +19 boxes (+228 triangles) of 24: hat 8, neckerchief 3, pack 8 | animal 75 -> 94 boxes, 900 -> 1128 triangles (its tier budget 1200) | checks (kit.Animal.qa) new lines: none
+      compact: no (trunk top 3.20 above the ground, trunk 2.80 wide; 4.44 studs long in the game) | lens SmoothPlastic (Uncommon; Neon from Rare)
+      with min_game=0.5 (optional, not rendered): +13 boxes; left out: drape_tip, pocket_side, pocket_side, pocket_rear, bedroll_strap, bedroll_strap
+Mole  Uncommon  +6 boxes (+72 triangles) of 24: hat 5, neckerchief 1 | animal 39 -> 45 boxes, 468 -> 540 triangles (its tier budget 1200) | checks (kit.Animal.qa) new lines: none
+      compact: yes (trunk top 3.22 above the ground, trunk 4.14 wide; 3.00 studs long in the game), left out: drape, drape_tip, pack, pocket_side, pocket_side, pocket_rear, bedroll, bedroll_strap, bedroll_strap, girth | lens SmoothPlastic (Uncommon; Neon from Rare)
+      with min_game=0.5 (optional, not rendered): +6 boxes; left out: nothing
+TRex  Legendary +20 boxes (+240 triangles) of 24: hat 5, neckerchief 3, pack 12 | animal 138 -> 158 boxes, 1656 -> 1896 triangles (its tier budget 3600) | checks (kit.Animal.qa) new lines: none
+      compact: no (trunk top 9.30 above the ground, trunk 5.20 wide; 42.86 studs long in the game) | lens Neon (Legendary; Neon from Rare)
+      with min_game=0.5 (optional, not rendered): +20 boxes; left out: nothing
+Bunny Common    +10 boxes (+120 triangles) of 24: hat 9, neckerchief 1 | animal 50 -> 60 boxes, 600 -> 720 triangles (its tier budget 1200) | checks (kit.Animal.qa) new lines: none
+      compact: yes (trunk top 2.90 above the ground, trunk 3.20 wide; 3.15 studs long in the game), left out: drape, drape_tip, pack, pocket_side, pocket_side, pocket_rear, bedroll, bedroll_strap, bedroll_strap, girth | lens SmoothPlastic (Common; Neon from Rare)
+      with min_game=0.5 (optional, not rendered): +10 boxes; left out: nothing

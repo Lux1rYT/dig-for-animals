@@ -1,0 +1,13 @@
+03:35:48 | INFO: Data are loaded, start creating Blender stuff
+03:35:48 | INFO: Blender create Mesh node Wheelbarrow_barrowBlue
+03:35:48 | INFO: Blender create Mesh node Wheelbarrow_metalDark
+03:35:48 | INFO: Blender create Mesh node Wheelbarrow_woodDark
+03:35:48 | INFO: Blender create Mesh node Wheelbarrow_woodLight
+03:35:48 | INFO: glTF import finished in 0.01s
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+note open       Wheelbarrow_barrowBlue: 152 open edges
+note open       Wheelbarrow_metalDark: 56 open edges
+note open       Wheelbarrow_woodDark: 24 open edges
+note open       Wheelbarrow_woodLight: 36 open edges
+note tris       model Wheelbarrow: 300 triangles without marks, in 4 meshes
+glb_checks: 0 FAIL, 0 WARN

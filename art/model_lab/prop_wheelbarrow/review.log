@@ -1,0 +1,36 @@
+03:35:50 | INFO: Data are loaded, start creating Blender stuff
+03:35:50 | INFO: Blender create Mesh node Wheelbarrow_barrowBlue
+03:35:50 | INFO: Blender create Mesh node Wheelbarrow_metalDark
+03:35:50 | INFO: Blender create Mesh node Wheelbarrow_woodDark
+03:35:50 | INFO: Blender create Mesh node Wheelbarrow_woodLight
+03:35:50 | INFO: glTF import finished in 0.01s
+D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\render_views.py:61: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  black.use_nodes = True
+D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\render_views.py:45: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\render_views.py:89: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True
+D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\render_views.py:101: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.use_nodes = True
+D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\render_views.py:118: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pm = bpy.data.materials.new('PlayerMat'); pm.use_nodes = True
+00:02.797  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\side_colour.png'
+00:02.891  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\back_colour.png'
+00:02.953  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\sil64_side.png'
+00:03.031  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\sil64_front.png'
+00:03.109  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\sil64_q34.png'
+00:03.172  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\sil64_high34.png'
+00:03.250  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\sil64_top.png'
+00:03.328  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far80_frontleft_grass.png'
+00:03.422  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far80_side_grass.png'
+00:03.500  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far80_backright_grass.png'
+00:03.594  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far80_backright_dirt.png'
+00:03.688  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far25_frontleft_grass.png'
+00:03.781  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far25_side_grass.png'
+00:03.875  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far25_backright_grass.png'
+00:03.969  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\review\far25_backright_dirt.png'
+REVIEW bounds [0.0, 0.0, 0.0] [4.0, 9.0, 4.5] size [4.0, 9.0, 4.5]
+REVIEW_OK D:/roblox obs/dig-for-animals/art/model_lab/prop_wheelbarrow/out\review
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

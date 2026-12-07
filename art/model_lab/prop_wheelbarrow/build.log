@@ -1,0 +1,30 @@
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:141: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  gm = bpy.data.materials.new('GroundMat'); gm.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:02.890  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\render\Wheelbarrow.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:309: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pm = bpy.data.materials.new('PlayerMat'); pm.use_nodes = True
+00:03.156  render           | Saved: 'D:\roblox obs\dig-for-animals\art\model_lab\prop_wheelbarrow\out\render\lineup.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+03:35:45 | INFO: Starting glTF 2.0 export
+03:35:45 | INFO: Extracting primitive: Wheelbarrow_barrowBlue
+03:35:45 | INFO: Primitives created: 1
+03:35:45 | INFO: Extracting primitive: Wheelbarrow_metalDark
+03:35:45 | INFO: Primitives created: 1
+03:35:45 | INFO: Extracting primitive: Wheelbarrow_woodDark
+03:35:45 | INFO: Primitives created: 1
+03:35:45 | INFO: Extracting primitive: Wheelbarrow_woodLight
+03:35:45 | INFO: Primitives created: 1
+03:35:45 | INFO: Finished glTF 2.0 export in 0.009639263153076172 s
+
+Info: Saved as "LabWheelbarrow.blend"
+BUILD_OK 1 props 300 tris out=D:/roblox obs/dig-for-animals/art/model_lab/prop_wheelbarrow/out
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

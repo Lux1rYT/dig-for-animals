@@ -450,6 +450,40 @@ def helix(z0, z1, turns, R, start=0.0, steps=12):
     return [(R * math.cos(math.radians(start) + 2 * math.pi * turns * i / steps), R * math.sin(math.radians(start) + 2 * math.pi * turns * i / steps), z0 + (z1 - z0) * i / steps) for i in range(steps + 1)]
 
 
+def wound(s, z0, z1, col, pole=HR, turns=4.0, depth=0.03, lift=0.012, start=0.0, n=SIDES, per_turn=5, cls="Body"):
+    """A grip wrap as ONE cylinder whose radius follows a spiral: the valleys sit `lift` clear of a pole of radius
+    `pole`, the ridge `depth` higher. (A cord wound round the stick as its own thin tube read as a spring, and a
+    spiral tube is on the research's reject list.) The ridge fades out at both ends, so the wrap closes on the pole.
+    Put it inside `with details(s):` so it gets no outline shell. On the 0.27 handle it is thicker than HAND_R:
+    keep it out of the HAND stretch there. Returns z1."""
+    b, st = s._begin(cls)
+    m = max(3, int(round(turns * per_turn)))
+    base = pole * 1.07 + lift  # 1.07: a pole is that much thicker at its low end (shaft)
+    rings = []
+    for i in range(m + 1):
+        f = i / m
+        fade = min(1.0, i, m - i)
+        ring = []
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            r = base + depth * fade * max(0.0, math.cos(a - math.radians(start) - 2 * math.pi * turns * f)) ** 2
+            ring.append(b.verts.new((-math.sin(a) * r, math.cos(a) * r, z0 + (z1 - z0) * f)))
+        rings.append(ring)
+    for i in range(m):
+        A, B = rings[i], rings[i + 1]
+        for k in range(n):
+            k2 = (k + 1) % n
+            b.faces.new((A[k], A[k2], B[k2]))  # split along the spiral, so the ridge is a clean crease
+            b.faces.new((A[k], B[k2], B[k]))
+    for ring, flip in ((rings[0], True), (rings[-1], False)):
+        c = b.verts.new(sum((v.co for v in ring), Vector()) / n)
+        for k in range(n):
+            k2 = (k + 1) % n
+            b.faces.new((c, ring[k2], ring[k]) if flip else (c, ring[k], ring[k2]))
+    s._end(cls, st, col)
+    return z1
+
+
 def taper(r0, r1, count):
     return [r0 + (r1 - r0) * i / (count - 1) for i in range(count)]
 

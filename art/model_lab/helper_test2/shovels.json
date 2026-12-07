@@ -1,0 +1,74 @@
+{
+ "pack": "HelperTest2",
+ "spacing": 3.4,
+ "mark": 0.04,
+ "markFront": 0.5,
+ "outline": 0.055,
+ "order": [
+  "Shovel09",
+  "Help06"
+ ],
+ "palette": [
+  "#B9C4D6",
+  "#E8B93A",
+  "#D5DEEA",
+  "#8E9BB0",
+  "#2E3442",
+  "#F2C230",
+  "#808080",
+  "#D8963F",
+  "#B06F26",
+  "#6B4423",
+  "#F4E3B8",
+  "#A8703A",
+  "#4A2E16",
+  "#5A3A22"
+ ],
+ "shovels": [
+  {
+   "tier": 6,
+   "id": "Help06",
+   "key": "AcornSpade",
+   "name": "Acorn Spade",
+   "rarity": "Uncommon",
+   "luck": 1.6,
+   "price": 2500,
+   "tris": 1490,
+   "height": 6.792,
+   "width": 1.75,
+   "gripZ": 3.75,
+   "tipZ": 0.0,
+   "handRadius": 0.256,
+   "symmetric": false,
+   "meshes": [
+    {
+     "name": "Help06_Mark",
+     "class": "Mark",
+     "kind": "mark",
+     "float": false,
+     "color": null,
+     "alpha": null,
+     "tris": 36
+    },
+    {
+     "name": "Help06_Body",
+     "class": "Body",
+     "kind": "body",
+     "float": false,
+     "color": "#D8963F",
+     "alpha": null,
+     "tris": 1110
+    },
+    {
+     "name": "Help06_Outline",
+     "class": "Outline",
+     "kind": "outline",
+     "float": false,
+     "color": "#2B1A10",
+     "alpha": null,
+     "tris": 380
+    }
+   ]
+  }
+ ]
+}
