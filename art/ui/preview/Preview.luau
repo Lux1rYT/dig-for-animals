@@ -27,7 +27,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local REPO = "http://127.0.0.1:8765/"
 local TEX = "http://127.0.0.1:8766/"
-local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent", "BackpackFull" }
+local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "SkyBanner", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent", "BackpackFull", "DigReach", "AdminPanel" }
 local TOPBAR = 58 -- px the Roblox top bar takes (read live in the game; a fixed guess here)
 
 local Preview = {}
@@ -249,6 +249,21 @@ function Preview.sample(): { [string]: any }
 		a("CrystalDeer", "Crystal Deer", "Rare", false, { oneIn = odds(p2, "CrystalDeer") }),
 		a("DiamondRhino", "Diamond Rhino", "Legendary", false, { oneIn = odds(p2, "DiamondRhino") }),
 	}
+	-- round 25 (D3): base odds on the Index cards (the stand-ins in GameConfig.Roll.oneIn), written like RollMath.format
+	local BASE: { [string]: number } = { Bunny = 2, Meerkat = 2, Mole = 4, Fox = 5, Hedgehog = 30, GoldenHamster = 800, CaveFrog = 2, Axolotl = 5, QuartzLizard = 14, GemTortoise = 250, CrystalDeer = 3000, DiamondRhino = 50000 }
+	local function oneInN(n: number): string
+		if n ~= n or n == math.huge then
+			return "never"
+		end
+		return "1 in " .. (if n >= 10000 then mods.Kit.short(n) elseif n < 10 then (string.format("%.1f", n):gsub("%.0$", "")) else withCommas(n))
+	end
+	for _, b in biomes do
+		for _, an in b.animals do
+			if BASE[an.id] then
+				an.base = oneInN(BASE[an.id])
+			end
+		end
+	end
 	-- locked biomes: stand-in silhouettes from our own renders (the real lists come from GameConfig)
 	local standIns = { "Armadillo", "HoneyBadger", "Pangolin", "Raccoon", "Bat", "CaveBear", "Platypus", "AlbinoCrocodile", "Raptor", "Stegosaurus", "Triceratops", "TRex", "LavaSalamander", "EmberFox", "MagmaBear", "Phoenix", "CoreDragon", "Bat", "Raccoon", "CaveFrog" }
 	local standRarity = { "Common", "Uncommon", "Rare", "Epic" }
@@ -365,9 +380,18 @@ function Preview.sample(): { [string]: any }
 		-- round 22c: the Robux snack Max asked for (it replaces the Robux Golden Truffles: coins snacks are never sold for
 		-- Robux, decision Q6). Its luck lines are real: the cap is lifted for its throw
 		{ id = "RainbowCake", kind = "boost", title = "RAINBOW CAKE", text = "One throw: x100 luck, past the cap, and a PERFECT dig.", robux = 49, icon = "snack_RainbowCake", swatch = "Purple", tag = "1 THROW", odds = true, effect = `Your luck {x(LUCK)}, on its throw {x(LUCK * RAINBOW_LUCK)}`, example = "Diamond Rhino 1 in 16, on its throw 1 in 2.5" },
+		-- round 24: the training ladder (Max: "buy 2x training then 4x, 8x, 16x and etc ... max 64x ... make the 2x like 9
+		-- robux then u choose the prices"): one card that sells the next step; TRAINING_LADDER below holds the draft prices
+		{ id = "Training", kind = "boost", title = "TRAINING BOOST", text = "All Dig Power from training, x2. Yours for good.", robux = 9, icon = "icon_hammer", swatch = "Orange", tag = "FOREVER", ladder = { steps = { 2, 4, 8, 16, 32, 64 }, owned = 1 }, effect = "+2 a smash now, +4 with it" },
 		-- ^ the real strings come from the game-code chat's function (the same as the roll). Its rule shares luck across the
 		-- rare tiers and keeps the plain tier at 15% or more: for a typical player the rarest tier goes 6.4% to 40.6%,
 		-- about 3 to 6 times, not 100 (the master chat, 2026-12-02); the sample shows numbers of that size
+		-- round 24: coin packs (Max's reference shots). Sample amounts: 1 hour, 5 hours, 15 hours and 2 days of this
+		-- player's +24/s; the amounts and prices are the server's, the ribbons are worked out from them
+		{ id = "Coins1", kind = "pack", title = "COINS", text = "", amount = 86400, robux = 19, icon = "icon_coin", swatch = "Yellow" },
+		{ id = "Coins2", kind = "pack", title = "COINS", text = "", amount = 432000, robux = 79, icon = "icon_coin", swatch = "Yellow" },
+		{ id = "Coins3", kind = "pack", title = "COINS", text = "", amount = 1296000, robux = 199, icon = "icon_coin", swatch = "Yellow" },
+		{ id = "Coins4", kind = "pack", title = "COINS", text = "", amount = 4147200, robux = 499, icon = "icon_coin", swatch = "Yellow" },
 		{ id = "AutoDig", title = "AUTO-DIG", text = "Digs down for you. You still coax the animals.", robux = 199, icon = "shovel_FieldSpade", swatch = "Blue" },
 		{ id = "Coins2x", title = "x2 COINS", text = "Every animal on your plot earns double.", robux = 249, icon = "icon_coin", swatch = "Orange" },
 		{ id = "BigCage", title = "BIGGER CAGE", text = "Carry 2 more animals on every dig.", robux = 149, icon = "icon_cage", swatch = "Purple" },
@@ -442,6 +466,108 @@ function Preview.sample(): { [string]: any }
 	for _, s in { { "Tiny", 15 }, { "Normal", 70 }, { "Big", 12 }, { "Huge", 3 } } do -- GameConfig.Sizes
 		table.insert(sizeOdds, { id = s[1], percent = percentText(s[2]), oneIn = oneIn(s[2] / 100) })
 	end
+	-- round 25 (D3): the Odds panel on the rarest-first rules (Pure/RollMath.finals, repeated here): base odds, and
+	-- "for you now" at the player's luck x the biome's depth luck, with the soft pity on the rarest animal
+	local function pct(p: number): string
+		if not (p > 0) then
+			return "0%"
+		end
+		local v = p * 100
+		local decimals = if v >= 1 then 2 else -math.floor(math.log10(v)) + 1
+		local text = string.format("%." .. decimals .. "f", v)
+		text = (text:gsub("0+$", ""):gsub("%.$", ""))
+		return text .. "%"
+	end
+	local function d3Rows(listed: { any }, luck: number, pityMult: number): { any }
+		local walk = table.clone(listed)
+		local fallback = table.remove(walk, 1) -- the first listed: the commonest animal of the biome
+		table.sort(walk, function(m: any, n: any)
+			return m[5] > n[5]
+		end)
+		local survive = 1
+		local rows = {}
+		for i, r in walk do
+			local c = math.min(1, luck * (if i == 1 then pityMult else 1) / r[5])
+			local p = survive * c
+			survive *= 1 - c
+			table.insert(rows, { id = r[1], name = r[2], rarity = r[3], found = r[4], base = oneInN(r[5]), oneIn = oneInN(1 / p), percent = pct(p) })
+		end
+		table.insert(rows, { id = fallback[1], name = fallback[2], rarity = fallback[3], found = fallback[4], base = oneInN(fallback[5]), oneIn = oneInN(1 / survive), percent = pct(survive) })
+		return rows
+	end
+	local sizeOdds3 = {}
+	for _, z in { { "Tiny", 15 }, { "Normal", 69.445 }, { "Big", 12 }, { "Huge", 3 }, { "Massive", 0.5 }, { "Colossal", 0.05 }, { "Titan", 0.005 } } do -- GameConfig.Sizes
+		table.insert(sizeOdds3, { id = z[1], color = Theme.SizeColor[z[1]], percent = pct(z[2] / 100), oneIn = oneInN(100 / z[2]) })
+	end
+	local D3_FOOTER = "Every catch rolls its animal, then a mutation and a size. Luck does not change mutations and sizes. The odds of a catch are the three multiplied."
+	local D3_PER_LEVEL = 1.75 -- GameConfig.Roll.perLevel
+	local oddsD3 = {
+		biome = 1,
+		luck = mods.Kit.luckText(2.4),
+		luckNote = "Your luck x2.4 comes from your shovel. Every level deeper multiplies it. Animals are tried from the rarest down, each with chance luck / its base odds. Nothing is ever certain.",
+		rows = d3Rows({ { "Bunny", "Bunny", "Common", true, 2 }, { "Mole", "Mole", "Uncommon", true, 4 }, { "Fox", "Fox", "Uncommon", true, 5 }, { "Hedgehog", "Hedgehog", "Rare", true, 30 }, { "GoldenHamster", "Golden Hamster", "Epic", false, 800 } }, 2.4, 1),
+		depth = { top = 1, bottom = D3_PER_LEVEL ^ 3, perLevel = D3_PER_LEVEL },
+		pity = { name = "Golden Hamster", mult = 1, progress = 1.24, startAt = 2, max = 2 },
+		sizes = sizeOdds3,
+		footer = D3_FOOTER,
+	}
+	-- a deep biome (Ember Core, levels 16 to 18) with a Divine and a Celestial animal, luck in the thousands and the
+	-- pity running. Sample odds: the real tables come with the roster (S4)
+	local deepTop = D3_PER_LEVEL ^ 15
+	local oddsD3Deep = {
+		biome = 6,
+		luck = mods.Kit.luckText(4.2),
+		luckNote = `Your luck x4.2 comes from your shovel. Down here the depth multiplies it by {mods.Kit.luckText(deepTop)} or more. Animals are tried from the rarest down, each with chance luck / its base odds. Nothing is ever certain.`,
+		rows = d3Rows({ { "LavaSalamander", "Lava Salamander", "Common", true, 2 }, { "EmberFox", "Ember Fox", "Rare", true, 50000 }, { "MagmaBear", "Magma Bear", "Legendary", true, 2000000 }, { "Phoenix", "Phoenix", "Divine", false, 150000000 }, { "CoreDragon", "Core Dragon", "Celestial", false, 500000000 } }, 4.2 * deepTop, 1.3),
+		depth = { top = deepTop, bottom = D3_PER_LEVEL ^ 18, perLevel = D3_PER_LEVEL },
+		pity = { name = "Core Dragon", mult = 1.3, progress = 2.6, startAt = 2, max = 2 },
+		sizes = sizeOdds3,
+		footer = D3_FOOTER,
+	}
+	-- round 27: sky events on the Odds panel. The mutation rows while an event runs, worked out as Pure/SkyEvents.boosted
+	-- does: the event's mutation weight (GameConfig.Mutations) x GameConfig.SkyEvents.boost, every row scaled back to 100
+	-- (the plain outcome shrinks), in the sample's formats; the boosted row carries boost
+	local SKY_BOOST = 4 -- GameConfig.SkyEvents.boost
+	local MUTATION_WEIGHTS: { { id: string, weight: number, color: Color3? } } = {
+		{ id = "None", weight = 85.1 },
+		{ id = "Muddy", weight = 5, color = rgb(110, 80, 50) },
+		{ id = "Frozen", weight = 3, color = rgb(170, 220, 255) },
+		{ id = "Golden", weight = 2, color = rgb(255, 200, 40) },
+		{ id = "Lava", weight = 1, color = rgb(255, 90, 30) },
+		{ id = "Toxic", weight = 1, color = rgb(130, 230, 40) },
+		{ id = "Neon", weight = 1.2, color = rgb(255, 40, 200) },
+		{ id = "Electric", weight = 0.5, color = rgb(255, 230, 60) },
+		{ id = "Diamond", weight = 0.6, color = rgb(190, 240, 255) },
+		{ id = "Shadow", weight = 0.3, color = rgb(70, 50, 100) },
+		{ id = "Rainbow", weight = 0.2, color = rgb(255, 90, 200) },
+		{ id = "Cosmic", weight = 0.1, color = rgb(150, 90, 255) },
+	}
+	local function skyMutations(mutation: string, boost: number): { any }
+		local total = 0
+		for _, m in MUTATION_WEIGHTS do
+			total += if m.id == mutation then m.weight * boost else m.weight
+		end
+		local rows = {}
+		for _, m in MUTATION_WEIGHTS do
+			if m.id ~= "None" then
+				local percent = (if m.id == mutation then m.weight * boost else m.weight) * 100 / total
+				table.insert(rows, { id = m.id, color = m.color, percent = percentText(percent), oneIn = oneIn(percent / 100), boost = if m.id == mutation then boost else nil })
+			end
+		end
+		return rows
+	end
+	-- the odds_d3 sample with a sky event running; time = m:ss left until the event's endsAt
+	local function oddsSky(id: string, name: string, mutation: string, color: Color3, time: string): { [string]: any }
+		local s: { [string]: any } = table.clone(oddsD3) :: any
+		s.event = { id = id, name = name, mutation = mutation, color = color, boost = SKY_BOOST, time = time }
+		s.mutations = skyMutations(mutation, SKY_BOOST)
+		return s
+	end
+	local oddsSkyStates = {
+		odds_sky = oddsSky("GoldenHour", "Golden Hour", "Golden", rgb(255, 200, 40), "2:31"),
+		odds_sky_dark = oddsSky("Eclipse", "Eclipse", "Shadow", rgb(70, 50, 100), "1:40"),
+		odds_sky_rainbow = oddsSky("RainbowSky", "Rainbow Sky", "Rainbow", rgb(255, 90, 200), "2:59"),
+	}
 	local oddsBiomes = {}
 	local diveBiomes = {}
 	for i, b in biomes do
@@ -488,6 +614,13 @@ function Preview.sample(): { [string]: any }
 	table.insert(fullPlot, animal("u9", "QuartzLizard", "Quartz Lizard", "Common", 12))
 	local incoming = animal(nil, "CrystalDeer", "Crystal Deer", "Rare", 45)
 	incoming.new = true
+	-- round 26: the longest names the D3 sizes make (the size is in the name; some screens put the mutation in front)
+	local RAINBOW = { name = "Rainbow", color = rgb(255, 90, 200) }
+	local longPlot = table.clone(fullPlot)
+	longPlot[1] = animal("u1", "AlbinoCrocodile", "Titan Albino Crocodile", "Legendary", 12_400, RAINBOW)
+	longPlot[2] = animal("u2", "Phoenix", "Colossal Phoenix", "Divine", 2_100_000)
+	local longIncoming = animal(nil, "AlbinoCrocodile", "Colossal Albino Crocodile", "Legendary", 9_000, RAINBOW)
+	longIncoming.new = true
 	-- round 20: MY ANIMALS rows from the sample animals: the plot's, then the backpack's (uids kept, incoming's given one)
 	local function mine(onPlot: { any }, inBag: { any }): { any }
 		local out = {}
@@ -498,6 +631,39 @@ function Preview.sample(): { [string]: any }
 			table.insert(out, { uid = a.uid or ("b" .. i), id = a.id, name = a.name, rarity = a.rarity, mutation = a.mutation, rate = a.incomeValue, onPlot = false })
 		end
 		return out
+	end
+	-- round 29: a new player's animals for the guide's later steps: 6 on the plot (GameConfig.Burrow: 2 rooms x 3) and
+	-- the Pouch's 10 in the backpack, all from the first biome, one Rare among them (never pre-picked for selling).
+	-- BACKPACK FULL sells the weakest (g7, a Bunny); MY ANIMALS and the sell stand come after it, with 9 left
+	local starterPlot = {
+		animal("s1", "Mole", "Mole", "Uncommon", 6),
+		animal("s2", "Bunny", "Bunny", "Common", 3),
+		animal("s3", "Meerkat", "Meerkat", "Common", 3),
+		animal("s4", "Bunny", "Bunny", "Common", 2, { name = "Muddy", color = rgb(150, 105, 60) }),
+		animal("s5", "Mole", "Mole", "Uncommon", 5),
+		animal("s6", "Meerkat", "Meerkat", "Common", 2),
+	}
+	local starterBag = {
+		animal("g1", "Bunny", "Bunny", "Common", 2),
+		animal("g2", "Meerkat", "Meerkat", "Common", 3),
+		animal("g3", "Hedgehog", "Hedgehog", "Rare", 18),
+		animal("g4", "Bunny", "Bunny", "Common", 2),
+		animal("g5", "Mole", "Mole", "Uncommon", 6),
+		animal("g6", "Meerkat", "Meerkat", "Common", 3),
+		animal("g7", "Bunny", "Bunny", "Common", 1),
+		animal("g8", "Bunny", "Bunny", "Common", 2),
+		animal("g9", "Meerkat", "Meerkat", "Common", 3),
+		animal("g10", "Mole", "Mole", "Uncommon", 5),
+	}
+	local afterSale = {}
+	for _, a in starterBag do
+		if a.uid ~= "g7" then
+			table.insert(afterSale, a)
+		end
+	end
+	local starterAll = table.clone(starterPlot)
+	for _, a in afterSale do
+		table.insert(starterAll, a)
 	end
 	-- round 20, phase 4: the advent calendar's EXAMPLE rewards (Max's to choose): coins, snacks, Dig Power, luck boosts
 	-- (the clover: x2 luck for that long), and behind door 24 a Yeti
@@ -550,6 +716,16 @@ function Preview.sample(): { [string]: any }
 		myAnimalsFull = { capacity = 9, animals = mine(fullPlot, { incoming, animal("b4", "Bunny", "Bunny", "Common", 1) }), spot = { gain = 3, price = 3000, affordable = coins >= 3000 } },
 		-- a new player: 6 empty spots, nothing in the backpack, the next room 400
 		myAnimalsEmpty = { capacity = 6, animals = {}, spot = { gain = 3, price = 400, affordable = true } },
+		-- round 29, the guide's later steps. BACKPACK FULL for the first time: the Pouch (10) and 6 spots, the weakest a
+		-- Bunny in the backpack (GameConfig.Backpacks: the Satchel, 15 for 150, is next)
+		guideFull = { weakest = { uid = "g7", id = "Bunny", name = "Bunny", rarity = "Common", coins = 10, onPlot = false, income = "+1/s" }, plot = { used = 6, capacity = 6 }, backpack = { used = 10, size = 10 }, nextPack = { name = "Satchel", size = 15, price = 150, affordable = true, expected = 2 } },
+		-- MY ANIMALS after that sale: 6 of 6 out, 9 in the backpack, +3 SPOTS for 400 (GameConfig.Burrow.roomPrices[1])
+		guideAnimals = { capacity = 6, animals = mine(starterPlot, afterSale), spot = { gain = 3, price = 400, affordable = true } },
+		-- round 30: the same just after +3 SPOTS: 9 spots, 3 of them empty (EQUIP BEST fills them); 60 coins left, the next
+		-- room 3K (GameConfig.Burrow.roomPrices[2])
+		guideAnimalsSpots = { capacity = 9, animals = mine(starterPlot, afterSale), spot = { gain = 3, price = 3000, affordable = false } },
+		-- the sell stand: the backpack's Commons and Uncommons pre-picked (they earn nothing there); the Rare is left
+		guideSell = { coins = 460, used = 6, capacity = 6, animals = starterAll, picked = { "g1", "g2", "g4", "g5", "g6", "g8", "g9", "g10" } },
 		-- round 22: BACKPACK FULL (the throw refused). A Satchel (15) and 3 rooms (9): the weakest is a Meerkat on the plot;
 		-- the next backpack, the Rucksack (20 for 1.2K), is affordable
 		backpackFull = { weakest = { uid = "u2", id = "Meerkat", name = "Meerkat", rarity = "Common", coins = 30, onPlot = true, income = "+3/s" }, plot = { used = 9, capacity = 9 }, backpack = { used = 15, size = 15 }, nextPack = { name = "Rucksack", size = 20, price = 1200, affordable = true, expected = 3 } },
@@ -564,6 +740,10 @@ function Preview.sample(): { [string]: any }
 		adventClaimed = adventState(14, { [5] = true, [9] = true }, true),
 		sellConfirm = { coins = coins, used = 7, capacity = 9, animals = plotAnimals, picked = { "u1", "u2" }, confirm = true },
 		plotFull = { incoming = incoming, secondsLeft = 38, queue = 2, own = fullPlot },
+		myAnimalsLong = { capacity = 9, animals = mine(longPlot, { longIncoming }), spot = { gain = 3, price = 3000, affordable = coins >= 3000 } },
+		sellLong = { coins = coins, used = 9, capacity = 9, animals = longPlot },
+		plotFullLong = { incoming = longIncoming, secondsLeft = 38, queue = 2, own = longPlot },
+		backpackFullTitan = { weakest = { uid = "b9", id = "AlbinoCrocodile", name = "Colossal Albino Crocodile", rarity = "Legendary", mutation = RAINBOW, coins = 1_240_000, onPlot = false, income = "+12.4K/s" }, plot = { used = 27, capacity = 27 }, backpack = { used = 30, size = 30 }, nextPack = { name = "Travel Trunk", size = 45, price = 250_000, affordable = false, expected = 5 } },
 		hud = { coins = coins, income = 24, luck = LUCK, power = 1480, biome = 2, gateFrom = 500, gateNext = 2500, found = found, total = total, shovelAlert = true, shopNew = true, dailyReady = true, questsReady = 2, betterAnimals = 2 },
 		journal = { biomes = biomes, biome = 1, selected = "Fox", found = found, total = total, mutations = mutations },
 		shop = { tab = "SHOVELS", coins = coins, luck = LUCK, power = 1480, shovels = shovels, boulders = boulders, boosts = boosts, examples = true, boostsNote = "Free Lucky Hour: 15 minutes every 200 throws. Next in 37 throws." },
@@ -585,6 +765,17 @@ function Preview.sample(): { [string]: any }
 			nextBiome = "Wafer Cliffs",
 			eta = "8 min 20 s",
 			upgrade = { name = "Chalk Rock", price = 47000, affordable = false },
+		},
+		-- round 24: the dig reach strip. Dig Power 1.48K: Crystal Falls 2 is open (800), Crystal Falls 3 opens at 1,600
+		-- (GameConfig.Biomes[2].levelPower), Wafer Cliffs after it. The ladder's first step, x2 for 9 Robux (Max)
+		reach = {
+			digging = true,
+			reach = "86 m",
+			here = { name = "Crystal Falls 2", color = rgb(47, 184, 160) },
+			progress = 0.85,
+			next = { name = "Crystal Falls 3", color = rgb(47, 184, 160), need = 120 },
+			beyond = rgb(232, 168, 90),
+			offer = { multiplier = 2, robux = 9 },
 		},
 		-- round 5: the dig. Crystal Falls is the deepest open biome; the Oil Lamp (55 s) and the Crate
 		-- (5 animals) from GameConfig.Lanterns and Cages; luck = shovel x1.65 x Carrot x1.1
@@ -616,8 +807,38 @@ function Preview.sample(): { [string]: any }
 			income = "+118/s",
 		},
 		summaryEmpty = { reason = "Lantern", depth = 12, biome = { name = "Blossom Valley", chip = Theme.Biomes[1].chip }, haul = {} },
+		-- admin desk sample (DIGCAST TX-1, 2026-12-06): made-up servers and players; the luck cap, the sky events and their
+		-- mutation colours are the game's (GameConfig.Luck.cap, SkyEvents, Mutations)
+		admin = {
+			scope = "ALL",
+			servers = 42,
+			players = 1318,
+			here = { id = "7F3A", players = 23 },
+			page = "LUCK",
+			luck = { now = 1, cap = 32, stops = { 2, 3, 5, 10 }, pick = 3, minuteStops = { 5, 15, 30, 60, 120 }, minutes = 15, shovel = 4, snack = 2 },
+			effects = {
+				{ id = "sky1", label = "AURORA", scope = "ALL", page = "SKY", color = rgb(255, 40, 200), applied = 41, total = 42, left = 131, length = 180 },
+				{ id = "rush1", label = "GOLD RUSH", scope = "THIS", page = "EVENTS", color = rgb(240, 170, 40), note = "L3 Clay", left = 84, length = 180 },
+			},
+			log = {
+				{ t = "21:04", scope = "ALL", what = "AURORA", result = "41/42" },
+				{ t = "20:58", scope = "THIS", what = "GOLD RUSH", result = "OK" },
+				{ t = "20:40", scope = "ALL", what = "LUCK", result = "REFUSED" },
+				{ t = "20:31", scope = "ALL", what = "CAST", result = "FAILED" },
+			},
+		},
 		codes = { typed = "DIGDAY", status = "CODE REDEEMED! +500 COINS", ok = true, used = { "DIGDAY", "BUNNY100", "SLOPLAB" } },
-		settings = { Music = 0.6, Sounds = 0.8, LowGraphics = false, CameraShake = true, QuickReveals = false },
+		-- round 28: the SHOP's CODES tab (Codes.State, as codes above): typed = "" empties the box (nil keeps what is typed);
+		-- each show calls the SHOP's set(), which puts typed in the box once
+		shopCodes = {
+			shop_codes = { typed = "", used = { "DIGDAY", "BUNNY100", "SLOPLAB" } },
+			shop_codes_ok = { typed = "DIGDAY", status = "CODE REDEEMED! +500 COINS", ok = true, used = { "DIGDAY", "BUNNY100", "SLOPLAB" } },
+			shop_codes_bad = { typed = "OLDCODE", status = "THIS CODE HAS EXPIRED", ok = false, used = { "DIGDAY", "BUNNY100", "SLOPLAB" } },
+			shop_codes_new = { typed = "", used = {} },
+		},
+		settings = { Music = 0.6, Sounds = 0.8, Graphics = "High", CameraShake = true, FlashingEffects = true, OthersEffects = true, QuickReveals = false, ServerMessages = true },
+		-- round 28: settings_low, laid over settings (Settings.set takes any subset of the keys)
+		settingsLow = { Graphics = "Low", Music = 0, OthersEffects = false },
 		offline = {
 			coins = "+" .. Hud.Number(offlineCoins),
 			away = "You were away for 1 h 32 min",
@@ -634,6 +855,9 @@ function Preview.sample(): { [string]: any }
 			keep = { "Shovels", "Boulders", "Animal Index", "Deepest record" },
 			reset = { "Coins", "Dig Power (train to reopen biomes)", "Snacks", "Caught animals" },
 		},
+		oddsD3 = oddsD3,
+		oddsD3Deep = oddsD3Deep,
+		oddsSky = oddsSkyStates, -- round 27: odds_sky, odds_sky_dark, odds_sky_rainbow
 		odds = {
 			biomes = oddsBiomes,
 			biome = 1,
@@ -721,6 +945,98 @@ local function ghost(gui: ScreenGui, kind: string, panelOpen: boolean?)
 	end
 end
 
+-- round 27: mutation_chips, a test sheet for the chips' rim and stroke rules (Kit.chip, Kit.chipEdge, Theme.Chip): the
+-- eleven mutations in GameConfig.Mutations' colours, each at the catch card's size (31 units, words 19) and at the
+-- default size (no Height, no TextSize: 26 units, words 17, as Sell and the dive summary draw them), on the surfaces a
+-- chip sits on: the bare tunnel body (both sizes), a brown card (My Animals' cards, the default size), a wooden card
+-- (the drop's luck card) and a paper card (the catch card, Sell, Plot Full). In the three wide columns the two sizes
+-- swap lanes every row, so each chip has surface on every side (4.5 units to the next one in its lane, 8 across)
+-- and the sheet still fits a phone at the panels' scale: 442 units tall (the Galaxy A16's safe area, about 338 px,
+-- gives 0.749 against the panels' 0.747) and about 952 wide (smaller only if the safe width is under about 726 px).
+local function mutationChipSheet(gui: ScreenGui, mods: { [string]: any }): { layout: (any) -> () }
+	local Kit = mods.Kit
+	local Theme = mods.Theme
+	local C = Theme.Color
+	local MUTATIONS: { { name: string, color: Color3 } } = {
+		{ name = "Muddy", color = Color3.fromRGB(110, 80, 50) },
+		{ name = "Frozen", color = Color3.fromRGB(170, 220, 255) },
+		{ name = "Golden", color = Color3.fromRGB(255, 200, 40) },
+		{ name = "Lava", color = Color3.fromRGB(255, 90, 30) },
+		{ name = "Toxic", color = Color3.fromRGB(130, 230, 40) },
+		{ name = "Neon", color = Color3.fromRGB(255, 40, 200) },
+		{ name = "Electric", color = Color3.fromRGB(255, 230, 60) },
+		{ name = "Diamond", color = Color3.fromRGB(190, 240, 255) },
+		{ name = "Shadow", color = Color3.fromRGB(70, 50, 100) },
+		{ name = "Rainbow", color = Color3.fromRGB(255, 90, 200) }, -- drawn as the rainbow (Theme.MutationGradients)
+		{ name = "Cosmic", color = Color3.fromRGB(150, 90, 255) },
+	}
+	-- a row's chips are 35 units with their ink (31 + 2 a side); STEP 37 leaves 4.5 units of surface to the
+	-- next chip in a lane, as a lane takes a big and a small chip in turn ((35 + 30) / 2 = 32.5)
+	local PAD, GAP, STEP, TITLE = 8, 8, 37, 20
+	-- Kit.chip's width with its ink: the words, its padding (0.42 of the height each side) and 2 units of ink a side
+	local function chipW(text: string, h: number, size: number): number
+		return math.ceil(Kit.textWidth(string.upper(text), size, "Body")) + 2 * math.floor(h * 0.42) + 4
+	end
+	local big, small = 0, 0
+	for _, m in MUTATIONS do
+		big = math.max(big, chipW(m.name, 31, 19))
+		small = math.max(small, chipW(m.name, 26, 17))
+	end
+	local lane = big -- each lane holds either size
+	local laneA, laneB = PAD + 2, PAD + lane + GAP + 2 -- a chip's frame starts 2 units in, so its ink starts at the lane
+	local colW = PAD + lane + GAP + lane + PAD
+	local cardW = math.max(PAD + small + PAD, math.ceil(Kit.textWidth("BROWN CARD", 18, "Display")) + PAD * 2)
+	local firstY = PAD + TITLE + 18 -- the first row's middle: its big chip's ink starts 0.5 under the title row
+	local colH = firstY + (#MUTATIONS - 1) * STEP + 18 + PAD -- 442 units
+	local sheetW = colW * 3 + cardW + GAP * 3
+	Kit.frame({ Name = "Backdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Trench, ZIndex = 1, Parent = gui })
+	local root = Kit.frame({ Name = "Sheet", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(sheetW, colH), ZIndex = 2, Parent = gui })
+	local scale = Kit.new("UIScale", { Parent = root })
+	local function column(x: number, w: number, title: string, ink: Color3?, radius: number?, edge: number?): Frame
+		local col = Kit.frame({ Name = title, Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(w, colH), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 2, Parent = root })
+		Kit.corner(col, radius or 16)
+		Kit.stroke(col, edge or 3)
+		Kit.text({ Name = "Title", Text = title, Position = UDim2.fromOffset(PAD, PAD - 3), Size = UDim2.new(1, -PAD * 2, 0, TITLE), TextSize = 18, Font = "Display", Color = ink, Stroke = if ink then 0 else 2.5, X = "left", ZIndex = 4, Parent = col })
+		return col
+	end
+	-- the tunnel body (Kit.panel's dark body), bare
+	local tunnel = column(0, colW, "TUNNEL BODY")
+	Kit.gradient(tunnel, C.BodyTop, C.BodyBottom)
+	local grit = Kit.tile("soil", 0, { Name = "Grit", TileSize = UDim2.fromOffset(110, 110), ImageTransparency = 0.84, ZIndex = 2, Parent = tunnel })
+	Kit.corner(grit, 16)
+	-- a brown card as My Animals draws its rows (BodyCard, corner 12, ink 2.5)
+	local card = column(colW + GAP, cardW, "BROWN CARD", nil, 12, 2.5)
+	card.BackgroundColor3 = C.BodyCard
+	-- a wooden card (the drop's luck card, Kit.sign's wood)
+	local wood = column(colW + GAP + cardW + GAP, colW, "WOODEN CARD")
+	Kit.gradient(wood, C.WoodTop, C.WoodBottom)
+	-- a paper card (the catch card, Sell, Plot Full, Backpack Full, the dive summary)
+	local paper = column(colW * 2 + GAP * 3 + cardW, colW, "PAPER CARD", C.PaperInk)
+	paper.BackgroundColor3 = C.Paper
+	local grain = Kit.tile("paper", 128, { Name = "Grain", ImageTransparency = 0.3, ZIndex = 2, Parent = paper })
+	Kit.corner(grain, 16)
+	for i, m in MUTATIONS do
+		local y = firstY + (i - 1) * STEP
+		local bigFirst = i % 2 == 1
+		for _, col in { tunnel, wood, paper } do
+			Kit.chip({ Parent = col, Text = string.upper(m.name), Color = m.color, Height = 31, TextSize = 19, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(if bigFirst then laneA else laneB, y), ZIndex = 6 })
+			-- the default size: no Height, no TextSize (Kit.chip's own 26 units and words of at least 17)
+			Kit.chip({ Parent = col, Text = string.upper(m.name), Color = m.color, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(if bigFirst then laneB else laneA, y), ZIndex = 6 })
+		end
+		Kit.chip({ Parent = card, Text = string.upper(m.name), Color = m.color, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(PAD + 2, y), ZIndex = 6 })
+	end
+	return {
+		layout = function(p: any)
+			local area = gui.AbsoluteSize
+			if area.X <= 0 or area.Y <= 0 then
+				return
+			end
+			-- the panels' scale on this device (0.747 on the Galaxy A16); smaller only if the sheet would not fit
+			scale.Scale = math.min(p.panel, area.X * 0.98 / sheetW, area.Y * 0.98 / colH)
+		end,
+	}
+end
+
 function Preview.build(): string
 	-- the guide runs a per-frame connection and a world part: stop the old one first
 	local old = G.GuiDraft
@@ -770,8 +1086,12 @@ function Preview.build(): string
 	-- round 4
 	local smashGui = screen("DraftSmash", 6, Enum.ScreenInsets.CoreUISafeInsets)
 	local smash = mods.SmashHud.new(smashGui)
+	local reach = mods.DigReach.new(smashGui) -- round 24: the dig reach strip, in the boulder card's gui
 	local codesGui = screen("DraftCodes", 28, Enum.ScreenInsets.DeviceSafeInsets)
 	local codes = mods.Codes.new(codesGui)
+	-- the admin desk (DIGCAST TX-1, sample): its own gui over every panel
+	local adminGui = screen("DraftAdmin", 50, Enum.ScreenInsets.DeviceSafeInsets)
+	local admin = mods.AdminPanel.new(adminGui)
 	-- round 5
 	local diveGui = screen("DraftDive", 7, Enum.ScreenInsets.CoreUISafeInsets)
 	local dive = mods.DiveHud.new(diveGui, topRow)
@@ -823,6 +1143,10 @@ function Preview.build(): string
 	local biomeBannerGui = screen("DraftBiomeBanner", 10, Enum.ScreenInsets.DeviceSafeInsets)
 	local biomeBanner = mods.BiomeBanner.new(biomeBannerGui, { dive = 1.2, hold = 1.8, fade = 0.3, repeatSeconds = 2.2 })
 	local ghostGui = screen("DraftGhosts", 100, Enum.ScreenInsets.DeviceSafeInsets)
+	-- round 27: the mutation chips' test sheet (P.show("mutation_chips")), over the ghosts; off until shown
+	local mutationChipsGui = screen("DraftMutationChips", 101, Enum.ScreenInsets.DeviceSafeInsets)
+	local mutationChips = mutationChipSheet(mutationChipsGui, mods)
+	mutationChipsGui.Enabled = false
 	G.GuiDraft = {
 		mods = mods,
 		data = data,
@@ -839,7 +1163,9 @@ function Preview.build(): string
 		daily = daily,
 		toasts = toasts,
 		smash = smash,
+		reach = reach,
 		codes = codes,
+		admin = admin,
 		dive = dive,
 		summary = summary,
 		upgrades = upgrades,
@@ -847,6 +1173,7 @@ function Preview.build(): string
 		plotFull = plotFull,
 		myAnimals = myAnimals,
 		backpackFull = backpackFull,
+		mutationChips = mutationChips, -- round 27
 		drop = drop,
 		advent = advent,
 		guide = guide,
@@ -857,7 +1184,7 @@ function Preview.build(): string
 		reveal = reveal,
 		digCharge = digCharge,
 		biomeBanner = biomeBanner,
-		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, backpackFull = backpackFullGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui },
+		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, admin = adminGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, backpackFull = backpackFullGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui, mutationChips = mutationChipsGui },
 		kind = "desktop",
 	}
 	Preview.relayout()
@@ -873,7 +1200,9 @@ function Preview.build(): string
 	snacks.set(data.snacks)
 	daily.set(data.daily)
 	smash.set(data.smash)
+	reach.set(data.reach)
 	codes.set(data.codes)
+	admin.set(data.admin)
 	dive.set(data.dive)
 	summary.set(data.summary)
 	upgrades.set(data.upgrades)
@@ -918,6 +1247,9 @@ function Preview.relayout()
 			if screenObject and screenObject.layout then
 				screenObject.layout(p)
 			end
+			if name == "smash" and d.reach then
+				d.reach.layout(p)
+			end
 		end
 	end
 	-- round 15: the dig bar after the HUD (it keeps clear of the DIG button); HUD-like insets
@@ -949,6 +1281,11 @@ function Preview.relayout()
 		local both = d.guis.guide.Enabled and d.guis.dive.Enabled
 		d.guide.below(if both then d.dive.topTaken() else nil)
 		d.dive.reserveTop(if both then d.guide.lineBottom() else nil)
+	end
+	-- round 30: with the clock frozen (the captures), everything Motion draws redraws once on the new layout (the guide's
+	-- hand finds its side again)
+	if mods.Motion.isFrozen() then
+		mods.Motion.seek(mods.Motion.now())
 	end
 end
 
@@ -990,6 +1327,23 @@ local VIEWS = {
 	hub = CFrame.lookAt(Vector3.new(-6, 56.6, 89), Vector3.new(-6, 56.6, 89) + Vector3.new(0, -0.5, -0.86)),
 }
 
+-- round 29: the HUD's numbers for a new player during the guide (after 1 to 3 throws; after the first full backpack)
+local NEW_PLAYER = { luck = 1, power = 40, biome = 1, gateFrom = 0, gateNext = 100, found = 2, shovelAlert = false, shopNew = false, dailyReady = false, questsReady = 0, betterAnimals = 0 }
+local function newPlayer(coins: number, income: number, found: number): { [string]: any }
+	local h = table.clone(NEW_PLAYER)
+	h.coins, h.income, h.found = coins, income, found
+	return h
+end
+local GUIDE_HUD: { [string]: { [string]: any } } = {
+	first_dig = newPlayer(0, 0, 0),
+	first_throw = newPlayer(0, 0, 0),
+	first_throw_rest = newPlayer(0, 0, 0),
+	first_throw_early = newPlayer(0, 0, 0),
+	dig_again = newPlayer(20, 3, 1),
+	open_animals = newPlayer(460, 21, 4),
+	stand_go = newPlayer(520, 21, 5),
+}
+
 local function touchScreenOf(d: any): boolean
 	return d.kind == "phone" or d.kind == "tablet"
 end
@@ -1008,9 +1362,14 @@ local DIG_BAR = {
 		{ id = "Perfect", from = 0.88, headStart = 20 },
 	},
 }
+-- round 30: the guided first throw, frozen where each state shows it (seconds the marker has swung): just after the
+-- hand's touch (the ring just born, the marker at the top), the hand at rest before it, and an early tap the bar forgives
+local FIRST_THROW: { [string]: number } = { first_throw = 0.86, first_throw_rest = 0.50, first_throw_early = 0.30 }
 local METRES_PER_STUD = 0.28
-local function digBarOpts(d: any): { [string]: any }
+local function digBarOpts(d: any, coach: boolean?): { [string]: any }
 	return {
+		-- round 30: the guided first throw; forgive is Max's call 1 (the recommendation, shown on)
+		coach = if coach then { forgive = true } else nil,
 		zones = DIG_BAR.zones,
 		swing = DIG_BAR.swing,
 		startDelay = DIG_BAR.startDelay,
@@ -1045,8 +1404,28 @@ local function dropLevel(depth: number): (number, number, number)
 	return 1, 1, 0
 end
 
+local guideReduced = false -- round 30: first_dig_reduced turned Reduced Motion on
 function Preview.show(which: string): string
 	local d = G.GuiDraft
+	-- round 30, phase B: the guide's new states draw as the step they follow, then add their own part further down:
+	-- first_dig on a gamepad (no glove, X) and with Reduced Motion; step_done (a step's stamp); equip_best and its stamp
+	-- (Max's call 3); stand_close (BACKPACK FULL again in the stand lesson: the hand on its X, Max's call 2); guide_end
+	-- (the closing line)
+	local GUIDE_VARIANT = { first_dig_gamepad = "first_dig", first_dig_reduced = "first_dig", step_done = "first_dig", equip_best = "buy_spots", equip_best_done = "buy_spots", stand_close = "full_sell", guide_end = "stand_go" }
+	local variant = which
+	which = GUIDE_VARIANT[which] or which
+	-- Reduced Motion for first_dig_reduced only: the next state, whatever it is, turns it off again
+	if variant == "first_dig_reduced" then
+		d.mods.Motion.setReduced(true)
+		guideReduced = true
+	elseif guideReduced then
+		d.mods.Motion.setReduced(nil)
+		guideReduced = false
+	end
+	-- round 27: the chips' test sheet is off for every other state (some branches below return before its line)
+	if d.guis.mutationChips and which ~= "mutation_chips" then
+		d.guis.mutationChips.Enabled = false
+	end
 	-- round 18: the biome banner: the first entry at the reveal's hold (the HUD slid away), the same with reduced motion,
 	-- a long name, and a later entry while digging
 	-- round 21: the shovel drop's readouts over a view down this copy's pit (the camera above the shovel, like the
@@ -1054,8 +1433,30 @@ function Preview.show(which: string): string
 	-- round 22: drop_catch_pack, the card of an animal that goes to the backpack (TO BACKPACK), with NEW! too
 	-- round 22c: drop_rainbow, a rainbow snack throw (the cap lifted): luck x1,518 on the card, the catch a Secret
 	-- round 23: drop_lucky, a throw under Lucky Hour (the tag under the luck card; the luck already doubled)
-	local dropStates = { drop_fall = true, drop_deep = true, drop_record = true, drop_catch = true, drop_catch_typing = true, drop_catch_pack = true, drop_rainbow = true, drop_lucky = true }
+	-- round 25 (D3): drop_odds*, the catch card with the whole catch's "1 in N" and its luck tag (GameConfig.Roll.tags)
+	-- round 27: drop_sky (falling under Golden Hour: its tag under the luck card), drop_sky_lucky (Lucky Hour and Lava
+	-- Moon at once: both tags on one axis left of the ladder's column, the ladder a step lower), drop_sky_rim (the same at
+	-- the rim: the shovel knob at the tube's top beside the tags), drop_sky_catch (a Golden catch under Golden Hour: the
+	-- sky badge on the mutation chip, with NEW!, the odds bar and its luck tag), drop_sky_catch_dark (a Shadow catch
+	-- under Eclipse: a long rarity and name beside the badge, a long income stepped down to clear it, TO BACKPACK)
+	local DROP_ODDS: { [string]: any } = {
+		drop_odds = { luck = 7.59, card = { name = "Hedgehog", rarity = "Rare", new = false, luck = 7.59, income = "+12/s", goes = "plot", oneIn = "1 in 30" } },
+		drop_odds_lucky = { luck = 86.4, card = { name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 86.4, income = "+90/s", goes = "plot", oneIn = "1 in 1,250", tag = "LUCKY!", tagLevel = 1 } },
+		drop_odds_super = { luck = 412.5, card = { name = "Pangolin", rarity = "Epic", mutation = { name = "Diamond", color = Color3.fromRGB(150, 230, 255) }, new = false, luck = 412.5, income = "+1.2K/s", goes = "plot", oneIn = "1 in 152K", tag = "SUPER LUCKY!", tagLevel = 2 } },
+		drop_odds_insane = { luck = 18240, card = { name = "Huge Cave Bear", rarity = "Legendary", mutation = { name = "Shadow", color = Color3.fromRGB(110, 90, 160) }, new = true, luck = 18240, income = "+48.6K/s", goes = "pack", oneIn = "1 in 48.2M", tag = "INSANE!", tagLevel = 3 } },
+		drop_odds_impossible = { luck = 1518400, card = { name = "Titan Albino Crocodile", rarity = "Secret", mutation = { name = "Rainbow", color = Color3.fromRGB(255, 90, 200) }, new = true, luck = 1518400, income = "+7.35M/s", goes = "pack", oneIn = "1 in 104T", tag = "IMPOSSIBLE!", tagLevel = 4 } },
+		-- the two tiers above Secret
+		drop_odds_divine = { luck = 96400, card = { name = "Phoenix", rarity = "Divine", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 96400, income = "+2.1M/s", goes = "plot", oneIn = "1 in 7.5B", tag = "IMPOSSIBLE!", tagLevel = 4 } },
+		drop_odds_celestial = { luck = 4250000, card = { name = "Colossal Core Dragon", rarity = "Celestial", mutation = { name = "Cosmic", color = Color3.fromRGB(150, 90, 255) }, new = true, luck = 4250000, income = "+18.4M/s", goes = "pack", oneIn = "1 in 2.5Qa", tag = "IMPOSSIBLE!", tagLevel = 4 } },
+	}
+	-- round 27: the sky event each drop_sky state runs under (Reading.event; colours from GameConfig.Mutations)
+	local SKY_GOLDEN = { id = "GoldenHour", name = "Golden Hour", mutation = "Golden", color = Color3.fromRGB(255, 200, 40), boost = 4 }
+	local SKY_LAVA = { id = "LavaMoon", name = "Lava Moon", mutation = "Lava", color = Color3.fromRGB(255, 90, 30), boost = 4 }
+	local SKY_ECLIPSE = { id = "Eclipse", name = "Eclipse", mutation = "Shadow", color = Color3.fromRGB(70, 50, 100), boost = 4 }
+	local DROP_SKY: { [string]: any } = { drop_sky = SKY_GOLDEN, drop_sky_lucky = SKY_LAVA, drop_sky_rim = SKY_LAVA, drop_sky_catch = SKY_GOLDEN, drop_sky_catch_dark = SKY_ECLIPSE }
+	local dropStates = { drop_odds_divine = true, drop_odds_celestial = true, drop_odds = true, drop_odds_lucky = true, drop_odds_super = true, drop_odds_insane = true, drop_odds_impossible = true, drop_fall = true, drop_deep = true, drop_record = true, drop_catch = true, drop_catch_typing = true, drop_catch_pack = true, drop_rainbow = true, drop_lucky = true, drop_sky = true, drop_sky_lucky = true, drop_sky_rim = true, drop_sky_catch = true, drop_sky_catch_dark = true }
 	if dropStates[which] then
+		d.guide.clear() -- review (round 30): no hand, line, beacon or dim carried over from the state before
 		local Motion = d.mods.Motion
 		local Theme = d.mods.Theme
 		Motion.freeze(true)
@@ -1068,8 +1469,9 @@ function Preview.show(which: string): string
 		end
 		d.panelOpen = false
 		ghost(d.guis.ghost, d.kind, false)
-		local depth = if which == "drop_fall" or which == "drop_lucky" then 44.9 elseif which == "drop_deep" then 124.1 else 136.8
-		local stopped = which == "drop_catch" or which == "drop_catch_typing" or which == "drop_catch_pack" or which == "drop_rainbow"
+		local depth = if which == "drop_fall" or which == "drop_lucky" or which == "drop_sky" or which == "drop_sky_lucky" then 44.9 elseif which == "drop_sky_rim" then 0.8 elseif which == "drop_deep" then 124.1 else 136.8
+		local odds = DROP_ODDS[which]
+		local stopped = odds ~= nil or which == "drop_catch" or which == "drop_catch_typing" or which == "drop_catch_pack" or which == "drop_rainbow" or which == "drop_sky_catch" or which == "drop_sky_catch_dark"
 		local function worldY(m: number): number
 			return DROP_REST_Y - m / 0.28
 		end
@@ -1091,15 +1493,24 @@ function Preview.show(which: string): string
 		local p = cam:WorldToViewportPoint(Vector3.new(0, y, 0))
 		local r = cam:WorldToViewportPoint(Vector3.new(0, worldY(DROP_RECORD), 0))
 		local recordY = if depth < DROP_RECORD and r.Z > 0 and r.Y >= 0 and r.Y <= cam.ViewportSize.Y then r.Y else nil
-		local luck = if which == "drop_fall" then 3.16 elseif which == "drop_deep" then 6.98 elseif which == "drop_rainbow" then 1518.4 elseif which == "drop_lucky" then 6.32 else 7.59
-		hud.update({ depth = depth, biome = b, level = level, through = through, luck = luck, tier = if which == "drop_rainbow" then "Secret" else DROP_TIERS[b], focus = Vector2.new(p.X, p.Y), recordY = recordY, boost = if which == "drop_lucky" then "LUCKY HOUR x2" else nil })
+		local luck = if odds then odds.luck elseif which == "drop_fall" or which == "drop_sky" then 3.16 elseif which == "drop_deep" then 6.98 elseif which == "drop_rainbow" then 1518.4 elseif which == "drop_lucky" or which == "drop_sky_lucky" then 6.32 elseif which == "drop_sky_rim" then 2 else 7.59
+		hud.update({ depth = depth, biome = b, level = level, through = through, luck = luck, tier = if which == "drop_rainbow" then "Secret" else DROP_TIERS[b], focus = Vector2.new(p.X, p.Y), recordY = recordY, boost = if which == "drop_lucky" or which == "drop_sky_lucky" or which == "drop_sky_rim" then "LUCKY HOUR x2" else nil, event = DROP_SKY[which] })
 		hud.setSkip(not stopped)
 		if which == "drop_record" then
 			hud.newRecord()
 		end
 		if stopped then
-			if which == "drop_rainbow" then
+			if odds then
+				hud.card(odds.card)
+			elseif which == "drop_rainbow" then
 				hud.card({ name = "Core Dragon", rarity = "Secret", mutation = { name = "Rainbow", color = Color3.fromRGB(255, 90, 200) }, new = true, luck = 1518.4, income = "+98.5K/s", goes = "plot" })
+			elseif which == "drop_sky_catch" then
+				-- round 27: a Golden catch rolled under Golden Hour (the strike reply's drop.event): the sky badge on the chip
+				hud.card({ name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 7.59, income = "+90/s", goes = "plot", oneIn = "1 in 1,250", tag = "LUCKY!", tagLevel = 1, event = { id = "GoldenHour", name = "Golden Hour", mutation = "Golden" } })
+			elseif which == "drop_sky_catch_dark" then
+				-- round 27: a Shadow catch under Eclipse: a long rarity and name beside the badge, the income (7,200 x 7 x the
+				-- Grass Patch's 1.1) stepped down to 20 to clear it, to the backpack
+				hud.card({ name = "Albino Crocodile", rarity = "Legendary", mutation = { name = "Shadow", color = Color3.fromRGB(70, 50, 100) }, new = false, luck = 7.59, income = "+55.44K/s", goes = "pack", oneIn = "1 in 96.2K", event = { id = "Eclipse", name = "Eclipse", mutation = "Shadow" } })
 			else
 				hud.card({ name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 7.59, income = "+90/s", goes = if which == "drop_catch_pack" then "pack" else "plot" })
 			end
@@ -1178,10 +1589,21 @@ function Preview.show(which: string): string
 	-- round 5: the dig (at the dig spot, digging, at a den, the coax ring before and in its window)
 	local digStates = { digspot = true, dive = true, den = true, ring = true, ring_now = true, first_coax = true, digspot_rush = true, digspot_rush_other = true, dive_auto = true }
 	-- round 7: the first minute
-	local firstStates = { first_spawn = true, first_go = true, first_behind = true, first_coax = true }
+	-- round 29: the throw loop's guide (first_go and first_behind are its first step, in view and off screen)
+	local firstStates = { first_spawn = true, first_go = true, first_behind = true, first_coax = true, first_dig = true, first_throw = true, first_throw_rest = true, first_throw_early = true, dig_again = true, full_sell = true, open_animals = true, buy_spots = true, stand_go = true, stand_sell = true }
+	-- the steps on a panel (the panel hides the HUD on touch, as everywhere)
+	local guidePanels = { full_sell = true, buy_spots = true, stand_sell = true }
 	local loadingState = which == "loading" or which == "loading_done"
 	-- round 9: announcements over the depth gauge
-	local announceStates = { announce_find = true, announce_secret = true, announce_break = true, announce_rush = true }
+	local announceStates = { announce_epic = true, announce_rare = true, announce_divine = true, announce_insane = true, announce_find = true, announce_secret = true, announce_break = true, announce_rush = true, announce_sky = true, announce_sky_long = true, announce_sky_dark = true, announce_sky_rainbow = true }
+	-- round 27: a sky event starts (Announce's "sky" kind): Golden Hour; the longest first line (Starlight, Diamond); a
+	-- dark colour (Eclipse, Shadow); the rainbow (Rainbow Sky). Colours from GameConfig.Mutations
+	local SKY_STARTS: { [string]: any } = {
+		announce_sky = { id = "GoldenHour", name = "Golden Hour", mutation = "Golden", color = Color3.fromRGB(255, 200, 40), boost = 4 },
+		announce_sky_long = { id = "Starlight", name = "Starlight", mutation = "Diamond", color = Color3.fromRGB(190, 240, 255), boost = 4 },
+		announce_sky_dark = { id = "Eclipse", name = "Eclipse", mutation = "Shadow", color = Color3.fromRGB(70, 50, 100), boost = 4 },
+		announce_sky_rainbow = { id = "RainbowSky", name = "Rainbow Sky", mutation = "Rainbow", color = Color3.fromRGB(255, 90, 200), boost = 4 },
+	}
 	local digging = digStates[which] == true and which ~= "digspot" and which ~= "digspot_rush" and which ~= "digspot_rush_other"
 	-- round 23: reveal_lucky, the free Lucky Hour every 200 throws (its clover flies to the HUD's luck chip)
 	local revealState = which == "reveal" or which == "reveal_unlock" or which == "reveal_chest" or which == "reveal_lucky"
@@ -1190,24 +1612,83 @@ function Preview.show(which: string): string
 	-- round 22b: dig_snack_arming (the snack mid-flight to the shovel), dig_snack_throw (an armed throw: the burst and the luck)
 	-- round 22c: the snack bar: dig_snack_rainbow (the Robux snack armed), dig_snack_restricted (no Robux path),
 	-- dig_snack_many (every snack owned: the three strongest show)
-	local DIG_HEIGHTS = { dig_charge = 0.62, dig_perfect = 0.95, dig_great = 0.79, dig_good = 0.55, dig_bad = 0.22, dig_snack = 0.45, dig_snack_armed = 0.7, dig_snack_none = 0.3, dig_snack_arming = 0.5, dig_snack_throw = 0.84, dig_snack_rainbow = 0.66, dig_snack_restricted = 0.4, dig_snack_many = 0.58 }
-	local pitState = which == "pit_away" or which == "pit_arrive" or DIG_HEIGHTS[which] ~= nil
-	local onHud = pitState or revealState or which == "hud" or which == "catch" or which == "catch_rare" or which == "toasts" or which == "smash" or which == "smash_warn" or digStates[which] == true or firstStates[which] == true or loadingState or announceStates[which] == true or which == "hud_boost" or which == "hud_menu_open"
+	local DIG_HEIGHTS = { first_throw = 0.5, first_throw_rest = 0.5, first_throw_early = 0.5, dig_charge = 0.62, dig_perfect = 0.95, dig_great = 0.79, dig_good = 0.55, dig_bad = 0.22, dig_snack = 0.45, dig_snack_armed = 0.7, dig_snack_none = 0.3, dig_snack_arming = 0.5, dig_snack_throw = 0.84, dig_snack_rainbow = 0.66, dig_snack_restricted = 0.4, dig_snack_many = 0.58 }
+	local pitState = which == "pit_away" or which == "pit_arrive" or DIG_HEIGHTS[which] ~= nil or which == "first_dig" or which == "dig_again" -- round 29: DIG has popped up in the pit
+	-- round 27: the sky event pill (SkyBanner): a day event running, its last seconds, a night event running (a long
+	-- mutation name, a dark colour, the rainbow), and the quiet "next event" pill
+	local GOLDEN = { id = "GoldenHour", name = "Golden Hour", mutation = "Golden", color = Color3.fromRGB(255, 200, 40), boost = 4 }
+	local LAVA = { id = "LavaMoon", name = "Lava Moon", mutation = "Lava", color = Color3.fromRGB(255, 90, 30), boost = 4 }
+	local skyStates: { [string]: any } = {
+		sky_event = { event = GOLDEN, time = "2:31", left = 151 / 180 },
+		sky_event_end = { event = GOLDEN, time = "0:19", left = 19 / 180, urgent = true },
+		sky_event_night = { event = LAVA, time = "1:04", left = 64 / 180 },
+		sky_event_long = { event = { id = "RainbowSky", name = "Rainbow Sky", mutation = "Rainbow", color = Color3.fromRGB(255, 90, 200), boost = 4 }, time = "2:59", left = 179 / 180 },
+		sky_event_dark = { event = { id = "Eclipse", name = "Eclipse", mutation = "Shadow", color = Color3.fromRGB(70, 50, 100), boost = 4 }, time = "1:40", left = 100 / 180 },
+		sky_event_wide = { event = { id = "MeteorShower", name = "Meteor Shower", mutation = "Cosmic", color = Color3.fromRGB(150, 90, 255), boost = 4 }, time = "2:08", left = 128 / 180 },
+		sky_next = { next = LAVA, time = "4:12" },
+		sky_next_long = { next = GOLDEN, time = "12:48" },
+	}
+	local smashStates = { smash = true, smash_warn = true, smash_boost = true, smash_max = true, smash_soon = true, smash_deepest = true, smash_opened = true }
+	-- round 27: the sky announcements come as the event starts, so the HUD's sky pill runs under them (Hud.coverGauge
+	-- hides it; Check sees an overlap if it does not)
+	for name, event in SKY_STARTS do
+		skyStates[name] = { event = event, time = "3:00", left = 1 }
+	end
+	local onHud = pitState or revealState or which == "hud" or which == "catch" or which == "catch_rare" or which == "toasts" or smashStates[which] == true or digStates[which] == true or (firstStates[which] == true and not guidePanels[which]) or loadingState or announceStates[which] == true or which == "hud_boost" or which == "hud_menu_open" or skyStates[which] ~= nil
 	local panel = not onHud
 	-- round 4: at the boulder the HUD switches to smash mode
-	local atBoulder = which == "smash" or which == "smash_warn"
+	local atBoulder = smashStates[which] == true
 	d.guis.smash.Enabled = atBoulder
 	d.guis.codes.Enabled = which == "codes"
+	-- the admin desk sample: idle in ALL, the confirm (the hold at 60 %), sent (17 of 42 acks), partial (41 of 42, a new
+	-- x3 LUCK cartridge), idle in THIS
+	local ADMIN_VIEWS = { admin = "idle", admin_confirm = "confirm", admin_sent = "sent", admin_partial = "partial", admin_this = "idle" }
+	d.guis.admin.Enabled = ADMIN_VIEWS[which] ~= nil
+	if ADMIN_VIEWS[which] then
+		local s = table.clone(d.data.admin)
+		s.view = ADMIN_VIEWS[which]
+		s.scope = if which == "admin_this" then "THIS" else "ALL"
+		s.confirm = { summary = "x3 luck for 15 min on ALL 42 servers", facts = { { "REACH", "42 servers · ~1,318 players" }, { "ENDS", "21:19 server time (in 15:00)" }, { "STACKS", "with personal luck · cap x32" } }, hold = 0.6 }
+		s.tx = { acks = 17, total = 42 }
+		s.partial = { applied = 41, total = 42 }
+		if which == "admin_partial" then
+			local effects = { { id = "luck1", label = "x3 LUCK", scope = "ALL", page = "LUCK", color = Color3.fromRGB(255, 204, 72), applied = 41, total = 42, left = 900, length = 900 } }
+			for _, e in s.effects do
+				table.insert(effects, e)
+			end
+			s.effects = effects
+			s.luck = table.clone(s.luck)
+			s.luck.now, s.luck.left = 3, 900
+			local log = { { t = "21:05", scope = "ALL", what = "LUCK x3", result = "41/42" } }
+			for i = 1, 3 do
+				table.insert(log, s.log[i])
+			end
+			s.log = log
+		end
+		d.admin.open()
+		d.admin.set(s)
+	end
 	d.hud.setMode(if atBoulder then "smash" elseif digging then "dive" else "hub", true)
 	-- round 20: the dig bar states put DIG in its compact place (setStrike); every other state has the big DIG
 	d.hud.setStrike(DIG_HEIGHTS[which] ~= nil, true)
-	d.hud.setAction(if which == "smash" or which == "dive_auto" then "stop" elseif which == "smash_warn" then "keep" elseif which == "den" then "coax" elseif which == "ring" or which == "ring_now" or which == "first_coax" then "tap" else "dig")
+	d.hud.setAction(if (atBoulder and which ~= "smash_warn") or which == "dive_auto" then "stop" elseif which == "smash_warn" then "keep" elseif which == "den" then "coax" elseif which == "ring" or which == "ring_now" or which == "first_coax" then "tap" else "dig")
 	-- round 12: the HUD with a running luck boost (the luck chip shows the boosted luck, the pill the time left)
 	if which == "hud_boost" then
 		local h = table.clone(d.data.hud)
 		h.luck = h.luck * 2
 		h.luckBoost = "12:34"
 		h.luckBoostTag = "x2" -- round 23: Lucky Hour
+		d.hud.set(h)
+	elseif skyStates[which] then
+		local h = table.clone(d.data.hud)
+		h.sky = skyStates[which]
+		d.hud.set(h)
+	elseif GUIDE_HUD[which] then
+		-- round 29: a new player's numbers (first biome, no badges: nothing waits to be bought or claimed)
+		local h = table.clone(d.data.hud)
+		for k, v in GUIDE_HUD[which] do
+			h[k] = v
+		end
 		d.hud.set(h)
 	else
 		d.hud.set(d.data.hud)
@@ -1235,14 +1716,23 @@ function Preview.show(which: string): string
 		d.quests.set(s)
 	end
 	local Theme = d.mods.Theme
-	local item = if which == "announce_find" then { kind = "find", player = "BunnyBoss2015", animal = { id = "Phoenix", name = "Phoenix", rarity = "Mythic" }, oneIn = "1 in 24K" }
+	-- round 25 (D3): Den.RareCatch, a catch rarer than 1 in 10M, with its whole odds and its luck tag
+	local item = if which == "announce_epic" then { kind = "find", player = "Mia_digs", animal = { id = "GoldenHamster", name = "Golden Hamster", rarity = "Epic" }, oneIn = "1 in 800" } -- round 26: "found an"
+		elseif which == "announce_rare" then { kind = "find", player = "xX_DiggerKing_Xx", animal = { id = "AlbinoCrocodile", name = "Titan Rainbow Albino Crocodile", rarity = "Secret" }, oneIn = "1 in 104T", tag = "IMPOSSIBLE!", tagLevel = 4 }
+		elseif which == "announce_divine" then { kind = "find", player = "BunnyBoss2015", animal = { id = "Phoenix", name = "Golden Phoenix", rarity = "Divine" }, oneIn = "1 in 7.5B", tag = "IMPOSSIBLE!", tagLevel = 4 }
+		elseif which == "announce_insane" then { kind = "find", player = "Pip", animal = { id = "CaveBear", name = "Huge Shadow Cave Bear", rarity = "Legendary" }, oneIn = "1 in 48.2M", tag = "INSANE!", tagLevel = 3 }
+		elseif which == "announce_find" then { kind = "find", player = "BunnyBoss2015", animal = { id = "Phoenix", name = "Phoenix", rarity = "Mythic" }, oneIn = "1 in 24K" }
 		elseif which == "announce_secret" then { kind = "find", player = "xX_DiggerKing_Xx", animal = { id = "CoreDragon", name = "Core Dragon", rarity = "Secret" }, oneIn = "1 in 250K" }
 		elseif which == "announce_break" then { kind = "breakthrough", player = "Pip", biome = { name = Theme.Biomes[4].name, chip = Theme.Biomes[4].chip }, depth = "1,240 m" }
 		elseif which == "announce_rush" then { kind = "rush", biome = { name = Theme.Biomes[2].name, chip = Theme.Biomes[2].chip }, lasts = "3 min" }
+		elseif SKY_STARTS[which] then { kind = "sky", event = SKY_STARTS[which], lasts = "3 min" } -- round 27
 		else nil
 	d.announce.show(item)
 	d.hud.coverGauge(item ~= nil)
-	d.hud.setOnly(if which == "first_spawn" or which == "first_coax" then { "Dig" } elseif which == "first_go" or which == "first_behind" then {} else nil)
+	-- round 29: DIG alone, then the coins too (they pop in after the first catch); the later steps show all but the daily
+	-- gift (nothing offered while the guide runs)
+	local laterSteps = { full_sell = true, open_animals = true, buy_spots = true, stand_go = true, stand_sell = true }
+	d.hud.setOnly(if which == "first_spawn" or which == "first_coax" or which == "first_dig" then { "Dig" } elseif which == "dig_again" then { "Dig", "Stats" } elseif which == "first_go" or which == "first_behind" then {} elseif laterSteps[which] then { "Stats", "Menu", "Depth", "Sky", "Odds", "Gear", "Animals", "Dig" } else nil)
 	-- round 15: the DIG button pops up at the pit; the dig bar charges with only DIG on the HUD
 	do
 		local Motion = d.mods.Motion
@@ -1277,11 +1767,15 @@ function Preview.show(which: string): string
 				dig_snack_restricted = { snacks = { sn("Carrot", 5), sn("Berries", 3) }, rainbow = rainbow(0, true) },
 				dig_snack_many = { snacks = { sn("Carrot", 9), sn("Berries", 6), sn("BugMix", 2), sn("Fish", 4), sn("Steak", 3), sn("CrystalCandy", 1), sn("GoldenTruffle", 2) }, armed = "GoldenTruffle", rainbow = rainbow(1) },
 			}
-			d.digCharge.setSnacks(BARS[which] or { snacks = { sn("Berries", 3) }, rainbow = rainbow(0) })
+			-- round 29: the guide's first throw shows no snack bar (no Robux slot while the guide runs; the bar draws larger)
+			d.digCharge.setSnacks(if FIRST_THROW[which] then nil else BARS[which] or { snacks = { sn("Berries", 3) }, rainbow = rainbow(0) })
 			task.wait(0.05)
 			Preview.relayout()
-			d.digCharge.start(digBarOpts(d))
-			Preview.advance(Motion, Motion.now() + DIG_BAR.startDelay + d.digCharge.timeFor(h))
+			d.digCharge.start(digBarOpts(d, FIRST_THROW[which] ~= nil))
+			-- round 30: the guided first throw runs on after the hand has come in (the guide's steps below)
+			if not FIRST_THROW[which] then
+				Preview.advance(Motion, Motion.now() + DIG_BAR.startDelay + d.digCharge.timeFor(h))
+			end
 			if which == "dig_snack_arming" then
 				-- the server said yes to the Fish: it is thrown onto the shovel; frozen just past the top of its arc
 				d.digCharge.setSnacks({ snacks = { sn("Carrot", 5), sn("Berries", 3), sn("Fish", 4) }, armed = "Fish", rainbow = rainbow(0) })
@@ -1295,11 +1789,72 @@ function Preview.show(which: string): string
 		end
 	end
 	local guide = d.guide
-	guide.say(nil)
-	guide.point(nil)
-	guide.beacon(nil)
+	guide.clear() -- round 30: everything off at once (no exits between the preview's states)
+	d.hud.setGuideFocus(false)
+	local keyText = d.hud.keys.Dig:FindFirstChild("Text")
+	if keyText and keyText:IsA("TextLabel") then
+		keyText.Text = if variant == "first_dig_gamepad" then "X" else "E"
+	end
+	-- round 29: the line drops under any HUD part in its way (the coins card at the top right on phones)
+	local topParts = {}
+	for name, frame in d.hud.clusters do
+		if name ~= "Dig" then
+			table.insert(topParts, frame)
+		end
+	end
+	guide.avoid(topParts)
 	local touchScreen = d.kind == "phone" or d.kind == "tablet"
-	if which == "first_spawn" then
+	if which == "first_dig" then
+		-- round 29, the throw loop's first DIG: in the pit, DIG has popped up; the hand points on every device. Round 30:
+		-- on keyboards the hand taps DIG's E chip, which dips (DIG itself never fakes a press); on a gamepad there is no
+		-- glove (a glove means touch): the halo and the ring keep the beat on the X chip
+		local gamepad = variant == "first_dig_gamepad"
+		guide.say(if touchScreen then "Tap DIG!" elseif gamepad then "Press X to dig!" else "Press E to dig!")
+		local key = d.hud.keys.Dig
+		if not touchScreen and key.Visible then
+			guide.point(key, nil, { dip = not gamepad, hand = not gamepad, read = true, spot = d.hud.buttons.Dig }) -- read: the glove keeps off the key's letter; spot: DIG lit round it
+		else
+			guide.point(d.hud.buttons.Dig)
+		end
+	elseif FIRST_THROW[which] then
+		-- the dig bar is up: its own words are the line (round 30: "TAP AT THE TOP!"). Round 30: the hand taps DIG in the
+		-- bar's time, touching it as the marker passes the top (Theme.Motion.guide.contactH), and keeps off the bar. It
+		-- comes in while the tube rises; then the frozen clock runs on to the state's moment
+		local Motion = d.mods.Motion
+		guide.keep({ d.digCharge.root })
+		-- round 30: no spotlight on the first throw (the dig bar has to stay bright too)
+		guide.point(d.hud.buttons.Dig, "above", { beat = { clock = d.digCharge.elapsed, period = DIG_BAR.swing, contact = d.digCharge.timeFor(d.mods.Theme.Motion.guide.contactH) }, dim = false })
+		Preview.throwAt(FIRST_THROW[which])
+		if which == "first_throw_early" then
+			-- a tap far too early: NOT YET!, the bar keeps swinging (Max's call 1), 0.15 s into its wobble
+			d.digCharge.press()
+			Preview.advance(Motion, Motion.now() + 0.15)
+		end
+	elseif which == "dig_again" then
+		-- throws 2 and 3, after the bank banner
+		-- short on touch: "TAP DIG AGAIN!" touched the coins card on phones and dropped to mid-screen
+		guide.say(if touchScreen then "Dig again!" else "Press E to dig again!")
+		guide.pips(1, 3) -- round 30: throws 1 to 3, one done
+		local key = d.hud.keys.Dig
+		if not touchScreen and key.Visible then
+			guide.point(key, nil, { dip = true, read = true, spot = d.hud.buttons.Dig })
+		else
+			guide.point(d.hud.buttons.Dig)
+		end
+	elseif which == "open_animals" then
+		guide.say(if touchScreen then "Tap MY ANIMALS!" else "Click MY ANIMALS!")
+		guide.point(d.hud.buttons.Animals, nil, { spot = d.hud.buttons.Animals.Parent:FindFirstChild("Label") :: GuiObject? }) -- round 30: the spotlight lights its caption too
+		d.hud.setGuideFocus(true) -- round 30: the big DIG stops hopping while the hand is on MY ANIMALS
+	elseif which == "stand_go" then
+		-- a sell stand in view (the preview's hub: Station10_Sell3; Sell1 stood behind the coins card), over its roof
+		local stations = workspace:FindFirstChild("World") and workspace.World:FindFirstChild("Surface") and workspace.World.Surface:FindFirstChild("Stations")
+		local stand = stations and stations:FindFirstChild("Station10_Sell3")
+		d.hud.setGuideFocus(true)
+		if variant ~= "guide_end" then
+			guide.say("Sell at the stand!")
+			guide.beacon((if stand and stand:IsA("Model") then stand:GetPivot().Position else Vector3.new(-92, 0, -25)) + Vector3.new(0, 8, 0), false)
+		end
+	elseif which == "first_spawn" then
 		guide.say(if touchScreen then "Tap DIG to dig!" else "Press E to dig!") -- round 15: a tap starts the dig bar (was "Hold")
 		guide.point(if touchScreen then d.hud.buttons.Dig else nil)
 	elseif which == "first_coax" then
@@ -1319,7 +1874,7 @@ function Preview.show(which: string): string
 		else
 			target = view.Position - view.LookVector * 90 - Vector3.new(0, 20, 0)
 		end
-		guide.say(if which == "first_go" then "Go to the dig spot!" else "This way to dig!")
+		guide.say("Jump in the pit!") -- round 29 (round 7: "Go to the dig spot!" / "This way to dig!")
 		guide.beacon(target, false)
 	end
 	if which == "loading" or which == "loading_done" then
@@ -1329,13 +1884,13 @@ function Preview.show(which: string): string
 	d.guis.summary.Enabled = which == "summary" or which == "summary_empty"
 	-- round 6: the workshop, the sell stand and the plot-full choice
 	d.guis.upgrades.Enabled = which == "upgrades" or which == "upgrades_max"
-	d.guis.sell.Enabled = which == "sell" or which == "sell_confirm"
-	d.guis.plotFull.Enabled = which == "plotfull" or which == "plotfull_hurry"
+	d.guis.sell.Enabled = which == "sell" or which == "sell_confirm" or which == "sell_long" or which == "stand_sell"
+	d.guis.plotFull.Enabled = which == "plotfull" or which == "plotfull_hurry" or which == "plotfull_long"
 	-- round 20, phase 2: MY ANIMALS
-	local animalStates = { my_animals = "myAnimals", my_animals_full = "myAnimalsFull", my_animals_empty = "myAnimalsEmpty" }
+	local animalStates = { buy_spots = "guideAnimals", my_animals = "myAnimals", my_animals_full = "myAnimalsFull", my_animals_empty = "myAnimalsEmpty", my_animals_long = "myAnimalsLong" }
 	d.guis.myAnimals.Enabled = animalStates[which] ~= nil
 	-- round 22: BACKPACK FULL
-	local fullStates = { backpack_full = "backpackFull", backpack_full_long = "backpackFullLong", backpack_full_max = "backpackFullMax" }
+	local fullStates = { full_sell = "guideFull", backpack_full = "backpackFull", backpack_full_long = "backpackFullLong", backpack_full_max = "backpackFullMax", backpack_full_titan = "backpackFullTitan" }
 	d.guis.backpackFull.Enabled = fullStates[which] ~= nil
 	if fullStates[which] then
 		d.backpackFull.set(d.data[fullStates[which]])
@@ -1351,14 +1906,53 @@ function Preview.show(which: string): string
 	end
 	if which == "upgrades" or which == "upgrades_max" then
 		d.upgrades.set(if which == "upgrades_max" then d.data.upgradesMax else d.data.upgrades)
-	elseif which == "sell" or which == "sell_confirm" then
-		d.sell.set(if which == "sell_confirm" then d.data.sellConfirm else d.data.sell)
-	elseif which == "plotfull" or which == "plotfull_hurry" then
-		local s = table.clone(d.data.plotFull)
+	elseif which == "sell" or which == "sell_confirm" or which == "sell_long" or which == "stand_sell" then
+		d.sell.set(if which == "sell_confirm" then d.data.sellConfirm elseif which == "sell_long" then d.data.sellLong elseif which == "stand_sell" then d.data.guideSell else d.data.sell)
+	elseif which == "plotfull" or which == "plotfull_hurry" or which == "plotfull_long" then
+		local s = table.clone(if which == "plotfull_long" then d.data.plotFullLong else d.data.plotFull)
 		if which == "plotfull_hurry" then
 			s.secondsLeft = 7
 		end
 		d.plotFull.set(s)
+	end
+	-- round 29: the guide's steps on a panel point at the panel's button once it is built. No line: on phones the
+	-- panel fills the screen and the line covered its words (BACKPACK FULL's text and WEAKEST tag); the panel's title
+	-- and the button's own words are the line, as the dig bar's TAP TO DIG! is on the first throw
+	if which == "full_sell" then
+		if variant == "stand_close" then
+			-- round 30 (Max's call 2, "Hand points at X"): BACKPACK FULL came up again during the stand lesson: the hand
+			-- points at its X; once it is shut, SELL AT THE STAND! and the beacon come back (stand_go)
+			guide.point(d.backpackFull.closeButton)
+		else
+			guide.point(d.backpackFull.sellButton(), "above") -- from above: between PLOT and BACKPACK, off the animal's card
+		end
+	elseif which == "buy_spots" then
+		if variant == "equip_best" or variant == "equip_best_done" then
+			-- round 30 (Max's call 3, "Yes, add the step"): after +3 SPOTS, 3 empty spots; no line, the hand on EQUIP BEST
+			d.myAnimals.set(d.data.guideAnimalsSpots)
+			guide.point(d.myAnimals.equipButton, "above")
+		else
+			guide.point(d.myAnimals.spotButton, "above") -- from above: over a card's words, off the TAKE IN buttons
+		end
+	elseif which == "stand_sell" then
+		guide.point(d.sell.sellButton)
+	end
+	-- round 30: the hand taps on Motion's clock, which the preview freezes: run it on to just after its first touch (its
+	-- entrance, then one approach), the moment the first throw shows too
+	if not FIRST_THROW[which] and guide.debug().target ~= nil then
+		local Motion = d.mods.Motion
+		Preview.advance(Motion, Motion.now() + Motion.Tokens.pop[1] + d.mods.Theme.Motion.guide.approach + 0.06)
+	end
+	-- round 30, phase B: a step's done stamp (0.12 s into it on the line; the panel's check while it is held), and the
+	-- closing line after the stand sale (its pinch of dirt in the air)
+	if variant == "step_done" or variant == "equip_best_done" then
+		local Motion = d.mods.Motion
+		guide.done()
+		Preview.advance(Motion, Motion.now() + (if variant == "step_done" then 0.12 else 0.3))
+	elseif variant == "guide_end" then
+		local Motion = d.mods.Motion
+		guide.done({ text = "You've got it! Keep digging!" })
+		Preview.advance(Motion, Motion.now() + 0.3)
 	end
 	if not digStates[which] then
 		-- the dig bar and the cage counter sit in the top bar row on phones (another gui), so
@@ -1420,7 +2014,25 @@ function Preview.show(which: string): string
 			s.warnLeft = 23
 			s.crack = 3
 		end
+		-- round 24: the training ladder. smash_boost owns x4 (the next step is x8), smash_max owns the cap
+		local r = table.clone(d.data.reach)
+		if which == "smash_boost" then
+			s.multiplier = 4
+			r.offer = { multiplier = 8, robux = 59 }
+		elseif which == "smash_max" then
+			s.multiplier = 64
+			r.offer, r.cap = nil, 64
+		elseif which == "smash_soon" then
+			r.offer = { multiplier = 2 }
+		elseif which == "smash_deepest" then
+			r.here = { name = "Void Isles 3", color = Color3.fromRGB(155, 72, 214) }
+			r.reach, r.progress, r.next, r.beyond = "2,480 m", 1, nil, nil
+		end
 		d.smash.set(s)
+		d.reach.set(r)
+		if which == "smash_opened" then
+			d.reach.opened("Crystal Falls 3")
+		end
 	end
 	-- touch screens hide the HUD under a panel (vault rule for phones; on the iPad capture the
 	-- HUD peeking out behind the index's tabs looked busy, so tablets too); desktop keeps it
@@ -1428,12 +2040,16 @@ function Preview.show(which: string): string
 	d.guis.hudTop.Enabled = d.guis.hud.Enabled
 	-- round 22c: boosts_rainbow, the SHOP opened from the snack bar's BUY, on the rainbow snack's card
 	-- round 23: boosts_full (Lucky Hour's bank full) and boosts_soon (no Roblox price yet)
-	local boostTab = which == "boosts" or which == "boosts_active" or which == "boosts_max" or which == "boosts_restricted" or which == "boosts_rainbow" or which == "boosts_full" or which == "boosts_soon"
+	local boostTab = which == "boosts" or which == "boosts_active" or which == "boosts_max" or which == "boosts_restricted" or which == "boosts_rainbow" or which == "boosts_full" or which == "boosts_soon" or string.sub(which, 1, 15) == "boosts_training" or which == "boosts_packs" or which == "boosts_soldout"
 	-- round 20: two shops: the SHOVEL SHOP (shovels, boulders) and the Robux SHOP (boosts, and "passes")
-	local robuxTab = boostTab or which == "passes"
+	local coinsTab = which == "coins" or which == "coins_soon" -- round 24
+	local robuxTab = boostTab or coinsTab or which == "passes"
+	-- round 28: the SHOP on its CODES tab (Codes in the shop): shop_codes, shop_codes_ok, shop_codes_bad, shop_codes_new
+	local codesTab = d.data.shopCodes ~= nil and d.data.shopCodes[which] ~= nil
+	robuxTab = robuxTab or codesTab
 	d.guis.shop.Enabled = which == "shop" or which == "shop_late" or which == "boulders"
 	d.guis.robuxShop.Enabled = robuxTab
-	d.guis.journal.Enabled = which == "journal" or which == "journal_locked" or which == "journal_detail"
+	d.guis.journal.Enabled = which == "journal" or which == "journal_locked" or which == "journal_detail" or which == "journal_d3" or which == "journal_11" or which == "journal_11_locked"
 	d.guis.snacks.Enabled = which == "snacks"
 	d.guis.daily.Enabled = which == "daily"
 	d.guis.toasts.Enabled = which == "toasts"
@@ -1444,19 +2060,60 @@ function Preview.show(which: string): string
 		d.toasts.show("CRYSTAL FALLS IS OPEN!", "biome", { color = Theme.Biomes[2].chip, icon = "icon_upgrade", hold = true })
 		d.toasts.show("+1 TURTLE SHELL", "success", { icon = "shovel_TurtleShell", hold = true }) -- round 16: the sample's next shovel
 	end
-	d.guis.settings.Enabled = which == "settings"
+	-- round 28: settings (the list at its top), settings_low (QUALITY on LOW, music at 0, others' effects off; scrolled
+	-- to the QUALITY row: QUALITY, CAMERA SHAKE and OTHERS' EFFECTS whole, the GRAPHICS sign just above, since the
+	-- section is taller than the list; MUSIC at 0% is above, out of view) and settings_end (scrolled to the bottom:
+	-- SERVER MESSAGES and the footer). Each state sets the full sample first, so no state keeps another's values or scroll.
+	-- round 30: settings_flash, FLASHING EFFECTS switched off, scrolled to it
+	local settingsState = which == "settings" or which == "settings_low" or which == "settings_end" or which == "settings_flash"
+	d.guis.settings.Enabled = settingsState
+	if settingsState then
+		d.settings.set(d.data.settings)
+		if which == "settings_low" then
+			d.settings.set(d.data.settingsLow)
+		elseif which == "settings_flash" then
+			d.settings.set({ FlashingEffects = false })
+		end
+		-- a ScreenGui just turned on reports its size a frame later: lay out, let the list settle, then scroll from the
+		-- rows' drawn places (Settings.jump measures each target's distance below the top row and sets the place again
+		-- after the next Heartbeat); the last wait lets that second setting land before anything reads the scroll
+		task.wait(0.05)
+		Preview.relayout()
+		task.wait(0.05)
+		d.settings.jump(if which == "settings_low" then "quality" elseif which == "settings_end" then "end" elseif which == "settings_flash" then "camera shake" else "top")
+		task.wait(0.05)
+	end
 	d.guis.offline.Enabled = which == "offline"
-	d.guis.rebirth.Enabled = which == "rebirth" or which == "rebirth_ready" or which == "rebirth_confirm"
-	d.guis.odds.Enabled = which == "odds" or which == "odds2" or which == "odds_boost"
+	d.guis.rebirth.Enabled = which == "rebirth" or which == "rebirth_ready" or which == "rebirth_confirm" or which == "rebirth_bought" or which == "rebirth_bought_ready"
+	d.guis.odds.Enabled = which == "odds" or which == "odds2" or which == "odds_boost" or which == "odds_d3" or which == "odds_d3_deep" or (d.data.oddsSky or {})[which] ~= nil -- round 27: the sky event states
 	d.guis.catch.Enabled = which == "catch" or which == "catch_rare"
+	d.guis.mutationChips.Enabled = which == "mutation_chips" -- round 27: the chips' test sheet
+	if which == "mutation_chips" then
+		task.wait(0.05) -- a ScreenGui just turned on reports its size a frame later; then the sheet takes its scale
+		Preview.relayout()
+	end
 	if which == "catch" then
 		d.catch.show(d.data.catch)
 	elseif which == "catch_rare" then
 		d.catch.show(d.data.catchRare)
-	elseif which == "rebirth" or which == "rebirth_ready" or which == "rebirth_confirm" then
-		d.data.rebirth.coins = if which == "rebirth" then 62_400_000 else 104_200_000
+	elseif which == "rebirth" or which == "rebirth_ready" or which == "rebirth_confirm" or which == "rebirth_bought" or which == "rebirth_bought_ready" then
+		d.data.rebirth.coins = if which == "rebirth" then 62_400_000 elseif which == "rebirth_bought_ready" then 150_000_000 else 104_200_000
+		-- round 26: 30M of the coins were bought (CoinsBought): 74.2M earned does not pay the 100M; 120M earned does
+		d.data.rebirth.bought = if which == "rebirth_bought" or which == "rebirth_bought_ready" then 30_000_000 else nil
 		d.data.rebirth.armed = which == "rebirth_confirm" -- round 13: the first tap asks for a second
 		d.rebirth.set(d.data.rebirth)
+	elseif d.data.oddsSky and d.data.oddsSky[which] then -- round 27: a sky event running: the odds_d3 sample with its event and boosted mutations
+		local s = table.clone(d.data.odds)
+		for k, v in d.data.oddsSky[which] :: { [string]: any } do
+			s[k] = v
+		end
+		d.odds.set(s)
+	elseif which == "odds_d3" or which == "odds_d3_deep" then -- round 25: the panel on the rarest-first rules
+		local s = table.clone(d.data.odds)
+		for k, v in (if which == "odds_d3" then d.data.oddsD3 else d.data.oddsD3Deep) :: { [string]: any } do
+			s[k] = v
+		end
+		d.odds.set(s)
 	elseif which == "odds" or which == "odds2" or which == "odds_boost" then
 		d.data.odds.biome = if which == "odds2" then 2 else 1
 		local rows = if which == "odds2" then d.data.odds.rows2 elseif which == "odds_boost" then d.data.odds.rowsBoost else d.data.odds.rows
@@ -1470,7 +2127,11 @@ function Preview.show(which: string): string
 	end
 	if which == "shop" or which == "shop_late" or which == "boulders" or robuxTab then
 		local shopState = table.clone(if which == "shop_late" then d.data.shopLate else d.data.shop)
-		shopState.tab = if which == "passes" then "PASSES" elseif boostTab then "BOOSTS" elseif which == "boulders" then "BOULDERS" else "SHOVELS"
+		shopState.tab = if which == "passes" then "PASSES" elseif coinsTab then "COINS" elseif boostTab then "BOOSTS" elseif which == "boulders" then "BOULDERS" else "SHOVELS"
+		if codesTab then
+			shopState.tab = "CODES" -- round 28
+			shopState.codes = d.data.shopCodes[which]
+		end
 		shopState.boosts = if which == "boosts_active" then d.data.boostsActive
 			elseif which == "boosts_full" then d.data.boostsFull
 			elseif which == "boosts_soon" then d.data.boostsSoon
@@ -1481,6 +2142,53 @@ function Preview.show(which: string): string
 			shopState.luck = 32
 		end
 		shopState.focus = if which == "boosts_rainbow" then "RainbowCake" else nil
+		-- round 24: the Rainbow Cake in packs and a limited animal over the boosts (a placeholder animal and stock);
+		-- coins_soon: the coin packs before their Developer Products exist
+		if which == "boosts_packs" or which == "boosts_soldout" then
+			local list = table.clone(shopState.boosts)
+			for i, b in list do
+				if b.id == "RainbowCake" then
+					local c = table.clone(b)
+					c.packs = { { count = 1, label = "1 CAKE", robux = 49 }, { count = 3, label = "3 CAKES", robux = 129 }, { count = 10, label = "10 CAKES", robux = 399 } }
+					list[i] = c
+				end
+			end
+			local soldOut = which == "boosts_soldout"
+			table.insert(list, { id = "LimitedPhoenix", kind = "limited", title = "PHOENIX", text = "One for each player. When all 500 are gone, it never comes back.", robux = 399, icon = "animal_Phoenix", swatch = "Red", rarity = "Mythic", effect = "+1.2K/s", stock = { left = if soldOut then 0 else 442, total = 500 }, state = if soldOut then "soldout" else "buy" })
+			shopState.boosts = list
+			shopState.focus = if soldOut then nil else "RainbowCake"
+		elseif which == "coins_soon" then
+			local list = table.clone(shopState.boosts)
+			for i, b in list do
+				if b.kind == "pack" then
+					local c = table.clone(b)
+					c.robux, c.state = nil, "soon"
+					list[i] = c
+				end
+			end
+			shopState.boosts = list
+		end
+		-- round 24: the training ladder's card on its next step (x8 after x4), at the cap, and with no Roblox price yet
+		if string.sub(which, 1, 15) == "boosts_training" then
+			shopState.focus = "Training"
+			local list = table.clone(shopState.boosts)
+			for i, b in list do
+				if b.id == "Training" then
+					local c = table.clone(b)
+					if which == "boosts_training_mid" then
+						c.robux, c.ladder = 59, { steps = b.ladder.steps, owned = 4 }
+						c.text, c.effect = "All Dig Power from training, x8. Yours for good.", "+8 a smash now, +16 with it"
+					elseif which == "boosts_training_max" then
+						c.robux, c.state, c.ladder = nil, "max", { steps = b.ladder.steps, owned = 64 }
+						c.text, c.effect = "All Dig Power from training, x64. Yours for good.", "+128 a smash. This is the top step."
+					elseif which == "boosts_training_soon" then
+						c.robux, c.state = nil, "soon"
+					end
+					list[i] = c
+				end
+			end
+			shopState.boosts = list
+		end
 		if robuxTab then
 			d.robuxShop.set(shopState)
 		else
@@ -1491,6 +2199,35 @@ function Preview.show(which: string): string
 		d.data.journal.selected = "Fox"
 		d.data.journal.detail = false
 		d.journal.set(d.data.journal)
+	elseif which == "journal_d3" then -- round 25: Divine and Celestial cards (two sample animals added to biome 1)
+		local s = table.clone(d.data.journal)
+		s.biomes = table.clone(s.biomes)
+		local b1 = table.clone(s.biomes[1])
+		b1.animals = table.clone(b1.animals)
+		table.insert(b1.animals, { id = "Phoenix", name = "Phoenix", rarity = "Divine", found = true, caught = 1, base = "1 in 150M", income = "+2.1M/s", best = "Golden", note = "A sample for the look.", mutations = {} })
+		table.insert(b1.animals, { id = "CoreDragon", name = "Core Dragon", rarity = "Celestial", found = false, base = "1 in 500M" })
+		s.biomes[1] = b1
+		s.biome = 1
+		s.selected = "Fox"
+		s.detail = false
+		d.journal.set(s)
+	elseif which == "journal_11" or which == "journal_11_locked" then -- round 26: 11 animals in a biome (the roster's size): a third row
+		local s = table.clone(d.data.journal)
+		s.biomes = table.clone(s.biomes)
+		local k = if which == "journal_11" then 1 else 3
+		local bk = table.clone(s.biomes[k])
+		bk.animals = table.clone(bk.animals)
+		for _, x in { { "CaveFrog", "Cave Frog", "Rare", true, "1 in 60" }, { "Axolotl", "Axolotl", "Rare", true, "1 in 120" }, { "QuartzLizard", "Quartz Lizard", "Epic", false, "1 in 2,400" }, { "GemTortoise", "Gem Tortoise", "Legendary", false, "1 in 45K" }, { "CrystalDeer", "Crystal Deer", "Mythic", true, "1 in 1.2M" }, { "DiamondRhino", "Diamond Rhino", "Secret", false, "1 in 30M" }, { "AlbinoCrocodile", "Albino Crocodile", "Divine", false, "1 in 150M" } } do
+			if #bk.animals < 11 then
+				local found = k == 1 and x[4]
+				table.insert(bk.animals, { id = x[1], name = x[2], rarity = x[3], found = found, caught = if found then 1 else nil, base = x[5], income = "+1/s", best = "-", note = "A sample to fill the biome.", mutations = {} })
+			end
+		end
+		s.biomes[k] = bk
+		s.biome = k
+		s.selected = "Fox"
+		s.detail = false
+		d.journal.set(s)
 	elseif which == "journal_locked" then
 		d.data.journal.biome = 3
 		d.data.journal.selected = "DiamondRhino"
@@ -1527,6 +2264,31 @@ local function advance(Motion: any, to: number)
 	end
 end
 Preview.advance = advance
+
+-- round 30: the guided first throw's strip. Runs the frozen clock on until the dig bar's marker has swung `t` seconds,
+-- forward only (seeking back breaks the bar's max-digging climb); press = true then presses there, as a player copying
+-- the hand would, and the hand leaves (the game's guide stops pointing on the press)
+function Preview.throwAt(t: number, press: boolean?): string
+	local d = G.GuiDraft
+	local Motion = d.mods.Motion
+	local e = d.digCharge.elapsed()
+	if e == nil then
+		return "the dig bar is not charging"
+	end
+	if t > e then
+		advance(Motion, Motion.now() + (t - e))
+	end
+	if press then
+		-- the time it is really pressed at (the clock only moves forward, so it can be later than t)
+		local at = d.digCharge.elapsed() or t
+		local r = d.digCharge.press()
+		if r then
+			d.guide.point(nil)
+		end
+		return `pressed at {string.format("%.2f", at)}: {if r then r.zone.id else "not counted"}`
+	end
+	return `bar at {string.format("%.2f", d.digCharge.elapsed() or -1)}`
+end
 
 -- round 13: the reward moment's samples: a daily reward (3 Golden Truffles) and a bought pass
 function Preview.revealSample(which: string): { [string]: any }
@@ -1866,7 +2628,7 @@ function Preview.clean(): string
 			gui:Destroy()
 		end
 	end
-	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftRobuxShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftMyAnimals", "DraftBackpackFull", "DraftDrop", "DraftDropLines", "DraftAdvent", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftBiomeBanner", "DraftGhosts", "StrokeTest" } do
+	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftRobuxShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftMyAnimals", "DraftBackpackFull", "DraftDrop", "DraftDropLines", "DraftAdvent", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftBiomeBanner", "DraftGhosts", "DraftMutationChips", "StrokeTest" } do
 		local g = StarterGui:FindFirstChild(name)
 		if g then
 			g:Destroy()

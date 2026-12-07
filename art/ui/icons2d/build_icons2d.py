@@ -1112,6 +1112,1017 @@ def icon_habitat():
     sil = earth + grass + walls + f'<path d="{roof}"/>' + crown + '<rect x="368" y="316" width="26" height="80"/>'
     return svg(ed + gd + wd + rd + cd, sil, art)
 
+# ------------------------------------------------------------------ sky events (GUI round 27)
+# One picture per sky event (GameConfig.SkyEvents.events), by its id. The sample has two: a day and a night event.
+SUN_RAYS = [(-90, 216, 15), (-52, 190, 12), (-20, 212, 15), (17, 186, 12), (54, 218, 15), (88, 192, 12),
+            (126, 210, 15), (163, 188, 12), (197, 216, 15), (233, 190, 12)]  # angle, reach, half width: none alike
+
+
+def sky_GoldenHour():
+    """Golden Hour: a low, heavy sun. Uneven faceted rays (each half lit or shaded by where it faces), a cel-shaded
+    disc with one hard glint."""
+    cx, cy, R = 256, 256, 112
+    sil, rays = "", ""
+    for a, reach, hw in SUN_RAYS:
+        tip, left, right = pt(cx, cy, reach, a), pt(cx, cy, R + 6, a - hw), pt(cx, cy, R + 6, a + hw)
+        sil += f'<path d="{poly([(cx, cy), left, tip, right])}"/>'
+        for side, other, turn in ((left, tip, -90), (tip, right, 90)):
+            # the half's outward side: lit when it faces the top left
+            nx, ny = math.cos(math.radians(a + turn)), math.sin(math.radians(a + turn))
+            lit = (-nx - ny) > 0
+            rays += f'<path d="{poly([(cx, cy), side, other])}" fill="{"#FFB23A" if lit else "#E8741C"}"/>'
+        rays += f'<path d="M {xy(left)} L {xy(tip)} L {xy(right)}" fill="none" stroke="{INK}" stroke-width="6" stroke-linejoin="round" opacity="0"/>'
+    disc = f'<circle cx="{cx}" cy="{cy}" r="{R}"/>'
+    dd, da = cel(disc, "#FFD23B", "#F2A32A", "#FFEC96", s=22, l=13)
+    art = (f'{rays}{da}{hl(arc(cx, cy, R - 30, 196, 240), 13, 0.95)}'
+           f'<circle cx="{f(pt(cx, cy, R - 30, 254)[0])}" cy="{f(pt(cx, cy, R - 30, 254)[1])}" r="6.5" fill="{WHITE}" opacity="0.95"/>')
+    return svg(dd, sil + disc, art)
+
+
+def _crescent(c1, r1, c2, r2):
+    """The part of circle 1 outside circle 2, as a path (the lit sliver of a moon)."""
+    dx, dy = c2[0] - c1[0], c2[1] - c1[1]
+    d = math.hypot(dx, dy)
+    a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
+    h = math.sqrt(max(r1 * r1 - a * a, 0))
+    mx, my = c1[0] + a * dx / d, c1[1] + a * dy / d
+    pa = (mx - h * dy / d, my + h * dx / d)
+    pb = (mx + h * dy / d, my - h * dx / d)
+    return f"M {xy(pa)} A {f(r1)} {f(r1)} 0 1 1 {xy(pb)} A {f(r2)} {f(r2)} 0 0 0 {xy(pa)} Z"
+
+
+def sky_LavaMoon():
+    """Lava Moon: a crescent moon of cooling lava. Craters of three sizes, two glowing cracks, lava running off its
+    lower horn in drips of unequal length."""
+    moon = _crescent((240, 240), 164, (316, 196), 140)
+    shape = f'<path d="{moon}"/>'
+    md, ma = cel(shape, "#FF7A2E", "#D4401C", "#FFB45C", s=22, l=13)
+    drips = [(158, 372, 450, 30), (210, 392, 430, 24), (260, 396, 472, 28)]  # x, from, to, width
+    sil = shape + "".join(f'<path d="M {x} {y0} L {x} {y1}" fill="none" stroke-width="{w + OUTLINE}"/>' for x, y0, y1, w in drips)
+    drip_art = "".join(
+        f'<path d="M {x} {y0} L {x} {y1}" stroke="#FF7A2E" stroke-width="{w}" stroke-linecap="round"/>'
+        f'<path d="M {x + w * 0.22:.1f} {y0 + 6} L {x + w * 0.22:.1f} {y1}" stroke="#D4401C" stroke-width="{w * 0.36:.1f}" stroke-linecap="round"/>'
+        f'<circle cx="{x - w * 0.2:.1f}" cy="{y1 - 2}" r="{w * 0.16:.1f}" fill="#FFE27A"/>'
+        for x, y0, y1, w in drips)
+    craters = "".join(
+        f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#C4361A"/>'
+        f'<ellipse cx="{x - rx * 0.16:.1f}" cy="{y - ry * 0.2:.1f}" rx="{rx * 0.66:.1f}" ry="{ry * 0.62:.1f}" fill="#9C2A16"/>'
+        for x, y, rx, ry in ((124, 250, 25, 21), (176, 330, 16, 13), (150, 150, 12, 10)))
+    cracks = ('<path d="M 98 300 L 120 312 L 116 334 L 140 352" fill="none" stroke="#FFE27A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
+              '<path d="M 226 372 L 250 362 L 262 378" fill="none" stroke="#FFE27A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')
+    defs = md + f'<clipPath id="moonClip">{shape}</clipPath>'
+    art = (f'{drip_art}{ma}<g clip-path="url(#moonClip)">{craters}{cracks}</g>'
+           f'<path d="{moon}" fill="none" stroke="{INK}" stroke-width="{LINE}" stroke-linejoin="round"/>'
+           f'{hl(arc(240, 240, 140, 196, 226), 12, 0.92)}')
+    return svg(defs, sil, art)
+
+
+
+# ------------------------------------------------------------------ sky event: Mud Rain (GUI round 27)
+# A heavy grey rain cloud with a mud-laden belly, two mud drops of unequal size falling from it on a slant (both clear
+# of the cloud) and one that has already hit the ground: a lumpy puddle that threw one gob up to the right.
+MUDRAIN_CLOUD = ("#A7AAB3", "#80838E", "#D8DADF")  # the grey top: base, shadow, light
+MUDRAIN_BELLY = ("#765A44", "#58402F", "#8A6C53")  # the heavy muddy belly: base, shadow, light
+MUDRAIN_MUD = ("#B67B42", "#7E4E26", "#E0AA6A")
+# the cloud's outline, clockwise from its lower left: (to point, bulge). Puffs of five sizes over the top, then an
+# underside of unequal scallops with one big sagging lump of belly
+MUDRAIN_START = (54, 214)
+MUDRAIN_EDGE = [((76, 146), 20), ((156, 92), 34), ((312, 76), 56), ((404, 128), 30), ((456, 210), 30),
+                ((392, 238), 14), ((336, 244), 6), ((216, 250), 26), ((112, 238), 18), ((54, 214), 8)]
+MUDRAIN_PUFFS = 5  # the first five arcs are the grey puffs over the top
+# where the grey gives way to the mud: one long low dip on the left, one short high rise on the right
+# (the grey puffs' lower edges, bulging down into it, left to right: to point, bulge)
+MUDRAIN_BELLY_START = (20, 170)
+MUDRAIN_BELLY_EDGE = [((126, 190), 14), ((290, 200), 26), ((344, 152), 13), ((492, 174), 22)]
+# the falling drops: x, y (centre of the round end), r, tail (tip distance in r), tilt (degrees; negative: the tip
+# trails up to the left, so they fall down to the right), lean (how far the tip bends sideways, in r).
+# Both tips end well below the cloud (21 and 16 units): the gap fills with ink, so each drop shows whole, falling.
+MUDRAIN_DROPS = [(110, 326, 52, 1.4, -14, -0.14), (432, 304, 34, 1.45, -20, 0.1)]
+# the splat (its low nub and lumpy front are drawn in _mudrain_splat): circles cx, cy, r
+MUDRAIN_LOBE = (376, 352, 22)  # the round end of the gob
+MUDRAIN_LEFT = (200, 440, 24)  # the puddle's round left lobe
+MUDRAIN_SIDE = 15  # how thick the puddle shows along its front
+# the whole drawing is drawn about (cx, cy) and scaled by k to sit at (tx, ty), so it weighs what the sun and moon weigh;
+# every line is drawn 1 / k as wide, so once scaled the outline and the inner lines match the other pictures exactly
+MUDRAIN_FIT = (256, 262, 0.92, 256, 254)
+MUDRAIN_K = MUDRAIN_FIT[2]
+
+
+def _mudrain_bulge(p, q, b):
+    """The radius of the arc from p to q that bulges out by b."""
+    c = math.hypot(q[0] - p[0], q[1] - p[1])
+    return (c * c / 4 + b * b) / (2 * b)
+
+
+def _mudrain_centre(p, q, b):
+    """The centre of that arc (drawn clockwise, so the centre lies to the right of p -> q)."""
+    r = _mudrain_bulge(p, q, b)
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    c = math.hypot(dx, dy)
+    h = math.sqrt(max(r * r - c * c / 4, 0))
+    return ((p[0] + q[0]) / 2 - dy / c * h, (p[1] + q[1]) / 2 + dx / c * h), r
+
+
+def _mudrain_cloud():
+    d, p = f"M {xy(MUDRAIN_START)}", MUDRAIN_START
+    for q, b in MUDRAIN_EDGE:
+        r = _mudrain_bulge(p, q, b)
+        d += f" A {f(r)} {f(r)} 0 0 1 {xy(q)}"
+        p = q
+    return d + " Z"
+
+
+def _mudrain_arc(i):
+    """The i-th outline arc: its ends, bulge, centre and radius."""
+    p = MUDRAIN_START if i == 0 else MUDRAIN_EDGE[i - 1][0]
+    q, b = MUDRAIN_EDGE[i]
+    c, r = _mudrain_centre(p, q, b)
+    return p, q, b, c, r
+
+
+def _mudrain_puff_shade(i, shadow=20, light=12):
+    """One puff's own crescents, drawn as crescents: a shadow on the part of its arc that faces the lower right and a
+    light on the part that faces the upper left. Each runs along the outline between two points (at a notch, the
+    notch itself) and is thickest in its middle, so neighbouring puffs' crescents meet in points and never in steps."""
+    p, q, b, (cx, cy), r = _mudrain_arc(i)
+    a0 = math.degrees(math.atan2(p[1] - cy, p[0] - cx))
+    a1 = math.degrees(math.atan2(q[1] - cy, q[0] - cx))
+    while a1 < a0:
+        a1 += 360
+    out = ""
+    # the light faces the upper left: the two ranges meet at -40 degrees, so there a light and a shadow meet in a point
+    for (f0, f1), thick, slim, colour in (((-40, 140), shadow, 0.3, MUDRAIN_CLOUD[1]),
+                                          ((140, 320), light, 0.22, MUDRAIN_CLOUD[2])):
+        for k in (-360, 0, 360):
+            u0, u1 = max(a0, f0 + k), min(a1, f1 + k)
+            if u1 - u0 < 35:
+                continue
+            t = min(thick, 0.3 * r, slim * r * math.radians(u1 - u0))  # a short crescent stays slim
+            e0, e1 = pt(cx, cy, r, u0), pt(cx, cy, r, u1)
+            m = pt(cx, cy, r - t, (u0 + u1) / 2)  # the crescent's inner edge passes here, t in from the outline
+            ctrl = (2 * m[0] - (e0[0] + e1[0]) / 2, 2 * m[1] - (e0[1] + e1[1]) / 2)
+            large = 1 if u1 - u0 > 180 else 0
+            out += (f'<path d="M {xy(e0)} A {f(r)} {f(r)} 0 {large} 1 {xy(e1)} Q {xy(ctrl)} {xy(e0)} Z" '
+                    f'fill="{colour}"/>')
+    return out
+
+
+def _mudrain_drop(r, tail, lean=0.0, squash=0.9):
+    """A drop of thick mud in its own frame: the round end at the origin, a little flattened (squash), the tip up and
+    bent sideways by lean."""
+    t, k = tail * r, lean * r
+    return (f"M {f(k)} {f(-t)} C {f(k + 0.25 * r)} {f(-0.675 * t)} {f(r)} {f(-0.375 * t)} {f(r)} 0 "
+            f"A {f(r)} {f(squash * r)} 0 0 1 {f(-r)} 0 "
+            f"C {f(-r)} {f(-0.375 * t)} {f(k - 0.25 * r)} {f(-0.675 * t)} {f(k)} {f(-t)} Z")
+
+
+def _mudrain_splat():
+    """The splat: a puddle of mud seen a little from above, in one outline clockwise from its left lobe: a low nub on
+    the far left of the back rim, one tall gob flung straight up (flaring where it leaves the puddle, a round end on
+    top), a small lobe to the right, then the front coming back in bulges of unequal size. Every join is smooth, so the light
+    and shadow crescents run along it without steps. Returns the outline and the line where the puddle's top meets its
+    front side: the front, to be drawn lifted by MUDRAIN_SIDE, run out past the outline at both ends (those two ends
+    are written MUDRAIN_SIDE lower, so they land on the outline once lifted)."""
+    g, t = MUDRAIN_LOBE, MUDRAIN_LEFT
+    P = lambda c, a: xy(pt(c[0], c[1], c[2], a))  # noqa: E731
+    front = (f"C 414 468 410 476 400 479 C 390 482 378 482 368 478 "                 # a small bulge toward us
+             f"C 358 474 348 475 336 479 C 318 485 296 485 276 481 "                 # the big front bulge
+             f"C 264 479 256 474 246 474 C 236 474 230 479 220 479 "                 # a small one
+             f"C 212 479 206 465.4 {P(t, 100)}")
+    outline = (f"M {P(t, 100)} A {t[2]} {t[2]} 0 0 1 {P(t, 265)} "                  # round the left lobe
+               f"C 204 414 212 411 220 411 C 228 411 230 396 240 396 "               # up over the low nub
+               f"C 250 396 252 407 262 407 C 284 407 308 403 330 403 "               # and on along the back rim
+               f"C 346 403 355.3 367.8 {P(g, 175)} A {g[2]} {g[2]} 0 1 1 {P(g, 15)} "  # up the gob, over its end
+               f"C 393.6 371.2 396 398 414 403 "                                    # down its right side
+               f"C 428 407 440 414 444 428 C 448 444 438 462 424 466 "              # the small right lobe
+               f"{front} Z")
+    s = MUDRAIN_SIDE
+    side = f"M 452 {420 + s} C 452 {446 + s} 440 466 424 466 {front} C 186 462 180 458 170 {446 + s}"
+    return outline, side
+
+
+def sky_MudRain():
+    """Mud Rain: a heavy grey rain cloud whose lower part is dark with mud, two mud drops of unequal size falling from
+    it on a slant, and one that has hit the ground: a lumpy puddle that threw one tall gob up to the right."""
+    k = MUDRAIN_K
+    line = LINE / k  # every line 1 / k as wide, so it matches the other pictures once the fit scales it
+    cloud_d = _mudrain_cloud()
+    cloud = f'<path d="{cloud_d}"/>'
+    defs = ""
+    # the grey top: flat, then each puff's own crescents
+    puffs = f'<path d="{cloud_d}" fill="{MUDRAIN_CLOUD[0]}"/>'
+    for i in range(MUDRAIN_PUFFS):
+        puffs += _mudrain_puff_shade(i)
+    # the muddy belly below the puffs' lower edges, shaded as one
+    bd, ba = cel(cloud, *MUDRAIN_BELLY, s=22 / k, l=12 / k, ink=False)
+    edge = f"M {xy(MUDRAIN_BELLY_START)}"
+    p = MUDRAIN_BELLY_START
+    for q, b in MUDRAIN_BELLY_EDGE:  # bulging down, so drawn anticlockwise: sweep 0
+        r = _mudrain_bulge(p, q, b)
+        edge += f" A {f(r)} {f(r)} 0 0 0 {xy(q)}"
+        p = q
+    belly_clip = edge + " L 492 520 L 20 520 Z"
+    defs += bd + f'<clipPath id="mudrainBelly"><path d="{belly_clip}"/></clipPath>'
+    sil = cloud
+    drops = ""
+    for i, (x, y, r, tail, tilt, lean) in enumerate(MUDRAIN_DROPS):
+        shape = f'<path d="{_mudrain_drop(r, tail, lean)}"/>'
+        dd, da = cel(shape, *MUDRAIN_MUD, s=max(6, r * 0.3), l=max(4, r * 0.2), angle=tilt, line=line)
+        defs += dd
+        g = f"translate({x} {y}) rotate({tilt})"
+        sil += f'<g transform="{g}">{shape}</g>'
+        # the glint on the big drop's upper left (on screen), whatever its tilt
+        glint = hl(arc(0, 0, r * 0.58, 190 - tilt, 234 - tilt), 11 / k, 0.92) if i == 0 else ""
+        drops += f'<g transform="{g}">{da}{glint}</g>'
+    splat_d, side_d = _mudrain_splat()
+    splat = f'<path d="{splat_d}"/>'
+    sd, sa = cel(splat, *MUDRAIN_MUD, s=12 / k, l=9 / k, ink=False)
+    defs += sd + f'<clipPath id="mudrainSplat">{splat}</clipPath>'
+    sil += splat
+    # the puddle's thickness: the darker front side under the line where its top ends
+    side = (f'<g clip-path="url(#mudrainSplat)"><g transform="translate(0 {-MUDRAIN_SIDE})">'
+            f'<path d="{side_d} L 120 600 L 560 600 Z" fill="{MUDRAIN_MUD[1]}"/></g></g>')
+    splat_art = sa + side + f'<path d="{splat_d}" fill="none" stroke="{INK}" stroke-width="{f(line)}" stroke-linejoin="round"/>'
+    # the side puffs sit in front of the crown: their circles carried on into it as short ink folds
+    c1, r1 = _mudrain_arc(1)[3:]
+    c3, r3 = _mudrain_arc(3)[3:]
+    folds = (f'<path d="{arc(c1[0], c1[1], r1, -38, 4)}" fill="none" stroke="{INK}" stroke-width="{f(line)}" stroke-linecap="round"/>'
+             f'<path d="{arc(c3[0], c3[1], r3, 200, 236)}" fill="none" stroke="{INK}" stroke-width="{f(line)}" stroke-linecap="round"/>')
+    defs += f'<clipPath id="mudrainCloud">{cloud}</clipPath>'
+    art = (f'{splat_art}<g clip-path="url(#mudrainCloud)">{puffs}<g clip-path="url(#mudrainBelly)">{ba}</g></g>{folds}'
+           f'<path d="{cloud_d}" fill="none" stroke="{INK}" stroke-width="{f(line)}" stroke-linejoin="round"/>'
+           f'{hl(arc(c1[0], c1[1], r1 - 16, 200, 244), 12 / k, 0.92)}{drops}')
+    # the fit: sil and art in the same transform; the outline drawn 1 / k as wide, so it stays OUTLINE once scaled
+    cx, cy, _, tx, ty = MUDRAIN_FIT
+    fit = f"translate({tx} {ty}) scale({k}) translate({-cx} {-cy})"
+    sil = f'<g transform="{fit}" stroke-width="{f(OUTLINE / k)}">{sil}</g>'
+    art = f'<g transform="{fit}">{art}</g>'
+    return svg(defs, sil, art)
+
+
+# Blizzard (mutation Frozen): a big faceted ice snowflake, tilted, over the corner of a pale cloud, wind streaks.
+BLIZZARD_ICE = ("#E2F5FF", "#A3D8FA", "#64A6E2", "#3F77C0")  # facet tones: facing the light .. facing away
+BLIZZARD_C = (288, 213)  # the flake's centre
+BLIZZARD_TILT = 22  # no arm points straight into the light, so every arm shows a lit and a shaded half
+BLIZZARD_PLATE = 68  # the hexagonal plate in the middle
+# per arm, clockwise from the top: length, spine half width, where its branches leave (fraction of the length),
+# how far each branch reaches past the spine's edge (its two sides), branch half width, branch angle off the spine.
+# A real flake grows unevenly: the arm reaching for the cloud is the shortest, the one into the light the longest.
+BLIZZARD_ARMS = [
+    (160, 24, 0.64, (37, 31), 18, 37),
+    (156, 23, 0.66, (31, 35), 18, 36),
+    (143, 25, 0.64, (26, 28), 19, 38),
+    (129, 22, 0.69, (26, 22), 17, 36),
+    (141, 23, 0.66, (26, 20), 18, 35),
+    (175, 26, 0.63, (31, 35), 20, 37),
+]
+BLIZZARD_CLOUD = [(111, 399, 42), (176, 371, 53), (229, 406, 35), (82, 430, 26)]  # lumps: x, y, radius
+BLIZZARD_CLOUD_BASE = (58, 408, 208, 48)  # x, y, width, height of the flat underside
+# wind: the curve a streak follows (start, control, end), then a curl (radius, how far round it turns) or None, its
+# width at the start and at the end. Each starts hidden inside the cloud and leaves its right side: a long gust that
+# curls up and back, and a short one above it that thins to a point under the flake.
+BLIZZARD_WIND = [
+    (((234, 437), (330, 445), (398, 441)), (33, 240), 24, 10),
+    (((255, 399), (302, 395), (348, 386)), None, 26, 1),
+]
+# solid ink between the short streak's tip, the curl and the long streak (the curl's eye included): three outlines
+# nearly meet there and would leave pin holes of plate showing through. Unstroked, and inside the outline, so the
+# silhouette keeps its shape.
+BLIZZARD_WEB = [(330, 392), (348, 386), (378, 396), (398, 394), (414, 404), (414, 436), (330, 442)]
+
+
+def _blizzard_tone(nx, ny):
+    """The tone of a face whose outward normal is (nx, ny): the light comes from the top left."""
+    dot = (-nx - ny) / math.sqrt(2)
+    if dot > 0.5:
+        return BLIZZARD_ICE[0]
+    if dot > 0:
+        return BLIZZARD_ICE[1]
+    if dot > -0.5:
+        return BLIZZARD_ICE[2]
+    return BLIZZARD_ICE[3]
+
+
+def _blizzard_blade(o, a, pts):
+    """A crystal blade from origin o along screen angle a. pts: (along, across) on one side, from the root to the tip;
+    mirrored for the other side. Returns (outline, [(half polygon, tone), ...]): each half lit or shaded by where its
+    side faces."""
+    u = (math.cos(math.radians(a)), math.sin(math.radians(a)))
+    v = (-u[1], u[0])
+    P = lambda al, ac: (o[0] + al * u[0] + ac * v[0], o[1] + al * u[1] + ac * v[1])
+    side_a = [P(al, ac) for al, ac in pts]
+    side_b = [P(al, -ac) for al, ac in pts]
+    outline = side_a + side_b[::-1]
+    halves = []
+    for s, side in ((1, side_a), (-1, side_b)):
+        halves.append(([P(pts[0][0], 0)] + side, _blizzard_tone(s * v[0], s * v[1])))
+    return outline, halves
+
+
+def _blizzard_arms():
+    """Every arm as (spine, [branch, branch]); each piece is (outline, halves) from _blizzard_blade."""
+    cx, cy = BLIZZARD_C
+    arms = []
+    for i, (L, hw, at, reach, bhw, bang) in enumerate(BLIZZARD_ARMS):
+        a = -90 + BLIZZARD_TILT + i * 60
+        u = (math.cos(math.radians(a)), math.sin(math.radians(a)))
+        tip = hw * 1.7
+        spine = _blizzard_blade((cx, cy), a, [(0, hw), (L - tip, hw * 0.86), (L, 0)])
+        o = (cx + at * L * u[0], cy + at * L * u[1])
+        branches = []
+        for s, r in zip((1, -1), reach):
+            bl = hw / math.sin(math.radians(bang)) + r  # its root sits under the spine
+            branches.append(_blizzard_blade(o, a + s * bang, [(0, bhw), (bl - bhw * 2.0, bhw * 0.92), (bl, 0)]))
+        arms.append((spine, branches))
+    return arms
+
+
+def _blizzard_flake():
+    """The flake's silhouette and art. One ink halo round the whole flake, then every fill on top (branches first, the
+    spines over their roots), so each arm and its branches read as one piece of ice; the plate goes last, inked."""
+    cx, cy = BLIZZARD_C
+    arms = _blizzard_arms()
+    pieces = [p for spine, branches in arms for p in [spine] + branches]
+    sil = "".join(f'<path d="{poly(ol)}"/>' for ol, _ in pieces)
+    fills = "".join(f'<path d="{poly(h)}" fill="{t}"/>' for _, branches in arms for _, halves in branches for h, t in halves)
+    fills += "".join(f'<path d="{poly(h)}" fill="{t}"/>' for (_, halves), _ in arms for h, t in halves)
+    R = BLIZZARD_PLATE
+    hexp = [pt(cx, cy, R, -90 + BLIZZARD_TILT + k * 60) for k in range(6)]
+    plate = ""
+    for k in range(6):
+        mid = -90 + BLIZZARD_TILT + k * 60 + 30
+        plate += f'<path d="{poly([(cx, cy), hexp[k], hexp[(k + 1) % 6]])}" fill="{_blizzard_tone(math.cos(math.radians(mid)), math.sin(math.radians(mid)))}"/>'
+    plate += f'<path d="{poly(hexp)}" fill="none" stroke="{INK}" stroke-width="{LINE}" stroke-linejoin="round"/>'
+    sil += f'<path d="{poly(hexp)}"/>'
+    # one hard highlight along the lit half of the long arm that reaches into the light (top left)
+    L5, hw5 = BLIZZARD_ARMS[5][0], BLIZZARD_ARMS[5][1]
+    a5 = math.radians(-90 + BLIZZARD_TILT + 300)
+    u5, v5 = (math.cos(a5), math.sin(a5)), (-math.sin(a5), math.cos(a5))
+    P = lambda al, ac: (cx + al * u5[0] + ac * v5[0], cy + al * u5[1] + ac * v5[1])
+    glint = hl(f"M {xy(P(L5 * 0.66, -hw5 * 0.46))} L {xy(P(L5 * 0.8, -hw5 * 0.34))}", 12, 0.95)
+    return sil, fills + plate + glint
+
+
+def _blizzard_streak(run, curl, w0, w1):
+    """A wind streak: it follows the curve `run`, then (if `curl`) turns up and back round a circle that sits on the
+    run's end, winding in a little, tapering from w0 to w1. Returns (outline, [shaded bands]). Each edge is shaded where
+    it faces away from the light (bottom right): along the run that is the lower edge, round the top of the curl the
+    inner edge, and the band thins to nothing where the streak runs along the light."""
+    (x0, y0), (qx, qy), (x1, y1) = run
+    path = []
+    for i in range(25):
+        t = i / 24
+        path.append(((1 - t) ** 2 * x0 + 2 * (1 - t) * t * qx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * qy + t * t * y1))
+    if curl:
+        r, turn = curl
+        cx, cy = x1, y1 - r  # the curl starts at the run's end, heading the same way (right)
+        n = 30
+        for i in range(1, n + 1):
+            a = 90 - turn * i / n  # anticlockwise on screen: up the far side, back over the top
+            path.append(pt(cx, cy, r * (1 - 0.2 * i / n), a))  # it winds in a little, like a real gust
+    total = sum(math.dist(p, q) for p, q in zip(path, path[1:]))
+    top, low, top_in, low_in, run_len = [], [], [], [], 0.0
+    for i, p in enumerate(path):
+        q0, q1 = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+        dx, dy = q1[0] - q0[0], q1[1] - q0[1]
+        d = math.hypot(dx, dy) or 1
+        nx, ny = dy / d, -dx / d  # the normal on the streak's left-hand side (up, along the run)
+        if i:
+            run_len += math.dist(path[i - 1], p)
+        w = (w0 + (w1 - w0) * run_len / total) / 2
+        away = (nx + ny) / math.sqrt(2)  # > 0: the left-hand edge faces away from the light
+        f_top = min(max(away / 0.5, 0), 1)
+        f_low = min(max(-away / 0.5, 0), 1)
+        top.append((p[0] + nx * w, p[1] + ny * w))
+        low.append((p[0] - nx * w, p[1] - ny * w))
+        top_in.append((p[0] + nx * w * (1 - 0.85 * f_top), p[1] + ny * w * (1 - 0.85 * f_top)))
+        low_in.append((p[0] - nx * w * (1 - 0.85 * f_low), p[1] - ny * w * (1 - 0.85 * f_low)))
+    bands = [low_in + low[::-1]]
+    if any(t != e for t, e in zip(top_in, top)):
+        bands.append(top_in + top[::-1])
+    return top + low[::-1], bands
+
+
+def _blizzard_seam(c1, c2, length):
+    """A short ink seam where two cloud lumps meet: it starts on the silhouette at their upper crossing and runs into
+    the cloud, so it reads as the dip between two bumps."""
+    (x1, y1, r1), (x2, y2, r2) = c1, c2
+    dx, dy = x2 - x1, y2 - y1
+    d = math.hypot(dx, dy)
+    a = (r1 * r1 - r2 * r2 + d * d) / (2 * d)
+    h = math.sqrt(max(r1 * r1 - a * a, 0))
+    mx, my = x1 + a * dx / d, y1 + a * dy / d
+    p = min((mx + h * dy / d, my - h * dx / d), (mx - h * dy / d, my + h * dx / d), key=lambda q: q[1])  # the upper one
+    start = (p[0] - 3, p[1] - 6)  # a hair outside, so it joins the outline
+    end = (p[0] + length * 0.2, p[1] + length)
+    ctrl = (p[0] - length * 0.25, p[1] + length * 0.55)
+    return f'<path d="M {xy(start)} Q {xy(ctrl)} {xy(end)}" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>'
+
+
+def sky_Blizzard():
+    """Blizzard: a big ice snowflake, tilted, six chunky arms of unequal length each with a V of branches, cut into lit
+    and shaded halves round a hexagonal plate; over the corner of a pale cloud that blows two wind streaks of unequal
+    length, the long one curling off."""
+    flake_sil, flake_art = _blizzard_flake()
+    bx, by, bw, bh = BLIZZARD_CLOUD_BASE
+    cloud = "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in BLIZZARD_CLOUD)
+    cloud += f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="{bh // 2}"/>'
+    cd, ca = cel(cloud, "#DDE5F0", "#AEBBD0", "#FFFFFF", s=16, l=10, ink=False)
+    seam = _blizzard_seam(BLIZZARD_CLOUD[0], BLIZZARD_CLOUD[1], 28)
+    wind_sil, wind = "", ""
+    for run, curl, w0, w1 in BLIZZARD_WIND:
+        o, bands = _blizzard_streak(run, curl, w0, w1)
+        wind_sil += f'<path d="{poly(o)}"/>'
+        wind += f'<path d="{poly(o)}" fill="#E6F4FF"/>' + "".join(f'<path d="{poly(b)}" fill="#A3CDEF"/>' for b in bands)
+    defs = cd + f'<g id="blizzardFlake">{flake_sil}</g>'
+    art = (wind + ca + seam
+           + f'<use href="#blizzardFlake" fill="{INK}" stroke="{INK}" stroke-width="26" stroke-linejoin="round"/>'
+           + flake_art)
+    sil = f'{wind_sil}{cloud}{flake_sil}<path d="{poly(BLIZZARD_WEB)}" stroke-width="0"/>'
+    return svg(defs, sil, art)
+
+
+# ------------------------------------------------------------------ sky event: Toxic Fog (GUI round 27)
+TOXICFOG_FOG = ("#A6D83A", "#6A9C26", "#D6EF7A")      # the fog bank: base, shadow, light
+TOXICFOG_SLIME = ("#78D62A", "#43941E", "#AEEF5C")    # the drips
+TOXICFOG_BUBBLE = ("#B4EE52", "#6CB02A", "#E2FB9C")   # the bubbles
+TOXICFOG_FIT = (264, 262, 0.92, 256, 258)  # drawn about (264, 262), scaled to sit with the sun and moon at (256, 258)
+# the bank's outline, clockwise from its lower left: lumps of four sizes over the top, a sagging underside
+TOXICFOG_START = (70, 344)
+TOXICFOG_LUMPS = [(104, 236, 60), (262, 170, 90), (360, 216, 62), (452, 318, 72)]  # to x, to y, radius
+TOXICFOG_UNDER = [("C", (466, 344), (432, 362), (400, 354)), ("Q", (332, 372), (270, 356)),
+                  ("Q", (196, 372), (132, 358)), ("C", (112, 354), (86, 356), (70, 344))]
+# x, top (hidden in the fog), bottom of the drop, width at the top: no two alike
+TOXICFOG_DRIPS = [(118, 326, 446, 52), (222, 338, 418, 36), (346, 330, 482, 62)]
+# cx, cy, r: one rising out of the fog, one already loose
+TOXICFOG_BUBBLES = [(370, 150, 52), (448, 76, 33)]
+
+
+def _toxicfog_p(x, y):
+    """A point of the drawing, fitted to the canvas (TOXICFOG_FIT)."""
+    cx, cy, k, tx, ty = TOXICFOG_FIT
+    return (tx + (x - cx) * k, ty + (y - cy) * k)
+
+
+def _toxicfog_k(v):
+    return v * TOXICFOG_FIT[2]
+
+
+def _toxicfog_bank():
+    d = f"M {xy(_toxicfog_p(*TOXICFOG_START))}"
+    for x, y, r in TOXICFOG_LUMPS:
+        d += f" A {f(_toxicfog_k(r))} {f(_toxicfog_k(r))} 0 0 1 {xy(_toxicfog_p(x, y))}"
+    for seg in TOXICFOG_UNDER:
+        d += f" {seg[0]} " + " ".join(xy(_toxicfog_p(*q)) for q in seg[1:])
+    return d + " Z"
+
+
+def _toxicfog_drip(x, y0, y1, w):
+    """One slime drip as a single path: hangs from the fog at full width, thins to a neck, ends in a round drop."""
+    P = _toxicfog_p
+    a, r, b = w / 2, w * 0.56, w * 0.3
+    yc = y1 - r
+    L = yc - y0
+    lft, rgt = P(x - r * 0.82, yc - r * 0.55), P(x + r * 0.82, yc - r * 0.55)
+    return (f"M {xy(P(x - a, y0))} C {xy(P(x - a, y0 + 0.45 * L))} {xy(P(x - b, yc - 1.3 * r))} {xy(lft)} "
+            f"A {f(_toxicfog_k(r))} {f(_toxicfog_k(r))} 0 1 0 {xy(rgt)} "
+            f"C {xy(P(x + b, yc - 1.3 * r))} {xy(P(x + a, y0 + 0.45 * L))} {xy(P(x + a, y0))} Z")
+
+
+def sky_ToxicFog():
+    """Toxic Fog: a low, lumpy bank of sickly green fog. Slime hangs off its underside in drips of unequal length,
+    one bubble rises out of its top and a smaller one has already come loose."""
+    P, K = _toxicfog_p, _toxicfog_k
+    bank = f'<path d="{_toxicfog_bank()}"/>'
+    bd, ba = cel(bank, *TOXICFOG_FOG, s=24, l=14)
+    defs, drips, sil = bd, "", ""
+    for x, y0, y1, w in TOXICFOG_DRIPS:
+        d = f'<path d="{_toxicfog_drip(x, y0, y1, w)}"/>'
+        dd, da = cel(d, *TOXICFOG_SLIME, s=10, l=6)
+        defs += dd
+        drips += da
+        sil += d
+    bubbles = ""
+    for cx, cy, r in TOXICFOG_BUBBLES:
+        c = f'<circle cx="{f(P(cx, cy)[0])}" cy="{f(P(cx, cy)[1])}" r="{f(K(r))}"/>'
+        cd, ca = cel(c, *TOXICFOG_BUBBLE, s=K(r) * 0.36, l=K(r) * 0.2)
+        defs += cd
+        bubbles += ca
+        sil += c
+    # the seams where one lump of fog rolls over the next: each runs in from a notch of the outline, unequal lengths
+    seams = "".join(
+        f'<path d="M {xy(P(*a))} Q {xy(P(*b))} {xy(P(*c))}" fill="none" stroke="{INK}" stroke-width="8" stroke-linecap="round"/>'
+        for a, b, c in (((262, 184), (246, 214), (254, 246)), ((108, 250), (128, 264), (140, 288))))
+    bx, by, br = TOXICFOG_BUBBLES[0]
+    art = (f'{drips}{bubbles}{ba}{seams}'
+           f'{hl(arc(*P(bx, by), K(br - 16), 200, 250), 11, 0.95)}'
+           f'{hl(arc(*P(196, 252), K(64), 205, 240), 12, 0.9)}')
+    return svg(defs, sil + bank, art)
+
+
+# Aurora (Neon): a round patch of night sky with a band of light rolling across it, standing on a mountain range that
+# is wider than the sky at its foot. The band is flat light (no shading facets, so it never reads as crystal): green
+# along its hem, rising in rays of unequal height and width to Neon pink tips, with brighter streaks up some rays.
+AURORA_SKY = (256, 236, 196)  # the night disc: centre x, y, radius
+AURORA_HEM = [(40, 300), (120, 312), (200, 300), (270, 270), (340, 238), (410, 222), (480, 226)]
+AURORA_RAYS = [  # (x, width, height above the hem); the notch between two rays is NOTCH above the hem
+    (62, 34, 100), (106, 42, 154), (150, 28, 96), (196, 46, 182), (246, 30, 124), (292, 48, 160), (340, 28, 108),
+    (386, 42, 144), (436, 34, 94),
+]
+AURORA_NOTCH = [40, 52, 44, 58, 46, 54, 42, 50, 40, 44]  # one per gap, and both ends
+AURORA_SPLIT_UP = 58  # pink from this far above the hem
+AURORA_STREAKS = [(106, 20, 120), (196, 24, 150), (292, 22, 128)]  # (x, width, height above the hem)
+AURORA_MOUNTAIN = [(34, 474), (108, 384), (138, 402), (198, 324), (262, 412), (350, 302), (414, 392), (440, 376),
+                   (480, 474)]
+AURORA_SNOW = [
+    [(198, 324), (178, 350), (189, 344), (197, 355), (208, 343), (218, 350)],
+    [(350, 302), (328, 336), (340, 329), (348, 342), (360, 330), (368, 339), (374, 336)],
+]
+AURORA_SNOW_SHADE = [
+    [(198, 324), (199, 353), (208, 343), (218, 350)],
+    [(350, 302), (352, 340), (360, 330), (368, 339), (374, 336)],
+]
+
+
+def _aurora_hem_y(x):
+    pts = AURORA_HEM
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x0 <= x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return pts[0][1] if x < pts[0][0] else pts[-1][1]
+
+
+def _aurora_band():
+    """The band: rays along the top (each a tall narrow spike leaning a little right), the hem back underneath."""
+    top = []
+    xs = [x for x, _, _ in AURORA_RAYS]
+    x_start = xs[0] - 60
+    top.append((x_start, _aurora_hem_y(x_start) - AURORA_NOTCH[0]))
+    for i, (x, w, h) in enumerate(AURORA_RAYS):
+        top += [(x - w / 2, _aurora_hem_y(x - w / 2) - AURORA_NOTCH[i] - 6), (x + w * 0.12, _aurora_hem_y(x) - h),
+                (x + w / 2, _aurora_hem_y(x + w / 2) - AURORA_NOTCH[i + 1] - 6)]
+    x_end = xs[-1] + 60
+    top.append((x_end, _aurora_hem_y(x_end) - AURORA_NOTCH[-1]))
+    hem = [(x, y) for x, y in AURORA_HEM[::-1]]
+    return poly(top + [(x_end + 40, _aurora_hem_y(x_end))] + hem + [(x_start - 40, _aurora_hem_y(x_start))])
+
+
+def sky_Aurora():
+    """Aurora: a disc of night sky with a band of light across it (flat green hem, rays of unequal size up to Neon pink
+    tips, brighter streaks up three rays), on a slate mountain range wider than the disc, snow on the two peaks. One
+    light from the top left: the sky and the mountains carry shadow and light crescents; the caps' right halves shade."""
+    cx, cy, r = AURORA_SKY
+    disc = f'<circle cx="{cx}" cy="{cy}" r="{r}"/>'
+    mountain = poly(AURORA_MOUNTAIN)
+    band = _aurora_band()
+    pink_split = []
+    for x, y in AURORA_HEM:
+        pink_split.append((x, y - AURORA_SPLIT_UP))
+    pink_region = poly([(-20, pink_split[0][1])] + pink_split + [(540, pink_split[-1][1]), (540, -40), (-20, -40)])
+    sd, sa = cel(disc, "#2B2452", "#1D173C", "#3D3470", s=26, l=16)
+    md, ma = cel(f'<path d="{mountain}"/>', "#575073", "#36304F", "#7A72A0", s=24, l=14)
+    streaks = "".join(
+        f'<path d="{poly([(x - w / 2, _aurora_hem_y(x) + 30), (x + w / 2, _aurora_hem_y(x) + 30), (x + w * 0.16, _aurora_hem_y(x) - h), (x - w * 0.04, _aurora_hem_y(x) - h)])}"/>'
+        for x, w, h in AURORA_STREAKS)
+    defs = (sd + md + f'<clipPath id="auroraSky"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
+            f'<clipPath id="auroraBand"><path d="{band}"/></clipPath>'
+            f'<clipPath id="auroraPink"><path d="{pink_region}"/></clipPath>')
+    light = (f'<g clip-path="url(#auroraSky)">'
+             f'<path d="{band}" fill="#45DE82"/>'
+             f'<g clip-path="url(#auroraBand)">'
+             f'<path d="{pink_region}" fill="#FF45C6"/>'
+             f'<g fill="#B4FFCE">{streaks}</g>'
+             f'<g clip-path="url(#auroraPink)" fill="#FFB8EC">{streaks}</g></g>'
+             f'<path d="{band}" fill="none" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/></g>')
+    snow = "".join(f'<path d="{poly(c)}" fill="#F3F6FF"/>' for c in AURORA_SNOW)
+    shade = "".join(f'<path d="{poly(c)}" fill="#BCC6E6"/>' for c in AURORA_SNOW_SHADE)
+    art = (sa + light
+           + f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{INK}" stroke-width="{LINE}"/>'
+           + hl("M 188 196 L 194 168", 8, 0.9)
+           + ma + snow + shade
+           + "".join(f'<path d="{poly(c)}" fill="none" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
+                     for c in AURORA_SNOW))
+    return svg(defs, f'{disc}<path d="{mountain}"/>', art)
+
+
+# Thunderstorm (Electric): a heavy storm cloud with a zigzag bolt breaking out beneath it.
+# The cloud is one path of arcs (lobes of unequal size), so its ink line runs only round the outside.
+THUNDERSTORM_CLOUD_START = (56, 238)
+THUNDERSTORM_CLOUD = [  # (to point, arc radius, large-arc flag): clockwise, each arc bulging outward
+    ((72, 158), 44, 0),    # small left lobe
+    ((150, 96), 62, 0),    # upper-left lobe
+    ((318, 74), 100, 0),   # the big crown
+    ((402, 132), 56, 0),   # right lobe
+    ((448, 222), 52, 0),   # far right lobe
+    ((374, 270), 58, 0),   # the hanging belly, right to left
+    ((252, 280), 84, 0),
+    ((138, 272), 72, 0),
+    ((56, 238), 48, 0),
+]
+# the dark underside: below the front puffs' lower edges (unequal scallops bulging down), left to right
+THUNDERSTORM_BELLY_START = (20, 198)
+THUNDERSTORM_BELLY = [((128, 220), 62, 0), ((206, 234), 44, 0), ((352, 214), 88, 0), ((492, 178), 80, 0)]
+THUNDERSTORM_BOLT = [(214, 204), (362, 204), (304, 316), (392, 302), (300, 404), (330, 396), (186, 484),
+                     (240, 364), (150, 374)]
+THUNDERSTORM_COLS = ("#766C98", "#463D62", "#A59BC6")  # cloud: body, underside and shade, lit rim
+
+
+def _thunderstorm_lumps(start, segs, close=True, sweep=1):
+    d = f"M {xy(start)}"
+    for p, r, large in segs:
+        d += f" A {f(r)} {f(r)} 0 {large} {sweep} {xy(p)}"
+    return d + (" Z" if close else "")
+
+
+def sky_Thunderstorm():
+    """Thunderstorm: a heavy purple-grey storm cloud, lobes of unequal size over a dark underside, with one big
+    jagged bolt breaking out from under it (legs of unequal length, one small extra jog)."""
+    cloud = _thunderstorm_lumps(THUNDERSTORM_CLOUD_START, THUNDERSTORM_CLOUD)
+    bolt = poly(THUNDERSTORM_BOLT)
+    body, dark, rim = THUNDERSTORM_COLS
+    cd, ca = cel(f'<path d="{cloud}"/>', body, dark, rim, s=24, l=14, ink=False)
+    bd, ba = cel(f'<path d="{bolt}"/>', "#FFE23C", "#F0A818", "#FFF5A6", s=16, l=10)
+    # the scallops bulge down, so walking left to right they turn the other way: sweep 0
+    edge = _thunderstorm_lumps(THUNDERSTORM_BELLY_START, THUNDERSTORM_BELLY, close=False, sweep=0)
+    belly = edge + " L 520 520 L -10 520 Z"
+    # the right lobe's circle carried on inside the crown: the crown sits behind it
+    fold = arc(346.9, 122, 56, 190, 239)
+    defs = cd + bd + f'<clipPath id="thunderCloud"><path d="{cloud}"/></clipPath>'
+    art = (ba + hl("M 176 356 L 192 314", 11, 0.9) + ca
+           + f'<g clip-path="url(#thunderCloud)"><path d="{belly}" fill="{dark}"/>'
+           f'<path d="{edge}" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/></g>'
+           + f'<path d="{fold}" fill="none" stroke="{INK}" stroke-width="8" stroke-linecap="round"/>'
+           + f'<path d="{cloud}" fill="none" stroke="{INK}" stroke-width="{LINE}" stroke-linejoin="round"/>'
+           + hl(arc(146, 152, 44, 198, 248), 12, 0.92))
+    return svg(defs, f'<path d="{cloud}"/><path d="{bolt}"/>', art)
+
+
+STARLIGHT_TIPS = [(0, 234), (73, 215), (143, 225), (217, 209), (289, 221)]  # angle from the top point, reach: none alike
+STARLIGHT_VALLEYS = [120, 112, 124, 114, 118]  # the notch after each point
+STARLIGHT_TABLE = [83, 75, 81, 73, 79]  # the table's corner on each point's ridge
+STARLIGHT_TONES = ["#FFFFFF", "#DDF6FF", "#A9E4FB", "#6FC0EC", "#4592D2"]  # brightest to deepest facet
+STARLIGHT_TABLE_TONE = "#C4ECFD"  # the flat top: a shade under the brightest facets, so its glint shows
+
+
+def _starlight_tone(a, b, c):
+    """The facet's tone from its tilt: the gem is a low pyramid (girdle at height 0, table raised), lit from the top
+    left and a little from the front."""
+    ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+    vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+    nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+    if nz < 0:
+        nx, ny, nz = -nx, -ny, -nz
+    n = math.sqrt(nx * nx + ny * ny + nz * nz)
+    lx, ly, lz = -0.62, -0.62, 0.48
+    ln = math.sqrt(lx * lx + ly * ly + lz * lz)
+    v = (nx * lx + ny * ly + nz * lz) / (n * ln)
+    for i, t in enumerate((0.86, 0.66, 0.42, 0.12)):
+        if v > t:
+            return STARLIGHT_TONES[i]
+    return STARLIGHT_TONES[4]
+
+
+def sky_Starlight():
+    """Starlight: one big five-point star cut like a gem, leaning a little. A raised pentagon table, each point cut into
+    a lit and a shaded half along its ridge, small facets in the notches; points of unequal reach. One hard glint."""
+    rot, H = -78, 58
+
+    def at(r, a, z=0):
+        return (r * math.cos(math.radians(rot + a)), r * math.sin(math.radians(rot + a)), z)
+    tips = [at(r, a) for a, r in STARLIGHT_TIPS]
+    vals = [at(STARLIGHT_VALLEYS[i], (a + STARLIGHT_TIPS[(i + 1) % 5][0] + (360 if i == 4 else 0)) / 2)
+            for i, (a, r) in enumerate(STARLIGHT_TIPS)]
+    table = [at(STARLIGHT_TABLE[i], a, H) for i, (a, r) in enumerate(STARLIGHT_TIPS)]
+    # centre the star's box on the canvas
+    ox = 256 - (min(p[0] for p in tips) + max(p[0] for p in tips)) / 2
+    oy = 256 - (min(p[1] for p in tips) + max(p[1] for p in tips)) / 2
+    tips, vals, table = ([(p[0] + ox, p[1] + oy, p[2]) for p in ps] for ps in (tips, vals, table))
+    P = lambda ps: poly([p[:2] for p in ps])
+    outline = [p for i in range(5) for p in (tips[i], vals[i])]
+    facets = []
+    for i in range(5):
+        q, t, vl, vr, qn = table[i], tips[i], vals[i - 1], vals[i], table[(i + 1) % 5]
+        facets += [([q, vl, t], _starlight_tone(q, vl, t)), ([q, t, vr], _starlight_tone(q, t, vr)),
+                   ([q, vr, qn], _starlight_tone(q, vr, qn))]
+    face = "".join(f'<path d="{P(pts)}" fill="{c}" stroke="{c}" stroke-width="1.5" stroke-linejoin="round"/>' for pts, c in facets)
+    top = f'<path d="{P(table)}" fill="{STARLIGHT_TABLE_TONE}"/>'
+    ridges = "".join(f'<path d="M {xy(table[i])} L {xy(tips[i])} M {xy(table[i])} L {xy(vals[i])} M {xy(table[i])} L {xy(vals[i - 1])}" '
+                     f'fill="none" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>' for i in range(5))
+    tline = f'<path d="{P(table)}" fill="none" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>'
+    # the glint: along the table's edge that faces the light, set in from it
+    a, b = table[4], table[0]
+    cxx, cyy = sum(p[0] for p in table) / 5, sum(p[1] for p in table) / 5
+    k = 0.2
+    g0 = (a[0] + (cxx - a[0]) * k + (b[0] - a[0]) * 0.16, a[1] + (cyy - a[1]) * k + (b[1] - a[1]) * 0.16)
+    g1 = (b[0] + (cxx - b[0]) * k - (b[0] - a[0]) * 0.3, b[1] + (cyy - b[1]) * k - (b[1] - a[1]) * 0.3)
+    star = poly([p[:2] for p in outline])
+    art = (face + top + ridges + tline + hl(f"M {xy(g0)} L {xy(g1)}", 12, 0.95)
+           + f'<path d="{star}" fill="none" stroke="{INK}" stroke-width="{LINE}" stroke-linejoin="round"/>')
+    return svg("", f'<path d="{star}"/>', art)
+
+
+# The outer corona's flame tongues: (base centre angle, base half width in degrees, reach, lean of the tip in degrees).
+# Hand-placed round the clock: uneven reach, uneven width, most leaning clockwise, two leaning back.
+ECLIPSE_TONGUES = [(-90, 15, 216, 11), (-48, 11, 184, 6), (-10, 13, 206, 13), (30, 12, 196, -5), (70, 16, 214, 9),
+                   (112, 10, 178, 10), (150, 15, 208, -7), (192, 12, 192, 8), (230, 11, 181, 12)]
+ECLIPSE_BASE = 138  # the radius the tongues rise from
+# The bright inner corona: a ring that swells in soft uneven licks, (angle, half width, swell), out of step with the
+# outer tongues.
+ECLIPSE_INNER = [(-128, 26, 12), (-62, 18, 6), (2, 30, 11), (70, 20, 4), (136, 28, 9), (204, 22, 13)]
+ECLIPSE_INNER_BASE = 121
+
+
+def _eclipse_flames(cx, cy, tongues, rv):
+    """One closed path: each tongue rises out of the base circle and narrows into a leaning point; the gaps between
+    tongues dip a little inside the base circle."""
+    n = len(tongues)
+    d = ""
+    for i, (c, hw, reach, lean) in enumerate(tongues):
+        ta = c + lean
+        left, right, tip = pt(cx, cy, rv, c - hw), pt(cx, cy, rv, c + hw), pt(cx, cy, reach, ta)
+        h = reach - rv
+        if i == 0:
+            d += f"M {xy(left)} "
+        c1 = pt(cx, cy, rv + h * 0.48, c - hw * 0.92 + lean * 0.2)
+        c2 = pt(cx, cy, reach - h * 0.30, ta - hw * 0.22)
+        c3 = pt(cx, cy, reach - h * 0.42, ta + hw * 0.18)
+        c4 = pt(cx, cy, rv + h * 0.36, c + hw * 0.98 + lean * 0.3)
+        d += f"C {xy(c1)} {xy(c2)} {xy(tip)} C {xy(c3)} {xy(c4)} {xy(right)} "
+        nc, nhw = tongues[(i + 1) % n][:2]
+        if nc < c:
+            nc += 360
+        nleft = pt(cx, cy, rv, nc - nhw)
+        d += f"Q {xy(pt(cx, cy, rv - 10, (c + hw + nc - nhw) / 2))} {xy(nleft)} "
+    return d + "Z"
+
+
+def _eclipse_glow(cx, cy, rv, swells):
+    """A round ring edge with soft swells: the radius at each angle is the base plus every swell that reaches it."""
+    pts = []
+    for k in range(0, 360, 3):
+        r = rv
+        for a, hw, h in swells:
+            dd = (k - a + 180) % 360 - 180
+            if abs(dd) < hw:
+                r += h * 0.5 * (1 + math.cos(math.pi * dd / hw))
+        pts.append(pt(cx, cy, r, k))
+    return poly(pts)
+
+
+def sky_Eclipse():
+    """Eclipse: a near-black violet moon over the sun, sitting a little low and right, so the white edge of the sun
+    still shows on its top left. Round it a gold corona of uneven flame tongues over a pale inner corona."""
+    cx, cy = 256, 256
+    mx, my, R = 262, 263, 96
+    corona = f'<path d="{_eclipse_flames(cx, cy, ECLIPSE_TONGUES, ECLIPSE_BASE)}"/>'
+    cd, ca = cel(corona, "#FFC23A", "#EC8420", "#FFE184", s=18, l=11)
+    inner = f'<path d="{_eclipse_glow(cx - 3, cy - 3, ECLIPSE_INNER_BASE, ECLIPSE_INNER)}" fill="#FFF2B0"/>'
+    disc = f'<circle cx="{mx}" cy="{my}" r="{R}"/>'
+    dd, da = cel(disc, "#2F2150", "#1F1536", "#45357A", s=18, l=11)
+    craters = "".join(
+        f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#251A40"/>'
+        for x, y, rx, ry in ((296, 294, 21, 17), (240, 314, 12, 10), (300, 228, 9, 7)))
+    defs = cd + dd + f'<clipPath id="eclipseClip">{disc}</clipPath>'
+    art = (f'{ca}{inner}{da}<g clip-path="url(#eclipseClip)">{craters}</g>'
+           f'<circle cx="{mx}" cy="{my}" r="{R}" fill="none" stroke="{INK}" stroke-width="{LINE}"/>'
+           f'{hl(arc(mx, my, R + 11, 194, 250), 11, 0.95)}')
+    return svg(defs, corona, art)
+
+
+RAINBOWSKY_C = (266, 272)  # the arc's centre
+RAINBOWSKY_RO, RAINBOWSKY_RI = 190, 80  # outer and inner radius of the bands
+RAINBOWSKY_FOOT = 360  # the legs run on straight below the centre to here, hidden inside the clouds
+# the two clouds: puffs (x, y, r) of unequal sizes and a flat-bottomed body (x, y, w, h, rx); the left one is the big one
+RAINBOWSKY_CLOUD_BIG = ([(128, 318, 56), (78, 352, 38), (182, 344, 42), (60, 392, 24), (206, 390, 26)], (58, 352, 152, 72, 30))
+RAINBOWSKY_CLOUD_SMALL = ([(374, 324, 36), (422, 306, 42), (458, 344, 22), (360, 366, 22)], (352, 330, 118, 56, 26))
+RAINBOWSKY_CLOUD = ("#F2F5FF", "#BAC6E6", "#FFFFFF")
+
+
+def _rainbowsky_tomb(r):
+    """A half disc of radius r on the arc's centre, run straight down to the feet."""
+    cx, cy = RAINBOWSKY_C
+    return (f"M {f(cx - r)} {RAINBOWSKY_FOOT} L {f(cx - r)} {cy} A {f(r)} {f(r)} 0 0 1 {f(cx + r)} {cy} "
+            f"L {f(cx + r)} {RAINBOWSKY_FOOT} Z")
+
+
+def _rainbowsky_arch():
+    cx, cy = RAINBOWSKY_C
+    ro, ri, y = RAINBOWSKY_RO, RAINBOWSKY_RI, RAINBOWSKY_FOOT
+    return (f"M {f(cx - ro)} {y} L {f(cx - ro)} {cy} A {ro} {ro} 0 0 1 {f(cx + ro)} {cy} L {f(cx + ro)} {y} "
+            f"L {f(cx + ri)} {y} L {f(cx + ri)} {cy} A {ri} {ri} 0 0 0 {f(cx - ri)} {cy} L {f(cx - ri)} {y} Z")
+
+
+def _rainbowsky_cel(shape, base, shadow, light, s, l, cut=None, lcut=None):
+    """cel() for a cloud, no ink line (the puffs overlap). `cut`: keep the shadow below this height (the notch between
+    the big cloud's top puffs), where a sliver on the top puff's right side above the notch read as a stray fleck.
+    `lcut`: keep the light left of this x (the small cloud's right puff, whose light tip ran over its shadow tip at the
+    notch under the top puff and showed as a lone white wedge inside the blue shadow)."""
+    _CEL[0] += 1
+    gid = f"cel{_CEL[0]}"
+    big = '<rect x="-700" y="-700" width="1912" height="1912" fill="white"/>'
+    mu = 'maskUnits="userSpaceOnUse" x="-700" y="-700" width="1912" height="1912"'
+    defs = (f'<g id="{gid}">{shape}</g>'
+            f'<mask id="{gid}s" {mu}>{big}<use href="#{gid}" transform="translate({-s} {-s})" fill="black"/>'
+            + (f'<rect x="-700" y="-700" width="1912" height="{700 + cut}" fill="black"/>' if cut is not None else "")
+            + '</mask>'
+            f'<mask id="{gid}l" {mu}>{big}<use href="#{gid}" transform="translate({l} {l})" fill="black"/>'
+            + (f'<rect x="{lcut}" y="-700" width="1000" height="1912" fill="black"/>' if lcut is not None else "")
+            + '</mask>')
+    art = (f'<use href="#{gid}" fill="{base}"/>'
+           f'<use href="#{gid}" fill="{shadow}" mask="url(#{gid}s)"/>'
+           f'<use href="#{gid}" fill="{light}" mask="url(#{gid}l)"/>')
+    return defs, art
+
+
+def _rainbowsky_cloud(cloud, s, l, cut=None, lcut=None):
+    puffs, (x, y, w, h, rx) = cloud
+    shape = "".join(f'<circle cx="{px}" cy="{py}" r="{pr}"/>' for px, py, pr in puffs) + f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/>'
+    d, a = _rainbowsky_cel(shape, *RAINBOWSKY_CLOUD, s=s, l=l, cut=cut, lcut=lcut)
+    # its own outline where it lies over the rainbow: every part stroked under the fill, so only the outer edge shows
+    edge = f'<g fill="{INK}" stroke="{INK}" stroke-width="{LINE * 2}" stroke-linejoin="round">{shape}</g>'
+    return d, shape, edge + a
+
+
+def sky_RainbowSky():
+    """Rainbow Sky: a rainbow arc in the game's six bands (red outside, uneven widths) standing on two fluffy clouds of
+    clearly different sizes, one puff line on each cloud, one hard glint on the arc."""
+    cx, cy = RAINBOWSKY_C
+    ro, ri = RAINBOWSKY_RO, RAINBOWSKY_RI
+    arch = f'<path d="{_rainbowsky_arch()}"/>'
+    # the bands: half discs from the outside in (red first), clipped to the arch
+    widths = [(RAINBOW_BANDS[i + 1][1] if i + 1 < len(RAINBOW_BANDS) else 1.0) - at for i, (_, at) in enumerate(RAINBOW_BANDS)]
+    r, bands = ro, ""
+    for (col, _), w in zip(RAINBOW_BANDS, widths):
+        bands += f'<path d="{_rainbowsky_tomb(r)}" fill="{col}"/>'
+        r -= w * (ro - ri)
+    ad, aa = cel(arch, "none", *RAINBOW_SHADE, s=15, l=11)
+    bd, bshape, ba = _rainbowsky_cloud(RAINBOWSKY_CLOUD_BIG, 20, 11, 302)
+    sd, sshape, sa = _rainbowsky_cloud(RAINBOWSKY_CLOUD_SMALL, 16, 9, lcut=462)
+    puff_lines = (f'<path d="{arc(182, 344, 42, 200, 265)}" fill="none" stroke="{INK}" stroke-width="8" stroke-linecap="round"/>'
+                  f'<path d="{arc(374, 324, 36, 288, 345)}" fill="none" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>')
+    defs = ad + bd + sd + f'<clipPath id="rainbowSkyClip">{arch}</clipPath>'
+    art = (f'<g clip-path="url(#rainbowSkyClip)">{bands}</g>{aa}'
+           f'{hl(arc(cx, cy, ro - 34, 198, 234), 12, 0.92)}'
+           f'{ba}{sa}{puff_lines}')
+    return svg(defs, arch + bshape + sshape, art)
+
+
+# Meteor Shower (mutation Cosmic): a cratered violet meteor streaking down to the left, its flame tail in hard bands
+# (violet outside, pink, orange next to the rock), and a smaller meteor behind it on a flatter path.
+
+METEORSHOWER_ROCK = [(-10, 98), (24, 88), (58, 105), (98, 93), (138, 109), (178, 95), (210, 103), (250, 86), (288, 100), (322, 89)]
+METEORSHOWER_SMALL_ROCK = [(4, 38), (62, 42), (124, 34), (178, 41), (244, 35), (300, 40)]
+
+# The tail in the meteor's own frame: x runs back along the path, y across it (negative y faces the top left).
+# Three nested flames, each with its own layout so no band echoes another: the violet outside is ragged (a tongue
+# on each edge and the long point), the pink is one lean flame whose point sits above the axis, the orange core is
+# a short rounded glow hugging the rock with its tip dipping below the axis.
+METEORSHOWER_FLAME_OUT = ("M -4 -90 Q 120 -106 262 -96 Q 224 -76 212 -52 Q 322 -40 420 -8 Q 332 22 248 36 "
+                          "Q 292 56 322 78 Q 160 102 -4 90 Z")
+METEORSHOWER_FLAME_MID = "M 0 -72 Q 124 -54 320 -14 C 236 22 120 82 0 74 Z"
+METEORSHOWER_FLAME_CORE = "M 0 -50 C 70 -56 150 -36 192 6 C 150 38 80 58 0 58 Z"
+
+METEORSHOWER_SMALL_OUT = "M -2 -36 Q 90 -34 178 2 Q 90 30 -2 36 Z"
+METEORSHOWER_SMALL_MID = "M 0 -22 Q 58 -20 112 6 Q 54 24 0 24 Z"
+
+
+def _meteorshower_blob(cx, cy, radii, k=0.36):
+    """A lumpy rock outline: an uneven polygon with flat faces and rounded corners (each corner rounded over the
+    fraction k of its two edges)."""
+    vs = [pt(cx, cy, r, a) for a, r in radii]
+    n = len(vs)
+    lerp = lambda a, b, t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    d = f"M {xy(lerp(vs[-1], vs[0], 1 - k))}"
+    for i in range(n):
+        v, nxt = vs[i], vs[(i + 1) % n]
+        d += f" Q {xy(v)} {xy(lerp(v, nxt, k))} L {xy(lerp(v, nxt, 1 - k))}"
+    return d + " Z"
+
+
+def _meteorshower_craters(spec):
+    return "".join(
+        f'<g transform="rotate({rot} {x} {y})">'
+        f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#6E5AB4"/>'
+        f'<ellipse cx="{x - rx * 0.18:.1f}" cy="{y - ry * 0.22:.1f}" rx="{rx * 0.66:.1f}" ry="{ry * 0.6:.1f}" fill="#4F3D8C"/></g>'
+        for x, y, rx, ry, rot in spec)
+
+
+def sky_MeteorShower():
+    """Meteor Shower: a lumpy violet rock with three craters, its flame tail in hard bands of violet, pink and orange
+    with uneven tongues, and a smaller meteor on a flatter path behind it."""
+    cx, cy, ang = 158, 372, -40
+    scx, scy, sang, ss = 88, 122, -20, 1.15  # the small meteor: its place, path angle and scale
+    tr = f"translate({cx} {cy}) rotate({ang})"
+    str_ = f"translate({scx} {scy}) rotate({sang}) scale({ss})"
+    small_radii = [(a, r * ss) for a, r in METEORSHOWER_SMALL_ROCK]
+
+    rock = f'<path d="{_meteorshower_blob(cx, cy, METEORSHOWER_ROCK)}"/>'
+    small_rock = f'<path d="{_meteorshower_blob(scx, scy, small_radii)}"/>'
+    rd, ra = cel(rock, "#9A7EE2", "#6650B6", "#CBB8FA", s=24, l=14)
+    srd, sra = cel(small_rock, "#9A7EE2", "#6650B6", "#CBB8FA", s=13, l=8)
+    fd, fa = cel(f'<path d="{METEORSHOWER_FLAME_OUT}"/>', "#965AFF", "#6E36DA", "#B68CFF", s=15, l=9, angle=ang, ink=False)
+    sfd, sfa = cel(f'<path d="{METEORSHOWER_SMALL_OUT}"/>', "#965AFF", "#6E36DA", "#B68CFF", s=8, l=5, angle=sang, ink=False)
+
+    flame = (f'<g transform="{tr}">{fa}'
+             f'<path d="{METEORSHOWER_FLAME_MID}" fill="#FF5CC0"/>'
+             f'<path d="{METEORSHOWER_FLAME_CORE}" fill="#FF9A2E"/></g>')
+    small_flame = (f'<g transform="{str_}">{sfa}'
+                   f'<path d="{METEORSHOWER_SMALL_MID}" fill="#FF5CC0"/></g>')
+
+    craters = _meteorshower_craters([(cx + dx, cy + dy, rx, ry, rot) for dx, dy, rx, ry, rot in (
+        (-20, 16, 27, 22, -18), (38, -34, 16, 13, 12), (46, 50, 11, 9, -30))])
+    small_crater = _meteorshower_craters([(scx + 7, scy + 7, 11, 9, -10)])
+
+    defs = (rd + srd + fd + sfd + f'<clipPath id="meteorshowerRockClip">{rock}</clipPath>'
+            f'<clipPath id="meteorshowerSmallClip">{small_rock}</clipPath>')
+    art = (f'{small_flame}{sra}<g clip-path="url(#meteorshowerSmallClip)">{small_crater}</g>'
+           f'<path d="{_meteorshower_blob(scx, scy, small_radii)}" fill="none" stroke="{INK}" stroke-width="8" stroke-linejoin="round"/>'
+           f'{flame}{ra}<g clip-path="url(#meteorshowerRockClip)">{craters}</g>'
+           f'<path d="{_meteorshower_blob(cx, cy, METEORSHOWER_ROCK)}" fill="none" stroke="{INK}" stroke-width="{LINE}" stroke-linejoin="round"/>'
+           f'{hl(arc(cx, cy, 66, 198, 236), 13, 0.95)}')
+    sil = (f'<g transform="{str_}"><path d="{METEORSHOWER_SMALL_OUT}"/></g>{small_rock}'
+           f'<g transform="{tr}"><path d="{METEORSHOWER_FLAME_OUT}"/></g>{rock}')
+    return svg(defs, sil, art)
+
+
+# ------------------------------------------------------------------ round 28: the SHOP's CODES tab (an old key)
+# Codes unlock rewards: a chunky old copper key, tilted, its bow three uneven lobes round a hole, a teal gem set in the
+# collar, a bit with three teeth of different sizes. Copper, not gold, so it never reads as the pass or the coin.
+KEY_COPPER = ("#E3874B", "#B25A2E", "#FFBC86")  # base, shadow, light
+KEY_EDGE = "#8A4322"  # the key's thickness, seen under it
+KEY_GEM = ("#C9FFF5", "#5ADBC9", "#28A9A0", "#17736F")  # facets: facing the light .. facing away
+KEY_TILT = 40  # degrees, clockwise: the bow up at the left, the bit down at the right
+KEY_FIT = (185, 158, 1.04)  # where the bow's centre sits on the canvas, and the scale
+KEY_DEPTH = 20  # how far the thickness shows below the key (and the hole's inner wall)
+
+# Local frame: the bow's centre at the origin, the shaft running along +x, the teeth hanging toward +y.
+KEY_LOBES = [(-60, 4, 58), (4, -62, 52), (14, 56, 46), (0, 0, 80)]  # x, y, radius: far, upper, lower, the middle
+KEY_HOLE = (-6, -2, 50)
+KEY_HOLE_INK = 12  # the ink showing inside the hole: thinner than the outline round the outside, so the hole stays open
+KEY_COLLAR = (80, -50, 52, 100, 14)  # x, y, width, height, corner radius
+# the blade: the shaft and the bit in one piece, the bit hanging off its end in three teeth of different sizes
+KEY_BLADE = [(118, -30), (290, -30), (308, -12), (308, 72), (284, 72), (284, 118), (250, 118), (250, 52), (222, 52),
+             (222, 90), (196, 90), (196, 30), (118, 30)]
+
+
+def _key_lobed(lobes, n=240):
+    """The outer edge of the union of the lobes, traced as the farthest hit along rays from the origin."""
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        ux, uy = math.cos(a), math.sin(a)
+        best = 0.0
+        for px, py, r in lobes:
+            d = px * ux + py * uy
+            disc = r * r - (px * px + py * py - d * d)
+            if disc >= 0:
+                best = max(best, d + math.sqrt(disc))
+        pts.append((best * ux, best * uy))
+    return pts
+
+
+def _key_bow(grow=0):
+    """The bow with its hole; `grow` widens the hole (the silhouette's, so its thick outline leaves the hole open)."""
+    hx, hy, hr = KEY_HOLE
+    hr += grow
+    return f'<path d="{poly(_key_lobed(KEY_LOBES))} {circle_path(hx, hy, hr)}" fill-rule="evenodd"/>'
+
+
+def _key_rect(r):
+    x, y, w, h, rx = r
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/>'
+
+
+def icon_key():
+    """The CODES tab: an old copper key with a lobed bow, a gem in the collar and three uneven teeth."""
+    cx, cy, k = KEY_FIT
+    t = f"translate({cx} {cy}) rotate({KEY_TILT}) scale({k})"
+    bow, collar = _key_bow(), _key_rect(KEY_COLLAR)
+    blade = f'<path d="{poly(KEY_BLADE)}"/>'
+    whole = f"{blade}{collar}{bow}"
+    whole_sil = f"{blade}{collar}{_key_bow(OUTLINE / 2 - KEY_HOLE_INK)}"
+    sd, sa = cel(blade, *KEY_COPPER, s=14, l=8, angle=KEY_TILT)
+    cd, ca = cel(collar, *KEY_COPPER, s=14, l=8, angle=KEY_TILT)
+    bd, ba = cel(bow, *KEY_COPPER, s=16, l=12, angle=KEY_TILT)
+    # the gem: a lozenge in the collar, split into four facets
+    gx, gy, gw, gh = 106, 0, 17, 31
+    top, right, bottom, left = (gx, gy - gh), (gx + gw, gy), (gx, gy + gh), (gx - gw, gy)
+    c = (gx, gy)
+    g0, g1, g2, g3 = KEY_GEM
+    gem = (f'<path d="{poly([c, left, top])}" fill="{g0}"/><path d="{poly([c, top, right])}" fill="{g1}"/>'
+           f'<path d="{poly([c, bottom, left])}" fill="{g2}"/><path d="{poly([c, right, bottom])}" fill="{g3}"/>'
+           f'<path d="{poly([top, right, bottom, left])}" fill="none" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>')
+    edge = (f'<g transform="translate(0 {KEY_DEPTH})"><g transform="{t}" fill="{KEY_EDGE}" stroke="{INK}" '
+            f'stroke-width="{LINE / k:.1f}" stroke-linejoin="round">{whole}</g></g>')
+    art = (f"{edge}<g transform=\"{t}\">{sa}"
+           f'<path d="M 150 0 L 268 0" stroke="{KEY_COPPER[1]}" stroke-width="8" stroke-linecap="round"/>'
+           f"{ca}{ba}{gem}"
+           f'{hl(arc(KEY_LOBES[0][0], KEY_LOBES[0][1], 40, 196, 244), 12, 0.9)}'
+           f'</g>')
+    sil = f'<g transform="{t}">{whole_sil}</g><g transform="translate(0 {KEY_DEPTH})"><g transform="{t}">{whole_sil}</g></g>'
+    return svg(sd + cd + bd, sil, art)
+
+
 ICONS = {
     "icon_upgrade": icon_upgrade,
     "icon_fence": icon_fence,
@@ -1134,6 +2145,7 @@ ICONS = {
     "icon_advent": icon_calendar,
     "icon_next": icon_next,
     "icon_pass": icon_pass,
+    "icon_key": icon_key,  # round 28: the SHOP's CODES tab
     "icon_animals": icon_animals,
     "icon_menu": icon_menu,
     "icon_arrow": icon_arrow,
@@ -1146,6 +2158,17 @@ ICONS = {
     "icon_magnifier": icon_magnifier,
     "icon_gift": icon_gift,
     "icon_gear": icon_gear,
+    "sky_GoldenHour": sky_GoldenHour,
+    "sky_LavaMoon": sky_LavaMoon,
+    "sky_MudRain": sky_MudRain,
+    "sky_Blizzard": sky_Blizzard,
+    "sky_ToxicFog": sky_ToxicFog,
+    "sky_Aurora": sky_Aurora,
+    "sky_Thunderstorm": sky_Thunderstorm,
+    "sky_Starlight": sky_Starlight,
+    "sky_Eclipse": sky_Eclipse,
+    "sky_RainbowSky": sky_RainbowSky,
+    "sky_MeteorShower": sky_MeteorShower,
 }
 
 # the HUD button colour each icon sits on (Hud.luau plates and Theme.Swatch bottoms), for the review sheet
@@ -1171,6 +2194,7 @@ PLATES = {
     "icon_advent": (228, 50, 50),
     "icon_next": (46, 50, 78),
     "icon_pass": (190, 120, 255),
+    "icon_key": (90, 190, 255),
     "icon_animals": (54, 186, 42),
     "icon_menu": (176, 116, 70),
     "icon_arrow": (176, 116, 70),
@@ -1183,6 +2207,17 @@ PLATES = {
     "icon_magnifier": (36, 138, 240),
     "icon_gift": (228, 50, 50),
     "icon_gear": (46, 50, 78),
+    "sky_GoldenHour": (66, 47, 37),
+    "sky_LavaMoon": (66, 47, 37),
+    "sky_MudRain": (66, 47, 37),
+    "sky_Blizzard": (66, 47, 37),
+    "sky_ToxicFog": (66, 47, 37),
+    "sky_Aurora": (66, 47, 37),
+    "sky_Thunderstorm": (66, 47, 37),
+    "sky_Starlight": (66, 47, 37),
+    "sky_Eclipse": (66, 47, 37),
+    "sky_RainbowSky": (66, 47, 37),
+    "sky_MeteorShower": (66, 47, 37),
 }
 
 

@@ -37,11 +37,13 @@ export type State = {
 export type Sell = {
 	root: Frame,
 	set: (State) -> (),
+	setCoins: (number) -> (), -- the wallet only; cards and picks stay
 	layout: (Device.Profile) -> (),
 	open: () -> (),
 	close: () -> (),
 	closeButton: TextButton,
 	sold: BindableEvent, -- Fire({ uid }) after SURE?
+	sellButton: GuiObject, -- round 29: the SELL button, for the first-minute guide
 }
 
 local WIDTH, HEIGHT = 820, 430
@@ -85,7 +87,7 @@ function Sell.new(gui: ScreenGui): Sell
 	-- between cards: 9 px on the smallest phone (10 drew 7.5); the grid stops 10 units above SELL
 	-- (it fills the body between the plot line and the bottom bar: 214 units on phones, more rows
 	-- on the taller panels of bigger screens)
-	local grid = Kit.scroll({ Name = "Cards", Position = UDim2.fromOffset(8, 56), Size = UDim2.new(1, -16, 1, -56 - 80), ZIndex = 5, Parent = body })
+	local grid = Kit.scroll({ Name = "Cards", Position = UDim2.fromOffset(8, 56), Size = UDim2.new(1, -16, 1, -56 - 84), ZIndex = 5, Parent = body })
 	local gridLayout = Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(CARD_W, CARD_H), CellPadding = UDim2.fromOffset(12, 12), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center, Parent = grid })
 	local _ = gridLayout
 	Kit.padding(grid, 4, 4, 12, 8)
@@ -96,6 +98,10 @@ function Sell.new(gui: ScreenGui): Sell
 	local sellButton = Kit.button({ Name = "SellButton", Swatch = "Grey", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -8), Size = UDim2.fromOffset(290, 62), Text = "SELL", TextSize = 26, Icon = "icon_coin", IconSize = 34, Corner = 12, Lip = 6, ZIndex = 8, Parent = body })
 
 	local animals: { Animal } = {}
+	-- round 26: big numbers ("+12.4K/s" beside "124K") do not fit side by side in a card: then every card is 20
+	-- units taller, with what it earns over what it sells for
+	local stacked = false
+	local STACK_ADD = 20
 	local picked: { [string]: boolean } = {}
 	local confirming = false
 	local confirmToken = 0
@@ -154,13 +160,22 @@ function Sell.new(gui: ScreenGui): Sell
 		local studs = Kit.tile("stud", 18, { ImageTransparency = 0.6, ZIndex = 7, Parent = plate })
 		Kit.corner(studs, 9)
 		Kit.image("animal_" .. a.id, { Name = "Portrait", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(88, 88), ZIndex = 8, Parent = plate })
+		-- round 26: a name on two lines starts right under the plate, so the mutation's chip stays inside the plate
+		-- there (hanging 6 units below, it covered the first line of "TITAN ALBINO CROCODILE")
+		local twoLine = Kit.textWidth(string.upper(a.name), 17, "Display") > CARD_W - 10
 		if a.mutation then
-			Kit.chip({ Parent = plate, Text = string.upper(a.mutation.name), Color = a.mutation.color, Height = 26, TextSize = 17, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -2, 1, 6), ZIndex = 9 })
+			Kit.chip({ Parent = plate, Text = string.upper(a.mutation.name), Color = a.mutation.color, Height = 26, TextSize = 17, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -2, 1, if twoLine then -2 else 6), ZIndex = 9 })
 		end
 		local ink = Theme.Color.PaperInk
 		Kit.text({ Name = "Name", Text = string.upper(a.name), Position = UDim2.fromOffset(4, 90), Size = UDim2.new(1, -8, 0, 38), TextSize = 17, Font = "Display", Color = ink, Stroke = 0, Wrap = true, ZIndex = 7, Parent = visual })
-		Kit.text({ Name = "Income", Text = a.income, Position = UDim2.fromOffset(8, 132), Size = UDim2.new(0.5, -8, 0, 30), TextSize = 18, Font = "Body", Color = Color3.fromRGB(46, 150, 46), Stroke = 0, X = "left", ZIndex = 7, Parent = visual })
-		local price = Kit.frame({ Name = "Price", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 132), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 7, Parent = visual })
+		local price: Frame
+		if stacked then
+			Kit.text({ Name = "Income", Text = a.income, Position = UDim2.fromOffset(4, 130), Size = UDim2.new(1, -8, 0, 24), TextSize = 18, Font = "Body", Color = Color3.fromRGB(46, 150, 46), Stroke = 0, ZIndex = 7, Parent = visual })
+			price = Kit.frame({ Name = "Price", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 154), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 7, Parent = visual })
+		else
+			Kit.text({ Name = "Income", Text = a.income, Position = UDim2.fromOffset(8, 132), Size = UDim2.new(0.5, -8, 0, 30), TextSize = 18, Font = "Body", Color = Color3.fromRGB(46, 150, 46), Stroke = 0, X = "left", ZIndex = 7, Parent = visual })
+			price = Kit.frame({ Name = "Price", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 132), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 7, Parent = visual })
+		end
 		Kit.list(price, true, 2, "right")
 		Kit.image("icon_coin", { Size = UDim2.fromOffset(24, 24), LayoutOrder = 1, ZIndex = 8, Parent = price })
 		Kit.text({ Text = Hud.Number(a.coins), Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 18, Font = "Body", Color = Color3.fromRGB(196, 132, 20), Stroke = 0, LayoutOrder = 2, ZIndex = 8, Parent = price })
@@ -226,6 +241,14 @@ function Sell.new(gui: ScreenGui): Sell
 			keep[uid] = true
 		end
 		picked = keep
+		stacked = false
+		for _, a in animals do
+			-- the income has half the card less 8; the price (a coin, the number) the other half less 6
+			if Kit.textWidth(a.income, 18, "Body") > CARD_W / 2 - 10 or Kit.textWidth(Hud.Number(a.coins), 18, "Body") + 26 > CARD_W / 2 - 8 then
+				stacked = true
+			end
+		end
+		gridLayout.CellSize = UDim2.fromOffset(CARD_W, CARD_H + (if stacked then STACK_ADD else 0))
 		for i, a in animals do
 			card(a, i)
 		end
@@ -233,6 +256,12 @@ function Sell.new(gui: ScreenGui): Sell
 		empty.Visible = #animals == 0
 		confirming = s.confirm == true
 		refresh()
+	end
+
+	-- the wallet ticks up while the panel is open (income keeps adding): this redraws only the
+	-- number, so the cards, the picks and the SURE? step stay as they are
+	local function setCoins(n: number)
+		coinsText.Text = Hud.Number(n)
 	end
 
 	local function layout(p: Device.Profile)
@@ -244,6 +273,7 @@ function Sell.new(gui: ScreenGui): Sell
 	return {
 		root = panel.root,
 		set = set,
+		setCoins = setCoins,
 		layout = layout,
 		open = function()
 			Kit.open(panel.root, panel.pop)
@@ -253,6 +283,7 @@ function Sell.new(gui: ScreenGui): Sell
 		end,
 		closeButton = panel.close.button,
 		sold = sold,
+		sellButton = sellButton.button,
 	}
 end
 

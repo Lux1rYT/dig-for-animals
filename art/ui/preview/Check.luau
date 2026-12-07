@@ -254,4 +254,219 @@ function Check.run(P: any, dev: string, states: { string }, guiNames: { string }
 	return table.concat(lines, "\n")
 end
 
+-- round 30: the guide's hand, at the frame each state is captured at. The glove is two boxes of its picture (the palm
+-- with the cuff, and the finger), turned and squashed as drawn (Guide's debug()). It must not lie more than 2 px on
+-- words (a label's drawn text; its own button's words are fine) or on another button, nor on Roblox's own controls on
+-- touch unless a panel covers them; its fingertip lies inside its button; 60 % of it or more is on the screen.
+local GLOVE_PARTS = {
+	{ 0.215, 0.082, 0.785, 0.66, "palm" },
+	{ 0.31, 0.47, 0.53, 0.918, "finger" },
+}
+
+local function corners(hand: { centre: Vector2, size: Vector2, rotation: number }, b: { any }): { Vector2 }
+	local r = math.rad(hand.rotation)
+	local c, s = math.cos(r), math.sin(r)
+	local out = {}
+	for _, uv in { { b[1], b[2] }, { b[3], b[2] }, { b[3], b[4] }, { b[1], b[4] } } do
+		local x, y = (uv[1] - 0.5) * hand.size.X, (uv[2] - 0.5) * hand.size.Y
+		table.insert(out, hand.centre + Vector2.new(x * c - y * s, x * s + y * c))
+	end
+	return out
+end
+
+-- how deep a turned box and a rect overlap (px; 0 or less: apart), by separating axes
+local function depth(poly: { Vector2 }, r: Rect): number
+	local box = { Vector2.new(r.x, r.y), Vector2.new(r.x + r.w, r.y), Vector2.new(r.x + r.w, r.y + r.h), Vector2.new(r.x, r.y + r.h) }
+	local axes = { Vector2.new(1, 0), Vector2.new(0, 1), (poly[2] - poly[1]).Unit, (poly[4] - poly[1]).Unit }
+	local least = math.huge
+	for _, a in axes do
+		local a0, a1, b0, b1 = math.huge, -math.huge, math.huge, -math.huge
+		for _, p in poly do
+			local v = p:Dot(a)
+			a0, a1 = math.min(a0, v), math.max(a1, v)
+		end
+		for _, p in box do
+			local v = p:Dot(a)
+			b0, b1 = math.min(b0, v), math.max(b1, v)
+		end
+		least = math.min(least, math.min(a1, b1) - math.max(a0, b0))
+	end
+	return least
+end
+
+-- a label's drawn text (its TextBounds placed by its alignment), clipped to its box
+local function textRect(d: TextLabel | TextButton): Rect?
+	local box = shown(d)
+	if not box then
+		return nil
+	end
+	local tb = d.TextBounds
+	local w, h = math.min(tb.X, d.AbsoluteSize.X), math.min(tb.Y, d.AbsoluteSize.Y)
+	local x, y = d.AbsolutePosition.X, d.AbsolutePosition.Y
+	if d.TextXAlignment == Enum.TextXAlignment.Center then
+		x += (d.AbsoluteSize.X - w) / 2
+	elseif d.TextXAlignment == Enum.TextXAlignment.Right then
+		x += d.AbsoluteSize.X - w
+	end
+	if d.TextYAlignment == Enum.TextYAlignment.Center then
+		y += (d.AbsoluteSize.Y - h) / 2
+	elseif d.TextYAlignment == Enum.TextYAlignment.Bottom then
+		y += d.AbsoluteSize.Y - h
+	end
+	local x0, y0 = math.max(x, box.x), math.max(y, box.y)
+	local x1, y1 = math.min(x + w, box.x + box.w), math.min(y + h, box.y + box.h)
+	if x1 - x0 < 1 or y1 - y0 < 1 then
+		return nil
+	end
+	return { x = x0, y = y0, w = x1 - x0, h = y1 - y0, name = string.sub(d.Text, 1, 16) }
+end
+
+Check.guideStats = { cost = 0, words = math.huge }
+
+-- states: guide states whose hand points (the hand must show in each); returns "" when clean, else one line per state
+function Check.guide(P: any, dev: string, states: { string }): string
+	local info = P.device(dev)
+	local cam = workspace.CurrentCamera
+	local W, H = cam.ViewportSize.X, cam.ViewportSize.Y
+	local small = math.min(W, H) <= 500
+	local controls: { Rect } = {}
+	if dev ~= "desktop" then
+		table.insert(controls, { x = 12, y = 7, w = 44, h = 44, name = "RbxMenu" })
+		table.insert(controls, { x = 64, y = 7, w = 98, h = 44, name = "RbxUnibar" })
+		if small then
+			table.insert(controls, { x = W - 95, y = H - 90, w = 70, h = 70, name = "RbxJump" })
+			table.insert(controls, { x = 40, y = H - 150, w = 110, h = 110, name = "RbxStick" })
+		else
+			table.insert(controls, { x = W - 170, y = H - 210, w = 120, h = 120, name = "RbxJump" })
+			table.insert(controls, { x = 60, y = H - 230, w = 160, h = 160, name = "RbxStick" })
+		end
+	end
+	local lines = {}
+	for _, which in states do
+		P.show(which)
+		task.wait(0.15)
+		P.relayout()
+		task.wait(0.25)
+		local d = (_G :: any).GuiDraft
+		-- round 30, phase B: the preview freezes the guide's clock, so its spot search keeps what it saw on its first
+		-- frame (a scroller's cards still laying out). Two beats on, the search has run again and the side has settled,
+		-- and the tap is back at the same moment of its beat. Not on the first throw: its bar would swing on
+		if not string.find(which, "^first_throw") then
+			local Motion = d.mods.Motion
+			P.advance(Motion, Motion.now() + 2 * d.mods.Theme.Motion.guide.beat)
+		end
+		local g = d.guide.debug()
+		local fails = {}
+		if not g.shown or not g.hand or not g.tip or not g.target then
+			table.insert(fails, "no hand")
+		else
+			local t, tip = g.target, g.tip
+			if not (tip.X >= t.x and tip.X <= t.x + t.w and tip.Y >= t.y and tip.Y <= t.y + t.h) then
+				table.insert(fails, string.format("tip (%.0f, %.0f) off its button", tip.X, tip.Y))
+			end
+			local parts = {}
+			for _, b in GLOVE_PARTS do
+				table.insert(parts, { name = b[5], poly = corners(g.hand, b) })
+			end
+			-- on the screen: one 16 x 16 grid over the glove's box, counting only points on the palm or the finger, so
+			-- each part counts by its area and their overlap counts once (review, round 30)
+			local inside, n = 0, 0
+			local hand = g.hand
+			local rr = math.rad(hand.rotation)
+			local cr, sr = math.cos(rr), math.sin(rr)
+			for i = 0, 15 do
+				for j = 0, 15 do
+					local u = 0.215 + (0.785 - 0.215) * (i + 0.5) / 16
+					local v = 0.082 + (0.918 - 0.082) * (j + 0.5) / 16
+					local on = false
+					for _, b in GLOVE_PARTS do
+						if u >= b[1] and u <= b[3] and v >= b[2] and v <= b[4] then
+							on = true
+						end
+					end
+					if on then
+						local x, y = (u - 0.5) * hand.size.X, (v - 0.5) * hand.size.Y
+						local q = hand.centre + Vector2.new(x * cr - y * sr, x * sr + y * cr)
+						n += 1
+						if q.X >= 0 and q.Y >= 0 and q.X <= W and q.Y <= H then
+							inside += 1
+						end
+					end
+				end
+			end
+			if inside / n < 0.6 then
+				table.insert(fails, string.format("hand %.0f%% on screen", 100 * inside / n))
+			end
+			-- the target's own words and the button it belongs to are fine
+			local hits: { [string]: boolean } = {}
+			local function test(r: Rect, what: string)
+				for _, part in parts do
+					local dd = depth(part.poly, r)
+					if dd > 2 and not hits[what .. r.name] then
+						hits[what .. r.name] = true
+						table.insert(fails, string.format("%s on %s %s (%.0f px)", part.name, what, r.name, dd))
+					end
+				end
+			end
+			-- painted panels (half the screen each way or more): a control whose centre lies under one is covered
+			local panels: { Rect } = {}
+			for _, gui in StarterGui:GetChildren() do
+				-- DraftGhosts draws Roblox's own controls for the captures (tested below as controls)
+				if gui:IsA("ScreenGui") and gui.Enabled and gui.Name ~= "DraftGhosts" then
+					for _, o in gui:GetDescendants() do
+						if o:IsA("GuiObject") and visible(o) then
+							-- the button pointed at, and everything inside its box, is its own
+							local tr = g.target
+							local ab, ow = o.AbsolutePosition, o.AbsoluteSize
+							local own = ab.X >= tr.x - 1 and ab.Y >= tr.y - 1 and ab.X + ow.X <= tr.x + tr.w + 1 and ab.Y + ow.Y <= tr.y + tr.h + 1
+							if (o:IsA("TextLabel") or o:IsA("TextButton")) and o.Text ~= "" and o.TextTransparency < 0.9 and not own then
+								local r = textRect(o)
+								if r then
+									test(r, "words")
+								end
+							end
+							if o:IsA("GuiButton") and not own then
+								local r = shown(o)
+								-- a full-screen catch-all (a scrim) is not a button to keep off
+								if r and not (r.w >= W * 0.9 and r.h >= H * 0.9) and not (r.x <= tr.x and r.y <= tr.y and r.x + r.w >= tr.x + tr.w and r.y + r.h >= tr.y + tr.h) then
+									test(r, "button")
+								end
+							end
+							-- a panel (a painted frame half the screen each way or more) over the controls
+							-- (not the HUD, and not a panel's full-screen dim: Kit.backdrop's `<gui>Backdrop` covers nothing)
+							local scrim = ow.X >= W * 0.9 and ow.Y >= H * 0.9
+							if ow.X >= W * 0.5 and ow.Y >= H * 0.5 and not scrim and (o.BackgroundTransparency < 1 or (o:IsA("ImageLabel") and o.Image ~= "")) and gui.Name ~= "DraftHud" and not string.find(gui.Name, "Backdrop$") then
+								table.insert(panels, { x = ab.X, y = ab.Y, w = ow.X, h = ow.Y, name = o.Name })
+							end
+						end
+					end
+				end
+			end
+			for _, c in controls do
+				local cx, cy = c.x + c.w / 2, c.y + c.h / 2
+				local covered = false
+				for _, pr in panels do
+					if cx >= pr.x and cx <= pr.x + pr.w and cy >= pr.y and cy <= pr.y + pr.h then
+						covered = true
+					end
+				end
+				if not covered then
+					test(c, "control")
+				end
+			end
+			if g.cost then
+				Check.guideStats.cost = math.max(Check.guideStats.cost, g.cost)
+			end
+		end
+		table.insert(lines, if #fails > 0 then dev .. " " .. which .. ": " .. table.concat(fails, "; ") else "")
+	end
+	local out = {}
+	for _, l in lines do
+		if l ~= "" then
+			table.insert(out, l)
+		end
+	end
+	return table.concat(out, "\n")
+end
+
 return Check

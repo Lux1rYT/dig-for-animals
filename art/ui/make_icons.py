@@ -483,19 +483,75 @@ def icon_scroll():
 
 
 def icon_hand():
-    """The guide's tapping hand (round 7): a white cartoon glove seen from the side, the index finger
-    pointing left, the thumb on top and the other fingers curled under it. A side view only reads as
-    "point here" (a glove with one finger straight up can read as a rude gesture)."""
-    p = Painter()
-    glove = (250, 250, 252)
-    p.part(RR(0.76, 0.34, 0.93, 0.72, 0.04), (226, 228, 236), bevel=0.016)
-    p.part(RR(0.44, 0.30, 0.82, 0.76, 0.13), glove, bevel=0.024)
-    for x0, y0, x1, y1 in ((0.38, 0.49, 0.60, 0.60), (0.40, 0.58, 0.62, 0.69), (0.44, 0.67, 0.64, 0.77)):
-        p.part(RR(x0, y0, x1, y1, 0.05), glove, bevel=0.012)
-    p.part(RR(0.08, 0.36, 0.58, 0.50, 0.07), glove, bevel=0.02)
-    p.part(EPoly(0.53, 0.31, 0.13, 0.065, ang=-8), glove, bevel=0.014)
-    p.shine(0.24, 0.40, 0.08, 0.016, ang=0, alpha=170)
+    """The guide's tapping hand (round 30, redrawn 2026-12-05; round 7's side-view glove was only rotated, so it drew
+    upside down whenever it pointed right, and its inner lines merged into a lump at phone size). The back of a right
+    glove seen 3/4: the index finger points straight DOWN (its axis vertical, the tip lowest), the thumb wraps its left
+    side, three curled fingers of different lengths sit on the right, and a gold cuff (Theme.Color.Section) ties the
+    glove to the guide's rings. The silhouette gets the full ink outline, the inner parts a thin one; only hard
+    highlights (no white-on-white shine), at most two stitches of different lengths. Guide.luau turns it to point any
+    way from -120 to +120 degrees, never up (one raised finger reads as a rude gesture), and keeps its fingertip on the
+    button: hand_tip() measures the tip for Guide's HAND_TIP (run this file with --hand)."""
+    p = Painter(outline=0.046)
+    s = 0.84  # the drawing is scaled about (0.55, 0.49) onto the canvas's centre: an 8 % margin round the outline
+
+    def P(x, y):
+        return (0.5 + (x - 0.55) * s, 0.5 + (y - 0.49) * s)
+
+    def L(v):
+        return v * s
+
+    glove = (250, 250, 255)
+    cuff = (255, 204, 70)
+    fx = 0.455  # the finger's axis
+    fw = 0.18
+    tip = 0.93
+    cuff_box = RR(*P(0.37, 0.05), *P(0.79, 0.21), L(0.06))
+    rim = Stroke([P(0.36, 0.215), P(0.80, 0.215)], L(0.07))
+    palm = EPoly(*P(0.575, 0.40), L(0.215), L(0.175), ang=-8)
+    curls = [Stroke([P(0.60, y), P(x1, y + 0.01)], L(0.085)) for y, x1 in ((0.47, 0.77), (0.545, 0.735), (0.615, 0.69))]
+    thumb = EPoly(*P(0.355, 0.43), L(0.075), L(0.13), ang=24)
+    finger = Stroke([P(fx, 0.46), P(fx, tip - fw / 2)], L(fw))
+    # 1. the silhouette: the full ink outline round the whole glove, one flat fill
+    p.part(Union(cuff_box, rim, palm, *curls, thumb, finger), glove, ink=1.0, bevel=0)
+    # 2. the parts back to front, with a thin inner ink
+    p.part(cuff_box, cuff, ink=0.35, bevel=0.03, dark=0.82)
+    p.part(rim, shade(cuff, 1.05), ink=0.35, bevel=0.016, dark=0.82)
+    p.part(palm, glove, ink=0.35, bevel=0.035, dark=0.84)
+    for c in curls:
+        p.part(c, glove, ink=0.35, bevel=0.02, dark=0.84)
+    p.part(thumb, glove, ink=0.35, bevel=0.028, dark=0.84)
+    p.part(finger, glove, ink=0.35, bevel=0.03, dark=0.84)
+    # two stitches on the back (different lengths) and the knuckle crease
+    stitch = shade(glove, 0.72)
+    p.flat(Stroke([P(0.555, 0.30), P(0.56, 0.395)], L(0.014)), stitch)
+    p.flat(Stroke([P(0.615, 0.315), P(0.62, 0.37)], L(0.014)), stitch)
+    p.flat(Stroke([P(fx - 0.035, 0.665), P(fx + 0.035, 0.66)], L(0.014)), stitch)
+    # hard highlights: a bar on the finger's lit (left) side, one on the cuff
+    p.shine(*P(fx - 0.055, 0.63), L(0.013), L(0.075), ang=0, alpha=255)
+    p.shine(*P(0.47, 0.10), L(0.06), L(0.013), ang=0, alpha=255)
     return p.done()
+
+
+def hand_tip(img=None):
+    """The fingertip of icon_hand as (u, v) of the image (0..1), the finger's axis in degrees (90 = straight down, as
+    atan2 on the screen) and the opaque box (u0, v0, u1, v1)."""
+    img = img or icon_hand()
+    a = img.getchannel("A")
+    w, h = img.size
+    px = a.load()
+    rows = [y for y in range(h) if any(px[x, y] > 127 for x in range(w))]
+    bottom = rows[-1]
+    xs = [x for x in range(w) if px[x, bottom] > 127]
+    tip = ((sum(xs) / len(xs) + 0.5) / w, (bottom + 1) / h)
+
+    def mid(y):
+        xs = [x for x in range(w) if px[x, y] > 127]
+        return sum(xs) / len(xs)
+
+    y1, y0 = bottom - int(0.08 * h), bottom - int(0.22 * h)  # two rows up the finger (below the palm)
+    axis = math.degrees(math.atan2(y1 - y0, mid(y1) - mid(y0)))
+    box = a.point(lambda v: 255 if v > 127 else 0).getbbox()
+    return tip, axis, (box[0] / w, box[1] / h, box[2] / w, box[3] / h)
 
 
 def icon_fence():
@@ -629,6 +685,10 @@ def make_all():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--hand":
+        t, ax, box = hand_tip()
+        print(f"HAND_TIP = Vector2.new({t[0]:.3f}, {t[1]:.3f})  HAND_AXIS = {ax:.1f}  opaque box {tuple(round(v, 3) for v in box)}")
+        sys.exit()
     out = sys.argv[1] if len(sys.argv) > 1 else "icons_sheet.png"
     icons = make_all()
     cell, cols = 150, 7

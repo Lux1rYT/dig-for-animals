@@ -58,10 +58,10 @@
   },
   "atlas_icons": {
    "file": "dfa_ui_atlas_icons.png",
-   "images": 43,
+   "images": 55,
    "size": [
     1024,
-    768
+    896
    ]
   },
   "atlas_shovels": {
@@ -1413,102 +1413,109 @@
    "x": 258,
    "y": 258
   },
-  "icon_lantern": {
+  "icon_key": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 386,
+   "y": 258
+  },
+  "icon_lantern": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
    "y": 258
   },
   "icon_lock": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 514,
+   "x": 642,
    "y": 258
   },
   "icon_magnifier": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 642,
+   "x": 770,
    "y": 258
   },
   "icon_menu": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 770,
+   "x": 898,
    "y": 258
   },
   "icon_next": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
-   "x": 898,
-   "y": 258
-  },
-  "icon_pass": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
    "x": 2,
    "y": 386
   },
-  "icon_paw": {
+  "icon_pass": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 130,
    "y": 386
   },
-  "icon_rebirth": {
+  "icon_paw": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 258,
    "y": 386
   },
-  "icon_rope": {
+  "icon_rebirth": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 386,
    "y": 386
   },
-  "icon_scroll": {
+  "icon_rope": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 514,
    "y": 386
   },
-  "icon_shovel": {
+  "icon_scroll": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 642,
    "y": 386
   },
-  "icon_tree": {
+  "icon_shovel": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 770,
    "y": 386
   },
-  "icon_upgrade": {
+  "icon_tree": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 898,
    "y": 386
   },
-  "icon_wreath": {
+  "icon_upgrade": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 2,
+   "y": 514
+  },
+  "icon_wreath": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
    "y": 514
   },
   "paper": {
@@ -1521,14 +1528,14 @@
    "h": 112,
    "sheet": "atlas_icons",
    "w": 56,
-   "x": 164,
+   "x": 292,
    "y": 520
   },
   "rivet": {
    "h": 64,
    "sheet": "atlas_icons",
    "w": 64,
-   "x": 288,
+   "x": 416,
    "y": 544
   },
   "shovel_BeaverPaddle": {
@@ -1699,61 +1706,138 @@
    "x": 604,
    "y": 770
   },
-  "snack_Berries": {
-   "h": 124,
-   "sheet": "atlas_icons",
-   "w": 124,
-   "x": 386,
-   "y": 514
-  },
-  "snack_BugMix": {
+  "sky_Aurora": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 514,
    "y": 514
   },
-  "snack_Carrot": {
+  "sky_Blizzard": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 642,
    "y": 514
   },
-  "snack_CrystalCandy": {
+  "sky_Eclipse": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 770,
    "y": 514
   },
-  "snack_Fish": {
+  "sky_GoldenHour": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 898,
    "y": 514
   },
-  "snack_GoldenTruffle": {
+  "sky_LavaMoon": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 2,
    "y": 642
   },
-  "snack_RainbowCake": {
+  "sky_MeteorShower": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 130,
    "y": 642
   },
-  "snack_Steak": {
+  "sky_MudRain": {
    "h": 124,
    "sheet": "atlas_icons",
    "w": 124,
    "x": 258,
    "y": 642
+  },
+  "sky_RainbowSky": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 642
+  },
+  "sky_Starlight": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 642
+  },
+  "sky_Thunderstorm": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 642,
+   "y": 642
+  },
+  "sky_ToxicFog": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 770,
+   "y": 642
+  },
+  "snack_Berries": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 898,
+   "y": 642
+  },
+  "snack_BugMix": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 2,
+   "y": 770
+  },
+  "snack_Carrot": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 130,
+   "y": 770
+  },
+  "snack_CrystalCandy": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 258,
+   "y": 770
+  },
+  "snack_Fish": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 386,
+   "y": 770
+  },
+  "snack_GoldenTruffle": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 514,
+   "y": 770
+  },
+  "snack_RainbowCake": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 642,
+   "y": 770
+  },
+  "snack_Steak": {
+   "h": 124,
+   "sheet": "atlas_icons",
+   "w": 124,
+   "x": 770,
+   "y": 770
   },
   "soil": {
    "sheet": "soil"

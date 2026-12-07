@@ -99,6 +99,7 @@ function PlotFull.new(gui: ScreenGui): PlotFull
 	Kit.padding(list, 2, 2, 12, 4)
 
 	local current: State? = nil
+	local nameRoom = 258 -- units a row's name has on one line (layout sets it from the panel's width)
 
 	local function setSeconds(left: number)
 		local s = current
@@ -120,11 +121,14 @@ function PlotFull.new(gui: ScreenGui): PlotFull
 		plateFor(r, a, UDim2.fromOffset(7, 7), Vector2.new(62, 62), 66, 8)
 		-- the game's own naming puts the mutation first ("Muddy Bunny"); "sells for" keeps the coins
 		-- apart from the income ("+20 coins" beside "+2/s" read as two kinds of income)
-		local name = if a.mutation then `{a.mutation.name} {a.name}` else a.name
-		Kit.text({ Name = "Name", Text = string.upper(name), Position = UDim2.fromOffset(78, 6), Size = UDim2.new(1, -78 - 160, 0, 30), TextSize = 19, Font = "Display", Color = ink, Stroke = 0, X = "left", ZIndex = 8, Parent = r })
+		local name = string.upper(if a.mutation then `{a.mutation.name} {a.name}` else a.name)
+		-- round 26: a name too long for one line at 17 ("RAINBOW TITAN ALBINO CROCODILE") goes on two
+		local nameSize, nameLines = Kit.fitName(name, nameRoom, 19, 17)
+		local twoLine = nameLines == 2
+		Kit.text({ Name = "Name", Text = name, Position = UDim2.fromOffset(78, if twoLine then 2 else 6), Size = UDim2.new(1, -78 - 160, 0, if twoLine then 40 else 30), TextSize = nameSize, Wrap = twoLine, Font = "Display", Color = ink, Stroke = 0, X = "left", ZIndex = 8, Parent = r })
 		local gold = "#C48414"
 		local green = "#2E962E"
-		Kit.text({ Name = "Line", Text = `<font color="{green}">{a.income}</font>   sells for <font color="{gold}">{Hud.Number(a.coins)}</font>`, Position = UDim2.fromOffset(78, 38), Size = UDim2.new(1, -78 - 160, 0, 26), TextSize = 17, Font = "Body", Color = Theme.Color.PaperFaint, Stroke = 0, X = "left", Rich = true, ZIndex = 8, Parent = r })
+		Kit.text({ Name = "Line", Text = `<font color="{green}">{a.income}</font>   sells for <font color="{gold}">{Hud.Number(a.coins)}</font>`, Position = UDim2.fromOffset(78, if twoLine then 44 else 38), Size = UDim2.new(1, -78 - 160, 0, 26), TextSize = 17, Font = "Body", Color = Theme.Color.PaperFaint, Stroke = 0, X = "left", Rich = true, ZIndex = 8, Parent = r })
 		local swap = Kit.button({ Name = "SwapButton", Swatch = "Green", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0), Size = UDim2.fromOffset(144, 62), Text = "SWAP", TextSize = 26, Corner = 12, Lip = 6, ZIndex = 9, Parent = r })
 		swap.button.Activated:Connect(function()
 			chosen:Fire(a.uid)
@@ -139,7 +143,11 @@ function PlotFull.new(gui: ScreenGui): PlotFull
 		current = s
 		local a = s.incoming
 		clear(cardContent)
-		local plate = plateFor(cardContent, a, UDim2.fromOffset(8, 8), Vector2.new(212, 118), 128, 6)
+		-- round 26: a name too long for one line at 18 goes on two, and the plate gives the room
+		local newName = string.upper(a.name)
+		local newSize, newLines = Kit.fitName(newName, 208, 22, 18)
+		local twoLine = newLines == 2
+		local plate = plateFor(cardContent, a, UDim2.fromOffset(8, 8), Vector2.new(212, if twoLine then 100 else 118), if twoLine then 110 else 128, 6)
 		if a.mutation then
 			Kit.chip({ Parent = plate, Text = string.upper(a.mutation.name), Color = a.mutation.color, Height = 28, TextSize = 17, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -2, 1, 6), ZIndex = 9 })
 		end
@@ -148,7 +156,7 @@ function PlotFull.new(gui: ScreenGui): PlotFull
 			local tag = Kit.tag({ Text = "NEW!", Swatch = "Yellow", Position = UDim2.new(1, -44, 0, 22), Rotation = 10, TextSize = 19, Height = 30, ZIndex = 10, Parent = cardContent })
 			Kit.rock(tag, 6, 1.4)
 		end
-		Kit.text({ Name = "Name", Text = string.upper(a.name), Position = UDim2.fromOffset(8, 130), Size = UDim2.new(1, -16, 0, 30), TextSize = 22, Font = "Display", Color = ink, Stroke = 0, ZIndex = 7, Parent = cardContent })
+		Kit.text({ Name = "Name", Text = newName, Position = UDim2.fromOffset(8, if twoLine then 116 else 130), Size = UDim2.new(1, -16, 0, if twoLine then 44 else 30), TextSize = newSize, Wrap = twoLine, Font = "Display", Color = ink, Stroke = 0, ZIndex = 7, Parent = cardContent })
 		local facts = Kit.frame({ Name = "Facts", Position = UDim2.fromOffset(0, 164), Size = UDim2.new(1, 0, 0, 32), ZIndex = 7, Parent = cardContent })
 		Kit.list(facts, true, 8, "center")
 		Kit.chip({ Parent = facts, Text = string.upper(a.rarity), Color = Theme.Rarity[a.rarity] or Theme.Rarity.Common, Height = 28, TextSize = 17, LayoutOrder = 1, ZIndex = 8 })
@@ -172,6 +180,15 @@ function PlotFull.new(gui: ScreenGui): PlotFull
 
 	local function layout(p: Device.Profile)
 		Kit.fitPanel(panel, p, gui, WIDTH, HEIGHT)
+		-- the row's width: the panel's, less the body's margins (28), the left column (256), the list's padding (14),
+		-- the picture (78) and the SWAP button (160); 6 units spare
+		local room = math.min(WIDTH, math.floor(p.panelWidth)) - 28 - 256 - 14 - 78 - 160 - 6
+		if room ~= nameRoom then
+			nameRoom = room
+			if current then
+				set(current)
+			end
+		end
 	end
 
 	return {

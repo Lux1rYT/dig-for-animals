@@ -30,6 +30,7 @@ export type Animal = {
 	found: boolean,
 	caught: number?,
 	oneIn: string?, -- "1 in 12", from the server's odds
+	base: string?, -- round 25 (D3): the animal's base odds, "1 in 800" (on its card in the grid, and CHANCE)
 	income: string?, -- "+120/s"
 	best: string?, -- best catch, "Golden Big"
 	note: string?,
@@ -69,7 +70,7 @@ local FAINT = Theme.Color.PaperFaint
 local WHITE = Color3.new(1, 1, 1)
 
 -- 11 units between cards: 8.2 px on the smallest phone (8 drew 6.6 px on the iPhone 7)
-local CARD_W, CARD_H, GAP = 128, 84, 11
+local CARD_W, CARD_H, GAP = 128, 100, 11 -- round 25: 84 before the odds line
 local BANNER_H = 2 * CARD_H + GAP + 22
 local BAR_H = 34
 local TOP = 70 -- the tab row at the top of the body
@@ -79,6 +80,10 @@ local function inkOf(rarity: string): Color3
 	local c = Theme.Rarity[rarity] or Theme.Rarity.Common
 	if rarity == "Secret" then
 		return Color3.fromRGB(40, 30, 50)
+	elseif rarity == "Divine" then
+		return Color3.fromRGB(168, 112, 14) -- round 25: its pale gold is too light on paper
+	elseif rarity == "Celestial" then
+		return Color3.fromRGB(28, 112, 170)
 	end
 	return c:Lerp(Color3.new(0, 0, 0), 0.32)
 end
@@ -169,6 +174,9 @@ function Journal.new(gui: ScreenGui): Journal
 		return Kit.text({ Text = "", Position = UDim2.new(x, 0, 0, 20), Size = UDim2.new(1 / 3, -6, 0, 30), TextSize = 25, Font = "Display", Color = color, Stroke = 0, X = "left", ZIndex = 22, Parent = stats })
 	end
 	local chanceLabel = stat(0, "CHANCE", PAPER_INK)
+	-- round 25: the body font ("1 in 2.4Qa" keeps its small letters; Luckiest Guy has capitals only)
+	chanceLabel.FontFace = (Theme.Font :: any).Body
+	chanceLabel.TextSize = 23
 	local earnsLabel = stat(1 / 3, "EARNS", Color3.fromRGB(46, 150, 46))
 	local bestLabel = stat(2 / 3, "BEST CATCH", PAPER_INK)
 	local note = Kit.text({ Name = "Note", Text = "", Position = UDim2.fromOffset(222, 160), Size = UDim2.new(1, -240, 0, 44), TextSize = 20, Font = "Hand", Color = PAPER_INK, Stroke = 0, X = "left", Y = "top", Wrap = true, ZIndex = 22, Parent = card })
@@ -186,11 +194,16 @@ function Journal.new(gui: ScreenGui): Journal
 	local state: State? = nil
 	local bannerWidth = 700
 	local render: (State) -> ()
+	-- where the list stays when render() rebuilds it for a tapped card (without it the list jumped back to
+	-- state.biome behind the detail card when the card was in another biome)
+	local keepScroll: Vector2? = nil
 
 	local function openCard(s: State, a: Animal)
 		s.selected = a.id
 		s.detail = true
+		keepScroll = scroller.CanvasPosition
 		render(s)
+		keepScroll = nil
 		cardPop.Scale = 0.86
 		Kit.tween(cardPop, 0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
 	end
@@ -200,23 +213,21 @@ function Journal.new(gui: ScreenGui): Journal
 		local plate = Kit.frame({ Name = "Plate", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(24, 16, 13), BackgroundTransparency = 0.2, ZIndex = 7, Parent = holder })
 		Kit.corner(plate, 12)
 		local edge = Kit.stroke(plate, 3, Theme.Rarity[a.rarity] or Theme.Rarity.Common)
-		if a.rarity == "Secret" then
+		-- round 25: Secret's rainbow edge, Divine's gold and Celestial's sky (Theme.RarityEdge)
+		local special = Theme.RarityEdge[a.rarity]
+		if special then
 			edge.Color = WHITE
-			Kit.new("UIGradient", {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
-					ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 220, 80)),
-					ColorSequenceKeypoint.new(0.66, Color3.fromRGB(90, 220, 255)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 110, 255)),
-				}),
-				Parent = edge,
-			})
+			Kit.new("UIGradient", { Color = special, Parent = edge })
 		end
 		Kit.text({ Name = "Name", Text = if a.found then a.name else "???", Position = UDim2.fromOffset(4, 3), Size = UDim2.new(1, -8, 0, 20), TextSize = 17, Font = "Body", Stroke = 2, ZIndex = 9, Parent = holder })
-		local img = Kit.image("animal_" .. a.id, { Name = "Animal", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.fromOffset(62, 44), ZIndex = 8, Parent = holder })
+		local img = Kit.image("animal_" .. a.id, { Name = "Animal", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 42), Size = UDim2.fromOffset(62, 40), ZIndex = 8, Parent = holder })
 		if not a.found then
 			img.ImageColor3 = Color3.fromRGB(10, 6, 6)
 			img.ImageTransparency = 0.04
+		end
+		-- round 25 (D3): the animal's base odds over its rarity; shown for an animal not found yet too
+		if a.base then
+			Kit.text({ Name = "Odds", Text = a.base, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 1, -21), Size = UDim2.new(1, -8, 0, 19), TextSize = 17, Font = "Body", Color = Theme.Color.Coin, Stroke = 2, ZIndex = 9, Parent = holder })
 		end
 		Kit.text({ Name = "Rarity", Text = a.rarity, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 1, -3), Size = UDim2.new(1, -8, 0, 19), TextSize = 17, Font = "Body", Color = lightOf(a.rarity), Stroke = 2, ZIndex = 9, Parent = holder })
 		holder.Activated:Connect(function()
@@ -224,7 +235,7 @@ function Journal.new(gui: ScreenGui): Journal
 		end)
 	end
 
-	local function biomeBlock(s: State, b: Biome, order: number)
+	local function biomeBlock(s: State, b: Biome, order: number): number
 		local found = 0
 		for _, a in b.animals do
 			if a.found then
@@ -232,8 +243,13 @@ function Journal.new(gui: ScreenGui): Journal
 			end
 		end
 		local n = #b.animals
-		local block = Kit.frame({ Name = "Biome_" .. order, Size = UDim2.new(1, 0, 0, BANNER_H + 8 + BAR_H), LayoutOrder = order, ZIndex = 5, Parent = scroller })
-		local banner = Kit.frame({ Name = "Banner", Size = UDim2.new(1, 0, 0, BANNER_H), BackgroundColor3 = b.chip:Lerp(Color3.new(0, 0, 0), 0.5), ClipsDescendants = true, ZIndex = 5, Parent = block })
+		-- round 26: four columns at most (the biome's name needs its room), so a biome of 9 to 12 animals (the roster
+		-- has about 11 a biome) gets a third row and a taller banner; smaller biomes keep the two-row height
+		local cols = if n <= 4 then 2 elseif n <= 6 then 3 else 4
+		local rows = math.max(1, math.ceil(n / cols))
+		local bannerH = math.max(BANNER_H, rows * CARD_H + (rows - 1) * GAP + 22)
+		local block = Kit.frame({ Name = "Biome_" .. order, Size = UDim2.new(1, 0, 0, bannerH + 8 + BAR_H), LayoutOrder = order, ZIndex = 5, Parent = scroller })
+		local banner = Kit.frame({ Name = "Banner", Size = UDim2.new(1, 0, 0, bannerH), BackgroundColor3 = b.chip:Lerp(Color3.new(0, 0, 0), 0.5), ClipsDescendants = true, ZIndex = 5, Parent = block })
 		Kit.corner(banner, 14)
 		Kit.stroke(banner, 3)
 		local art = Kit.image("banner_" .. idOf(b), { Name = "Art", Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ZIndex = 5, Parent = banner })
@@ -243,9 +259,7 @@ function Journal.new(gui: ScreenGui): Journal
 			local veil = Kit.frame({ Name = "Veil", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.38, ZIndex = 6, Parent = banner })
 			Kit.corner(veil, 14)
 		end
-		-- the cards: two rows on the right; the name and the art on the left
-		local cols = if n <= 4 then 2 elseif n <= 6 then 3 else 4
-		local rows = math.max(1, math.ceil(n / cols))
+		-- the cards: two or three rows on the right; the name and the art on the left
 		local gridW = cols * CARD_W + (cols - 1) * GAP
 		local grid = Kit.frame({ Name = "Animals", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(gridW, rows * CARD_H + (rows - 1) * GAP), ZIndex = 7, Parent = banner })
 		Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(CARD_W, CARD_H), CellPadding = UDim2.fromOffset(GAP, GAP), FillDirectionMaxCells = cols, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
@@ -254,26 +268,37 @@ function Journal.new(gui: ScreenGui): Journal
 		end
 		-- the name fits the room left of the cards (smaller type for long names on narrow screens)
 		local room = bannerWidth - gridW - 40
+		-- round 26: the lock beside the name takes 36 units of the room (without it a locked biome's name could stay
+		-- too big for two lines: "Wafer Cliffs" overflowed with four columns on a wide phone)
+		local lockW = if b.locked then 36 else 0
 		local size = 30
-		while size > 22 and Kit.textWidth(b.name, size, "Display") > room do
+		while size > 22 and Kit.textWidth(b.name, size, "Display") > room - lockW do
 			size -= 2
 		end
-		local row = Kit.frame({ Name = "Name", Position = UDim2.fromOffset(14, 8), Size = UDim2.new(0, room, 0, 36), ZIndex = 8, Parent = banner })
+		-- round 25: with four columns of cards (8 animals) a long name does not fit on one line even at 22: two lines
+		local twoLines = Kit.textWidth(b.name, size, "Display") > room - lockW
+		local nameH = if twoLines then 54 else 36
+		local row = Kit.frame({ Name = "Name", Position = UDim2.fromOffset(14, 8), Size = UDim2.new(0, room, 0, nameH), ZIndex = 8, Parent = banner })
 		Kit.list(row, true, 6)
 		if b.locked then
 			Kit.image("icon_lock", { Size = UDim2.fromOffset(30, 30), LayoutOrder = 1, ZIndex = 8, Parent = row })
 		end
-		Kit.text({ Text = b.name, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = size, Font = "Display", Stroke = 3.5, X = "left", LayoutOrder = 2, ZIndex = 8, Parent = row })
+		if twoLines then
+			Kit.text({ Text = b.name, Size = UDim2.new(0, room - lockW, 1, 0), TextSize = size, Font = "Display", Stroke = 3.5, X = "left", Wrap = true, LayoutOrder = 2, ZIndex = 8, Parent = row })
+		else
+			Kit.text({ Text = b.name, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = size, Font = "Display", Stroke = 3.5, X = "left", LayoutOrder = 2, ZIndex = 8, Parent = row })
+		end
 		if b.locked then
-			Kit.text({ Name = "Gate", Text = b.gate or "Dig deeper to open it", Position = UDim2.fromOffset(16, 48), Size = UDim2.fromOffset(room, 46), TextSize = 19, Font = "Body", Stroke = 2.5, X = "left", Y = "top", Wrap = true, ZIndex = 8, Parent = banner })
+			Kit.text({ Name = "Gate", Text = b.gate or "Dig deeper to open it", Position = UDim2.fromOffset(16, nameH + 12), Size = UDim2.fromOffset(room, 46), TextSize = 19, Font = "Body", Stroke = 2.5, X = "left", Y = "top", Wrap = true, ZIndex = 8, Parent = banner })
 		end
 		-- the bar under the banner, in the biome's colour
 		local pct = math.floor(found / math.max(n, 1) * 100)
-		local bar = Kit.progress({ Size = UDim2.new(1, 0, 0, BAR_H), Position = UDim2.fromOffset(0, BANNER_H + 8), Fill = found / math.max(n, 1), Swatch = "Green", Text = `{b.name} {found}/{n} - {pct}%`, TextSize = 19, ZIndex = 6, Parent = block })
+		local bar = Kit.progress({ Size = UDim2.new(1, 0, 0, BAR_H), Position = UDim2.fromOffset(0, bannerH + 8), Fill = found / math.max(n, 1), Swatch = "Green", Text = `{b.name} {found}/{n} - {pct}%`, TextSize = 19, ZIndex = 6, Parent = block })
 		local fillGradient = bar.fill:FindFirstChildOfClass("UIGradient")
 		if fillGradient then
 			fillGradient.Color = ColorSequence.new(b.chip:Lerp(WHITE, 0.3), b.chip)
 		end
+		return bannerH + 8 + BAR_H
 	end
 
 	local function fillCard(s: State)
@@ -299,7 +324,7 @@ function Journal.new(gui: ScreenGui): Journal
 		photoImage.ImageColor3 = if a.found then WHITE else Color3.fromRGB(34, 22, 30)
 		caption.Text = if a.found then `CAUGHT x{a.caught or 1}` else "NOT FOUND YET"
 		caption.TextColor3 = if a.found then Color3.fromRGB(46, 150, 46) else FAINT
-		chanceLabel.Text = a.oneIn or "?"
+		chanceLabel.Text = a.base or a.oneIn or "?"
 		earnsLabel.Text = if a.found then (a.income or "") else "???"
 		bestLabel.Text = if a.found then (a.best or "-") else "-"
 		note.Text = if a.found then (a.note or "") else "Dig deeper in this biome to find it."
@@ -338,15 +363,20 @@ function Journal.new(gui: ScreenGui): Journal
 		countBar.set(s.found / math.max(s.total, 1))
 		countBar.root.Size = UDim2.fromOffset(countSign.Size.X.Offset, 14)
 		clear(scroller)
+		-- the blocks differ in height since round 26: the jump to a biome adds up the ones above it
+		local y = 0
 		for i, b in s.biomes do
-			biomeBlock(s, b, i)
+			local h = biomeBlock(s, b, i)
+			if i < (s.biome or 1) then
+				y += h + 16
+			end
 		end
 		-- CanvasPosition is in screen pixels (the panel's UIScale applies), the list in units; set
 		-- again after the list has its size (AutomaticCanvasSize settles a frame later)
-		local y = math.max(0, (s.biome or 1) - 1) * (BANNER_H + 8 + BAR_H + 16)
-		scroller.CanvasPosition = Vector2.new(0, y * panel.fit.Scale)
+		local target = keepScroll or Vector2.new(0, y * panel.fit.Scale)
+		scroller.CanvasPosition = target
 		task.defer(function()
-			scroller.CanvasPosition = Vector2.new(0, y * panel.fit.Scale)
+			scroller.CanvasPosition = target
 		end)
 		fillCard(s)
 	end

@@ -747,7 +747,27 @@ local ENUM_FONT = { Display = Enum.Font.LuckiestGuy, Body = Enum.Font.FredokaOne
 -- Round 22c: luck as text, one rule for every screen. Below x100 as before ("x1.25", "x31.25"); from x100 whole
 -- numbers with thousands commas ("x250", "x2,000"): Max's Robux rainbow snack lifts the luck cap for its throw (x32 is the
 -- cap for everything else), so a throw's luck can pass x1,000.
+-- Round 25 (D3): luck has no cap now and reaches millions deep down, so from x10,000 it is written short ("x12.3K",
+-- "x4.5M", "x2B"): Kit.short, the same text as the game's Pure/RollMath.format gives from 10,000 (the GUI drafts run
+-- without the game modules, so the rule is repeated here; keep the two alike).
+local SHORT = { "K", "M", "B", "T", "Qa", "Qi" }
+function Kit.short(n: number): string
+	local k = 0
+	while n >= 999.5 and k < #SHORT do
+		n /= 1000
+		k += 1
+	end
+	local text = if n < 10 then string.format("%.2f", n) elseif n < 100 then string.format("%.1f", n) else string.format("%.0f", n)
+	if text:find("%.") then
+		text = (text:gsub("0+$", ""):gsub("%.$", ""))
+	end
+	return text .. (SHORT[k] or "")
+end
+
 function Kit.luckText(luck: number): string
+	if luck >= 10000 then
+		return "x" .. Kit.short(luck)
+	end
 	if luck >= 100 then
 		local digits = tostring(math.floor(luck + 1e-6))
 		local grouped = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
@@ -769,6 +789,24 @@ function Kit.textWidth(text: string, size: number, font: string?): number
 		return (v :: Vector2).X
 	end
 	return #text * size * 0.62
+end
+
+-- Round 26: the size at which a name fits `width` units on one line, from `from` down to `floor`, and how many lines
+-- it needs there: a name too long even at `floor` (the D3 sizes: "COLOSSAL ALBINO CROCODILE") wraps to two.
+-- Round 27: a mutation's colour as text on a dark plate (the HUD, the tunnel body, banners). Shadow (70, 50, 100) and
+-- Muddy (110, 80, 50) are too dark as they are, pale ones keep their hue: the hue stays, saturation is capped at 0.72
+-- and the value lifted to at least 0.94.
+function Kit.mutationText(c: Color3): Color3
+	local h, s, v = c:ToHSV()
+	return Color3.fromHSV(h, math.min(s, 0.72), math.max(v, 0.94))
+end
+
+function Kit.fitName(text: string, width: number, from: number, floor: number, font: string?): (number, number)
+	local size = from
+	while size > floor and Kit.textWidth(text, size, font or "Display") > width do
+		size -= 1
+	end
+	return size, if Kit.textWidth(text, size, font or "Display") > width then 2 else 1
 end
 
 export type SignOpts = {
@@ -1025,6 +1063,29 @@ function Kit.tag(o: { Text: string, Swatch: string?, Position: UDim2, AnchorPoin
 	local dark = (o.Swatch == "Yellow" or o.Swatch == nil)
 	Kit.text({ Text = o.Text, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = o.TextSize or 18, Font = "Display", Color = if dark then Color3.fromRGB(150, 40, 30) else WHITE, Stroke = if dark then 0 else 2, ZIndex = z + 1, Parent = tag })
 	return tag
+end
+
+-- Round 25 (D3): a catch's luck tag ("SUPER LUCKY!"), coloured by its level in GameConfig.Roll.tags (Theme.LuckTags;
+-- the last level is gold with a rainbow edge). Level nil: by the four default texts, else the first colour. A
+-- measured width (sized automatically under a UIScale, a tag cut its last letter). Returns the tag, its width, its level.
+function Kit.luckTag(o: { Text: string, Level: number?, Position: UDim2, AnchorPoint: Vector2?, Rotation: number?, TextSize: number?, Height: number?, Parent: Instance, ZIndex: number? }): (Frame, number, number)
+	local z = o.ZIndex or 9
+	local level = math.clamp(o.Level or Theme.LuckTagLevel[o.Text] or 1, 1, #Theme.LuckTags)
+	local swatch = Theme.Swatch[Theme.LuckTags[level]] or Theme.Swatch.Green
+	local gold = level == #Theme.LuckTags
+	local size = o.TextSize or 24
+	local w = math.ceil(Kit.textWidth(o.Text, size, "Display")) + 4 + math.floor(size * 1.17)
+	local tag = Kit.frame({ Name = "LuckTag", AnchorPoint = o.AnchorPoint or Vector2.new(0.5, 0.5), Position = o.Position, Size = UDim2.fromOffset(w, o.Height or 42), Rotation = o.Rotation or -4, BackgroundColor3 = WHITE, ZIndex = z, Parent = o.Parent })
+	Kit.corner(tag, 9)
+	local edge = Kit.stroke(tag, if gold then 3.5 else 3)
+	Kit.gradient(tag, swatch.top, swatch.bottom)
+	if gold then
+		edge.Color = WHITE
+		Kit.new("UIGradient", { Color = Theme.RarityEdge.Secret, Rotation = 20, Parent = edge })
+	end
+	local label = Kit.text({ Name = "Text", Text = o.Text, Size = UDim2.fromScale(1, 1), TextSize = size, Font = "Display", Color = if gold then Color3.fromRGB(150, 40, 30) else WHITE, Stroke = if gold then 0 else 2.5, ZIndex = z + 1, Parent = tag })
+	Kit.padding(label, 0, math.floor(size * Kit.DisplayLift + 0.5), 0, 0)
+	return tag, w, level
 end
 
 ---------------------------------------------------------------------------
@@ -1671,12 +1732,51 @@ function Kit.paperRow(o: { Parent: Instance, Title: string, Note: string?, Heigh
 	return row, slot, note
 end
 
+-- Round 27: how a chip in `color` (drawn in `special` when that is a gradient: the rainbow) keeps its shape and its
+-- words on every surface it sits on (Theme.Chip). Returns the colour of a light rim inside its ink edge, nil when the
+-- fill needs none (only a fill darker than Theme.Chip.rimBelow: Muddy, Shadow; Kit.chip draws it on the mutation chips
+-- only, Theme.Chip.mutations), and the words' ink stroke (Theme.Chip.paleStroke on a fill paler than
+-- Theme.Chip.paleAbove: Frozen, Golden, Toxic, Electric, Diamond, the rainbow). A gradient is judged by its darkest and
+-- its palest keypoint. Screens that draw a mutation's coin or dot themselves (the Odds panel's grid) can ask it too.
+function Kit.chipEdge(color: Color3, special: ColorSequence?): (Color3?, number)
+	local function channel(v: number): number
+		return if v <= 0.04045 then v / 12.92 else ((v + 0.055) / 1.055) ^ 2.4
+	end
+	local function luminance(c: Color3): number
+		return 0.2126 * channel(c.R) + 0.7152 * channel(c.G) + 0.0722 * channel(c.B)
+	end
+	local darkest, palest = color, color
+	if special then
+		darkest, palest = special.Keypoints[1].Value, special.Keypoints[1].Value
+		for _, key in special.Keypoints do
+			if luminance(key.Value) < luminance(darkest) then
+				darkest = key.Value
+			end
+			if luminance(key.Value) > luminance(palest) then
+				palest = key.Value
+			end
+		end
+	end
+	local rim = if luminance(darkest) < Theme.Chip.rimBelow then Kit.mutationText(darkest) else nil
+	return rim, if luminance(palest) > Theme.Chip.paleAbove then Theme.Chip.paleStroke else Theme.Chip.stroke
+end
+
 -- A small rounded chip in a colour, white text with an ink edge (rarity, mutation, size). Round 22c: a mutation drawn
 -- in a gradient (Theme.MutationGradients, by its upper-case name: RAINBOW) gets that gradient instead of its colour.
-function Kit.chip(o: { Parent: Instance, Text: string, Color: Color3, Height: number?, TextSize: number?, LayoutOrder: number?, Position: UDim2?, AnchorPoint: Vector2?, ZIndex: number? }): Frame
+-- Round 27: all eleven mutation chips read on every surface (Kit.chipEdge, Theme.Chip): a dark fill (Muddy, Shadow)
+-- gets a light rim in its own colour inside the ink edge, a pale fill (Frozen, Golden, Toxic, Electric, Diamond,
+-- Rainbow) the thicker text stroke; the colour stays. The rim is for the mutation chips only, known by their upper-case
+-- name (Theme.Chip.mutations, as Theme.MutationGradients is looked up): a rarity, queue or state chip keeps its approved
+-- look however dark it is (Secret, the Shop's darkened rarities, Plot Full's "1 OF n"). Rim = true: the same rule on
+-- any chip; Rim = false: no rim even on a dark mutation. The thicker words' stroke goes to every pale chip (the Divine
+-- and Celestial rarity chips too: 2.5 is the house's text stroke). Without a TextSize the words are at least 17 units
+-- (Theme.Chip.minText; 16 at the default height was under the phone minimum).
+function Kit.chip(o: { Parent: Instance, Text: string, Color: Color3, Height: number?, TextSize: number?, LayoutOrder: number?, Position: UDim2?, AnchorPoint: Vector2?, ZIndex: number?, Rim: boolean? }): Frame
 	local z = o.ZIndex or 6
 	local h = o.Height or 26
 	local special = Theme.MutationGradients[string.upper(o.Text)]
+	local rim, textStroke = Kit.chipEdge(o.Color, special)
+	local rimmed = o.Rim == true or (o.Rim == nil and Theme.Chip.mutations[string.upper(o.Text)] == true)
 	local chip = Kit.frame({
 		Name = "Chip",
 		Size = UDim2.fromOffset(0, h),
@@ -1693,10 +1793,18 @@ function Kit.chip(o: { Parent: Instance, Text: string, Color: Color3, Height: nu
 	if special then
 		Kit.new("UIGradient", { Name = "Special", Color = special, Rotation = 0, Parent = chip })
 	else
-		Kit.gradient(chip, WHITE, Color3.fromRGB(205, 205, 215))
+		Kit.gradient(chip, WHITE, Theme.Chip.shade)
 	end
-	Kit.padding(chip, math.floor(h * 0.42), 0, math.floor(h * 0.42), 0)
-	Kit.text({ Text = o.Text, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = o.TextSize or math.floor(h * 0.62), Font = "Body", Stroke = 2, ZIndex = z + 1, Parent = chip })
+	local pad = math.floor(h * 0.42)
+	Kit.padding(chip, pad, 0, pad, 0)
+	if rim and rimmed then
+		-- round 27: the rim is a ring inset by the ink edge's 2 units, so it sits just inside the ink whether a stroke
+		-- draws on the border or outside it; its position and size undo the padding, so it runs round the whole chip
+		local ring = Kit.frame({ Name = "Rim", Position = UDim2.new(0, 2 - pad, 0, 2), Size = UDim2.new(1, 2 * pad - 4, 1, -4), ZIndex = z, Parent = chip })
+		Kit.round(ring)
+		Kit.stroke(ring, Theme.Chip.rim, rim, Theme.Chip.rimTransparency)
+	end
+	Kit.text({ Text = o.Text, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = o.TextSize or math.max(Theme.Chip.minText, math.floor(h * 0.62)), Font = "Body", Stroke = textStroke, ZIndex = z + 1, Parent = chip })
 	return chip
 end
 

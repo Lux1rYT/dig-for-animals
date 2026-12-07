@@ -27,6 +27,7 @@ export type State = {
 	now: number, -- coin multiplier now
 	after: number, -- after this rebirth
 	coins: number,
+	bought: number?, -- round 26: coins bought with Robux still in the balance (the CoinsBought attribute); they do not pay a rebirth
 	cost: number,
 	biome: string, -- the biome that must be open
 	biomeOpen: boolean,
@@ -135,19 +136,19 @@ function Rebirth.new(gui: ScreenGui): Rebirth
 	-------------------------------------------------------------------- YOU NEED
 	heading(left, "YOU NEED", 124)
 	-- a row: a tick or a lock, what it is (a small caption over the value), a bar, DONE! or how far
-	local function needRow(y: number, caption: string): (ImageLabel, TextLabel, Kit.Progress, TextLabel)
+	local function needRow(y: number, caption: string): (ImageLabel, TextLabel, Kit.Progress, TextLabel, TextLabel)
 		local row = Kit.frame({ Name = "Need_" .. caption, Position = UDim2.fromOffset(0, y), Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.Color.Trench, BackgroundTransparency = 0.15, ZIndex = 6, Parent = left })
 		Kit.corner(row, 10)
 		Kit.stroke(row, 2, WHITE, 0.85)
 		local icon = Kit.image("icon_check", { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(30, 30), ZIndex = 7, Parent = row })
-		Kit.text({ Name = "Caption", Text = caption, Position = UDim2.fromOffset(42, 2), Size = UDim2.new(0.56, -42, 0, 18), TextSize = 17, Font = "Body", Color = Color3.fromRGB(214, 196, 176), Stroke = 0, X = "left", ZIndex = 7, Parent = row })
+		local captionLabel = Kit.text({ Name = "Caption", Text = caption, Position = UDim2.fromOffset(42, 2), Size = UDim2.new(0.56, -42, 0, 18), TextSize = 17, Font = "Body", Color = Color3.fromRGB(214, 196, 176), Stroke = 0, X = "left", ZIndex = 7, Parent = row })
 		local value = Kit.text({ Name = "Value", Text = "", Position = UDim2.fromOffset(42, 19), Size = UDim2.new(0.56, -42, 0, 23), TextSize = 21, Font = "Display", Stroke = 2.5, X = "left", ZIndex = 7, Parent = row })
 		local bar = Kit.progress({ Size = UDim2.new(0.2, 0, 0, 16), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.56, 2, 0.5, 0), Fill = 0, Swatch = "Green", Text = "", TextSize = 17, ZIndex = 7, Parent = row })
 		bar.text.Visible = false
 		local status = Kit.text({ Name = "Status", Text = "", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), Size = UDim2.new(0.24, -14, 1, 0), TextSize = 19, Font = "Display", Stroke = 2.5, X = "right", ZIndex = 7, Parent = row })
-		return icon, value, bar, status
+		return icon, value, bar, status, captionLabel
 	end
-	local coinIcon, coinLabel, coinBar, coinStatus = needRow(166, "COINS")
+	local coinIcon, coinLabel, coinBar, coinStatus, coinCaption = needRow(166, "COINS")
 	local biomeIcon, biomeLabel, biomeBar, biomeStatus = needRow(214, "OPEN THIS BIOME")
 
 	-------------------------------------------------------------------- YOU LOSE and YOU KEEP
@@ -180,6 +181,14 @@ function Rebirth.new(gui: ScreenGui): Rebirth
 	-------------------------------------------------------------------- the button
 	local confirm = Kit.button({ Name = "Confirm", Swatch = "Purple", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.fromOffset(360, 64), Text = "REBIRTH!", TextSize = 32, Icon = "icon_rebirth", IconSize = 40, Corner = 14, Lip = 6, ZIndex = 8, Parent = body })
 	Kit.shine(confirm)
+	-- round 26: coins bought with Robux do not pay a rebirth (the server counts Coins - CoinsBought and answers
+	-- BoughtCoins otherwise). While the player holds bought coins the coin row counts the earned ones and this note
+	-- beside the button says why.
+	local boughtNote = Kit.text({ Name = "BoughtNote", Text = "", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -10), Size = UDim2.new(0.5, -206, 0, 62), TextSize = 17, Font = "Body", Color = Theme.Color.Section, Stroke = 2, X = "left", Wrap = true, ZIndex = 7, Parent = body })
+	boughtNote.Visible = false
+	local function countedOf(s: State): number
+		return math.max(0, s.coins - (s.bought or 0))
+	end
 
 	local current: State? = nil
 	local armedAt = 0
@@ -190,10 +199,15 @@ function Rebirth.new(gui: ScreenGui): Rebirth
 		toText.Text = tostring(s.rebirths + 1)
 		multText.Text = `x{s.after}`
 		getNote.Text = `Every animal earns {if s.after == s.now * 2 then "twice" else `x{s.after}`} the coins (now x{s.now}).`
-		local coinsDone = s.coins >= s.cost
+		local bought = s.bought or 0
+		local counted = countedOf(s)
+		local coinsDone = counted >= s.cost
+		coinCaption.Text = if bought > 0 then "COINS YOU EARNED" else "COINS"
+		boughtNote.Visible = bought > 0
+		boughtNote.Text = `Bought coins do not count. You earned {short(counted)} of your {short(s.coins)}.`
 		coinLabel.Text = short(s.cost)
-		coinBar.set(math.clamp(s.coins / math.max(s.cost, 1), 0, 1))
-		coinStatus.Text = if coinsDone then "DONE!" else short(s.coins)
+		coinBar.set(math.clamp(counted / math.max(s.cost, 1), 0, 1))
+		coinStatus.Text = if coinsDone then "DONE!" else short(counted)
 		coinStatus.TextColor3 = if coinsDone then GREEN_TEXT else WHITE
 		Assets.Apply(coinIcon, if coinsDone then "icon_check" else "icon_lock")
 		biomeLabel.Text = string.upper(s.biome)
@@ -231,7 +245,7 @@ function Rebirth.new(gui: ScreenGui): Rebirth
 	-- first tap arms the button for 3 s; the second one confirms (the server decides)
 	confirm.button.Activated:Connect(function()
 		local s = current
-		if not s or not (s.biomeOpen and s.coins >= s.cost) then
+		if not s or not (s.biomeOpen and countedOf(s) >= s.cost) then
 			return
 		end
 		if s.armed then

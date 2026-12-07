@@ -55,6 +55,8 @@ export type MyAnimals = {
 	takeIn: BindableEvent, -- Fire(uid): take this animal into the backpack
 	equipBest: BindableEvent, -- Fire(): fill the plot with the best earners
 	buySpot: BindableEvent, -- Fire(): buy the next plot room (the Upgrade workshop's PLOT SPACE)
+	spotButton: GuiObject, -- round 29: the +3 SPOTS button, for the first-minute guide
+	equipButton: GuiObject, -- round 30: EQUIP BEST, for the guide's step after +3 SPOTS (Max: "Yes, add the step")
 }
 
 local WIDTH, HEIGHT = 820, 430
@@ -124,6 +126,10 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 	local takeIn = Instance.new("BindableEvent")
 	local equipBest = Instance.new("BindableEvent")
 	local buySpot = Instance.new("BindableEvent")
+	-- round 26: the rows' width follows the panel's (layout sets it): on a 16:9 phone the panel is 780 units wide,
+	-- not 820, and rows of 372 were cut at both edges of the list on the iPhone 7
+	local rowW, listW = ROW_W, LIST_W
+	local current: State? = nil
 
 	-- the list: the plot's rows, then the backpack's, one scroll
 	local list = Kit.scroll({ Name = "List", Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 1, -8 - BAR_H), ZIndex = 5, Parent = body })
@@ -131,8 +137,8 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 	Kit.list(list, false, 10, "center")
 
 	local function grid(name: string, order: number): Frame
-		local g = Kit.frame({ Name = name, Size = UDim2.fromOffset(LIST_W, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order, ZIndex = 5, Parent = list })
-		Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(ROW_W, ROW_H), CellPadding = UDim2.fromOffset(GAP, GAP), FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder, Parent = g })
+		local g = Kit.frame({ Name = name, Size = UDim2.fromOffset(listW, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order, ZIndex = 5, Parent = list })
+		Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(rowW, ROW_H), CellPadding = UDim2.fromOffset(GAP, GAP), FillDirectionMaxCells = 2, SortOrder = Enum.SortOrder.LayoutOrder, Parent = g })
 		return g
 	end
 
@@ -175,13 +181,13 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 		end
 		-- the name across the row's top, its rarity and what it earns under it, the button bottom right
 		local nameText = string.upper(a.name)
-		local name = Kit.text({ Name = "Name", Text = nameText, Position = UDim2.fromOffset(102, 8), Size = UDim2.fromOffset(ROW_W - 110, 28), TextSize = 21, Font = "Display", Stroke = 2.5, X = "left", ZIndex = 7, Parent = card })
-		fitName(name, nameText, ROW_W - 110)
+		local name = Kit.text({ Name = "Name", Text = nameText, Position = UDim2.fromOffset(102, 8), Size = UDim2.fromOffset(rowW - 110, 28), TextSize = 21, Font = "Display", Stroke = 2.5, X = "left", ZIndex = 7, Parent = card })
+		fitName(name, nameText, rowW - 110)
 		-- Secret's colour is near black: its word is white on the dark card
 		local word = if a.rarity == "Secret" then Color3.new(1, 1, 1) else tone
 		Kit.text({ Name = "Rarity", Text = string.upper(a.rarity), Position = UDim2.fromOffset(102, 40), Size = UDim2.fromOffset(120, 24), TextSize = 18, Font = "Body", Color = word, Stroke = 2, X = "left", ZIndex = 7, Parent = card })
 		if markBetter then
-			Kit.image("icon_upgrade", { Name = "Better", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(210, 52), Size = UDim2.fromOffset(28, 28), ZIndex = 8, Parent = card })
+			Kit.image("icon_upgrade", { Name = "Better", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(math.min(210, rowW - 154), 52), Size = UDim2.fromOffset(28, 28), ZIndex = 8, Parent = card })
 		end
 		Kit.image("icon_coin", { Name = "Coin", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(100, 80), Size = UDim2.fromOffset(28, 28), ZIndex = 7, Parent = card })
 		Kit.text({ Name = "Income", Text = `+{Hud.Number(a.rate)}/s`, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(130, 80), Size = UDim2.fromOffset(110, 30), TextSize = 20, Font = "Body", Color = Color3.fromRGB(160, 245, 120), Stroke = 2, X = "left", ZIndex = 7, Parent = card })
@@ -216,10 +222,11 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 	end
 
 	local function note(text: string, order: number)
-		Kit.text({ Name = "Note", Text = text, Size = UDim2.fromOffset(LIST_W, 28), TextSize = 21, Font = "Hand", Color = Color3.fromRGB(236, 222, 198), Stroke = 0, LayoutOrder = order, ZIndex = 6, Parent = list })
+		Kit.text({ Name = "Note", Text = text, Size = UDim2.fromOffset(listW, 28), TextSize = 21, Font = "Hand", Color = Color3.fromRGB(236, 222, 198), Stroke = 0, LayoutOrder = order, ZIndex = 6, Parent = list })
 	end
 
 	local function set(s: State)
+		current = s
 		local plot, bag = {}, {}
 		for _, a in s.animals do
 			table.insert(if a.onPlot then plot else bag, a)
@@ -238,7 +245,7 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 		plotFree = math.max(s.capacity - #plot, 0)
 
 		clear(list)
-		Kit.section(list, `ON YOUR PLOT {#plot}/{s.capacity}`, 1, LIST_W)
+		Kit.section(list, `ON YOUR PLOT {#plot}/{s.capacity}`, 1, listW)
 		local plotGrid = grid("Plot", 2)
 		local total = 0
 		for i, a in plot do
@@ -248,7 +255,7 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 		for i = 1, plotFree do
 			emptySpot(#plot + i, plotGrid)
 		end
-		Kit.section(list, if s.backpackSize then `BACKPACK {#bag}/{s.backpackSize}` else `BACKPACK {#bag}`, 3, LIST_W)
+		Kit.section(list, if s.backpackSize then `BACKPACK {#bag}/{s.backpackSize}` else `BACKPACK {#bag}`, 3, listW)
 		if #bag > 0 then
 			note("Animals in your backpack earn nothing until you put them out.", 4)
 			local bagGrid = grid("Backpack", 5)
@@ -297,6 +304,16 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 	local function layout(p: Device.Profile)
 		-- phones get 430 (Kit.fitPanel caps it); tablets and desktop the taller panel, so more rows show
 		Kit.fitPanel(panel, p, gui, WIDTH, p.panelHeight or HEIGHT)
+		-- the list's inner width: the panel's, less the body's margins (28) and the list's own (16 + 6 + 14)
+		local inner = math.min(WIDTH, math.floor(p.panelWidth)) - 28 - 36
+		local w = math.min(ROW_W, math.floor((inner - GAP) / 2))
+		if w ~= rowW then
+			rowW = w
+			listW = 2 * w + GAP
+			if current then
+				set(current)
+			end
+		end
 	end
 
 	return {
@@ -314,6 +331,8 @@ function MyAnimals.new(gui: ScreenGui): MyAnimals
 		takeIn = takeIn,
 		equipBest = equipBest,
 		buySpot = buySpot,
+		spotButton = spotButton.button,
+		equipButton = bestButton.button,
 	}
 end
 

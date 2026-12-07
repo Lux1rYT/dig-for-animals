@@ -74,6 +74,11 @@ export type Opts = {
 	input: string?, -- "touch" | "mouse" | "gamepad": the prompt's words (default: the device's)
 	hold: number?, -- seconds the result stays up before the bar sinks
 	shovel: string?, -- round 16: the player's shovel on the marker (an Assets name; a Field Spade when nil)
+	-- round 30 (Max: "improve the tutorial"): the guided first throw. The prompt says when to press ("TAP AT THE
+	-- TOP!"), and a gold ring pings round the marker each time it passes the top going up. forgive: a press in the
+	-- weakest zone does not count (no `pressed`); the prompt says NOT YET! and the bar keeps swinging. The auto press
+	-- is never forgiven. GUI only: the server never hears of a forgiven press.
+	coach: { forgive: boolean? }?,
 }
 export type Result = { zone: Zone, height: number, value: number, text: string, t: number } -- t: seconds the marker had moved
 -- round 22c: the snack bar's data. Only snacks the player owns (count > 0), and the Robux snack
@@ -108,6 +113,7 @@ export type DigCharge = {
 	finished: BindableEvent, -- the bar has sunk: the dig starts
 	heightAt: (number) -> number, -- marker height (0 to 1) t seconds after it starts moving
 	timeFor: (number) -> number, -- the first time it reaches a height
+	elapsed: () -> number?, -- round 30: seconds since the marker started moving (negative while the tube rises), nil when not charging
 	setSnacks: (SnackBar?) -> (), -- round 22c: the snack bar's state (nil hides it)
 	snackPressed: BindableEvent, -- Fire(id): an owned snack tapped while the bar charges (the armed one: disarm it)
 	buyPressed: BindableEvent, -- Fire(id): the Robux snack tapped with none left (not restricted). The bar has already
@@ -231,7 +237,16 @@ local function timeFor(swing: number, h: number): number
 	return swing / (2 * math.pi) * math.acos(1 - 2 * math.clamp(h, 0, 1))
 end
 
-local function promptFor(input: string): string
+local function promptFor(input: string, coach: boolean?): string
+	if coach then
+		-- round 30: when to press, not only what (on desktop E, the key the guide's line names)
+		if input == "mouse" then
+			return "PRESS E AT THE TOP!"
+		elseif input == "gamepad" then
+			return "PRESS X AT THE TOP!"
+		end
+		return "TAP AT THE TOP!"
+	end
 	if input == "mouse" then
 		return "CLICK TO DIG!"
 	elseif input == "gamepad" then
@@ -328,6 +343,13 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 
 	-------------------------------------------------------------------- the marker (inside the lift, so it rises with the tube)
 	local markerRow = Kit.frame({ Name = "Marker", Size = UDim2.fromOffset(W, 0), Position = UDim2.fromOffset(0, 40 + TUBE_TOP + TUBE_H), ZIndex = 7, Parent = lift })
+	-- round 30: the coach's ping, a gold ring with ink edges that grows out of the marker as it passes the top
+	local pingInk = Kit.frame({ Name = "PingInk", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CX, 0), Size = UDim2.fromOffset(TUBE_W + 34, 22), Visible = false, ZIndex = 7, Parent = markerRow })
+	local pingGold = Kit.frame({ Name = "Ping", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CX, 0), Size = UDim2.fromOffset(TUBE_W + 37, 25), Visible = false, ZIndex = 7, Parent = markerRow })
+	Kit.round(pingInk)
+	Kit.round(pingGold)
+	local pingInkStroke = Kit.stroke(pingInk, 6, INK)
+	local pingGoldStroke = Kit.stroke(pingGold, 3, Theme.Color.Guide)
 	local pill = Kit.frame({ Name = "Pill", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(CX, 0), Size = UDim2.fromOffset(TUBE_W + 34, 22), BackgroundColor3 = WHITE, ZIndex = 8, Parent = markerRow })
 	Kit.round(pill)
 	Kit.stroke(pill, 3)
@@ -404,8 +426,15 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 	end
 
 	-------------------------------------------------------------------- state
-	local press: () -> Result?
+	local press: (boolean?) -> Result?
 	local hide: (boolean?) -> ()
+	-- round 30: the coach
+	local COACH_TOP = 0.97 -- the ping's height (the guide's hand touches DIG as the marker passes it: Theme.Motion.guide.contactH)
+	local PING_TIME, PING_OUT = 0.30, 12
+	local pingAt = -math.huge -- Motion clock: the last ping
+	local lastH = 0
+	local notYetIntent = 0
+	local coachWords = "" -- the prompt's words for this throw, put back after NOT YET! (a second early tap must not keep NOT YET!)
 	local layout: (Device.Profile, { GuiObject }?) -> ()
 	local opts: Opts = { zones = {}, swing = 1, startDelay = 0 }
 	local swing = 1
@@ -741,7 +770,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				local kind = input.UserInputType
 				local key = input.KeyCode
 				if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or key == Enum.KeyCode.E or key == Enum.KeyCode.Space or key == Enum.KeyCode.ButtonX or key == Enum.KeyCode.ButtonR2 then
-					press()
+					press(false)
 				end
 			end)
 		end
@@ -781,7 +810,13 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		if lastProfile then
 			layout(lastProfile, lastAvoid)
 		end
-		prompt.Text = promptFor(opts.input or deviceInput())
+		prompt.Text = promptFor(opts.input or deviceInput(), opts.coach ~= nil)
+		prompt.TextSize = if Kit.textWidth(prompt.Text, 34, "Display") > W - 4 then 28 else 34
+		coachWords = prompt.Text
+		prompt.Rotation = 0
+		notYetIntent += 1
+		pingAt, lastH = -math.huge, 0
+		pingInk.Visible, pingGold.Visible = false, false
 		Assets.Apply(shovel, opts.shovel or "shovel_FieldSpade")
 		shovel.Rotation = SHOVEL_TURN
 		prompt.Visible = true
@@ -900,9 +935,27 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 				shovel.Rotation = SHOVEL_TURN + 6 * math.sin(t * math.pi * 2 / 0.5)
 				promptPop.Scale = if t > 0.1 then 1 + 0.05 * math.sin(t * math.pi * 2 / 1.1) else promptPop.Scale
 			end
+			-- round 30: the coach's ping as the marker passes the top going up
+			if opts.coach and not reduced then
+				if h >= COACH_TOP and lastH < COACH_TOP and t > 0 then
+					pingAt = Motion.now()
+				end
+				local since = Motion.now() - pingAt
+				if since < PING_TIME then
+					local a = since / PING_TIME
+					local pad = PING_OUT * Motion.ease(a, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+					pingInk.Size = UDim2.fromOffset(TUBE_W + 34 + 2 * pad, 22 + 2 * pad)
+					pingGold.Size = UDim2.fromOffset(TUBE_W + 37 + 2 * pad, 25 + 2 * pad)
+					pingInkStroke.Transparency, pingGoldStroke.Transparency = a, a
+					pingInk.Visible, pingGold.Visible = true, true
+				else
+					pingInk.Visible, pingGold.Visible = false, false
+				end
+			end
+			lastH = h
 			local auto = opts.auto or 0
 			if auto > 0 and t >= auto then
-				press()
+				press(true)
 				return true
 			end
 			return false
@@ -1058,7 +1111,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end, root)
 	end
 
-	press = function(): Result?
+	press = function(auto: boolean?): Result?
 		if not isCharging then
 			return nil
 		end
@@ -1066,9 +1119,35 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		if t < 0 then
 			return nil -- the tube is still rising: too early to count
 		end
-		isCharging = false
 		-- round 22c: with the max-digging snack armed the press is always the best zone
 		local h = if maxArmed() then 1 else hAt(t)
+		local coach = opts.coach
+		if coach and coach.forgive and not auto and zoneAt(h).id == zones[1].id then
+			-- round 30: a too-early (or too-late) press on the guided first throw does not count: NOT YET!, a
+			-- wobble, and the bar keeps swinging
+			notYetIntent += 1
+			local mine, said = notYetIntent, coachWords
+			prompt.Text = "NOT YET!"
+			local reduced = Motion.reduced()
+			Motion.run(function(tt)
+				if notYetIntent ~= mine or not isCharging then
+					prompt.Rotation = 0
+					return true
+				end
+				prompt.Rotation = if reduced then 0 else 5 * math.sin(tt * math.pi * 2 / 0.16) * (1 - math.clamp(tt / 0.5, 0, 1))
+				if tt >= 0.5 then
+					prompt.Text = said
+					prompt.Rotation = 0
+					return true
+				end
+				return false
+			end, root)
+			return nil
+		end
+		isCharging = false
+		notYetIntent += 1
+		prompt.Rotation = 0
+		pingInk.Visible, pingGold.Visible = false, false
 		placeMarker(h)
 		local zone = zoneAt(h)
 		-- the zone's head start (what the server will give, if it agrees with the press time)
@@ -1277,7 +1356,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		root = root,
 		start = start,
 		press = function()
-			return press()
+			return press(false)
 		end,
 		hide = function()
 			hide()
@@ -1290,7 +1369,7 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		bindButton = function(button: GuiButton)
 			button.Activated:Connect(function()
 				if isCharging then
-					press()
+					press(false)
 				end
 			end)
 		end,
@@ -1304,6 +1383,9 @@ function DigCharge.new(gui: ScreenGui, wipeGui: ScreenGui?): DigCharge
 		end,
 		timeFor = function(h: number)
 			return timeFor(swing, h)
+		end,
+		elapsed = function(): number?
+			return if isCharging then Motion.now() - startedAt else nil
 		end,
 		setSnacks = setSnacks,
 		snackPressed = snackPressed,

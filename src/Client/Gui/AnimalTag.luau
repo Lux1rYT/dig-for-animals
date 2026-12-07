@@ -24,7 +24,7 @@ export type Data = {
 	oneIn: string?, -- "1 in 340" (best only)
 }
 
-local RARE = { Epic = true, Legendary = true, Mythic = true, Secret = true }
+local RARE = { Epic = true, Legendary = true, Mythic = true, Secret = true, Divine = true, Celestial = true }
 
 -- part: the animal's root part; height: studs from the part's centre to the animal's top
 function AnimalTag.new(part: BasePart, height: number, data: Data): BillboardGui
@@ -35,7 +35,9 @@ function AnimalTag.new(part: BasePart, height: number, data: Data): BillboardGui
 	bill.Adornee = part
 	-- a wide canvas (the pill sizes itself; a 160-pixel canvas cut "MUDDY BUNNY"), lifted by half its height
 	-- so the pill's lower edge sits just over the animal (centred there, ears hid the income line)
-	bill.Size = UDim2.fromOffset(260, if best then 80 else 46)
+	-- round 26: wider for a long name ("TITAN RAINBOW ALBINO CROCODILE" needs more than 260)
+	local nameW = Kit.textWidth(string.upper(data.name), 16, "Display") + (if RARE[data.rarity] then 22 else 0)
+	bill.Size = UDim2.fromOffset(math.max(260, math.ceil(nameW) + 44), if best then 80 else 46)
 	bill.SizeOffset = Vector2.new(0, 0.5)
 	bill.StudsOffsetWorldSpace = Vector3.new(0, height + (if best then 0.8 else 0.5), 0)
 	bill.LightInfluence = 0

@@ -11,7 +11,12 @@
 --            bar row, like the HUD's depth gauge; bigger screens: under it
 --   luck     top right: a wooden card with the clover, the luck the animal rolls at (it climbs as the shovel slows and
 --            freezes at the stop) and "UP TO EPIC", the rarest tier this biome can give, on a ribbon in its colour
---            (a tier, never an animal: the odds shown must be the real ones); it pops when a new biome begins
+--            (a tier, never an animal: the odds shown must be the real ones); it pops when a new biome begins.
+--            Round 27: while a sky event runs, a dark tag hangs under it: the event's picture and its mutation with
+--            the boost ("GOLDEN x4"). The event moves the mutation odds, not the luck, so the tag names the
+--            mutation and the luck number stays as it is. With Lucky Hour at once, the two tags hang one under the
+--            other (Lucky Hour's nearest the card) and the ladder steps down by the second tag. The tags keep out
+--            of the ladder's column (the shovel rides up beside them at the rim): a wide one hangs left of the middle
 --   ladder   the right edge: a glass tube of the open biomes' earth layers that light up down to the shovel as it
 --            passes them, the shovel riding it, a gold notch at your record, each layer's name beside it
 --   lines    a second ScreenGui with no insets (viewport points map 1:1): the depth on a line through the shovel
@@ -21,7 +26,9 @@
 --            (the drop leaves the touch controls up), the bottom right corner otherwise; `skipped` fires
 --   card     ending A: the animal's card rises at the bottom: its name fills in (the controller's clock:
 --            cardLetters), its rarity in words on a ribbon in its colour, its mutation, NEW! for a first find, the luck
---            it rolled at and what it earns
+--            it rolled at and what it earns. Round 27: a mutation rolled under its own sky event (the sky helped)
+--            gets the event's picture as a badge on the mutation chip's top right corner; the income's words step
+--            down (24 to 18) to keep clear of it and of the chip, and with no room even at 18 the badge stays off
 -- Depths are metres (the controller converts studs). The level and how far through it the shovel is are the
 -- game-code chat's rules (GameConfig owns them); this only draws them. Status: draft, run in the UI preview place
 -- with a frozen clock; not wired in.
@@ -30,11 +37,20 @@ local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
 local Device = require(script.Parent.Device)
 local Motion = require(script.Parent.Motion)
+local Assets = require(script.Parent.Assets)
 
 local DropHud = {}
 
 export type Biome = { name: string, chip: Color3, from: number, to: number } -- metres below the pit's rim
 export type Start = { biomes: { Biome }, maxDepth: number, record: number? }
+-- round 27: a sky event (GameConfig.SkyEvents) as the luck card's tag shows it; SkyBanner.Event's shape
+export type SkyEvent = {
+	id: string, -- GameConfig.SkyEvents.events' id: the picture is "sky_" .. id
+	name: string, -- "Golden Hour"
+	mutation: string, -- "Golden"
+	color: Color3, -- GameConfig.Mutations' colour
+	boost: number?, -- GameConfig.SkyEvents.boost (4)
+}
 export type Reading = {
 	depth: number, -- metres: the shovel (or the animal on its way home)
 	biome: number, -- index into Start.biomes
@@ -46,6 +62,8 @@ export type Reading = {
 	focus: Vector2?, -- the shovel's viewport point (nil: no depth line)
 	recordY: number?, -- the record depth's viewport y (nil: off screen, behind, or passed)
 	boost: string?, -- round 23: a running luck boost's tag under the luck card ("LUCKY HOUR x2"); the luck includes it
+	event: SkyEvent?, -- round 27: the sky event running (a tag under the luck card, under Lucky Hour's: "GOLDEN x4"); the
+	-- luck does not include it (it moves the mutation odds); nil: none runs
 }
 export type Card = {
 	name: string,
@@ -55,6 +73,11 @@ export type Card = {
 	luck: number, -- the luck it was rolled at
 	income: string?, -- "+90/s"
 	goes: string?, -- round 22: "plot" | "pack" (the strike reply's goes); "pack" shows a TO BACKPACK tag
+	oneIn: string?, -- round 25 (D3): the whole catch's odds, "1 in 12.3K" (animal x mutation x size); nil: no odds bar
+	tag: string?, -- round 25: the catch's luck tag from GameConfig.Roll.tags ("SUPER LUCKY!"); nil: none
+	tagLevel: number?, -- round 25: that tag's index in GameConfig.Roll.tags (its colour); nil: by the default four texts
+	event: { id: string, name: string, mutation: string }?, -- round 27: the sky event the mutation was rolled under (the
+	-- strike reply's drop.event); when it is the catch's mutation, its picture badges the mutation chip; nil: none ran
 }
 export type DropHud = {
 	start: (Start) -> (),
@@ -75,9 +98,23 @@ local TOPBAR = 58 -- px: Roblox's top bar row (a DeviceSafeInsets gui keeps it)
 local TITLE_W, TITLE_H = 340, 74
 local LUCK_W, LUCK_H = 220, 112
 local LADDER_W, TUBE_W = 200, 32
+local NAME_W = LADDER_W - TUBE_W - 24 -- a layer's name beside the tube
 local SKIP_W, SKIP_H = 150, 64
 local CATCH_W, CATCH_H = 480, 132
+-- round 25 (D3): the catch's odds bar under the facts; a card with odds is ODDS_ADD taller
+local ODDS_BAR, ODDS_ADD = 40, 44
 local KNOB = 52 -- the shovel riding the tube (it overhangs the tube's ends by half)
+-- round 27: the tags under the luck card (round 23's Lucky Hour tag, a sky event's): TAG_H tall, the first TAG_TOP under
+-- the card, the next TAG_GAP under that one (their ink edges 3 units apart). The ladder is laid out for one tag, as
+-- round 23 measured it; a second moves it down
+local TAG_H, TAG_TOP, TAG_GAP = 30, 2, 8
+-- round 27: the tags' right ends keep TAG_CLEAR in from the card's right edge, out of the ladder's column: the shovel knob
+-- (KNOB wide, centred on the tube; the ladder's right edge is the card's) overhangs the tube's top by half and at the rim
+-- rides up beside the tags; with their 2.5 ink edge they clear its box by 3.5
+local TAG_CLEAR = KNOB + 6
+local SKY_PIC = 32 -- the event's picture on the sky tag's round left end (a unit over the pill's top and bottom)
+local SKY_TEXT = SKY_PIC + 5 -- where the tag's words start
+local SKY_BADGE = 28 -- the catch card's badge on the mutation chip (a round tunnel-brown plate, the picture on it)
 
 local function roman(n: number): string
 	return NUMERALS[n] or tostring(n)
@@ -188,11 +225,24 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	local ribbonGradient = Kit.gradient(ribbon, WHITE, WHITE)
 	local tierText = Kit.text({ Name = "Text", Text = "", Position = UDim2.fromOffset(0, 3), TextSize = 20, Font = "Display", Stroke = 2.5, ZIndex = 5, Parent = ribbon })
 	-- round 23: Lucky Hour's tag hangs under the card while it runs (gold, dark text; Body, so "x2" keeps its small x)
-	local boostTag = Kit.frame({ Name = "Boost", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 2), Size = UDim2.fromOffset(160, 30), BackgroundColor3 = WHITE, Visible = false, ZIndex = 6, Parent = luckPopFrame })
+	local boostTag = Kit.frame({ Name = "Boost", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, TAG_TOP), Size = UDim2.fromOffset(160, TAG_H), BackgroundColor3 = WHITE, Visible = false, ZIndex = 6, Parent = luckPopFrame })
 	Kit.round(boostTag)
 	Kit.stroke(boostTag, 2.5)
 	Kit.gradient(boostTag, Theme.Swatch.Yellow.top, Theme.Swatch.Yellow.bottom)
 	local boostText = Kit.text({ Name = "Text", Text = "", TextSize = 18, Font = "Body", Color = Color3.fromRGB(120, 50, 20), Stroke = 0, ZIndex = 7, Parent = boostTag })
+	-- round 27: a sky event's tag hangs under the card while one runs (under Lucky Hour's when both run): the event's
+	-- picture on the round left end, the mutation in its colour (Display; Kit.mutationText, the rainbow as a gradient) and
+	-- the boost (Body, so "x4" keeps its small x) on a dark tunnel-brown pill with an ink edge (the yellow is Lucky Hour's)
+	local skyTag = Kit.frame({ Name = "Sky", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, TAG_TOP), Size = UDim2.fromOffset(150, TAG_H), BackgroundColor3 = WHITE, Visible = false, ZIndex = 6, Parent = luckPopFrame })
+	Kit.round(skyTag)
+	Kit.stroke(skyTag, 2.5)
+	Kit.gradient(skyTag, Theme.Color.BodyTop, Theme.Color.BodyBottom)
+	local skyTagPop = Kit.new("UIScale", { Name = "Pop", Parent = skyTag })
+	local skyPicture = Kit.image("sky_GoldenHour", { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, SKY_PIC / 2 + 1, 0.5, 0), Size = UDim2.fromOffset(SKY_PIC, SKY_PIC), ZIndex = 8, Parent = skyTag })
+	-- Luckiest Guy sits high in its box (Kit.DisplayLift): the mutation's label is nudged down
+	local skyName = Kit.text({ Name = "Mutation", Text = "", Position = UDim2.fromOffset(SKY_TEXT, math.floor(18 * Kit.DisplayLift + 0.5)), Size = UDim2.fromOffset(60, TAG_H), TextSize = 18, Font = "Display", Stroke = 2.5, X = "left", ZIndex = 7, Parent = skyTag })
+	local skyNameGradient = Kit.new("UIGradient", { Name = "Special", Enabled = false, Parent = skyName })
+	local skyBoost = Kit.text({ Name = "Boost", Text = "", Size = UDim2.fromOffset(24, TAG_H), TextSize = 18, Font = "Body", Stroke = 2, X = "left", ZIndex = 7, Parent = skyTag })
 
 	-------------------------------------------------------------------- ladder: the biomes' layers
 	local ladder, ladderFit = cluster("Ladder", LADDER_W, 300, Vector2.new(1, 0))
@@ -255,7 +305,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	Kit.corner(catchFace, 16)
 	local catchStroke = Kit.stroke(catchFace, 3)
 	local catchGradient = Kit.gradient(catchFace, WHITE, WHITE)
-	local catchBurst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -78, 0.5, 0), Size = UDim2.fromOffset(320, 320), ImageTransparency = 0.6, ZIndex = 2, Parent = catchFace })
+	local catchBurst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -78, 0, CATCH_H / 2), Size = UDim2.fromOffset(320, 320), ImageTransparency = 0.6, ZIndex = 2, Parent = catchFace })
 	local catchStuds = Kit.tile("stud", 26, { Name = "Studs", ImageTransparency = 0.88, ZIndex = 2, Parent = catchFace })
 	Kit.corner(catchStuds, 16)
 	local catchShine = Kit.frame({ Name = "Shine", Position = UDim2.fromOffset(8, 5), Size = UDim2.new(1, -16, 0, 26), BackgroundColor3 = WHITE, BackgroundTransparency = 0.8, ZIndex = 2, Parent = catchFace })
@@ -272,7 +322,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	rarityText.Position = UDim2.fromOffset(0, 3)
 	local mutationChip: Frame? = nil
 	-- the right column: the luck it rolled at, what it earns
-	local stats = Kit.frame({ Name = "Stats", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0), Size = UDim2.fromOffset(160, 100), ZIndex = 4, Parent = catchFace })
+	local stats = Kit.frame({ Name = "Stats", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 16), Size = UDim2.fromOffset(160, 100), ZIndex = 4, Parent = catchFace })
 	local luckPill = Kit.frame({ Name = "Luck", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 2), Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.3, ZIndex = 5, Parent = stats })
 	Kit.round(luckPill)
 	Kit.padding(luckPill, 8, 0, 14, 0)
@@ -301,6 +351,15 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	local packLabel = Kit.text({ Name = "Text", Text = PACK_TEXT, Size = UDim2.fromOffset(packTextW, 36), TextSize = PACK_SIZE, Font = "Display", Stroke = 2, LayoutOrder = 2, ZIndex = 10, Parent = packTag })
 	-- Luckiest Guy sits high in its box (Kit.DisplayLift)
 	Kit.padding(packLabel, 0, math.floor(PACK_SIZE * Kit.DisplayLift + 0.5), 0, 0)
+	-- round 25 (D3): the whole catch's odds (animal x mutation x size) in a dark bar along the card's bottom, with the
+	-- ODDS button's magnifier. Body font: Luckiest Guy has capitals only ("2.4Qa" would read "2.4QA")
+	local oddsBar = Kit.frame({ Name = "Odds", Position = UDim2.fromOffset(12, CATCH_H - 6), Size = UDim2.new(1, -24, 0, ODDS_BAR), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.3, Visible = false, ZIndex = 5, Parent = catchFace })
+	Kit.corner(oddsBar, 12)
+	Kit.image("icon_magnifier", { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.fromOffset(32, 32), ZIndex = 6, Parent = oddsBar })
+	local oddsText = Kit.text({ Name = "Text", Text = "", Position = UDim2.fromOffset(46, 0), Size = UDim2.new(1, -54, 1, 0), TextSize = 30, Font = "Body", Stroke = 2.5, X = "left", ZIndex = 6, Parent = oddsBar })
+	local luckTag: Frame? = nil
+	local luckTagIntent = 0
+	local skyBadge: Frame? = nil -- round 27: the sky event's badge on the mutation chip
 	catch.Visible = false
 
 	-------------------------------------------------------------------- lines (the viewport gui)
@@ -333,6 +392,14 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	local shown = { biome = 0, level = 0, levels = 0, luck = "", tier = "-", name = "" }
 	local lastPulse = -1
 	local cardName = ""
+	-- round 27: the sky tag shown ("" none), the first reading of a drop (the tag pops only when an event starts during
+	-- the drop), how far the tags under the luck card reach below it (units), and the ladder as layout() placed it
+	local shownSky = ""
+	local fresh = true
+	local tagsUnits = 0
+	local laidOut = false
+	local ladderX, ladderTop, ladderBottom = 0, 0, 0
+	local skyPopRun: Motion.Handle? = nil -- round 27: the sky tag's pop while it runs
 
 	local function bandSequence(bright: boolean): ColorSequence
 		local keys = {}
@@ -418,6 +485,45 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		end, f)
 	end
 
+	-- round 27: the sky tag's words and picture, measured (sized automatically under a UIScale, tags cut their last letter)
+	local function paintSky(e: SkyEvent)
+		local name = string.upper(e.mutation)
+		local times = `x{e.boost or 4}`
+		local nameW = math.ceil(Kit.textWidth(name, 18, "Display"))
+		local timesW = math.ceil(Kit.textWidth(times, 18, "Body"))
+		Assets.Apply(skyPicture, if Assets.Has("sky_" .. e.id) then "sky_" .. e.id else "sky_GoldenHour")
+		skyName.Text = name
+		skyName.Size = UDim2.fromOffset(nameW + 2, TAG_H)
+		local special = Theme.MutationGradients[name]
+		skyNameGradient.Enabled = special ~= nil
+		if special then
+			skyNameGradient.Color = special
+			skyName.TextColor3 = WHITE
+		else
+			skyName.TextColor3 = Kit.mutationText(e.color)
+		end
+		skyBoost.Text = times
+		skyBoost.Position = UDim2.fromOffset(SKY_TEXT + nameW + 5, 0)
+		skyBoost.Size = UDim2.fromOffset(timesW + 2, TAG_H)
+		skyTag.Size = UDim2.fromOffset(SKY_TEXT + nameW + 5 + timesW + 12, TAG_H)
+	end
+
+	-- round 27: the ladder under the luck card's tags. layout() places it for one tag at most, as round 23 measured it
+	-- (the tube clears the yellow tag by 6 to 9 px); a second tag (Lucky Hour and a sky event at once) moves its top down
+	-- by that tag and its gap, so the tube clears the lower tag the same way, and the ladder ends where it did. During
+	-- the entrance only the height and the top move (the slide owns x)
+	local function placeLadder(atHome: boolean)
+		if not laidOut then
+			return
+		end
+		local top = ladderTop + math.max(tagsUnits - (TAG_TOP + TAG_H), 0) * u
+		local units = math.max((ladderBottom - top) / u, 80)
+		ladder.Size = UDim2.fromOffset(LADDER_W, units)
+		ladder.Position = UDim2.fromOffset(if atHome then ladderX else ladder.Position.X.Offset, top)
+		homes[ladder] = UDim2.fromOffset(ladderX, top)
+		placeNames(units)
+	end
+
 	local function start(s: Start)
 		biomes = s.biomes
 		maxDepth = math.max(s.maxDepth, 1)
@@ -429,7 +535,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		end
 		table.clear(names)
 		for i, b in biomes do
-			local label = Kit.text({ Name = "Name" .. i, Text = b.name, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -(TUBE_W + 22), (b.from + b.to) / 2 / maxDepth, 0), Size = UDim2.fromOffset(LADDER_W - TUBE_W - 24, 24), TextSize = 19, Font = "Body", Stroke = 2.5, X = "right", ZIndex = 4, Parent = ladder })
+			local label = Kit.text({ Name = "Name" .. i, Text = b.name, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -(TUBE_W + 22), (b.from + b.to) / 2 / maxDepth, 0), Size = UDim2.fromOffset(NAME_W, 24), TextSize = 19, Font = "Body", Stroke = 2.5, X = "right", ZIndex = 4, Parent = ladder })
 			names[i] = { label = label, fits = true }
 		end
 		placeNames(ladder.Size.Y.Offset)
@@ -440,6 +546,16 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 			bestTag.Size = UDim2.fromOffset(Kit.textWidth(bestText.Text, 20, "Display") + 28, 34)
 		end
 		shown = { biome = 0, level = 0, levels = 0, luck = "", tier = "-", name = "" }
+		shownSky = ""
+		fresh = true
+		-- round 27: the last drop's sky tag comes down with its pop (the first update() puts it up again while an event
+		-- runs, and lays the tags and the ladder out for what it shows)
+		skyTag.Visible = false
+		if skyPopRun then
+			skyPopRun.stop()
+			skyPopRun = nil
+		end
+		skyTagPop.Scale = 1
 		record.Visible = false
 		catch.Visible = false
 		skip.Visible = false
@@ -488,7 +604,11 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 				local here = i == r.biome
 				entry.label.FontFace = if here then (Theme.Font :: any).Display else (Theme.Font :: any).Body
 				entry.label.TextColor3 = if here then biomes[i].chip:Lerp(WHITE, 0.55) else Color3.fromRGB(236, 226, 212)
-				entry.label.TextSize = if here then 21 else 19
+				-- the layer you are in gets the Display font at 21, stepped down to 18 for a long name (BLOSSOM VALLEY is 170
+				-- at 21 against the 144-unit slot); one still too wide at 18 grows left past the slot by the few units it needs
+				local size = if here then Kit.fitName(biomes[i].name, NAME_W - 3, 21, 18) else 19
+				entry.label.TextSize = size
+				entry.label.Size = UDim2.fromOffset(if here then math.max(NAME_W, math.ceil(Kit.textWidth(biomes[i].name, size, "Display")) + 3) else NAME_W, 24)
 				entry.label.Visible = entry.fits or here
 			end
 			if not first then
@@ -523,8 +643,47 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		boostTag.Visible = boostLabel ~= nil
 		if boostLabel and boostText.Text ~= boostLabel then
 			boostText.Text = boostLabel
-			boostTag.Size = UDim2.fromOffset(math.ceil(Kit.textWidth(boostLabel, 18, "Body")) + 28, 30)
+			boostTag.Size = UDim2.fromOffset(math.ceil(Kit.textWidth(boostLabel, 18, "Body")) + 28, TAG_H)
 		end
+		-- round 27: a running sky event's tag, under Lucky Hour's when both run; it pops (0.3 s Back Out from 1.14, as the
+		-- HUD's sky pill) when the event starts during the drop
+		local ev = r.event
+		local skyKey = if ev then `{ev.id}|{ev.mutation}|{ev.boost or 4}` else ""
+		if skyKey ~= shownSky then
+			local starts = ev ~= nil and shownSky == "" and not fresh
+			shownSky = skyKey
+			skyTag.Visible = ev ~= nil
+			if ev then
+				paintSky(ev)
+			end
+			if skyPopRun then
+				skyPopRun.stop()
+				skyPopRun = nil
+			end
+			if starts and not Motion.reduced() then
+				skyPopRun = Motion.run(function(t)
+					local a = math.min(t / 0.3, 1)
+					skyTagPop.Scale = 1.14 - 0.14 * Motion.ease(a, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+					return a >= 1
+				end, skyTag)
+			else
+				skyTagPop.Scale = 1
+			end
+		end
+		-- round 27: both tags hang on one axis under the card: its middle, unless the widest tag would reach into the
+		-- ladder's column (TAG_CLEAR); then the axis moves left just enough (Lucky Hour's 169-unit tag then overhangs the
+		-- card's left edge by 8)
+		local widest = math.max(if boostTag.Visible then boostTag.Size.X.Offset else 0, if skyTag.Visible then skyTag.Size.X.Offset else 0)
+		local axis = math.ceil(math.max(LUCK_W / 2, TAG_CLEAR + widest / 2))
+		boostTag.Position = UDim2.new(1, -axis, 1, TAG_TOP)
+		skyTag.Position = UDim2.new(1, -axis, 1, TAG_TOP + (if boostTag.Visible then TAG_H + TAG_GAP else 0))
+		local tags = (if boostTag.Visible then 1 else 0) + (if skyTag.Visible then 1 else 0)
+		local reach = if tags == 0 then 0 else TAG_TOP + tags * TAG_H + (tags - 1) * TAG_GAP
+		if reach ~= tagsUnits then
+			tagsUnits = reach
+			placeLadder(false)
+		end
+		fresh = false
 		-- the luck: a small bump each time the number grows (at most every 0.12 s)
 		local lt = luckText(r.luck)
 		if lt ~= shown.luck then
@@ -653,38 +812,42 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		end
 		local rc = Theme.Rarity[c.rarity] or Theme.Rarity.Common
 		local secret = c.rarity == "Secret"
-		local top = if secret then Color3.fromRGB(86, 66, 112) else rc:Lerp(WHITE, 0.22)
-		local bottom = if secret then Color3.fromRGB(30, 22, 42) else rc:Lerp(Color3.fromRGB(30, 30, 50), 0.32)
+		-- round 25 (D3): Secret, Divine and Celestial have a body and an edge of their own (Theme.RarityBody, RarityEdge)
+		local special = Theme.RarityEdge[c.rarity]
+		local body = Theme.RarityBody[c.rarity]
+		local top = if body then body[1] else rc:Lerp(WHITE, 0.22)
+		local bottom = if body then body[2] else rc:Lerp(Color3.fromRGB(30, 30, 50), 0.32)
 		catchGradient.Color = ColorSequence.new(top, bottom)
-		catchStroke.Color = if secret then WHITE else Theme.Ink
-		catchStroke.Thickness = if secret then 4 else 3
+		catchStroke.Color = if special then WHITE else Theme.Ink
+		catchStroke.Thickness = if special then 4 else 3
 		local old = catchStroke:FindFirstChildOfClass("UIGradient")
 		if old then
 			old:Destroy()
 		end
-		if secret then
-			-- the Index's and the Shop's Secret edge: a rainbow
-			Kit.new("UIGradient", {
-				Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 90, 90)),
-					ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 220, 80)),
-					ColorSequenceKeypoint.new(0.66, Color3.fromRGB(90, 220, 255)),
-					ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 110, 255)),
-				}),
-				Rotation = 45,
-				Parent = catchStroke,
-			})
+		if special then
+			Kit.new("UIGradient", { Color = special, Rotation = 45, Parent = catchStroke })
 		end
-		catchBurst.ImageColor3 = if secret then WHITE else rc:Lerp(WHITE, 0.5)
-		-- the name, as big as fits (38 units down to 24)
+		catchBurst.ImageColor3 = if special then WHITE else rc:Lerp(WHITE, 0.5)
+		-- the name, as big as fits on one line (38 units down to 24). Round 25 (D3): the rare sizes make long names
+		-- ("TITAN ALBINO CROCODILE" was cut at 24), so a name too long for one line goes on two (26 units down to 20)
 		cardName = string.upper(c.name)
+		local nameRoom = CATCH_W - 230
 		local size = 38
-		while size > 24 and Kit.textWidth(cardName, size, "Display") > CATCH_W - 230 do
+		while size > 24 and Kit.textWidth(cardName, size, "Display") > nameRoom do
 			size -= 1
 		end
+		local twoLines = Kit.textWidth(cardName, size, "Display") > nameRoom
+		if twoLines then
+			size = 26
+			while size > 20 and Kit.textWidth(cardName, size, "Display") > nameRoom * 1.7 do
+				size -= 1
+			end
+		end
+		catchName.TextWrapped = twoLines
 		catchName.TextSize = size
 		catchName.Text = cardName
-		catchName.Position = UDim2.fromOffset(22, 14 + math.floor(size * Kit.DisplayLift * 0.5 + 0.5))
+		catchName.Size = UDim2.new(1, -200, 0, if twoLines then 60 else 48)
+		catchName.Position = UDim2.fromOffset(22, (if twoLines then 8 else 14) + math.floor(size * Kit.DisplayLift * 0.5 + 0.5))
 		catchName.MaxVisibleGraphemes = -1
 		-- the rarity in words on a ribbon in its colour
 		local rtop = if secret then Color3.fromRGB(110, 80, 150) else rc:Lerp(WHITE, 0.08)
@@ -698,12 +861,132 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		if c.mutation then
 			mutationChip = Kit.chip({ Parent = facts, Text = string.upper(c.mutation.name), Color = c.mutation.color, Height = 36, TextSize = 20, LayoutOrder = 2, ZIndex = 6 })
 		end
+		-- round 27: the sky helped: a catch whose mutation is the sky event's (the strike reply's drop.event) gets the
+		-- event's picture on a small tunnel-brown badge over the mutation chip's top right corner. It overhangs only the
+		-- chip's rounded end: the chip's words, the rarity ribbon, the name above, NEW! and the odds bar stay clear.
+		-- Where it sits is worked out from the facts row (the chips size themselves, a frame later): the row starts at
+		-- the facts frame, the rarity ribbon pads its word 14 a side, the row's gap is 8, Kit.chip pads 0.42 of its height
+		-- a side, and the 36-unit chips are centred in the 38-unit row. Its centre is 4 right of the chip's end and 5
+		-- under its top: its ink edge then clears the outline of the chip's last letter (that letter's 2 or 2.5 ink stroke
+		-- counted) by 1.7 units or more and the luck pill above by 2; it reaches 20 past the chip's end
+		if skyBadge then
+			skyBadge:Destroy()
+			skyBadge = nil
+		end
+		local ev = c.event
+		local mutation = c.mutation
+		-- round 27: the income pill (56 units and its words) grows leftwards from the stats column, at y 70 to 110 beside
+		-- the facts row's 75 to 111, so its words step down from 24 to 18 (the HUD minimum) until it keeps 4 units clear of
+		-- the row's right end: the badge's ink edge when the badge shows, else the chip's (round 25's cards could already
+		-- meet the chip: Uncommon, Diamond, "+223.02K/s"). With no room for the badge even at 18 it stays off; the luck
+		-- card's sky tag still names the event at the stop
+		local incomeText = c.income or ""
+		local rowRight = facts.Position.X.Offset + math.ceil(Kit.textWidth(string.upper(c.rarity), 21, "Display")) + 28
+		if mutation then
+			rowRight += 8 + math.ceil(Kit.textWidth(string.upper(mutation.name), 20, "Body")) + 2 * math.floor(36 * 0.42)
+		end
+		local badgeRight = rowRight + 4 + SKY_BADGE / 2 + 2
+		local function incomeClears(right: number, size: number): boolean
+			return incomeText == "" or CATCH_W - 16 - 56 - Kit.textWidth(incomeText, size, "Body") >= right + 4
+		end
+		local function incomeSize(right: number): number
+			local s = 24
+			while s > 18 and not incomeClears(right, s) do
+				s -= 1
+			end
+			return s
+		end
+		local helped = mutation ~= nil and ev ~= nil and string.upper(mutation.name) == string.upper(ev.mutation)
+		local incomeAt = incomeSize(if helped then badgeRight else rowRight)
+		if helped and not incomeClears(badgeRight, incomeAt) then
+			helped = false
+			incomeAt = incomeSize(rowRight)
+		end
+		catchIncome.TextSize = incomeAt
+		if helped and ev then
+			local chipTop = facts.Position.Y.Offset + 1
+			local badge = Kit.frame({ Name = "SkyBadge", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(rowRight + 4, chipTop + 5), Size = UDim2.fromOffset(SKY_BADGE, SKY_BADGE), BackgroundColor3 = WHITE, ZIndex = 8, Parent = catchFace })
+			Kit.round(badge)
+			Kit.stroke(badge, 2)
+			Kit.gradient(badge, Theme.Color.BodyTop, Theme.Color.BodyBottom)
+			Kit.image(if Assets.Has("sky_" .. ev.id) then "sky_" .. ev.id else "sky_GoldenHour", { Name = "Picture", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(SKY_BADGE, SKY_BADGE), ZIndex = 9, Parent = badge })
+			skyBadge = badge
+			if not Motion.reduced() then
+				-- it stamps on as the card lands (0.2 s Back Out from 1.6), before the luck tag
+				local stamp = Kit.new("UIScale", { Name = "Stamp", Parent = badge })
+				badge.Visible = false
+				Motion.run(function(t)
+					-- the next card() destroys this badge, which ends its run
+					if not badge.Parent then
+						return true
+					end
+					local k = (t - 0.24) / 0.2
+					if k < 0 then
+						return false
+					end
+					badge.Visible = true
+					stamp.Scale = 1.6 - 0.6 * Motion.ease(math.clamp(k, 0, 1), Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+					return k >= 1
+				end, catch)
+			end
+		end
 		catchLuck.Text = `{luckText(c.luck)} LUCK`
 		catchLuck.TextSize = if c.luck >= 1000 then 22 else 26 -- round 22c: "x2,000 LUCK" keeps clear of the chips
 		incomePill.Visible = c.income ~= nil
 		catchIncome.Text = c.income or ""
 		newTag.Visible = c.new == true
 		packTag.Visible = c.goes == "pack"
+		-- round 25 (D3): the odds bar, and the luck tag stamped on its right end
+		luckTagIntent += 1
+		if luckTag then
+			luckTag:Destroy()
+			luckTag = nil
+		end
+		local odds = c.oneIn or ""
+		local hasOdds = odds ~= ""
+		catch.Size = UDim2.fromOffset(CATCH_W, if hasOdds then CATCH_H + ODDS_ADD else CATCH_H)
+		oddsBar.Visible = hasOdds
+		if hasOdds then
+			local tagW = 0
+			local tagText = c.tag or ""
+			if tagText ~= "" then
+				-- Kit.luckTag: the level's colour (Theme.LuckTags), a measured width
+				local tag, w, level = Kit.luckTag({ Text = tagText, Level = c.tagLevel, Position = UDim2.new(), Parent = catchPopFrame, ZIndex = 9 })
+				tagW = w
+				tag.Position = UDim2.new(1, 8 - tagW / 2, 0, CATCH_H - 6 + ODDS_BAR / 2)
+				local stamp = Kit.new("UIScale", { Name = "Stamp", Parent = tag })
+				luckTag = tag
+				if not Motion.reduced() then
+					-- it stamps on after the card has landed (0.22 s Back Out from 1.9), then the two rarest rock
+					local mine = luckTagIntent
+					tag.Visible = false
+					Motion.run(function(t)
+						if luckTagIntent ~= mine or not tag.Parent then
+							return true
+						end
+						local k = (t - 0.34) / 0.22
+						if k < 0 then
+							return false
+						end
+						tag.Visible = true
+						stamp.Scale = 1.9 - 0.9 * Motion.ease(math.clamp(k, 0, 1), Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+						if k >= 1 and level >= 3 then
+							Kit.rock(tag, 4, 1.5)
+						end
+						return k >= 1
+					end, catch)
+				end
+			end
+			oddsText.Text = odds
+			oddsText.TextColor3 = if tagW > 0 then Theme.Color.Coin else WHITE
+			-- as big as fits beside the tag (30 units down to 22)
+			local room = CATCH_W - 24 - 46 - 8 - (if tagW > 0 then tagW - 8 + 10 else 0)
+			local osize = 30
+			while osize > 22 and Kit.textWidth(odds, osize, "Body") > room do
+				osize -= 1
+			end
+			oddsText.TextSize = osize
+		end
 		skip.Visible = false
 		catch.Visible = true
 		if Motion.reduced() then
@@ -776,11 +1059,11 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		else
 			bottom = area.Y - edge - SKIP_H * u - 16 - KNOB / 2 * u
 		end
-		local units = math.max((bottom - top) / u, 80)
 		ladderFit.Scale = u
-		ladder.Size = UDim2.fromOffset(LADDER_W, units)
-		ladder.Position = UDim2.fromOffset(area.X - edge, top)
-		placeNames(units)
+		-- round 27: placeLadder sizes it (a second tag under the luck card moves its top down)
+		ladderX, ladderTop, ladderBottom = area.X - edge, top, bottom
+		laidOut = true
+		placeLadder(true)
 		-- SKIP: left of the jump button on touch screens (where the compact DIG sits), else the bottom right corner
 		skipFit.Scale = u
 		if p.touch then

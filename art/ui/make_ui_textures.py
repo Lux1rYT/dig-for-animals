@@ -63,7 +63,7 @@ WHOLE = ["stud", "paper", "stripes", "pattern_dig", "stitch", "sunburst", "glow"
 # Atlas sheets: cell size in pixels (or (w, h)), the prefix (or list) of keys on each, and the
 # padding inside a cell (0 keeps pixel art at its exact size; it is drawn with Pixelated).
 SHEETS = [
-    ("atlas_icons", 128, ["icon_", "snack_", "rivet", "ring"], 4),
+    ("atlas_icons", 128, ["icon_", "snack_", "sky_", "rivet", "ring"], 4),  # round 27: sky_<event id>
     ("atlas_animals", 160, ["animal_"], 4),  # round 16: 115 stud animals, split over several sheets
     ("atlas_shovels", 192, ["shovel_"], 4),
     ("atlas_boulders", 160, ["boulder_"], 4),

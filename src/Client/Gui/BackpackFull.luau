@@ -50,6 +50,7 @@ export type BackpackFull = {
 	sell: BindableEvent, -- Fire(uid) when SELL is tapped
 	myAnimals: BindableEvent, -- Fire() when MY ANIMALS is tapped
 	upgrade: BindableEvent, -- Fire(expected) when an affordable BIGGER BACKPACK is tapped: Gear.Upgrade("Backpack", expected)
+	sellButton: () -> GuiObject?, -- round 29: the SELL button for the first-minute guide (rebuilt on every set; nil with no weakest)
 }
 
 local WIDTH, HEIGHT = 760, 430
@@ -167,18 +168,21 @@ function BackpackFull.new(gui: ScreenGui): BackpackFull
 		hint.Visible = w ~= nil
 		if w then
 			local rarity = Theme.Rarity[w.rarity] or Theme.Rarity.Common
-			local plate = Kit.frame({ Name = "Plate", Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(CARD_W - 16, 128), BackgroundColor3 = rarity:Lerp(Color3.new(1, 1, 1), 0.4), ZIndex = 6, Parent = cardContent })
+			-- round 26: a name too long for one line at 18 goes on two, and the plate gives the room
+			local name = string.upper(w.name)
+			local nameSize, nameLines = Kit.fitName(name, CARD_W - 20, 22, 18)
+			local twoLine = nameLines == 2
+			local plate = Kit.frame({ Name = "Plate", Position = UDim2.fromOffset(8, 8), Size = UDim2.fromOffset(CARD_W - 16, if twoLine then 112 else 128), BackgroundColor3 = rarity:Lerp(Color3.new(1, 1, 1), 0.4), ZIndex = 6, Parent = cardContent })
 			Kit.corner(plate, 10)
 			Kit.stroke(plate, 2.5)
 			local studs = Kit.tile("stud", 18, { ImageTransparency = 0.6, ZIndex = 6, Parent = plate })
 			Kit.corner(studs, 10)
-			Kit.image("animal_" .. w.id, { Name = "Portrait", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(124, 124), ZIndex = 7, Parent = plate })
+			Kit.image("animal_" .. w.id, { Name = "Portrait", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = if twoLine then UDim2.fromOffset(110, 110) else UDim2.fromOffset(124, 124), ZIndex = 7, Parent = plate })
 			if w.mutation then
 				Kit.chip({ Parent = plate, Text = string.upper(w.mutation.name), Color = w.mutation.color, Height = 28, TextSize = 17, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, -2, 1, 6), ZIndex = 9 })
 			end
 			Kit.tag({ Text = "WEAKEST", Swatch = "Yellow", Position = UDim2.new(1, -50, 0, 20), Rotation = 8, TextSize = 17, Height = 30, ZIndex = 10, Parent = cardContent })
-			local name = string.upper(w.name)
-			Kit.text({ Name = "Name", Text = name, Position = UDim2.fromOffset(8, 142), Size = UDim2.new(1, -16, 0, 30), TextSize = fitSize(name, 22, 18, CARD_W - 20, "Display"), Font = "Display", Color = ink, Stroke = 0, ZIndex = 7, Parent = cardContent })
+			Kit.text({ Name = "Name", Text = name, Position = UDim2.fromOffset(8, if twoLine then 130 else 142), Size = UDim2.new(1, -16, 0, if twoLine then 42 else 30), TextSize = nameSize, Font = "Display", Color = ink, Stroke = 0, Wrap = twoLine, ZIndex = 7, Parent = cardContent })
 			local facts = Kit.frame({ Name = "Facts", Position = UDim2.fromOffset(0, 176), Size = UDim2.new(1, 0, 0, 32), ZIndex = 7, Parent = cardContent })
 			Kit.list(facts, true, 8, "center")
 			Kit.chip({ Parent = facts, Text = string.upper(w.rarity), Color = rarity, Height = 28, TextSize = 17, LayoutOrder = 1, ZIndex = 8 })
@@ -241,6 +245,10 @@ function BackpackFull.new(gui: ScreenGui): BackpackFull
 		sell = sell,
 		myAnimals = myAnimals,
 		upgrade = upgrade,
+		sellButton = function(): GuiObject?
+			local b = actions:FindFirstChild("Sell")
+			return if b and b:IsA("GuiObject") then b else nil
+		end,
 	}
 end
 

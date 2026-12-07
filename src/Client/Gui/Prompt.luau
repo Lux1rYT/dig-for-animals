@@ -77,7 +77,7 @@ function Prompt.draw(prompt: ProximityPrompt, container: Instance, input: string
 	elseif touch then
 		Kit.round(cap)
 		Kit.gradient(cap, Theme.Swatch.Green.top, Theme.Swatch.Green.bottom)
-		Kit.image("icon_hand", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromScale(0.8, 0.8), Rotation = -60, ZIndex = 3, Parent = cap })
+		Kit.image("icon_hand", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromScale(0.8, 0.8), Rotation = 28, ZIndex = 3, Parent = cap }) -- round 30: the new glove points down; 28 tips it down-left, a tap
 	else
 		Kit.corner(cap, 9)
 		Kit.gradient(cap, Color3.new(1, 1, 1), Color3.fromRGB(206, 210, 224))

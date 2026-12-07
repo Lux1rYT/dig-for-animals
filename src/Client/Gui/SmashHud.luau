@@ -34,6 +34,7 @@ export type State = {
 	eta: string?, -- "3 min 20 s"
 	warnLeft: number?, -- seconds before the pause (mode "warn")
 	upgrade: { name: string, price: number, affordable: boolean }?, -- nil = the best boulder
+	multiplier: number?, -- round 24: the training multiplier you own (2, 4 .. 64); perSmash is the boulder's own number
 }
 export type SmashHud = {
 	root: Frame,
@@ -91,6 +92,12 @@ function SmashHud.new(gui: ScreenGui): SmashHud
 	local tierChip = Kit.frame({ Name = "Tier", Position = UDim2.fromOffset(6, 6), Size = UDim2.fromOffset(32, 32), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.15, ZIndex = 13, Parent = plate })
 	Kit.round(tierChip)
 	local tierText = Kit.text({ Text = "1", TextSize = 20, Font = "Display", Stroke = 0, ZIndex = 14, Parent = tierChip })
+	-- round 24: the training multiplier you own, a gold plate on the boulder's corner (Body font: a small x)
+	local boostPlate = Kit.frame({ Name = "Boost", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -5, 1, -5), Size = UDim2.fromOffset(0, 28), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Color.Coin, Rotation = -6, Visible = false, ZIndex = 13, Parent = plate })
+	Kit.corner(boostPlate, 9)
+	Kit.stroke(boostPlate, 2.5)
+	Kit.new("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), Parent = boostPlate })
+	local boostText = Kit.text({ Text = "", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 21, Font = "Body", Color = Theme.Ink, Stroke = 0, ZIndex = 14, Parent = boostPlate })
 
 	-- the words
 	local x0 = 138
@@ -159,7 +166,10 @@ function SmashHud.new(gui: ScreenGui): SmashHud
 		burst.Visible = on
 		Assets.Apply(rock, "boulder_" .. s.boulder.id)
 		tierText.Text = tostring(s.boulder.tier)
-		gainText.Text = `+{short(s.boulder.perSmash)} DIG POWER`
+		local boost = s.multiplier or 1
+		boostPlate.Visible = boost > 1
+		boostText.Text = `x{boost}`
+		gainText.Text = `+{short(s.boulder.perSmash * boost)} DIG POWER`
 		local every = math.max(s.crackEvery, 1)
 		for i, stud in studsOn do
 			stud.Visible = i <= every

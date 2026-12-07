@@ -36,12 +36,24 @@
 -- shop"): Shop.new(gui, "gear") is the SHOVEL SHOP (SHOVELS and BOULDERS, coins; the HUD's SHOVELS button) and
 -- Shop.new(gui, "robux") the SHOP (BOOSTS and PASSES, Robux, with GIFT: only Robux items can be gifted; the HUD's
 -- SHOP button). Same module, same cards, same rules.
+-- Round 28 (2026-12-05, Max: "Codes in the shop"): the SHOP gets a fourth tab, CODES (the key; the gift stands in until
+-- the key is in the atlas). It shows the CODES panel's body (Codes.body, the one builder both screens use), built once
+-- and shown in place of the list: the box and REDEEM at the top (the phone keyboard covers the lower 40 to 45 percent
+-- of the screen while typing), the status line, YOUR CODES (a line saying where they will show while there are none)
+-- and the footer. The wallet strip and GIFT hide on CODES (codes cannot be gifted) and come back on the other tabs.
+-- REDEEM fires pressed("redeem", code). Four plates at 96 units with 26 between them do not fit down a 430-unit panel
+-- (469 units from the column's top), so there the column starts higher and shrinks evenly to fit (layout); the SHOVEL
+-- SHOP's two plates and every list keep their sizes.
+-- Round 28 review: set() puts codes.typed in the box once per call (render runs again with the same state on tab taps,
+-- layout passes and every later set(), and must not put an old typed back over what the player is typing), and the
+-- tab is as tall as the CODES panel's body (Codes.BodyHeight), so it looks like that panel on tall screens too.
 -- Not wired into the game yet.
 
 local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
 local Device = require(script.Parent.Device)
 local Assets = require(script.Parent.Assets)
+local Codes = require(script.Parent.Codes) -- round 28: the CODES tab's body
 
 local Shop = {}
 
@@ -57,7 +69,8 @@ export type Gear = {
 }
 export type Boost = {
 	id: string,
-	kind: string?, -- "pass" (forever) | "boost" (one time); default "pass"
+	kind: string?, -- "pass" (forever) | "boost" (one time); default "pass". Round 24: "pack" (coins, the COINS tab) and
+	-- "limited" (an animal with a fixed stock, a LIMITED section over the boosts)
 	title: string,
 	text: string,
 	robux: number?, -- Roblox's price at runtime (GetProductInfoAsync); nil: the button says BUY
@@ -71,9 +84,17 @@ export type Boost = {
 	example: string?, -- "Diamond Rhino: 1 in 150 -> 1 in 75" (from the roll tables)
 	left: string?, -- active: "12:34"
 	note: string?, -- restricted, or the free path ("Snack shop: 10M coins each")
+	packs: { { count: number, label: string, robux: number? } }?, -- round 24 (boosts): sold in packs ("1 CAKE", "3 CAKES",
+	-- "10 CAKES": a count never has an "x"); the buttons replace the one price and fire pressed("robux", id, count)
+	amount: number?, -- round 24 (packs): the coins in the pack; its "+25% MORE" ribbon is worked out from amounts and prices
+	rarity: string?, -- round 24 (limited): the animal's rarity
+	stock: { left: number, total: number }?, -- round 24 (limited): the server's count for the whole game
+	ladder: { steps: { number }, owned: number }?, -- round 24: steps bought in order and kept (training: 2, 4 .. 64);
+	-- owned = the multiplier you have (1 = none). The card sells the next step; state "max" at the last one
 }
 export type State = {
-	tab: string, -- the SHOVEL SHOP: "SHOVELS" | "BOULDERS"; the SHOP: "BOOSTS" | "PASSES" (round 20)
+	tab: string, -- the SHOVEL SHOP: "SHOVELS" | "BOULDERS"; the SHOP: "BOOSTS" | "PASSES" (round 20); "COINS" (round 24) and
+	-- "CODES" (round 28)
 	coins: number,
 	luck: number,
 	power: number,
@@ -84,6 +105,11 @@ export type State = {
 	focus: string?, -- round 22c: an item's id to open on (the snack bar's BUY opens the rainbow snack's card)
 	boostsNote: string?, -- round 23: a gold line under the boosts (the free path: "Free Lucky Hour: 15 minutes every 200
 	-- throws. Next in 37."); it stays when a restricted account sees no paid cards
+	codes: Codes.State?, -- round 28 (the CODES tab): the same shape as Codes.State. typed: put in the box once per set()
+	-- that carries it (when the CODES tab next shows, if another tab is open; tab taps and layout passes never put it
+	-- back), so send it once, with the redeem result, and nil after: nil leaves the box as it is (the player may be
+	-- typing), "" clears it; status and ok: the status line (green with the tick when ok, red when not); used: the codes
+	-- already redeemed (the chips). nil: no status and no codes; the box keeps what is typed (send typed = "" to clear it)
 }
 
 export type Shop = {
@@ -94,7 +120,11 @@ export type Shop = {
 	open: () -> (),
 	close: () -> (),
 	closeButton: TextButton,
-	pressed: BindableEvent, -- fires (kind, id): "buy" | "robux" | "odds" | "gift" (round 20; id nil)
+	pressed: BindableEvent, -- fires (kind, id): "buy" | "robux" | "odds" | "gift" (round 20; id nil); round 24: a pack
+	-- button fires ("robux", id, count); round 28: REDEEM on the CODES tab fires ("redeem", code), the code trimmed and in
+	-- upper case, never empty (the server checks it and sends the result back as State.codes)
+	codeBox: TextBox?, -- round 28: the CODES tab's box (the SHOP only; nil in the SHOVEL SHOP), for the game to focus it
+	-- (codeBox:CaptureFocus()) or clear it (codeBox.Text = "", or set with codes.typed = "" once)
 }
 
 local SUFFIXES = { "", "K", "M", "B", "T", "Qa" }
@@ -123,17 +153,37 @@ end
 
 local ROBUX = utf8.char(0xE002)
 -- round 20: the tabs down the panel's right side, as the HUD's menu plates (plate colours like the HUD's)
-type TabDef = { name: string, icon: string, plate: Color3 }
+-- round 28: fallback, the picture shown while icon is not in the atlas yet (Assets.Has)
+type TabDef = { name: string, icon: string, plate: Color3, fallback: string? }
 local GEAR_TABS: { TabDef } = {
 	{ name = "SHOVELS", icon = "icon_shovel", plate = Color3.fromRGB(120, 220, 90) },
 	{ name = "BOULDERS", icon = "boulder_Granite", plate = Color3.fromRGB(176, 150, 128) },
 }
 local ROBUX_TABS: { TabDef } = {
 	{ name = "BOOSTS", icon = "icon_clover", plate = Color3.fromRGB(120, 220, 90) },
+	{ name = "COINS", icon = "icon_coin", plate = Color3.fromRGB(255, 190, 70) }, -- round 24
 	{ name = "PASSES", icon = "icon_pass", plate = Color3.fromRGB(190, 120, 255) },
+	-- round 28: Codes in the SHOP (Max: "Codes in the shop"); the key is drawn this round, the gift stands in till then
+	{ name = "CODES", icon = "icon_key", fallback = "icon_gift", plate = Color3.fromRGB(90, 190, 255) },
 }
 local TAB_SIZE = 96 -- the plates: 72 px on the smallest phone
 local TAB_W = TAB_SIZE + 22 -- the column beside the panel, with its gap
+-- round 28: the column's shape. As before: plates 96 units, 26 between them, from 84 units down the panel; the open
+-- tab's label hangs 7 units under its plate (4, and the plate drawn at 1.06). When the plates do not fit the panel's
+-- height (the SHOP's four on a 430-unit panel need 84 + 469 units) the column starts 14 units from the panel's top (52
+-- when the close button overhangs the corner, to stay 11 units clear of it) and the whole column (plates, labels,
+-- gaps) scales round its top middle to end 8 units above the panel's foot. On a 430-unit panel that is 0.87: plates
+-- 83.5 units (62 px on the Galaxy A16, 69 px on the iPhone 7), labels 19 units (14.3 px), gaps 22.6 units (16.9 px).
+-- Never under 0.78 (labels 17 units). The column keeps its middle line (TAB_X) and the panel keeps its width (TAB_W),
+-- so the lists of the other tabs are as before.
+local TAB_GAP = 26
+local TAB_TOP = 84
+local TAB_X = 22 + TAB_SIZE / 2
+local TAB_HANG = 7
+local TAB_TOP_MIN = 14
+local TAB_TOP_OPEN = 52
+local TAB_FOOT = 8
+local TAB_SCALE_MIN = 0.78
 local FEATURE_H = 156 -- round 20: the wide NEXT card
 -- how many tiers past the next one still show their art (the rest are silhouettes)
 local TEASE = 3
@@ -142,6 +192,7 @@ local TEASE = 3
 local CARD_H = 246
 local SHOVEL_H = 268
 local WHITE = Color3.new(1, 1, 1)
+local NO_CODES: Codes.State = { used = {} } -- round 28: the CODES tab before the server has sent any
 
 local function clear(container: Instance)
 	for _, child in container:GetChildren() do
@@ -171,12 +222,18 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 	-- Kit.panel's open/close frame ("Pop"); the root itself if it is ever missing (then the column does not pop)
 	local popFrame: Instance = panel.root:FindFirstChild("Pop") or panel.root
 	-- round 20: the tab column beside the panel's right edge, in the pop frame so it opens and closes with the panel
-	local tabCol = Kit.frame({ Name = "Tabs", Position = UDim2.new(1, 22, 0, 84), Size = UDim2.fromOffset(TAB_SIZE, 0), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 5, Parent = popFrame })
+	-- round 28: hung by its top middle (the same place: 22 units right of the panel, 96 wide) with a UIScale, which scales
+	-- round that point: layout() moves it up and shrinks it when the plates do not fit the panel's height
+	local tabCol = Kit.frame({ Name = "Tabs", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(1, TAB_X, 0, TAB_TOP), Size = UDim2.fromOffset(TAB_SIZE, 0), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 5, Parent = popFrame })
+	local tabFit: UIScale = Kit.new("UIScale", { Name = "Fit", Parent = tabCol })
 	-- 26 units between the plates: their labels hang just under them
-	Kit.list(tabCol, false, 26, "center")
+	Kit.list(tabCol, false, TAB_GAP, "center")
 	local tabs: { [string]: Kit.IconButton } = {}
 	for order, def in TABS do
-		tabs[def.name] = Kit.iconButton({ Name = def.name, Icon = def.icon, Label = def.name, Size = TAB_SIZE, LayoutOrder = order, Plate = def.plate, Parent = tabCol })
+		-- round 28: a picture not in the atlas yet shows its stand-in (CODES: the gift until the key is drawn)
+		local fallback = def.fallback
+		local icon = if fallback and not Assets.Has(def.icon) then fallback else def.icon
+		tabs[def.name] = Kit.iconButton({ Name = def.name, Icon = icon, Label = def.name, Size = TAB_SIZE, LayoutOrder = order, Plate = def.plate, Parent = tabCol })
 	end
 	-- round 20: GIFT in the header, left of the close button (placed in layout, after the header is)
 	local giftButton = Kit.button({ Name = "Gift", Swatch = "Blue", AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(136, 62), Text = "GIFT", TextSize = 24, Icon = "icon_gift", IconSize = 42, Corner = 12, Lip = 6, ZIndex = 19, Parent = popFrame })
@@ -202,7 +259,25 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 	Kit.padding(list, 6, 4, 14, 12)
 	Kit.list(list, false, 10, "center")
 
+	-- round 28: the CODES tab's body (the SHOP only): the CODES panel's (Codes.body), built once and shown in place of the
+	-- list and the wallet strip, so a set() while the player types keeps the box and what is in it. As wide as the CODES
+	-- panel's body (592 units; the SHOP's body is 634 or more), centred, at the body's top
+	-- round 28 (review): and as tall as the CODES panel's body (Codes.BodyHeight, 320 units; the SHOP's body is 350 or
+	-- more), not the full height of the body: a body-tall tab left the footer up to 237 units under the chips on an iPad
+	local codesHolder: Frame? = nil
+	local codesView: Codes.Body? = nil
+	if robux then
+		local holder = Kit.frame({ Name = "Codes", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(Codes.BodyWidth, Codes.BodyHeight), Visible = false, ZIndex = 5, Parent = body })
+		local view = Codes.body(holder, Codes.BodyWidth, { empty = "Codes you redeem show here." })
+		view.redeem.Event:Connect(function(code: string)
+			pressed:Fire("redeem", code)
+		end)
+		codesHolder, codesView = holder, view
+	end
+
 	local state: State? = nil
+	-- round 28: the codes.typed the game last sent, waiting for the CODES tab to show it (see set below); nil: none
+	local typedPending: string? = nil
 	local innerWidth = 0
 	local phoneLayout = false
 	local spinners: { RBXScriptConnection } = {}
@@ -425,7 +500,9 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 	local function boostCard(parent: Instance, b: Boost, cardW: number, order: number)
 		local isBoost = b.kind == "boost"
 		local st = b.state or "buy"
-		local h = if isBoost then BOOST_H else 150
+		local packs = if isBoost and st ~= "restricted" then b.packs else nil
+		local artH = if isBoost then BOOST_H else 150 -- the art keeps its place when the pack row makes the card taller
+		local h = artH + (if packs then 72 else 0)
 		local swatch = Theme.Swatch[b.swatch] or Theme.Swatch.Purple
 		local holder = Kit.frame({ Name = b.id, Size = UDim2.fromOffset(cardW, h), LayoutOrder = order, ZIndex = 6, Parent = parent })
 		Kit.shadow(holder, 5, 14, 0.5)
@@ -436,13 +513,13 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		local top = if blocked then swatch.top:Lerp(Color3.fromRGB(60, 60, 80), 0.55) else swatch.top
 		local bottom = if blocked then swatch.bottom:Lerp(Color3.fromRGB(30, 30, 46), 0.55) else swatch.bottom
 		Kit.gradient(face, top, bottom, 120)
-		local burst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(72, h / 2), Size = UDim2.fromOffset(300, 300), ImageTransparency = if blocked then 0.85 else 0.45, ZIndex = 6, Parent = face })
+		local burst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(72, artH / 2), Size = UDim2.fromOffset(300, 300), ImageTransparency = if blocked then 0.85 else 0.45, ZIndex = 6, Parent = face })
 		if not blocked then
 			table.insert(spinners, Kit.spin(burst, Theme.Motion.sunburstSpeed * 0.6))
 		end
 		local studs = Kit.tile("stud", 26, { Name = "Studs", ImageTransparency = 0.88, ZIndex = 6, Parent = face })
 		Kit.corner(studs, 14)
-		local art = Kit.image(b.icon, { Name = "Art", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(72, h / 2 - 4), Size = UDim2.fromOffset(112, 112), Rotation = -8, ZIndex = 7, Parent = face })
+		local art = Kit.image(b.icon, { Name = "Art", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(72, artH / 2 - 4), Size = UDim2.fromOffset(112, 112), Rotation = -8, ZIndex = 7, Parent = face })
 		if blocked then
 			art.ImageTransparency = 0.45
 		else
@@ -466,6 +543,22 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 				Kit.text({ Name = name, Text = text, Position = UDim2.fromOffset(textX, y), Size = UDim2.fromOffset(textW, 24 * n), TextSize = 18, Font = "Body", Color = color, Stroke = 2, X = "left", Y = "top", Wrap = n > 1, ZIndex = 8, Parent = face })
 				y += 24 * n + 2
 			end
+			local ladder = b.ladder
+			if ladder and not blocked then
+				-- round 24: the ladder's steps in a row: yours in gold, the one on sale white, the later ones dark
+				local steps = ladder.steps
+				local gap = 4
+				local pipW = math.min(52, math.floor((textW - (#steps - 1) * gap) / #steps))
+				for i, m in steps do
+					local have = m <= ladder.owned
+					local onSale = not have and (i == 1 or steps[i - 1] <= ladder.owned)
+					local pip = Kit.frame({ Name = "Step" .. m, Position = UDim2.fromOffset(textX + (i - 1) * (pipW + gap), y), Size = UDim2.fromOffset(pipW, 28), BackgroundColor3 = if have then Theme.Color.Coin elseif onSale then Color3.new(1, 1, 1) else Color3.fromRGB(70, 50, 40), ZIndex = 8, Parent = face })
+					Kit.corner(pip, 8)
+					Kit.stroke(pip, 2.5)
+					Kit.text({ Name = "Step", Text = `x{m}`, TextSize = 17, Font = "Body", Color = if have or onSale then Theme.Ink else Color3.fromRGB(200, 180, 160), Stroke = 0, ZIndex = 9, Parent = pip })
+				end
+				y += 34
+			end
 			if blocked then
 				-- two lines: the reason, and the free path where there is one (cut on one line on the iPhone 7)
 				line("Note", b.note or "Not available for your account.", Color3.fromRGB(255, 210, 200), 2)
@@ -486,7 +579,7 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		local live = st == "buy" or st == "active"
 		local swatchName = if live then "Green" else "Grey"
 		local text = if st == "owned" then "OWNED"
-			elseif st == "max" then "MAX LUCK"
+			elseif st == "max" then (if b.ladder then "MAX" else "MAX LUCK")
 			elseif st == "restricted" then "NOT HERE"
 			elseif st == "full" then "FULL"
 			elseif st == "soon" then "NOT ON SALE"
@@ -506,8 +599,27 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 				pressed:Fire("robux", b.id)
 			end
 		end)
+		if packs then
+			-- round 24: packs in a row along the card's foot, each with its count over Roblox's price; ODDS takes the
+			-- one price's place
+			button.button:Destroy()
+			local gapP = 12 -- 9 px on the smallest phone (10 units drew 7.5 px)
+			local bw = math.floor((cardW - 20 - (#packs - 1) * gapP) / #packs)
+			for i, pk in packs do
+				local sells = live and pk.robux ~= nil
+				local pb = Kit.button({ Name = "Pack" .. pk.count, Swatch = if sells then "Green" else "Grey", Position = UDim2.fromOffset(10 + (i - 1) * (bw + gapP), h - 72), Size = UDim2.fromOffset(bw, 62), Corner = 10, Lip = 6, ZIndex = 9, Parent = face })
+				pb.content:ClearAllChildren()
+				Kit.text({ Name = "Count", Text = pk.label, Position = UDim2.fromOffset(0, 3), Size = UDim2.new(1, 0, 0, 26), TextSize = 20, Font = "Display", Stroke = 2.5, ZIndex = 11, Parent = pb.content })
+				Kit.text({ Name = "Price", Text = if pk.robux then `{ROBUX} {pk.robux}` else "SOON", Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 24), TextSize = 20, Font = "Body", Stroke = 2.5, ZIndex = 11, Parent = pb.content })
+				pb.button.Activated:Connect(function()
+					if sells then
+						pressed:Fire("robux", b.id, pk.count)
+					end
+				end)
+			end
+		end
 		if b.odds then
-			local oddsButton = Kit.button({ Name = "Odds", Swatch = "Blue", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(colW, 60), Position = UDim2.new(1, -10, 0, buttonY + 72), Text = "ODDS", TextSize = 24, Icon = "icon_magnifier", IconSize = 30, Corner = 10, Lip = 6, ZIndex = 9, Parent = face })
+			local oddsButton = Kit.button({ Name = "Odds", Swatch = "Blue", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(colW, 60), Position = UDim2.new(1, -10, 0, buttonY + (if packs then 0 else 72)), Text = "ODDS", TextSize = 24, Icon = "icon_magnifier", IconSize = 30, Corner = 10, Lip = 6, ZIndex = 9, Parent = face })
 			oddsButton.button.Activated:Connect(function()
 				pressed:Fire("odds", b.id)
 			end)
@@ -519,6 +631,111 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		if b.tag then
 			Kit.tag({ Text = b.tag, Swatch = "Yellow", Position = UDim2.new(0, 30, 0, 4), Rotation = -8, TextSize = 17, Height = 26, ZIndex = 12, Parent = holder })
 		end
+	end
+
+	-- round 24: a coin pack (Max's reference shots: four packs in a row, a ribbon, the amount, the price). The ribbon is
+	-- a fact worked out here, never typed: how many more coins a Robux buys than in the pack that gives the fewest
+	local PACK_H = 214
+	local packRate = 0 -- coins a Robux in the pack that gives the fewest (render sets it)
+	local PILES = { -- the coin pile by pack: x, y, size, turn (back to front)
+		{ { 0, 0, 64, -6 } },
+		{ { -20, -6, 46, -14 }, { 20, -2, 50, 10 }, { -2, 12, 56, -4 } },
+		{ { -30, -10, 44, -16 }, { 26, -14, 46, 12 }, { 0, -18, 48, 4 }, { -18, 10, 52, -8 }, { 20, 12, 54, 8 } },
+		{ { -40, -4, 40, -18 }, { 40, -6, 42, 16 }, { -14, -24, 44, 6 }, { 16, -26, 44, -10 }, { -26, 4, 48, -6 }, { 28, 6, 48, 10 }, { 0, -6, 50, 2 }, { -34, 22, 46, -14 }, { 24, 22, 50, 12 }, { -6, 18, 58, -8 } },
+	}
+	local RIBBONS = { "Blue", "Blue", "Orange", "Purple" }
+	local function packCard(parent: Instance, b: Boost, cardW: number, order: number)
+		local st = b.state or "buy"
+		local holder = Kit.frame({ Name = b.id, Size = UDim2.fromOffset(cardW, PACK_H), LayoutOrder = order, ZIndex = 6, Parent = parent })
+		Kit.shadow(holder, 5, 14, 0.5)
+		local face = Kit.frame({ Name = "Face", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ClipsDescendants = true, ZIndex = 6, Parent = holder })
+		Kit.corner(face, 14)
+		Kit.stroke(face, 3)
+		Kit.gradient(face, Theme.Color.SoilTop, Theme.Color.SoilBottom)
+		local burst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 74), Size = UDim2.fromOffset(250, 250), ImageTransparency = 0.6, ZIndex = 6, Parent = face })
+		table.insert(spinners, Kit.spin(burst, Theme.Motion.sunburstSpeed * 0.6))
+		local studs = Kit.tile("stud", 26, { Name = "Studs", ImageTransparency = 0.88, ZIndex = 6, Parent = face })
+		Kit.corner(studs, 14)
+		local rank = math.clamp(order, 1, #PILES)
+		for i, c in PILES[rank] do
+			Kit.image("icon_coin", { Name = "Coin" .. i, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, c[1], 0, 76 + c[2]), Size = UDim2.fromOffset(c[3], c[3]), Rotation = c[4], ZIndex = 7, Parent = face })
+		end
+		local pill = Kit.frame({ Name = "Amount", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 114), Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.3, ZIndex = 8, Parent = face })
+		Kit.round(pill)
+		Kit.new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = pill })
+		Kit.text({ Name = "Coins", Text = `+{short(b.amount or 0)}`, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 21, Font = "Body", Color = Theme.Color.Coin, Stroke = 0, ZIndex = 9, Parent = pill })
+		local price = b.robux
+		local live = st == "buy" and price ~= nil
+		-- "SOON": NOT ON SALE is wider than a pack's button
+		local button = Kit.button({ Name = "Buy", Swatch = if live then "Green" else "Grey", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.fromOffset(cardW - 16, 60), Text = if live then `{ROBUX} {price}` else "SOON", TextSize = 24, Font = if live then "Body" else "Display", Corner = 10, Lip = 6, ZIndex = 9, Parent = face })
+		button.button.Activated:Connect(function()
+			if live then
+				pressed:Fire("robux", b.id)
+			end
+		end)
+		if live and price and b.amount and packRate > 0 then
+			local more = math.floor(((b.amount / price) / packRate - 1) * 100 + 0.5)
+			if more >= 1 then
+				Kit.tag({ Text = `+{more}% MORE`, Swatch = RIBBONS[rank], Position = UDim2.new(0.5, 0, 0, 12), Rotation = -3, TextSize = 17, Height = 26, ZIndex = 12, Parent = holder })
+			end
+		end
+	end
+
+	-- round 24: a limited animal (Max's reference: "442 / 500 LEFT"): one fixed stock for the whole game, the server's
+	-- count. Not a random item: you see the animal you get
+	local function commas(n: number): string
+		local grouped = tostring(math.floor(n)):reverse():gsub("(%d%d%d)", "%1,"):reverse()
+		return if string.sub(grouped, 1, 1) == "," then string.sub(grouped, 2) else grouped
+	end
+	local function limitedCard(parent: Instance, b: Boost, cardW: number, order: number)
+		local st = b.state or "buy"
+		local h = BOOST_H
+		local rarity = Theme.Rarity[b.rarity or "Legendary"] or Theme.Rarity.Legendary
+		local holder = Kit.frame({ Name = b.id, Size = UDim2.fromOffset(cardW, h), LayoutOrder = order, ZIndex = 6, Parent = parent })
+		Kit.shadow(holder, 5, 14, 0.5)
+		local face = Kit.frame({ Name = "Face", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, ClipsDescendants = true, ZIndex = 6, Parent = holder })
+		Kit.corner(face, 14)
+		Kit.stroke(face, 3)
+		Kit.gradient(face, rarity:Lerp(WHITE, 0.2), rarity:Lerp(Color3.new(0, 0, 0), 0.3), 120)
+		local burst = Kit.image("sunburst", { Name = "Burst", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(78, h / 2), Size = UDim2.fromOffset(300, 300), ImageTransparency = 0.45, ZIndex = 6, Parent = face })
+		table.insert(spinners, Kit.spin(burst, Theme.Motion.sunburstSpeed * 0.6))
+		local studs = Kit.tile("stud", 26, { Name = "Studs", ImageTransparency = 0.88, ZIndex = 6, Parent = face })
+		Kit.corner(studs, 14)
+		local art = Kit.image(b.icon, { Name = "Art", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(78, h / 2 + 6), Size = UDim2.fromOffset(132, 132), ZIndex = 7, Parent = face })
+		Kit.float(art, order * 0.53)
+		local colW = 150
+		local textX = 152
+		local textW = cardW - textX - colW - 22
+		local title = Kit.text({ Name = "Title", Text = b.title, Position = UDim2.fromOffset(textX, 8), Size = UDim2.fromOffset(textW, 34), TextSize = 30, Font = "Display", Stroke = 3, X = "left", ZIndex = 8, Parent = face })
+		title.TextScaled = true
+		Kit.new("UITextSizeConstraint", { MaxTextSize = 30, MinTextSize = 18, Parent = title })
+		local facts = Kit.frame({ Name = "Facts", Position = UDim2.fromOffset(textX, 46), Size = UDim2.fromOffset(textW, 28), ZIndex = 8, Parent = face })
+		Kit.list(facts, true, 8)
+		Kit.chip({ Parent = facts, Text = string.upper(b.rarity or "Legendary"), Color = rarity:Lerp(Color3.new(0, 0, 0), 0.45), Height = 28, TextSize = 17, LayoutOrder = 1, ZIndex = 9 })
+		if b.effect then
+			Kit.text({ Name = "Effect", Text = b.effect, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 19, Font = "Body", Stroke = 2, LayoutOrder = 2, ZIndex = 9, Parent = facts })
+		end
+		local stock = b.stock
+		if stock then
+			local gone = stock.left <= 0
+			Kit.progress({ Size = UDim2.fromOffset(textW, 32), Position = UDim2.fromOffset(textX, 82), Fill = stock.left / math.max(stock.total, 1), Swatch = "Orange", Text = if gone then `ALL {commas(stock.total)} ARE GONE` else `{commas(stock.left)} OF {commas(stock.total)} LEFT`, TextSize = 18, Parent = face, ZIndex = 8 })
+		end
+		Kit.text({ Name = "Text", Text = b.text, Position = UDim2.fromOffset(textX, 120), Size = UDim2.fromOffset(textW, 46), TextSize = 17, Font = "Body", Stroke = 2, X = "left", Y = "top", Wrap = true, ZIndex = 8, Parent = face })
+		local live = st == "buy" and b.robux ~= nil
+		local text = if st == "owned" then "OWNED" elseif st == "soldout" then "SOLD OUT" elseif live then `{ROBUX} {b.robux}` else "NOT ON SALE"
+		local icon = if st == "owned" then "icon_check" else nil
+		local buttonFont = if live then "Body" else "Display"
+		local buttonSize = if #text > 7 then 21 else 26
+		while buttonSize > 18 and Kit.textWidth(text, buttonSize, buttonFont) + (if icon then 34 else 0) > colW - 22 do
+			buttonSize -= 1
+		end
+		local button = Kit.button({ Name = "Buy", Swatch = if live then "Green" else "Grey", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(colW, 60), Position = UDim2.new(1, -10, 0, 10), Text = text, TextSize = buttonSize, Font = buttonFont, Icon = icon, IconSize = 28, Corner = 10, Lip = 6, ZIndex = 9, Parent = face })
+		button.button.Activated:Connect(function()
+			if live then
+				pressed:Fire("robux", b.id)
+			end
+		end)
+		Kit.tag({ Text = "LIMITED", Swatch = "Yellow", Position = UDim2.new(0, 46, 0, 6), Rotation = -8, TextSize = 17, Height = 26, ZIndex = 12, Parent = holder })
 	end
 
 	-- scrollToNext (default true): open on the next card's row; false when the NEXT card above shows it (round 20)
@@ -591,8 +808,24 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 			t.label.TextColor3 = if active then WHITE else Color3.fromRGB(205, 194, 182)
 			t.visual.Size = if active then UDim2.fromScale(1.06, 1.06) else UDim2.fromScale(0.92, 0.92)
 		end
+		-- round 28: CODES shows the codes body in place of the list and the wallet strip; GIFT hides there (codes cannot
+		-- be gifted) and comes back on the other tabs
+		local view = if s.tab == "CODES" then codesView else nil
+		local holder = codesHolder
+		if holder then
+			holder.Visible = view ~= nil
+		end
+		list.Visible = view == nil
+		strip.Visible = view == nil
+		giftButton.button.Visible = robux and view == nil
 		local width = innerWidth
-		if s.tab == "SHOVELS" then
+		if view then
+			-- round 28: typed goes into the box once per set() from the game (typedPending), never from the stored state:
+			-- render runs again on tab taps and layout passes, and those keep what the player is typing
+			local c = s.codes or NO_CODES
+			view.set({ typed = typedPending, status = c.status, ok = c.ok, used = c.used })
+			typedPending = nil
+		elseif s.tab == "SHOVELS" then
 			local featured = featureCard("shovel", s.shovels, width, s.coins)
 			gearGrid("shovel", s.shovels, if featured then "ALL SHOVELS" else "SHOVELS", "Shovels never dig deeper. Each one adds luck for rarer animals.", width, not featured)
 		elseif s.tab == "BOULDERS" then
@@ -602,21 +835,26 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 			-- the SHOP (round 20): BOOSTS (one time, one to a row: they carry the luck lines and ODDS) or PASSES (forever,
 			-- two to a row on wide lists)
 			local suffix = if s.examples then " (EXAMPLES)" else ""
-			local passes, boosts = {}, {}
+			local passes, boosts, coinPacks, limited = {}, {}, {}, {}
 			for _, b in s.boosts do
-				table.insert(if b.kind == "boost" then boosts else passes, b)
+				table.insert(if b.kind == "boost" then boosts elseif b.kind == "pack" then coinPacks elseif b.kind == "limited" then limited else passes, b)
 			end
 			local gap = 12
-			local function section(name: string, items: { Boost }, cols: number, h: number, order: number)
+			local function section(name: string, items: { Boost }, cols: number, h: number, order: number, make: ((Instance, Boost, number, number) -> ())?)
 				if #items == 0 then
 					return
 				end
 				Kit.section(list, name .. suffix, order, width)
 				local cardW = math.floor((width - (cols - 1) * gap) / cols)
 				local gridFrame = Kit.frame({ Name = name, Size = UDim2.fromOffset(width, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order + 1, ZIndex = 6, Parent = list })
-				Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(cardW, h), CellPadding = UDim2.fromOffset(gap, 14), SortOrder = Enum.SortOrder.LayoutOrder, Parent = gridFrame })
+				if cols == 1 then
+					-- round 24: one to a row is a list, so a card may be taller than the others (the cake's pack row)
+					Kit.list(gridFrame, false, 14)
+				else
+					Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(cardW, h), CellPadding = UDim2.fromOffset(gap, 14), SortOrder = Enum.SortOrder.LayoutOrder, Parent = gridFrame })
+				end
 				for i, b in items do
-					boostCard(gridFrame, b, cardW, i)
+					(make or boostCard)(gridFrame, b, cardW, i)
 				end
 				-- round 22c: open on the asked-for card, whole, just under the list's top (CanvasPosition is in pixels)
 				local focus = s.focus
@@ -635,7 +873,19 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 				-- two passes a row from 700 units (round 20: at 640 the wide phone's narrower list left the VIP text a third line)
 				section("PASSES", passes, if width >= 700 then 2 else 1, 150, 1)
 				Kit.text({ Name = "Hint", Text = "Passes are yours forever.", Size = UDim2.fromOffset(width, 30), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, Wrap = true, LayoutOrder = 5, ZIndex = 6, Parent = list })
+			elseif s.tab == "COINS" then
+				-- round 24: four packs a row as in Max's reference (two on a list under 560 units)
+				packRate = 0
+				for _, b in coinPacks do
+					if b.robux and b.amount and (b.state or "buy") == "buy" then
+						local rate = b.amount / b.robux
+						packRate = if packRate == 0 then rate else math.min(packRate, rate)
+					end
+				end
+				section("COIN PACKS", coinPacks, if width >= 560 then 4 else 2, PACK_H, 1, packCard)
+				Kit.text({ Name = "Hint", Text = "Coins buy shovels, boulders, snacks and upgrades.", Size = UDim2.fromOffset(width, 30), TextSize = 17, Font = "Body", Color = Color3.fromRGB(200, 205, 230), Stroke = 0, Wrap = true, LayoutOrder = 5, ZIndex = 6, Parent = list })
 			else
+				section("LIMITED", limited, 1, BOOST_H, -3, limitedCard) -- round 24: only while the game has one
 				section("BOOSTS", boosts, 1, BOOST_H, 1)
 				local note = s.boostsNote
 				if note then
@@ -674,6 +924,16 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		if panel.decor then
 			Kit.layoutDecor(panel, { compact = compact, top = topGap / scale, side = leftGap / scale, width = panelW, height = h })
 		end
+		-- round 28: the tab column for the panel's height (see TAB_GAP): as before while it fits, else higher and smaller
+		local count = #TABS
+		local natural = count * TAB_SIZE + (count - 1) * TAB_GAP + TAB_HANG
+		local colTop, colScale = TAB_TOP, 1
+		if TAB_TOP + natural > h - TAB_FOOT then
+			colTop = if compact then TAB_TOP_MIN else TAB_TOP_OPEN
+			colScale = math.clamp((h - TAB_FOOT - colTop) / natural, TAB_SCALE_MIN, 1)
+		end
+		tabCol.Position = UDim2.new(1, TAB_X, 0, colTop)
+		tabFit.Scale = colScale
 		-- GIFT 12 units left of the close button (62 units, centred on its point)
 		local close = panel.close.button
 		giftButton.button.Position = close.Position - UDim2.fromOffset(31 + 12, 0)
@@ -707,6 +967,17 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		end
 	end
 
+	-- round 28: the game's set(). A codes.typed it sends waits in typedPending and goes into the box once, when the CODES
+	-- tab next renders (now, if it is open). A later set() with typed nil keeps it waiting, so a clear sent while another
+	-- tab is open is not lost
+	local function set(s: State)
+		local c = s.codes
+		if c and c.typed ~= nil then
+			typedPending = c.typed
+		end
+		render(s)
+	end
+
 	for name, b in tabs do
 		b.button.Activated:Connect(function()
 			local s = state
@@ -720,7 +991,7 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 	return {
 		root = panel.root,
 		pop = panel.pop,
-		set = render,
+		set = set, -- round 28: set (it was render): codes.typed goes into the box once per call
 		layout = layout,
 		open = function()
 			Kit.open(panel.root, panel.pop)
@@ -730,6 +1001,7 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		end,
 		closeButton = panel.close.button,
 		pressed = pressed,
+		codeBox = if codesView then codesView.box else nil, -- round 28
 	}
 end
 

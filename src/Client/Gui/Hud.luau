@@ -34,6 +34,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
+local SkyBanner = require(script.Parent.SkyBanner)
 local Device = require(script.Parent.Device)
 local Assets = require(script.Parent.Assets)
 local Motion = require(script.Parent.Motion)
@@ -57,6 +58,7 @@ export type State = {
 	betterAnimals: number?, -- round 20: animals EQUIP BEST would put out on the plot (the MY ANIMALS count)
 	luckBoost: string?, -- round 12: a running luck boost's real time left, "14:32"; luck already includes the boost
 	luckBoostTag: string?, -- round 23 (Lucky Hour, Max: "Yes, both"): leads the time line on the luck chip ("x2 12:34")
+	sky: SkyBanner.State?, -- round 27: the running sky event, or the next one (SkyBanner); nil: no pill
 }
 
 export type Hud = {
@@ -72,6 +74,7 @@ export type Hud = {
 	bottomTaken: () -> number, -- round 20: px the big DIG takes at the bottom (toasts, the dig spot's picker)
 	setOnly: ({ string }?) -> (), -- round 7: show only these clusters (the first minute); nil = all
 	coverGauge: (boolean) -> (), -- round 9: an announcement lies over the depth gauge (Announce)
+	sky: SkyBanner.SkyBanner, -- round 27: the sky pill; sky.setTime("2:30", 0.83) every second, without a full set()
 	pressFx: (string) -> (), -- round 14: a press's effect without a press ("Dig", "Journal", ...)
 	-- round 15: at the pit the DIG button pops up (every device; a key hint on keyboards and
 	-- gamepads) and pulses a ring until pressed; away from it, it hides. nil: as before (touch only)
@@ -81,6 +84,11 @@ export type Hud = {
 	-- round 19: phones only: fold the menu row out (true) or away behind MENU (false); instant skips the slide
 	setMenuOpen: (boolean, boolean?) -> (),
 	menuOpen: () -> boolean,
+	-- round 30: the first-minute guide. keys.Dig is DIG's E (or X) chip on keyboards and gamepads, which the guide's
+	-- hand taps there; setGuideFocus(true) stops the big DIG's shovel hop and its dirt while the guide points
+	-- somewhere else (MY ANIMALS, the sell stand), so the eye goes where the hand is
+	keys: { [string]: GuiObject },
+	setGuideFocus: (boolean) -> (),
 }
 
 local SUFFIXES = { "", "K", "M", "B", "T", "Qa", "Qi" }
@@ -350,6 +358,12 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 	local marker = Kit.frame({ Name = "Marker", AnchorPoint = Vector2.new(0.5, 1), Size = UDim2.fromOffset(16, 12), Position = UDim2.fromOffset(0, 33), ZIndex = 4, Parent = depth })
 	Kit.text({ Text = "▼", TextSize = 16, Font = "Body", Color = Theme.Color.Coin, Stroke = 2, ZIndex = 4, Parent = marker })
 	local bar = Kit.progress({ Size = UDim2.new(1, -24, 0, 26), Position = UDim2.fromOffset(12, 58), Fill = 0, Swatch = "Orange", Text = "", TextSize = 16, ZIndex = 3, Parent = depth })
+	-- Round 27: the sky event pill (SkyBanner). Phones: in the top bar row, left of the gauge. Bigger screens: right
+	-- of the gauge. It steps aside with the gauge (while digging, under an announcement).
+	local skyFrame = cluster("Sky", Vector2.new(174, 52), Vector2.new(1, 0.5))
+	local sky = SkyBanner.new(skyFrame)
+	local lastSky: SkyBanner.State? = nil
+
 	-- Compact gauge (phones): 56 units tall so it fits Roblox's top bar row; no marker (the
 	-- reached segment gets a white edge instead) and the bar shows only the numbers.
 	local compact = false
@@ -451,6 +465,7 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 	local digNear: boolean? = nil
 	local nearIntent = 0
 	local digBig = true -- round 20: the big DIG in the bottom centre; false: the compact one at the bottom right
+	local guideFocus = false -- round 30: the guide points elsewhere: no hop, no dirt
 	local striking = false -- round 20: the dig bar runs (setStrike)
 	local touch = true
 	local currentAction = "dig"
@@ -481,7 +496,7 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 	Motion.idle(actionArt, function(t)
 		local s = artHome.size
 		local dy, k, rot = 0, 0, 0
-		if digBig and currentAction == "dig" and not Motion.reduced() then
+		if digBig and currentAction == "dig" and not guideFocus and not Motion.reduced() then
 			local u = t % HOP.period
 			local a = HOP.rise
 			local b = a + HOP.hang
@@ -599,6 +614,7 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 		odds.Visible = mode == "hub"
 		menu.Visible = not dive
 		depth.Visible = not dive and not covered
+		skyFrame.Visible = not dive and not covered and sky.shown()
 		daily.Visible = not dive
 		animals.Visible = mode == "hub" -- like Odds: at the boulder UPGRADE BOULDER takes the row
 		stats.Visible = true
@@ -716,6 +732,11 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 	local last: State? = nil
 	local function set(s: State)
 		last = s
+		if s.sky ~= lastSky then
+			lastSky = s.sky
+			sky.set(s.sky)
+			skyFrame.Visible = depth.Visible and sky.shown()
+		end
 		local from = shownCoins
 		shownCoins = s.coins
 		countIntent += 1
@@ -916,6 +937,19 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 				gear.Position = UDim2.new(1, -edge, 0, edge + 28 * u)
 				daily.Position = UDim2.new(1, -beside, 0, edge + 28 * u)
 			end
+			-- round 27: the sky pill left of the gauge in the same row, 8 px from it and as wide as the room there
+			-- (142 px on the iPhone 7 between Roblox's own buttons and the gauge: 168 units)
+			local skyFit = math.min(u, (rowH - 2) / 56)
+			local depthPx = depth.Size.X.Offset * skyFit
+			local skyRoom = (if topRow then topRow.AbsoluteSize.X else gui.AbsoluteSize.X - 340) / 2 - depthPx / 2 - 8 - 2
+			local skyScale = skyFrame:FindFirstChild("Fit")
+			if skyScale and skyScale:IsA("UIScale") then
+				skyScale.Scale = skyFit
+			end
+			skyFrame.Parent = row
+			skyFrame.AnchorPoint = Vector2.new(1, 0.5)
+			skyFrame.Position = if topRow then UDim2.new(0.5, -(depthPx / 2 + 8), 0.5, 0) else UDim2.new(0.5, -(depthPx / 2 + 8), 0, edge + 28 * u)
+			sky.shape(false, math.max(140, skyRoom / skyFit))
 			local cell = 76
 			grid.CellSize = UDim2.fromOffset(cell, cell)
 			grid.CellPadding = UDim2.fromOffset(MENU_GAP, 12)
@@ -953,6 +987,13 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 			daily.AnchorPoint = Vector2.new(1, 0)
 			depth.Position = UDim2.new(0.5, 0, 0, top)
 			gear.Position = UDim2.new(1, -edge, 0, top)
+			-- round 27: the sky pill right of the gauge and level with it, with the event's name when the room up to
+			-- the gear allows (under the gauge it lay on the tablets' menu row: found by the round's HUD check)
+			local skyRoom = (gui.AbsoluteSize.X / 2 - edge - 64 * u - DEPTH_W * u / 2 - 20) / u
+			skyFrame.Parent = gui
+			skyFrame.AnchorPoint = Vector2.new(0, 0.5)
+			skyFrame.Position = UDim2.new(0.5, DEPTH_W * u / 2 + 10, 0, top + 46 * u)
+			sky.shape(skyRoom >= 240, math.max(140, skyRoom))
 			-- the daily gift under the Odds button on the right (centred under its 124 units)
 			daily.Position = UDim2.new(1, -edge - 30 * u, 0.42, (32 + 14) * u)
 			-- round 20: MY ANIMALS under the gift, centred under Odds' 124 units like the gift
@@ -1027,11 +1068,13 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 	for _, item in menuItems do
 		menuButtons[item.name].icon:SetAttribute("IconName", item.icon)
 	end
-	return { gui = gui, clusters = clusters, set = set, layout = layout, buttons = buttons, setAction = setAction, setMode = setMode, setOnly = setOnly, coverGauge = coverGauge, targets = targets, pressFx = pressFx, setDigNear = setDigNear, setHidden = function(on: boolean)
+	return { gui = gui, clusters = clusters, set = set, layout = layout, buttons = buttons, setAction = setAction, setMode = setMode, setOnly = setOnly, coverGauge = coverGauge, sky = sky, targets = targets, pressFx = pressFx, setDigNear = setDigNear, setHidden = function(on: boolean)
 		hider.set(on)
 	end, setMenuOpen = setMenuOpen, menuOpen = function(): boolean
 		return menuOpen
-	end, setStrike = setStrike, bottomTaken = bottomTaken }
+	end, setStrike = setStrike, bottomTaken = bottomTaken, keys = { Dig = keyChip }, setGuideFocus = function(on: boolean)
+		guideFocus = on
+	end }
 end
 
 return Hud
