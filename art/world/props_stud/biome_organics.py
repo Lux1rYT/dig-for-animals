@@ -202,14 +202,18 @@ def great_blossom_tree(B):
         s = P['string'] / 2
         g.box(x - s, x + s, y - s, y + s, top - cord, top, 'rope')
         z = top - cord
-        cap, body, tassel = P['cap'], P['body'], P['tassel']
+        # the config's lantern changes under us (2026-12-05: `tassel` gone, a `base` under the body instead), so the
+        # base falls back to the cap's size and the tassel is drawn only while the config still has one
+        cap, body = P['cap'], P['body']
+        base, tassel = P.get('base', cap), P.get('tassel')
         g.box(x - cap[0] / 2, x + cap[0] / 2, y - cap[2] / 2, y + cap[2] / 2, z - cap[1], z, 'roof')
         z -= cap[1]
         g.box(x - body[0] / 2, x + body[0] / 2, y - body[2] / 2, y + body[2] / 2, z - body[1], z, 'glowNeon', stud=False)
         z -= body[1]
-        g.box(x - cap[0] / 2, x + cap[0] / 2, y - cap[2] / 2, y + cap[2] / 2, z - cap[1], z, 'roof')
-        z -= cap[1]
-        g.box(x - tassel[0] / 2, x + tassel[0] / 2, y - tassel[2] / 2, y + tassel[2] / 2, z - tassel[1], z, 'pop')
+        g.box(x - base[0] / 2, x + base[0] / 2, y - base[2] / 2, y + base[2] / 2, z - base[1], z, 'roof')
+        z -= base[1]
+        if tassel:
+            g.box(x - tassel[0] / 2, x + tassel[0] / 2, y - tassel[2] / 2, y + tassel[2] / 2, z - tassel[1], z, 'pop')
 
     def build(g):
         rf = T['rootFlare']
@@ -222,9 +226,9 @@ def great_blossom_tree(B):
             g.box(-seg[0] / 2, seg[0] / 2, -seg[2] / 2, seg[2] / 2, z0, z1, 'trunkA' if k % 2 == 0 else 'trunkB')
             k += 1
         br = T['branch']
-        for along, bottom, length, tp in T['branches']:
+        for along, bottom, length, tp in T.get('branches', []):
             g.box(along - length / 2, along + length / 2, -tp - br / 2, -tp + br / 2, bottom - foot, bottom - foot + br, 'trunkB')
-        for along, bottom, tp, size in T['limbs']:
+        for along, bottom, tp, size in T.get('limbs', []):
             g.box(along - size[0] / 2, along + size[0] / 2, -tp - size[2] / 2, -tp + size[2] / 2, bottom - foot, bottom - foot + size[1], 'trunkB')
         by_name = {}
         for c in T['clumps']:
@@ -233,21 +237,22 @@ def great_blossom_tree(B):
             g.blob(along, -tp, bottom - foot + H / 2, width / 2, depth / 2, H / 2, clump_tones(c), grain=(1, 1, 2), lumpy=0.05,
                    seed=len(by_name) + 1, power=3.0)
             by_name[name] = c
-        for cname, along, tp, cord in T['lanterns']:
+        for cname, along, tp, cord in T.get('lanterns', []):
             c = by_name[cname]
             top = c[2] - foot
             s = P['string'] / 2
             g.box(along - s, along + s, -tp - s, -tp + s, top, top + h_of(c[6]) / 2, 'rope')   # the rope runs up into its clump
             lantern(g, along, -tp, top, cord)
-        tw = T['twig']
-        for along, bottom, front, cord in T['twigLanterns']:
+        # the twig lanterns are optional: the world chat removed `twigLanterns` and `twig` from `lead` on 2026-12-05
+        tw = T.get('twig')
+        for along, bottom, front, cord in T.get('twigLanterns', []):
             g.box(along - tw[0] / 2, along + tw[0] / 2, -(front + tw[2]), -front + 6, bottom - foot, bottom - foot + tw[1], 'trunkB')  # into the canopy
             lantern(g, along, -(front + tw[2] - tw[0] / 2), bottom - foot, cord)
-        for along, bottom, tp, size in T['cores']:
+        for along, bottom, tp, size in T.get('cores', []):
             g.box(along - size[0] / 2, along + size[0] / 2, -tp - size[2] / 2, -tp + size[2] / 2, bottom - foot, bottom - foot + size[1], 'glowNeon', stud=False)
 
     xs = [c[1] - c[4] / 2 for c in T['clumps']] + [c[1] + c[4] / 2 for c in T['clumps']]
-    ys = [-c[3] - c[5] / 2 for c in T['clumps']] + [-c[3] + c[5] / 2 for c in T['clumps']] + [-(t[2] + 8) for t in T['twigLanterns']]
+    ys = [-c[3] - c[5] / 2 for c in T['clumps']] + [-c[3] + c[5] / 2 for c in T['clumps']] + [-(t[2] + 8) for t in T.get('twigLanterns', [])]
     top = max(c[2] + h_of(c[6]) for c in T['clumps']) - foot
     bounds = ((np.floor(min(xs)) - 4, np.ceil(max(xs)) + 4), (np.floor(min(ys)) - 4, np.ceil(max(ys)) + 4), (0, np.ceil(top) + 2))
     setup = dict(collide=[], foliage=list(tones4), shadow=True, landmark=True,

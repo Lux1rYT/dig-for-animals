@@ -1,0 +1,108 @@
+[
+ {
+  "name": "BathStool",
+  "tris": 364,
+  "per": {
+   "lilacShade": 48,
+   "pop": 150,
+   "paleLilac": 166
+  },
+  "partial": 44,
+  "studded": 3,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -4.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   4.0,
+   8.0
+  ],
+  "unknown": [],
+  "secs": 0.03
+ },
+ {
+  "name": "BathStoolViolet",
+  "tris": 364,
+  "per": {
+   "pop": 48,
+   "popShade": 150,
+   "popLit": 166
+  },
+  "partial": 44,
+  "studded": 3,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -4.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   4.0,
+   8.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "PoolSmall",
+  "tris": 1354,
+  "per": {
+   "ledgeShade": 208,
+   "softWhite": 256,
+   "poolDeep": 34,
+   "cap": 554,
+   "foamShade": 220,
+   "water": 4,
+   "pop": 78
+  },
+  "partial": 201,
+  "studded": 70,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -7.5,
+   -7.5,
+   0.0
+  ],
+  "hi": [
+   7.5,
+   7.5,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.07
+ },
+ {
+  "name": "TowelStack",
+  "tris": 562,
+  "per": {
+   "lilacShade": 68,
+   "popShade": 56,
+   "pop": 176,
+   "paleLilac": 136,
+   "popLit": 126
+  },
+  "partial": 84,
+  "studded": 21,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.5,
+   -6.0,
+   0.0
+  ],
+  "hi": [
+   4.5,
+   6.5,
+   11.5
+  ],
+  "unknown": [],
+  "secs": 0.05
+ }
+]

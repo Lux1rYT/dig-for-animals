@@ -45,7 +45,7 @@ if __name__ == '__main__':
     for n in names:
         r = measure(n)
         rows.append(r)
-        budget = BUDGET.get(n, 4500 if 'Tree' in n else DEFAULT_BUDGET)
+        budget = PROPS[n][2].get('budget') or BUDGET.get(n, 4500 if 'Tree' in n else DEFAULT_BUDGET)
         size = [round(h - l, 1) for l, h in zip(r['lo'], r['hi'])]
         flag = []
         if r['tris'] > budget:
@@ -59,6 +59,6 @@ if __name__ == '__main__':
         print('           ' + '  '.join(f'{k} {v}' for k, v in sorted(r['per'].items(), key=lambda kv: -kv[1])))
         if flag:
             bad.append(n)
-    json.dump(rows, open(f'stats_{KIT}.json', 'w'), indent=1)
+    json.dump(rows, open('stats_%s.json' % ('variant' if KIT.startswith('file:') else KIT), 'w'), indent=1)
     print('STATS', 'FAIL ' + ' '.join(bad) if bad else 'OK', sum(r['tris'] for r in rows), 'tris in', len(rows), 'props')
     sys.exit(1 if bad else 0)

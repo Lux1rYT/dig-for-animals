@@ -1,5 +1,7 @@
 """Which kit a build or a check works on: `hub` (props.py, the surface hub) or `biome1` .. `biome4` (the built
-biomes' kits, biome_kits.py). Every kit gives PROPS {name: (build, bounds, setup)}, PALETTE {key: (r, g, b, kind[, t])}
+biomes' kits, biome_kits.py; biome5 onward from round rows, round_rows.py); `b05v2` and `b01v2` (the new hand-designed
+props of biome 5 and biome 1, biome_v2/props_b05 and props_b01); `file:<path>` (one prop module, in the biome its INDEX
+names, default 5). Every kit gives PROPS {name: (build, bounds, setup)}, PALETTE {key: (r, g, b, kind[, t])}
 and info {key, name}."""
 
 
@@ -7,6 +9,27 @@ def get(name='hub'):
     if name == 'hub':
         import props
         return props.PROPS, props.PALETTE, dict(key='Hub', name='Surface hub', glb='PropKit.glb')
+    if name == 'b05v2':                       # biome 5's new hand-designed props (biome_v2/props_b05)
+        from biome_v2 import b05
+        P, C, info = b05.kit()
+        info['glb'] = info['key'] + '.glb'
+        return P, C, info
+    if name == 'b01v2':                       # biome 1's new hand-designed props (biome_v2/props_b01)
+        from biome_v2 import b01
+        P, C, info = b01.kit()
+        info['glb'] = info['key'] + '.glb'
+        return P, C, info
+    if name.startswith('file:'):              # one prop module, for design variants: file:<path to .py>
+        from biome_v2 import b05
+        P, C, info = b05.from_modules([name[5:]])      # its biome: the module's INDEX (default 5)
+        info['key'] = 'Variant'
+        info['glb'] = 'Variant.glb'
+        return P, C, info
+    if name.startswith('biome') and int(name[5:]) >= 5:
+        import round_rows                      # biomes 5+: round rows (box, ball, cyl), today's method
+        P, C, info = round_rows.kit(int(name[5:]))
+        info['glb'] = info['key'] + '.glb'
+        return P, C, info
     if name.startswith('biome'):
         import biome_kits
         P, C, info = biome_kits.kit(int(name[5:]))

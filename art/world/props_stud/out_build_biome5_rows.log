@@ -1,0 +1,48 @@
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:141: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  gm = bpy.data.materials.new('GroundMat'); gm.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+09:34:41 | INFO: Starting glTF 2.0 export
+09:34:41 | INFO: Extracting primitive: BathStool_paleLilac
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: BathStoolViolet_pop
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: PoolSmall_poolWater
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: PoolSmall_softWhite
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: RolledTowelLilac_paleLilac
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: RolledTowelLilac_softWhite
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: RolledTowelWhite_paleLilac
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: RolledTowelWhite_softWhite
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: SoapDish_paleLilac
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: SoapDish_softWhite
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: TowelStack_paleLilac
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: TowelStack_pop
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: TowelStack_softWhite
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: WashBucket_cliff
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Extracting primitive: WashBucket_softWhite
+09:34:41 | INFO: Primitives created: 1
+09:34:41 | INFO: Finished glTF 2.0 export in 0.01956343650817871 s
+
+Info: Saved as "SudsySprings.blend"
+BUILD_OK 8 props 2860 tris out=D:/roblox obs/dig-for-animals/art/world/props_stud/out/biome5_rows
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

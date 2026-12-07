@@ -1,0 +1,193 @@
+[
+ {
+  "name": "RolledTowelWhite",
+  "tris": 168,
+  "per": {
+   "softWhite": 114,
+   "paleLilac": 54
+  },
+  "partial": 56,
+  "studded": 28,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.5,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   3.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "RolledTowelLilac",
+  "tris": 168,
+  "per": {
+   "paleLilac": 114,
+   "softWhite": 54
+  },
+  "partial": 56,
+  "studded": 28,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.5,
+   -3.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   3.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "TowelStack",
+  "tris": 292,
+  "per": {
+   "pop": 100,
+   "paleLilac": 100,
+   "softWhite": 92
+  },
+  "partial": 86,
+  "studded": 60,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -6.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   6.0,
+   11.0
+  ],
+  "unknown": [],
+  "secs": 0.03
+ },
+ {
+  "name": "SoapDish",
+  "tris": 292,
+  "per": {
+   "softWhite": 226,
+   "paleLilac": 66
+  },
+  "partial": 110,
+  "studded": 36,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -6.0,
+   -6.0,
+   0.0
+  ],
+  "hi": [
+   6.0,
+   6.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.03
+ },
+ {
+  "name": "BathStool",
+  "tris": 240,
+  "per": {
+   "paleLilac": 240
+  },
+  "partial": 78,
+  "studded": 42,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -4.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   4.0,
+   8.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "BathStoolViolet",
+  "tris": 240,
+  "per": {
+   "pop": 240
+  },
+  "partial": 78,
+  "studded": 42,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -4.0,
+   0.0
+  ],
+  "hi": [
+   4.0,
+   4.0,
+   8.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "WashBucket",
+  "tris": 572,
+  "per": {
+   "softWhite": 356,
+   "cliff": 216
+  },
+  "partial": 236,
+  "studded": 50,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -6.0,
+   -6.0,
+   0.0
+  ],
+  "hi": [
+   6.0,
+   6.0,
+   10.0
+  ],
+  "unknown": [],
+  "secs": 0.06
+ },
+ {
+  "name": "PoolSmall",
+  "tris": 888,
+  "per": {
+   "softWhite": 774,
+   "poolWater": 114
+  },
+  "partial": 303,
+  "studded": 84,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -8.0,
+   -8.0,
+   0.0
+  ],
+  "hi": [
+   8.0,
+   8.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.06
+ }
+]

@@ -1,0 +1,61 @@
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:141: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new('Sky'); sc.world = w; w.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:153: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  gm = bpy.data.materials.new('GroundMat'); gm.use_nodes = True
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:58: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+00:02.938  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\b05v2\render\BathStool.png'
+00:03.078  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\b05v2\render\BathStoolViolet.png'
+00:03.203  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\b05v2\render\PoolSmall.png'
+00:03.344  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\b05v2\render\TowelStack.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:309: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  pm = bpy.data.materials.new('PlayerMat'); pm.use_nodes = True
+00:03.578  render           | Saved: 'D:\roblox obs\dig-for-animals\art\world\props_stud\out\b05v2\render\lineup.png'
+D:\roblox obs\dig-for-animals\art\world\props_stud\build.py:218: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+17:48:50 | INFO: Starting glTF 2.0 export
+17:48:50 | INFO: Extracting primitive: BathStool_lilacShade
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: BathStool_paleLilac
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: BathStool_pop
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: BathStoolViolet_pop
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: BathStoolViolet_popLit
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: BathStoolViolet_popShade
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: PoolSmall_cap
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: PoolSmall_foamShade
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: PoolSmall_ledgeShade
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: PoolSmall_poolDeep
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: PoolSmall_pop
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: PoolSmall_softWhite
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: PoolSmall_water
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: TowelStack_lilacShade
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: TowelStack_paleLilac
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: TowelStack_pop
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: TowelStack_popLit
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Extracting primitive: TowelStack_popShade
+17:48:50 | INFO: Primitives created: 1
+17:48:50 | INFO: Finished glTF 2.0 export in 0.024021625518798828 s
+
+Info: Saved as "SudsySpringsV2.blend"
+BUILD_OK 4 props 2644 tris out=D:/roblox obs/dig-for-animals/art/world/props_stud/out/b05v2
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

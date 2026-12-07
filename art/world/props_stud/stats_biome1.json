@@ -52,7 +52,7 @@
    17.0
   ],
   "unknown": [],
-  "secs": 0.07
+  "secs": 0.08
  },
  {
   "name": "BlossomTreeXL",
@@ -80,7 +80,7 @@
    25.0
   ],
   "unknown": [],
-  "secs": 0.27
+  "secs": 0.29
  },
  {
   "name": "BlossomTreeL",
@@ -108,7 +108,7 @@
    20.0
   ],
   "unknown": [],
-  "secs": 0.12
+  "secs": 0.13
  },
  {
   "name": "BlossomLanternTree",
@@ -140,7 +140,62 @@
    20.0
   ],
   "unknown": [],
-  "secs": 0.14
+  "secs": 0.15
+ },
+ {
+  "name": "CliffShrine",
+  "tris": 176,
+  "per": {
+   "stoneDark": 18,
+   "stone": 26,
+   "stoneLight": 18,
+   "wall": 22,
+   "roof": 8,
+   "glowNeon": 10,
+   "pagodaRoof": 64,
+   "gold": 10
+  },
+  "partial": 24,
+  "studded": 59,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -9.0,
+   -4.0,
+   0.0
+  ],
+  "hi": [
+   9.0,
+   4.0,
+   19.0
+  ],
+  "unknown": [],
+  "secs": 0.06
+ },
+ {
+  "name": "BambooClump",
+  "tris": 448,
+  "per": {
+   "moss": 162,
+   "bamboo": 226,
+   "vine": 60
+  },
+  "partial": 111,
+  "studded": 113,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -9.5,
+   -3.5,
+   0.0
+  ],
+  "hi": [
+   9.5,
+   3.5,
+   23.0
+  ],
+  "unknown": [],
+  "secs": 0.06
  },
  {
   "name": "Planter",
@@ -167,7 +222,7 @@
    7.5
   ],
   "unknown": [],
-  "secs": 0.02
+  "secs": 0.01
  },
  {
   "name": "StoneLantern",
@@ -221,7 +276,7 @@
    36.0
   ],
   "unknown": [],
-  "secs": 0.14
+  "secs": 0.15
  },
  {
   "name": "Footbridge",
@@ -424,7 +479,7 @@
    1.5
   ],
   "unknown": [],
-  "secs": 0.01
+  "secs": 0.0
  },
  {
   "name": "Cloud",
@@ -448,33 +503,6 @@
   ],
   "unknown": [],
   "secs": 0.02
- },
- {
-  "name": "PagodaLantern",
-  "tris": 136,
-  "per": {
-   "gold": 10,
-   "roof": 52,
-   "paper": 16,
-   "glowNeon": 8,
-   "roofLight": 50
-  },
-  "partial": 0,
-  "studded": 64,
-  "pieces": 1,
-  "floating": 0,
-  "lo": [
-   -8.0,
-   -8.0,
-   0.0
-  ],
-  "hi": [
-   8.0,
-   8.0,
-   15.0
-  ],
-  "unknown": [],
-  "secs": 0.06
  },
  {
   "name": "MoonLantern",
@@ -503,60 +531,34 @@
   "secs": 0.05
  },
  {
-  "name": "MillLantern",
-  "tris": 108,
-  "per": {
-   "woodDark": 84,
-   "paper": 16,
-   "glowNeon": 8
-  },
-  "partial": 0,
-  "studded": 50,
-  "pieces": 1,
-  "floating": 0,
-  "lo": [
-   -5.0,
-   -5.0,
-   0.0
-  ],
-  "hi": [
-   5.0,
-   5.0,
-   14.0
-  ],
-  "unknown": [],
-  "secs": 0.04
- },
- {
   "name": "GreatBlossomTree",
-  "tris": 9954,
+  "tris": 6534,
   "per": {
-   "trunkB": 390,
-   "trunkA": 72,
-   "leadBody": 5104,
-   "leadUnder": 1054,
-   "leadLight": 1294,
-   "leadTop": 912,
-   "rope": 96,
-   "roof": 760,
-   "glowNeon": 152,
-   "pop": 120
+   "trunkB": 306,
+   "trunkA": 92,
+   "leadBody": 3620,
+   "leadUnder": 732,
+   "leadLight": 944,
+   "leadTop": 616,
+   "rope": 32,
+   "roof": 104,
+   "glowNeon": 88
   },
-  "partial": 148,
-  "studded": 4753,
+  "partial": 68,
+  "studded": 3155,
   "pieces": 1,
   "floating": 0,
   "lo": [
    -46.0,
-   -21.0,
+   -16.0,
    0.0
   ],
   "hi": [
    45.0,
-   28.0,
-   110.0
+   26.0,
+   104.0
   ],
   "unknown": [],
-  "secs": 15.08
+  "secs": 9.32
  }
 ]
