@@ -27,6 +27,13 @@
 --            clears it), SkyEvent (D2: a = an event id from GameConfig.SkyEvents: jumps the clock to 2 s after its next
 --            start), SkyPhase (D2: a = "Dawn" | "Day" | "Dusk" | "Night": jumps to 2 s after that phase's next start).
 --            These three need no player.
+--            Pity (D3: a = a biome id, b = the expected catches of its rarest animal missed; 2 starts the soft pity),
+--            AnnounceAt (D3: a = the combined 1 in N from which a catch is told to every player, this test only),
+--            Prompt (round 24: a = a product key from LihFolkConfig.Receipts.products: answers what Shop.PromptProduct
+--            would, short of Roblox's prompt: "Restricted", the product's own prompt check's code, or "ok"; a product
+--            with id 0 is checked all the same, so the order rule and the quotes can be tried before Max creates it),
+--            Product (round 24: a = a product key: grants it through the same function the receipt handler calls, with
+--            no PurchaseId: the training step, the coin pack (returns the coins added) or the item reward),
 --            LuckyHour (a = "paid" | "free", b = seconds, default one purchase: adds that time through the same grant the
 --            Receipts handler calls for "paid"; for testing in Studio, where no Developer Product can be bought)
 -- D1 (2026-12-02): Gear takes Backpack and Habitat too; Animals fits the plot's spots and the backpack.
@@ -46,12 +53,16 @@ local Lib = ServerScriptService:WaitForChild("LihFolk") :: any
 local PlayerData = require(Lib.PlayerData)
 local Currency = require(Lib.Currency)
 local Inventory = require(Lib.Inventory)
+local Receipts = require(Lib.Receipts)
+local Rewards = require(Lib.Rewards)
+local Policy = require(Lib.Policy)
 local Workspace = game:GetService("Workspace")
 local SkyClock = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("SkyClock"))
 local SkyEvents = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("SkyEvents"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("GameConfig")) :: any
 
 local DevTools = {}
+local announceDefault: number? = nil -- GameConfig.Roll.announceOneIn before AnnounceAt changed it
 
 local GEAR_LADDERS = { Shovel = GameConfig.Shovels, Lantern = GameConfig.Lanterns, Cage = GameConfig.Cages, Boulder = GameConfig.Smash.boulders, Backpack = GameConfig.Backpacks, Habitat = GameConfig.Habitats }
 
@@ -67,7 +78,7 @@ local function freePlaces(data: any): number
 	return math.max(0, data.Burrow.Rooms * GameConfig.Burrow.animalsPerRoom + GameConfig.Backpacks[tier].size - owned)
 end
 
-function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> (), luckyPaid: (Player, any, number) -> (), luckyFree: (Player, number) -> () })
+function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> (), luckyPaid: (Player, any, number) -> (), luckyFree: (Player, number) -> (), training: (Player, any, number) -> boolean, coinPack: (Player, any, string) -> (boolean, number) })
 	assert(RunService:IsStudio(), "DevTools must never run outside Studio")
 	local fn = Instance.new("BindableFunction")
 	fn.Name = "DevTools"
@@ -211,6 +222,54 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 			else
 				hooks.luckyFree(player, seconds)
 			end
+		elseif action == "Prompt" then
+			local def = type(a) == "string" and Receipts.GetProduct(a)
+			if not def then
+				return "no such product key"
+			end
+			if def.paidRandom and not Policy.CanBuyPaidRandom(player) then
+				return "Restricted"
+			end
+			local check = Receipts.GetPromptCheck(a)
+			if check then
+				local ok, code = check(player)
+				if not ok then
+					return code or "Unavailable"
+				end
+			end
+			return if def.id > 0 then "ok" else "ok (id 0: no real prompt yet)"
+		elseif action == "Product" then
+			local def = type(a) == "string" and Receipts.GetProduct(a)
+			if not def then
+				return "no such product key"
+			end
+			local step = table.find(GameConfig.Training.productKeys, a)
+			if step then
+				hooks.training(player, profile, GameConfig.Training.steps[step])
+			elseif def.reward then
+				Rewards.Grant(player, def.reward, `product:{a}`, true, true) -- as Receipts grants a paid item
+			else
+				for _, pack in GameConfig.CoinPacks.packs do
+					if pack.id == a then
+						local _, added = hooks.coinPack(player, profile, a)
+						PlayerData.MarkDirty(profile)
+						return added
+					end
+				end
+				return "use the LuckyHour action for that one"
+			end
+		elseif action == "Pity" then
+			-- D3: a = a biome id ("B01"), b = the expected catches of its rarest animal missed (2 starts the soft pity)
+			if type(a) ~= "string" or not GameConfig.Roll.tables[a] or type(b) ~= "number" or b < 0 then
+				return "pass a biome id and a count (0 clears it)"
+			end
+			data.Pity = if type(data.Pity) == "table" then data.Pity else {}
+			data.Pity[a] = if b > 0 then b else nil
+		elseif action == "AnnounceAt" then
+			-- D3: a = the combined 1 in N from which a catch is told to every player, for this Studio test only
+			-- (GameConfig.Roll.announceOneIn; nil puts the config's own back)
+			announceDefault = announceDefault or GameConfig.Roll.announceOneIn
+			GameConfig.Roll.announceOneIn = if type(a) == "number" and a >= 1 then a else announceDefault
 		elseif action == "Snacks" then
 			local def = GameConfig.Snacks[a]
 			if not def or a == "None" or type(b) ~= "number" or b < 1 or b ~= math.floor(b) then

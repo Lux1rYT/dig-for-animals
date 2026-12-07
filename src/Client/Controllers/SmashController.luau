@@ -112,8 +112,11 @@ local function clampTier(value: any): number
 	return math.clamp(t, 1, #SMASH.boulders)
 end
 
+-- The same multiplier the server smashes with: the bought training step (round 24) x the rebirth multiplier when on.
 local function boost(): number
-	return if GameConfig.Rebirth.boostsSmash then attr("CoinMultiplier", 1) else 1
+	local training = attr("TrainingMultiplier", 1)
+	training = if type(training) == "number" and training >= 1 then training else 1
+	return training * (if GameConfig.Rebirth.boostsSmash then attr("CoinMultiplier", 1) else 1)
 end
 
 local function serverState(): string

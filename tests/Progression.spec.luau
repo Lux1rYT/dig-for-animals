@@ -53,7 +53,12 @@ return function()
 				end
 			end
 			local best = GameConfig.Shovels[#GameConfig.Shovels].luck * topSnack
-			expect(best * GameConfig.Luck.boostRoom <= GameConfig.Luck.cap + 1e-9).to.equal(true)
+			if GameConfig.Roll.mode == "rarestFirst" then
+				-- D3: no cap (GameConfig.Roll); the room that matters is under the ceiling (tests/RollMath.spec)
+				expect(best * GameConfig.Luck.boostRoom <= GameConfig.Roll.ceiling).to.equal(true)
+			else
+				expect(best * GameConfig.Luck.boostRoom <= GameConfig.Luck.cap + 1e-9).to.equal(true)
+			end
 		end)
 		it("never holds more animals than the inventory allows", function()
 			local burrowMax = GearMath.maxRooms(GameConfig.Burrow) * GameConfig.Burrow.animalsPerRoom

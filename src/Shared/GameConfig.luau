@@ -34,8 +34,11 @@ GameConfig.Data = {
 }
 
 GameConfig.Currency = {
-	-- Decision Q6 (2026-11-25): no coin packs, so Coins cannot be bought with
-	-- Robux in any way and stay paid = false.
+	-- Decision Q6 (2026-11-25) said no coin packs, so Coins could not be bought with Robux and stayed paid = false.
+	-- Max reversed it on 2026-12-05 (proposal R24: coin packs, GameConfig.CoinPacks). Coins stay paid = false here,
+	-- because the coin packs themselves are sold under the paid-random gate (LihFolkConfig: paidRandom = true): an
+	-- account that may not buy paid random items cannot buy coins, so for it no Robux reaches a shovel or a snack.
+	-- For every other account the roll's odds are shown live before any purchase. See GameConfig.CoinPacks.
 	Coins = { start = 0, paid = false, leaderstat = true },
 }
 
@@ -62,6 +65,54 @@ GameConfig.Luck = {
 	revealFromRank = 3,
 }
 
+-- D3, the genre's odds and luck (Max approved all six picks, "Yes, all six", relayed 2026-12-05; the scripting plan's
+-- D3 section). PLACEHOLDERS to tune. Pure/RollMath.
+--   mode           "rarestFirst" (D3): each biome is walked from its rarest animal to its commonest, each caught with
+--                  chance min(1, luck / its 1 in N), the first success wins, its fallback takes the rest; luck has no
+--                  cap. "ranked": the roll before D3 (tier weights shaped by GameConfig.Luck under Luck.cap). Both stay
+--                  until Max has play-tested the new roll; specs cover both.
+--   ceiling        rarestFirst's sanity ceiling on luck (keeps every number finite); ranked uses Luck.cap
+--   perLevel       luck by depth: x this a level over the world's levels (x1 at the top of biome 1 level I, about x11
+--                  million at the bottom of level 30), blended inside a level by depth so a deeper landing still helps.
+--                  In rarestFirst it replaces Drop.luck.perStud and Levels.luckStep.
+--   shovelTop      rarestFirst stretches the shovel ladder so the top shovel is this (x1 stays x1; tiers keep their index)
+--   step           a chance below 1 in `step` is drawn in whole 1-in-step steps, then the rest (RollMath.steps)
+--   pity           soft pity on each biome's rarest animal: past startAt x its expected throws without it (at the luck
+--                  of the throw), its chance gains `step` every stepEvery x expected, up to x`max`. Counted per biome in
+--                  the profile (slice Pity), reset by the catch, shown in the Odds panel and included in "for you now".
+--   announceOneIn  a catch rarer than 1 in this (animal x mutation x size) is announced to everyone in the server
+--   tags           the catch card's tag by the catch's combined 1 in N (the GUI chat draws it)
+--   oneIn          the stand-in base 1 in N of the animals the game has today, taken from the animals chat's roster table
+--                  (art/animals_stud/roster_odds.csv); each biome's Common animal is its fallback. The whole roster is
+--                  src/Shared/RosterOdds (tools/roster_odds.py); S4 moves the game onto it.
+GameConfig.Roll = {
+	mode = "rarestFirst",
+	ceiling = 1e15,
+	perLevel = 1.75,
+	shovelTop = 15,
+	step = 1000000,
+	pity = { enabled = true, startAt = 2, stepEvery = 0.25, step = 0.1, max = 2 },
+	announceOneIn = 1e7,
+	tags = {
+		{ oneIn = 1e3, text = "LUCKY!" },
+		{ oneIn = 1e5, text = "SUPER LUCKY!" },
+		{ oneIn = 1e7, text = "INSANE!" },
+		{ oneIn = 1e9, text = "IMPOSSIBLE!" },
+	},
+	oneIn = {
+		Bunny = 2, Mole = 4, Hedgehog = 30, GoldenHamster = 800,
+		Meerkat = 2, Fox = 5, Armadillo = 40, HoneyBadger = 800,
+		Bat = 2, Raccoon = 5, Pangolin = 40, CaveBear = 4000,
+		CaveFrog = 2, Axolotl = 5, Platypus = 40, AlbinoCrocodile = 5000000,
+		-- waiting for biomes 5-10 (players own them; no biome rolls them yet)
+		QuartzLizard = 14, GemTortoise = 250, CrystalDeer = 3000, DiamondRhino = 50000,
+		Raptor = 9, Stegosaurus = 800, Triceratops = 50000, TRex = 40000000,
+		LavaSalamander = 2, EmberFox = 5, MagmaBear = 40, Phoenix = 150000000, CoreDragon = 500000000,
+	},
+}
+-- The luck's one upper bound everywhere (EggHatch's maxLuck, the drop's card, the Odds panel)
+GameConfig.Roll.maxLuck = if GameConfig.Roll.mode == "rarestFirst" then GameConfig.Roll.ceiling else GameConfig.Luck.cap
+
 GameConfig.Limits = {
 	-- Hard ceiling on animals a profile can hold (largest burrow plus a full
 	-- cage waiting to be banked).
@@ -74,7 +125,8 @@ GameConfig.Limits = {
 -- Rarities (ascending). `lucky` = luck multiplies this tier's weight.
 ---------------------------------------------------------------------------
 
-GameConfig.RarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret" }
+-- Divine and Celestial (D3, 2026-12-05): the roster's rarest tiers (the animals chat's table), above Secret.
+GameConfig.RarityOrder = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret", "Divine", "Celestial" }
 
 GameConfig.Rarities = {
 	Common = { color = { 190, 190, 190 }, lucky = false },
@@ -84,6 +136,8 @@ GameConfig.Rarities = {
 	Legendary = { color = { 250, 180, 50 }, lucky = true },
 	Mythic = { color = { 240, 70, 90 }, lucky = true },
 	Secret = { color = { 30, 30, 30 }, lucky = true },
+	Divine = { color = { 255, 240, 160 }, lucky = true },
+	Celestial = { color = { 120, 220, 255 }, lucky = true },
 }
 
 ---------------------------------------------------------------------------
@@ -94,9 +148,10 @@ GameConfig.Rarities = {
 
 GameConfig.Economy = {
 	layerIncome = { 1, 5, 22, 90, 360, 1400, 5500 }, -- one per layer, top first
-	rarityIncome = { Common = 1, Uncommon = 3, Rare = 8, Epic = 25, Legendary = 80, Mythic = 300, Secret = 1200 },
+	rarityIncome = { Common = 1, Uncommon = 3, Rare = 8, Epic = 25, Legendary = 80, Mythic = 300, Secret = 1200, Divine = 5000, Celestial = 20000 },
 	releaseCoinsPerIncome = 10,
-	traitIncomeCap = 20, -- mutation x size can multiply income by at most this much
+	-- mutation x size can multiply income by at most this much (D3: 100, was 20; Cosmic x15 and a Titan x25 meet it)
+	traitIncomeCap = 100,
 }
 
 ---------------------------------------------------------------------------
@@ -209,6 +264,19 @@ GameConfig.Biomes = {
 	--   Magma Core 90,000: LavaSalamander, EmberFox, MagmaBear, Phoenix, CoreDragon (68 / 22 / 8.5 / 1.2 / 0.3)
 }
 
+-- D3: each biome's rarest-first table (GameConfig.Roll), built from the biome's animals and Roll.oneIn: the first
+-- tier's animal (Common) is the fallback.
+GameConfig.Roll.tables = {} :: { [string]: { any } }
+for _, biome in GameConfig.Biomes do
+	local rows = {}
+	for t, tier in biome.tiers do
+		for _, entry in tier.animals do
+			table.insert(rows, { id = entry.id, tier = tier.rarity, oneIn = GameConfig.Roll.oneIn[entry.id], fallback = t == 1 })
+		end
+	end
+	GameConfig.Roll.tables[biome.id] = rows
+end
+
 -- Biomes 5-10: PLACEHOLDERS for economy sim v2 only (D1: "30 levels"). The world has four biomes, so the game never
 -- reads these (WorldInfo.rows holds the world's own); src/Dev/EconomySimV2 continues biome 4's band below for each
 -- (128 studs, an 8-stud crust). Animals: the old layers 5-7's tables; biomes 8-10 reuse the Magma Core's, earning
@@ -296,6 +364,83 @@ GameConfig.FloorLooks = {
 	-- 8.3 in Blossom Valley / Glow Circuit; V1 lost on its free-standing rim and its orange-brown): muted brown, no rim,
 	-- `tint` of the way toward the biome's dig colour. The shovel drop's crusts and ending B's floor use it.
 	ground = { color = { 108, 88, 72 }, tint = 0.16 },
+	-- The soil per biome (Max, 2026-12-05: "make the digging/mud floor better. With textures like mud and when u dig.
+	-- But it would probably be the best if the floor matches the biomes."). A biome listed in byBiome gives the shovel
+	-- drop's floor, its ground out to the walls, the crusts the shovel drills through, the shaft's lining and the broken
+	-- pieces a built-in textured material (no upload) and its own soil colours (FloorLooks.soil). A biome not listed
+	-- keeps the ground look above (SmoothPlastic, `ground`, `shade`, the grey-brown stones). Blossom Valley's Mud was the
+	-- sample; Max: "Yes, roll out" (2026-12-05) to the other biomes. `on` false turns every biome back to the ground look.
+	-- The colours are the world chat's palette (art/world/research/phase3/soil_palette_b01_b05_v001.md, 2026-12-05): part
+	-- colours set so the textured material renders the wanted shade (a texture darkens its colour: Mud to about 0.55,
+	-- Basalt 0.67, Slate 0.8, Sand 0.9, Limestone 1.0), lighter than the cliffs' soil so the near-black cracks
+	-- (Drop.cracks) show. Crystal Falls stays Slate (Max approved "Slate or Rock"; the world chat's first pick is Mud):
+	-- its colours are the palette's Mud colours times Mud's / Slate's darkening, so it renders the same teal-grey.
+	-- The flat stones stay SmoothPlastic (the world chat: the floor is the one textured surface).
+	-- Max approved biomes 1, 2, 4 and 5 (2026-12-05: "wafer cliffs should resemble wafer instead of sand but every other
+	-- biome is good"). Wafer Cliffs is a wafer biscuit: SmoothPlastic in the terrace caps' biscuit with the world's soft
+	-- tile overlay (art/world/gen/WorldConfig.luau `soft`, already uploaded with Max's OK; the walls and terrace caps
+	-- use it at 8 studs), 4 studs a tile here, picked by capture over CeramicTiles, Pavement, Brick, Fabric and
+	-- DiamondPlate (only CeramicTiles showed a grid, and with light grout like a bathroom floor). In the drop's light the
+	-- soft and strong tiles read the same; soft matches the walls.
+	--   material   an Enum.Material name for the soil (the part's colour tints its texture)
+	--   color      the soil's top; shade: the shaft's lining, dark at the bottom to light at the top
+	--   stones     the flat stones' material and colours
+	--   overlay    optional: { image = "rbxassetid://..", studsPerTile, transparency } laid on each soil part's face
+	--              that looks up (the lining: its face toward the shaft)
+	--   variant    optional: { name, base, pattern, studsPerTile, colorMap, normalMap, roughnessMap } of a
+	--              MaterialVariant made in Studio in MaterialService from these values (a script-made one shows no
+	--              texture; a spec checks the place's one matches). When it is there the soil parts use it (the
+	--              material becomes its base) and the overlay is dropped; when not, the overlay stands in. The maps
+	--              are IMAGE ids: a Decal id does not load in a MaterialVariant
+	soil = {
+		on = true,
+		byBiome = {
+			[1] = { -- Blossom Valley: rose mud, matching the rose cliff
+				material = "Mud",
+				color = { 250, 181, 185 },
+				shade = { dark = { 143, 100, 108 }, mid = { 193, 137, 142 }, light = { 254, 193, 196 } },
+				stones = { material = "SmoothPlastic", colors = { { 214, 188, 182 }, { 172, 146, 150 }, { 236, 220, 204 } } },
+			},
+			[2] = { -- Crystal Falls: wet teal-grey slate
+				material = "Slate",
+				color = { 106, 142, 149 },
+				shade = { dark = { 49, 75, 82 }, mid = { 72, 103, 110 }, light = { 124, 163, 169 } },
+				stones = { material = "SmoothPlastic", colors = { { 96, 140, 150 }, { 72, 112, 124 }, { 138, 176, 184 } } },
+			},
+			[3] = { -- Wafer Cliffs: a wafer biscuit (Max: "should resemble wafer"), the world chat's wafer-grid variant
+				material = "SmoothPlastic", -- the stand-in's, only while the variant is missing
+				color = { 200, 146, 92 },
+				shade = { dark = { 104, 72, 50 }, mid = { 146, 104, 70 }, light = { 196, 148, 100 } },
+				overlay = { image = "rbxassetid://127401899957214", studsPerTile = 4, transparency = 0 }, -- the stand-in
+				-- art/world/textures/wafer_floor/WAFER_FLOOR_SETUP.md; Max uploaded the maps under SlopLab (2026-12-05) as
+				-- Decals 115380749110482 (colour), 135149422986916 (normal), 133566439072328 (roughness); mapped by what
+				-- each loads. These are the images behind them.
+				variant = {
+					name = "DFA_WaferFloor",
+					base = "Sand",
+					pattern = "Regular",
+					studsPerTile = 8, -- 2-stud wafer squares
+					colorMap = "rbxassetid://121544622565846",
+					normalMap = "rbxassetid://107045804978301",
+					roughnessMap = "rbxassetid://109657679465515",
+				},
+				stones = { material = "SmoothPlastic", colors = { { 233, 218, 191 }, { 222, 162, 100 } } },
+			},
+			[4] = { -- Glow Circuit: mid navy-grey basalt (the council found the floor near-black)
+				material = "Basalt",
+				color = { 137, 155, 197 },
+				shade = { dark = { 72, 84, 115 }, mid = { 101, 116, 156 }, light = { 176, 197, 244 } },
+				stones = { material = "SmoothPlastic", colors = { { 150, 168, 198 }, { 124, 142, 178 }, { 96, 116, 152 } } },
+			},
+			[5] = { -- Sudsy Springs: limestone a step darker and greyer than the mint walls (not seen in a throw yet: biome 5
+				-- has no playable row)
+				material = "Limestone",
+				color = { 139, 172, 150 },
+				shade = { dark = { 71, 110, 92 }, mid = { 100, 140, 119 }, light = { 153, 194, 167 } },
+				stones = { material = "SmoothPlastic", colors = { { 224, 236, 231 }, { 229, 214, 249 }, { 210, 204, 232 } } },
+			},
+		},
+	},
 	stones = {
 		count = 46, -- flat stones set into the floor (seeded, the same layout every time)
 		seed = 7,
@@ -417,7 +562,8 @@ GameConfig.Reveal = {
 --           and lands beside you, so the next throw is ready at once. "B", the Shaft: you are taken down to a dirt
 --           floor at that depth and dig on by hand as in step 1. DevTools "DropEnding" switches it live for every
 --           player (a ReplicatedStorage attribute wins over this default).
---   reach   where a throw stops, in the deepest open biome (or the one picked): `intoStuds` under its ceiling, plus
+--   reach   where a throw stops, in the deepest open level of the deepest open biome (or the one picked): `intoStuds`
+--           under the level's top (`firstLevelStuds` in a biome's first level, under its ceiling), plus
 --           Dig Power's progress toward the next biome's powerRequired times `powerShare` of the biome's height (the
 --           deepest playable biome counts as full), plus the dig bar's head start (0 / 7 / 13 / 20) x `bonusScale`;
 --           never past the biome's floor (Dive.denMargin). Pure/DropMath.reach.
@@ -437,7 +583,10 @@ GameConfig.Drop = {
 	-- the readouts: "styled" = the GUI chat's Gui/DropHud (Max approved its look, G21, 2026-12-02; swapped in with D1),
 	-- "greybox" = the block-out's own (kept as the fallback; also used when DropHud fails to load)
 	hud = "styled",
-	reach = { intoStuds = 10, powerShare = 0.6, bonusScale = 1 },
+	-- intoStuds: studs a stop lands under the top of its level at the least; firstLevelStuds: the same for a biome's first
+	-- level, which starts under the crust (Max, 2026-12-05: "lets do first level", after a trial of 20 everywhere; the
+	-- world chat found 10 left the stop in a 10-stud slot under the crust). Set it to intoStuds to undo.
+	reach = { intoStuds = 10, firstLevelStuds = 20, powerShare = 0.6, bonusScale = 1 },
 	luck = { perStud = 0.0135 }, -- x1 at the rim, about x8 at 520 studs (biome 4's floor)
 	throwSeconds = 0.6, -- the throw, from the press to the shovel hitting the first crust
 	fall = {
@@ -456,7 +605,24 @@ GameConfig.Drop = {
 	},
 	floorLook = "V4", -- ending B's floor for the dive (the ground: no rim, a light biome tint)
 	landSeconds = 0.9, -- the shovel digs in where it stops
-	cracks = { count = 8, length = { 3, 7 }, width = { 0.25, 0.55 }, crater = 2.4 }, -- the cracked ground at the stop
+	-- the cracked ground at the stop (Max, 2026-12-05: an image instead of the dark bars, and not the same one every time):
+	-- one crack image flat on the floor, white on alpha, tinted a dark shade of the floor
+	cracks = {
+		-- VfxTextures name = its size factor; one is picked at random each stop (never the same twice running). The stop
+		-- camera is about 2 studs over the ground, so thin lines vanish: only bold images read. Waiting for Max's upload
+		-- (art/vfx/cracks/ground/, tested in play as EditableImages 2026-12-05): groundCrackStar = 1.1,
+		-- groundCrackSplit = 1.05, groundCrackPlates = 1, groundCrackWeb = 1.05, groundCrackBurst = 1. Add each here
+		-- once its id is in VfxTextures.
+		images = { dropCrack = 1, craterNetwork = 1.05, craterCrack = 1.1 },
+		size = { 22, 26 }, -- studs across the image before its factor (the crack fills 65-90% of it)
+		darken = 0.86, -- how far the tint goes from the floor's colour to black (1 = black)
+		transparency = 0,
+		grow = 0.14, -- seconds the crack takes to spread out from the shovel (0 = at once; reduced motion skips it)
+		growFrom = 0.3, -- the share of its size it starts at
+		crater = 2.4, -- studs: the dark hole mark under the shovel, a radius (0 = none)
+		craterImage = "puff", -- a VfxTextures name, tinted darker than the cracks
+		craterDarken = 0.88,
+	},
 	shovelLength = 7, -- studs: the thrown shovel is scaled to this, so it reads from the camera above it
 	revealDelay = 0.25, -- A: from the dig-in to the animal bursting out
 	nameHoldSeconds = 1.0, -- A: once its name has filled in (a tap hurries it), the animal rides back up
@@ -467,12 +633,42 @@ GameConfig.Drop = {
 	skipAfter = 0.5, -- seconds after the throw before a skip works (the reveal's rule)
 	banner = false, -- the GUI's BiomeBanner at each biome (it covered the shovel on phones; the top readout replaces it)
 	bannerSeconds = 1.6,
+	-- The dig moment (Max, 2026-12-05: "when the players press dig that animation plays then the shovel begins digging";
+	-- "Yes on every dig"): on the dig bar's press the dig clip plays with the animation chat's DigCinematic (black bars,
+	-- camera cuts, the game's guis hidden and put back), and the throw starts at the clip's hit, holdAfterHit later; the
+	-- clip fades out and the cinematic hands the camera back there. The throw waits (hitAt + holdAfterHit) / speed
+	-- seconds (0.95 s). The white flash follows the player's FlashingEffects setting (GameConfig.Settings); reduced
+	-- motion skips the whole moment, as it skips the throw and the fall.
+	cinematic = {
+		on = true,
+		-- the dig clip: ShovelDig, uploaded by Max under SlopLab (2026-12-05; 1.97 s, markers TakeOff 0.30, Dig 0.80).
+		-- Empty: in Studio the KeyframeSequence ServerStorage[standIn] plays (registered for the test only; a live server
+		-- cannot), elsewhere the camera alone
+		clip = "rbxassetid://121844411527623",
+		standIn = "ShovelDig",
+		hitAt = 0.8, -- clip seconds: the blade goes into the ground (ShovelDig's "Dig" marker); the drop starts after it
+		holdAfterHit = 0.15, -- clip seconds after the hit before the throw takes over (the impact and its flash read)
+		speed = 1, -- the clip and the camera together
+		clipFadeOut = 0.25, -- seconds the clip fades out over when the throw takes over
+		-- [biome index] = { clip = "rbxassetid://...", hitAt = seconds }: a clip for digging into that biome (by the throw's
+		-- target); missing keys use the ones above. Empty: Max wants one dig animation, ShovelDig (2026-12-05)
+		byBiome = {},
+	},
 	camera = {
 		above = 10, -- studs above the shovel
 		lateral = 14, -- studs off the axis (north) in an open biome, to see it; 0 inside a crust's shaft
 		ramp = 26, -- studs over which it moves off and back onto the axis round a crust
 		landDistance = 12, -- A: from the animal (at least; a big animal pushes it out)
 		landHeight = 4,
+		-- A: the stop camera's tilt in degrees (0 = the old view, about 15 down onto the animal). The camera swings down round
+		-- the animal's middle by this much, so the view turns up the pit wall and the animal stays in the middle; it never
+		-- goes under 1.5 studs over the ground (Max, 2026-12-05: "Yes, camera then fix"; the biome 5 council found the dirt
+		-- covered about 65% of each stop frame). The world chat's DropShots uses the same value.
+		landTilt = 15,
+		-- A: studs the stop camera moves to its left (the side away from the depth bar), still looking at the animal, so
+		-- the animal no longer stands on the camera's line to the biome's landmark. A trial (Max, 2026-12-05: "Yes, try
+		-- both"); 0 is the view before it.
+		landSide = 5,
 		fieldOfView = 70, -- the reveal's
 		-- at the bar: in front of you and well to the side (a three-quarter view), so the throw flies past the camera
 		windup = { distance = 6, side = 8, height = 2 },
@@ -492,14 +688,32 @@ GameConfig.Drop = {
 			{ kind = "shard", colors = { { 120, 220, 232 }, { 170, 140, 240 }, { 214, 248, 255 } } }, -- Crystal Falls
 			{ kind = "crumb", colors = { { 232, 196, 146 }, { 196, 150, 100 }, { 248, 228, 196 } } }, -- Wafer Cliffs
 			{ kind = "chip", colors = { { 60, 118, 220 }, { 36, 54, 84 }, { 110, 226, 255 } } }, -- Glow Circuit
-			-- Sudsy Springs (the world chat, 2026-12-02; shows once biome 5 is built): soap bars in white and lilac, violet
-			-- bath-bomb crumbs and white foam puffs (balls); no water, nothing see-through. `mix` picks a kind by weight.
+			-- Sudsy Springs (the world chat, 2026-12-02; shows once biome 5 is built): soap bars in white and the foam shade
+			-- #D2CCE8 (was lilac #D0AAFC, too close to Crystal Falls' accent; the world chat, 2026-12-05), violet bath-bomb
+			-- crumbs and white foam puffs (balls); no water, nothing see-through. `mix` picks a kind by weight.
 			{ mix = {
-				{ kind = "soap", weight = 50, colors = { { 244, 250, 247 }, { 208, 170, 252 } } },
+				{ kind = "soap", weight = 50, colors = { { 244, 250, 247 }, { 210, 204, 232 } } },
 				{ kind = "crumb", weight = 15, colors = { { 143, 69, 216 } } },
 				{ kind = "foam", weight = 35, colors = { { 244, 250, 247 } } },
 			} },
 		},
+	},
+}
+
+---------------------------------------------------------------------------
+-- The player's own settings (SettingsService saves them in the "Settings" slice and publishes each as the player
+-- attribute Setting_<name>). Each key is a setting and its default; a value sent must have the default's type.
+-- FlashingEffects (Max, 2026-12-05: "Keep the flash but add a setting for the people that have Epilepsy"): off, the
+-- dig cinematic draws no white flash. The Settings screen's switch for it is the GUI chat's (S3 wires the screen,
+-- and adds the screen's other rows here).
+-- CameraShake (Max, 2026-12-05, approving the screen's CAMERA SHAKE row, "Shakes when you dig and catch": "Yes, both
+-- shakes"): off, no camera shake from the game: the dig cinematic's, the drop's (a crust smashed, the animal's thump
+-- home) and the catch effects' (FxKit.shake).
+---------------------------------------------------------------------------
+GameConfig.Settings = {
+	defaults = {
+		FlashingEffects = true,
+		CameraShake = true,
 	},
 }
 
@@ -584,6 +798,9 @@ GameConfig.LuckyHour = {
 -- panel and the drop's luck card all read the event running at that moment. No paid way to start one.
 GameConfig.SkyEvents = {
 	boost = 4,
+	-- round 27 (G31, 2026-12-05): the GUI chat's sky screens are wired (SkyController's pill, the event banner, the dig
+	-- tag and badge, the Odds event row). false: SkyStandIn's greybox event line instead, and none of those
+	styled = true,
 	seed = 20261202,
 	slots = {
 		{ at = 420, seconds = 180, when = "Day" }, -- 7:00 to 10:00 into the day (the day runs 2:00 to 14:00)
@@ -606,9 +823,13 @@ GameConfig.SkyEvents = {
 
 GameConfig.Sizes = {
 	{ id = "Tiny", name = "Tiny", weight = 15, income = 0.7, scale = 0.6, lucky = false },
-	{ id = "Normal", name = "", weight = 70, income = 1, scale = 1, lucky = false },
+	{ id = "Normal", name = "", weight = 69.445, income = 1, scale = 1, lucky = false },
 	{ id = "Big", name = "Big", weight = 12, income = 1.5, scale = 1.4, lucky = false },
 	{ id = "Huge", name = "Huge", weight = 3, income = 3, scale = 2, lucky = false },
+	-- D3 (2026-12-05): the rare sizes, about 1 in 200, 1 in 2,000 and 1 in 20,000 (Normal gave up 0.555). PLACEHOLDERS.
+	{ id = "Massive", name = "Massive", weight = 0.5, income = 5, scale = 2.4, lucky = false },
+	{ id = "Colossal", name = "Colossal", weight = 0.05, income = 10, scale = 2.8, lucky = false },
+	{ id = "Titan", name = "Titan", weight = 0.005, income = 25, scale = 3.3, lucky = false },
 }
 
 ---------------------------------------------------------------------------
@@ -648,12 +869,18 @@ GameConfig.Snacks = {
 --   productKey       its Developer Product's key in LihFolkConfig.Receipts.products (id 0 until Max creates it)
 --   freeEveryThrows  every this many throws, a free RainbowCakeFree for everyone (about every 10 hours of play)
 --   maxOwned         the prompt refuses a purchase past this many cakes (bought and free together)
+--   packs            round 24 (Max, 2026-12-05): packs of more cakes, each its own Developer Product with the same rules
+--                    as the single cake (a paid random item); a pack only adds `count` cakes to the bought stack
 GameConfig.RainbowCake = {
 	productKey = "RainbowCake",
 	paidId = "RainbowCake",
 	freeId = "RainbowCakeFree",
 	freeEveryThrows = 1000,
 	maxOwned = 99,
+	packs = {
+		{ count = 3, productKey = "RainbowCake3" },
+		{ count = 10, productKey = "RainbowCake10" },
+	},
 }
 
 GameConfig.SnackShop = {
@@ -702,6 +929,18 @@ GameConfig.Shovels = {
 	{ id = "DragonsHoard", name = "Dragon's Hoard", price = 930000000, luck = 8.5 }, -- Mythic
 	{ id = "WildCrown", name = "Wild Crown", price = 2000000000, luck = 10 }, -- Secret
 }
+
+-- D3 (rarestFirst): the ladder stretched so the top shovel is Roll.shovelTop (x10 -> x15), x1 staying x1:
+-- luck ^ (ln shovelTop / ln oldTop), two decimals. Tiers keep their saved index; ranked keeps the x1 to x10 above.
+if GameConfig.Roll.mode == "rarestFirst" then
+	local oldTop = GameConfig.Shovels[#GameConfig.Shovels].luck
+	local power = math.log(GameConfig.Roll.shovelTop) / math.log(oldTop)
+	for _, shovel in GameConfig.Shovels do
+		if shovel.luck > 1 then
+			shovel.luck = math.floor(shovel.luck ^ power * 100 + 0.5) / 100
+		end
+	end
+end
 
 -- Seconds of light per dive inside the chosen layer (the ride down is free): more time to fill a bigger cage,
 -- never more depth. A layer takes at most about 43 s to dig through even when every den is skipped, so lanterns
@@ -845,7 +1084,7 @@ GameConfig.Dive = {
 GameConfig.Coax = {
 	retryMs = 500,
 	lateMs = 600, -- how long after durationMs the ring stays tappable (always a miss)
-	classByRarity = { Common = "Easy", Uncommon = "Easy", Rare = "Tricky", Epic = "Tricky", Legendary = "Wild", Mythic = "Wild", Secret = "Wild" },
+	classByRarity = { Common = "Easy", Uncommon = "Easy", Rare = "Tricky", Epic = "Tricky", Legendary = "Wild", Mythic = "Wild", Secret = "Wild", Divine = "Wild", Celestial = "Wild" },
 	classes = {
 		Easy = { label = "Easy", durationMs = 2200, windowMs = 420 },
 		Tricky = { label = "Tricky", durationMs = 1700, windowMs = 300 },
@@ -867,6 +1106,80 @@ GameConfig.Burrow = {
 	-- Price of each extra room, in order (room 3, room 4, ...). Rooms are kept
 	-- through a rebirth (decision Q8). maxRooms = startRooms + #roomPrices.
 	roomPrices = { 400, 3000, 20000, 120000, 700000, 4000000, 20000000, 100000000 },
+}
+
+---------------------------------------------------------------------------
+-- Plots (phase S2, Max 2026-12-05 "Build it now"). Plot space is still saved as Burrow rooms x animalsPerRoom
+-- (6 to 30, decision 5); schema 2 at S5 renames it. Every position below is in a plot's own frame: origin on the
+-- paddock's ground at its centre, -Z towards the pit, +X to the right when facing the pit (WorldMap.PlotFrame). The
+-- numbers were measured on the world's plot template in the dev place (2026-12-05: paddock 64 x 48, 12 spot markers
+-- 14 studs apart, Expansion1 and Expansion2 64 x 22 behind the paddock, cliffs from about 80 studs behind it).
+---------------------------------------------------------------------------
+
+GameConfig.Plot = {
+	expansionAt = { 13, 22 }, -- plot space at which Expansion1 / Expansion2 open (decision 5)
+	-- where animals may stand: the paddock, then each expansion once open (x1, x2, z1, z2)
+	paddock = { -30, 30, -22, 22 },
+	expansions = { { -30, 30, 26, 46 }, { -30, 30, 50, 70 } },
+	-- giants (an animal that fits nowhere above): side-on, facing the pit, behind the paddock inside the plot's own
+	-- wedge, never over a neighbour, a path or the cliffs; over the fence and the expansions is allowed (decision 6)
+	giants = { -50, 50, 26, 84 },
+	spots = { x = { -21, -7, 7, 21 }, z = { -13, 0, 13 } }, -- the 12 AnimalSpot markers, rows front to back
+	spotFits = 12, -- an animal whose footprint fits in this square takes one of the 12 spot markers
+	gap = 1, -- studs kept clear round every animal
+	cell = 2, -- the layout grid, in studs
+	-- a giant too big for the room left in the giants' area is shown smaller, in giantStep steps, never below
+	-- giantMinScale (a Huge Core Dragon is about 170 studs long: two Huge giants need about 0.15 to stand side by side)
+	giantMinScale = 0.1,
+	giantStep = 0.05,
+	-- the plot's own props, kept clear (x, z, width, depth): trough, hay, pond, shade tree
+	blockers = { { -21, -20, 9, 5 }, { 23.5, -19.3, 7, 7 }, { 26.5, 19, 12, 10 }, { -26.5, 18.5, 13, 11 } },
+	podium = { fit = 6 }, -- the podium shows a copy of your best animal (rarity, then income), fitted to this many studs
+	boulderAt = { 22, -33 }, -- Boulder Smash's site when the plot has no PlotBoulder marker (decision 7a): the front
+	-- corner by the gate, outside the fence beside the spawn pad
+	walk = { speed = 16, maxSeconds = 8, newSeconds = 20 }, -- a caught animal walks to its place (only if caught
+	-- this many seconds ago or less, so taking one out of the backpack does not walk)
+	-- The animals mill about on the plots (Max, 2026-12-05: "make the animals walk around the plot so they just dont
+	-- stand still on one spot"). Client looks only, and only for animated animals (GameConfig.PlotView's tiers). One
+	-- rests pauseSeconds (a random time between the two), then walks to a point minStep to radius studs from its own
+	-- place, inside its spot's square or its area and clear of the plot's props (and, outside the spots, of the 12 spot
+	-- squares); homeChance of the walks go back to its place, so the layout stays readable. The hop and waddle clips step
+	-- in place, so the speed follows their stride: stride studs a second per stud of the animal's length, kept between
+	-- speedMin and speedMax. Giants (side-on, at the back) stay put unless giants = true.
+	wander = { enabled = true, radius = 6, minStep = 1.5, pauseSeconds = { 3, 8 }, homeChance = 0.35, stride = 0.5, speedMin = 1.5, speedMax = 8, giants = false },
+}
+
+-- What clients draw of other plots (client cost only; the server never builds animals). Starting values, to tune
+-- after measuring (S2: six full plots in the dev place).
+GameConfig.PlotView = {
+	drawStuds = 220, -- other plots' animals are built within this distance of the camera (your own always)
+	-- animation in tiers by distance divided by the animal's size: every frame, every 2nd, every 4th, then still
+	tiers = { 6, 14, 30 },
+	animateMax = 24, -- at most this many animals animated at once (your own plot first)
+	lightsPerPlotPhone = 4, -- mutation PointLights kept per plot on a touch screen (the rest are switched off)
+	buildBudgetMs = 4, -- milliseconds of model building per frame (no hitch when six plots stream in)
+}
+
+-- The hub's 12 stations (the world's StationPrompt pads, attribute StationId). The server puts a ProximityPrompt
+-- on each pad; the client opens the panel. Selling is the one rule the server enforces at a station.
+GameConfig.Stations = {
+	reach = 14, -- prompt distance (section 4 left 14 or 16 open)
+	sellRange = 22, -- the server accepts a sale within this many studs of a Sell pad (reach plus lag)
+	sellAtStandsOnly = true, -- decision 8; Backpack full's one-tap SELL of the weakest stays allowed anywhere
+	open = {
+		Index = { text = "Index", object = "Animal Index", panel = "Index" },
+		Sell1 = { text = "Sell", object = "Sell Stand", panel = "Sell" },
+		Sell2 = { text = "Sell", object = "Sell Stand", panel = "Sell" },
+		Sell3 = { text = "Sell", object = "Sell Stand", panel = "Sell" },
+		Gear = { text = "Shop", object = "Gear", panel = "Shop" },
+		Pets = { text = "Snacks", object = "Snack Shop", panel = "Snacks" }, -- decision 8: the Pets slot sells snacks
+		Upgrade = { text = "Upgrade", object = "Workshop", panel = "Shop" },
+		Rebirth = { text = "Rebirth", object = "Rebirth", panel = "Rebirth" },
+		Codes = { text = "Codes", object = "Codes", panel = "Soon" },
+		Event = { text = "Event", object = "Events", panel = "Soon" },
+		Spare = { text = "Look", object = "Coming soon", panel = "Soon" },
+		-- Leaderboards: no prompt (the boards are the station)
+	},
 }
 
 GameConfig.Income = {
@@ -919,6 +1232,60 @@ GameConfig.Rebirth = {
 }
 
 ---------------------------------------------------------------------------
+-- Round 24's paid items (Max approved proposal R24 on 2026-12-05, "Yes, your picks"). Rules: Pure/PaidMath.
+-- Every one is a Developer Product granted by the one ProcessReceipt (LihFolk Receipts) and prompted only through
+-- Shop.PromptProduct. No price is stored anywhere: the client shows Roblox's own price (GetProductInfoAsync).
+---------------------------------------------------------------------------
+
+-- The training ladder: Dig Power per smash x the owned step (on the server, SmashService through TrainingService).
+-- One Developer Product a step, bought in order (checked at the prompt, never at the receipt: a paid receipt always
+-- lands), kept for good and through a rebirth. A fixed multiplier, so not a random item: no odds, no age gate.
+-- Max's pick: the ladder stops at x16 (the GUI chat drew it to x64). Sim v3 (typical bot, first rebirth): x1 51:42,
+-- x2 43:04, x4 34:41, x8 29:18; past x8 coins hold the rebirth back, not Dig Power.
+GameConfig.Training = {
+	enabled = true, -- false: no offer anywhere; an owned step still counts
+	steps = { 2, 4, 8, 16 },
+	productKeys = { "Training2", "Training4", "Training8", "Training16" }, -- LihFolkConfig.Receipts.products
+}
+
+-- Coin packs: `hours` of the buyer's own coins per second (the rebirth multiplier included), never less than
+-- floorPerSecond (a new player with no animals). The amount on the card and the amount granted come from the same
+-- server function (CoinPackService); the server keeps what it quoted at the prompt for quoteSeconds and grants the
+-- larger of that and the amount at the receipt.
+-- Max's picks: bought coins cannot pay a rebirth (the rebirth asks for the coins that are not bought; bought coins
+-- are spent first on everything else) and do not count on the coins leaderboard (they are not "earned").
+-- Sold under the paid-random gate: bought coins can buy luck (shovels, snacks).
+-- floorPerSecond is a PLACEHOLDER for Max (10 a second: the 1-hour pack is never under 36,000 coins).
+GameConfig.CoinPacks = {
+	enabled = true,
+	floorPerSecond = 10,
+	quoteSeconds = 900,
+	packs = { -- id = the product's key in LihFolkConfig.Receipts.products; smallest first
+		{ id = "Coins1h", hours = 1 },
+		{ id = "Coins5h", hours = 5 },
+		{ id = "Coins15h", hours = 15 },
+		{ id = "Coins48h", hours = 48 },
+	},
+}
+
+-- The Developer Product ids, in ONE place. 0 = not created yet: the item shows "not on sale yet" and cannot be
+-- prompted or granted. Only Max creates products (Creator Dashboard) and types their ids here. Never a price.
+GameConfig.ProductIds = {
+	LuckyHour = 0,
+	RainbowCake = 0,
+	RainbowCake3 = 0,
+	RainbowCake10 = 0,
+	Training2 = 0,
+	Training4 = 0,
+	Training8 = 0,
+	Training16 = 0,
+	Coins1h = 0,
+	Coins5h = 0,
+	Coins15h = 0,
+	Coins48h = 0,
+}
+
+---------------------------------------------------------------------------
 -- Onboarding: the dens of a brand-new profile's first dive. A den with a
 -- species is a scripted grant, not a roll (decision Q11: den 3 is an Uncommon
 -- Mole). `easy` = that coax cannot be missed.
@@ -949,6 +1316,7 @@ GameConfig.Guards = {
 	maxTapMs = 6000, -- longest coax tap time accepted (longest ring + lateMs must fit)
 	leaveGraceSeconds = 2, -- a leaving player's dive is forgotten after this
 	humanoidWaitSeconds = 10,
+	sellMax = 60, -- most animals one Burrow.Sell may name (the largest backpack is 60)
 	rates = {
 		DiveStart = { burst = 2, perSecond = 0.5 },
 		DiveStrike = { burst = 2, perSecond = 0.5 }, -- the dig bar's press
@@ -965,8 +1333,10 @@ GameConfig.Guards = {
 		BurrowResolve = { burst = 6, perSecond = 2 },
 		-- My Animals (D1): the panel's state, PUT OUT / TAKE IN (a player may tap down a list), EQUIP BEST
 		BurrowMine = { burst = 4, perSecond = 1 },
+		BurrowIndex = { burst = 4, perSecond = 1 }, -- the caller's own Index counts (round 25: the Index and Odds screens)
 		BurrowMove = { burst = 8, perSecond = 4 },
 		BurrowEquipBest = { burst = 2, perSecond = 1 },
+		BurrowSell = { burst = 3, perSecond = 1 }, -- S2: one sale of up to Guards.sellMax animals at a Sell stand
 		GearUpgrade = { burst = 4, perSecond = 2 },
 		GearSnack = { burst = 4, perSecond = 2 },
 		GearArmSnack = { burst = 4, perSecond = 2 }, -- the snack chip at the bar (D1)
@@ -974,6 +1344,8 @@ GameConfig.Guards = {
 		SmashStart = { burst = 3, perSecond = 1 },
 		SmashStop = { burst = 4, perSecond = 2 },
 		RebirthRequest = { burst = 2, perSecond = 0.5 },
+		CoinPacksQuote = { burst = 4, perSecond = 1 }, -- the coin packs' amounts for the shop (round 24)
+		SettingsSet = { burst = 6, perSecond = 2 }, -- a switch on the Settings screen (a player may flip a few in a row)
 	},
 }
 

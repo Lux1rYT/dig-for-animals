@@ -24,9 +24,31 @@ return function()
 	describe("DropMath.reach", function()
 		it("lands a fresh player just under biome 1's ceiling, and the bar adds its head start", function()
 			local bad = DropMath.reach(D, rows, 1, 1, 0, 0, margin, LC)
-			expect(bad).to.be.near(rows[1].revealAt + D.reach.intoStuds)
+			expect(bad).to.be.near(rows[1].revealAt + D.reach.firstLevelStuds)
+			-- level I's room under the deeper first-level stop is small (about 13.7 studs in the world's biome 1), so a
+			-- head start that fits shows the add, and PERFECT's 20 stops at the level's floor
+			local floor = LevelMath.bounds(rows[1], LC)[1].to - margin
+			local head = math.min(5, (floor - bad) / 2)
+			local some = DropMath.reach(D, rows, 1, 1, 0, head, margin, LC)
+			expect(some - bad).to.be.near(head * D.reach.bonusScale)
 			local perfect = DropMath.reach(D, rows, 1, 1, 0, 20, margin, LC)
-			expect(perfect - bad).to.be.near(20 * D.reach.bonusScale)
+			expect(perfect).to.be.near(math.min(bad + 20 * D.reach.bonusScale, floor))
+		end)
+		it("goes firstLevelStuds under the crust in a biome's first level and intoStuds under the line in the others", function()
+			for target = 1, #rows do
+				local b = LevelMath.bounds(rows[target], LC)
+				for level = 1, LC do
+					local power = LevelMath.gate(rows[target], level)
+					local into = if level == 1 then D.reach.firstLevelStuds else D.reach.intoStuds
+					local top = math.max(b[level].from, rows[target].revealAt)
+					local least = math.min(top + into, b[level].to - margin)
+					-- the gate's own power: no progress toward the next gate, no bar (the deepest level of the deepest
+					-- playable biome has no next gate and counts as full, so it is left out)
+					if not (target == #rows and level == LC) then
+						expect(DropMath.reach(D, rows, target, target, power, 0, margin, LC)).to.be.near(least)
+					end
+				end
+			end
 		end)
 		it("goes deeper as Dig Power climbs, level by level, never past the biome's floor", function()
 			local low = DropMath.reach(D, rows, 1, 1, 10, 0, margin, LC)

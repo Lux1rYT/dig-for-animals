@@ -102,6 +102,7 @@ export type Config = {
 	reveal: any,
 	drop: any, -- GameConfig.Drop (the shovel drop block-out)
 	levels: any, -- GameConfig.Levels (three levels per biome)
+	roll: any?, -- GameConfig.Roll (D3: luck by depth per level in rarestFirst)
 	lanterns: { any },
 	cages: { any },
 	onboarding: any,
@@ -121,6 +122,8 @@ export type Den = {
 	easy: boolean,
 	state: string, -- "Waiting" | "Taken" | "Skipped"
 	p: number?, -- the rolled chance of this animal (nil for a scripted grant)
+	combined: number?, -- D3: the chance of this exact catch (animal x mutation x size), for the server-wide announce
+	tag: string?, -- D3: what the catch earns (GameConfig.Roll.tags)
 }
 
 export type Coax = { index: number, startedAt: number, class: string, easy: boolean }
@@ -270,13 +273,15 @@ local function addDens(player: Player, dive: Dive, layerIndex: number, from: num
 			-- With a drop ending on, the luck-by-depth factor is on too (it includes the biome's own luck).
 			-- Each level raises the luck inside its biome (GameConfig.Levels.luckStep).
 			local level = LevelMath.at(layer, placement.depth, c.levels.count)
-			local luck = if dive.dropEnding ~= "off" then DropMath.luckAt(c.drop, c.layers, placement.depth, c.levels) else layer.luck * LevelMath.luck(c.levels, level)
+			-- D3 (rarest-first): the depth luck (x Roll.perLevel a level) whatever the ending.
+			local byDepth = dive.dropEnding ~= "off" or (c.roll ~= nil and c.roll.mode == "rarestFirst")
+			local luck = if byDepth then DropMath.luckAt(c.drop, c.layers, placement.depth, c.levels, c.roll) else layer.luck * LevelMath.luck(c.levels, level)
 			local roll = DenService.Roll(player, layer.id, dive.snack, luck, level == c.levels.count)
 			den = {
 				index = #dive.dens + 1, depth = placement.depth, side = placement.side,
 				species = roll.species, rarity = roll.rarity,
 				paid = roll.paid, mutation = roll.mutation, size = roll.size, easy = false, state = "Waiting",
-				p = roll.p,
+				p = roll.p, combined = roll.combined, tag = roll.tag,
 			}
 		end
 		table.insert(dive.dens, den)
@@ -494,6 +499,10 @@ function DiveService.Carry(player: Player, dive: Dive, den: Den): boolean
 		traits = { M = den.mutation, S = den.size },
 	})
 	player:SetAttribute("Carried", #dive.carried)
+	if den.combined then
+		-- D3: a catch rare enough is told to every player (nothing below GameConfig.Roll.announceOneIn)
+		DenService.Announce(player, { species = den.species, rarity = den.rarity, mutation = den.mutation, size = den.size, combined = den.combined, tag = den.tag } :: any)
+	end
 	return #dive.carried >= dive.capacity
 end
 
@@ -536,7 +545,7 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 	local depth = DropMath.reach(c.drop, c.layers, dive.target, dive.open, profile.Data.Dig.Power, headStart, c.dive.denMargin, c.levels.count)
 	local line = DropMath.timeline(c.drop, c.layers, depth)
 	local snack = GearService.TakeArmedSnack(player) -- only when armed at the bar (D1), one per throw
-	local factor = DropMath.luckAt(c.drop, c.layers, depth, c.levels)
+	local factor = DropMath.luckAt(c.drop, c.layers, depth, c.levels, c.roll)
 	local roll = DenService.Roll(player, layer.id, snack, factor, LevelMath.at(layer, depth, c.levels.count) == c.levels.count)
 	local now = os.clock()
 	dive.charging = false
@@ -563,6 +572,7 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 		end
 	end)
 	ActivityService.Action(player, "dive")
+	DenService.Announce(player, roll, line.total) -- D3: a catch rare enough, told to every player once the show has landed
 	local luck, cap, mult = DenService.Luck(player, snack)
 	-- The card (D1): NEW! when the species is not in the player's Index yet (it is added when the dive ends, before the
 	-- next throw can start), what it earns a second on the plot (with the Habitat), and where it goes (a free spot, else
@@ -576,6 +586,8 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 			ending = "A", depth = depth, luck = luck, cap = cap, mult = mult, record = record,
 			animal = {
 				species = roll.species, rarity = roll.rarity, mutation = roll.mutation, size = roll.size, p = roll.p,
+				-- D3: the chance of this exact catch (animal x mutation x size), the tag it earns and the pity it used
+				combined = roll.combined, tag = roll.tag, pity = roll.pity,
 				new = BurrowService.IsNew(player, roll.species),
 				income = BurrowService.RateFor(player, roll.species, traits),
 				goes = BurrowService.Goes(player) or "pack",

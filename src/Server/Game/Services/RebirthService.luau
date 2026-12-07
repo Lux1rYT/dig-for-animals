@@ -18,6 +18,9 @@
 -- Attributes: Rebirths, RebirthCost (0 at the maximum), CoinMultiplier
 -- Status: run in Studio (Phase 2): resets and keeps per Q8; refused while diving and when short. The needsLayer refusal run (2026-11-26); a rebirth with the Magma Core open not run since Q18.
 -- The ActivityService.Action hook (2026-12-02): reviewed, not run.
+-- Round 24 (Max, 2026-12-05: coin packs go in, but bought coins cannot pay a rebirth): the cost must be covered by the
+-- coins that are not bought (SetPlayCoins, wired in Main to CoinPackService.PlayCoins). Short only because of bought
+-- coins, the request answers "BoughtCoins". Run in Studio 2026-12-05 from a client (refused, then passed).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -45,6 +48,10 @@ local RebirthService = {}
 
 local cfg: Config? = nil
 local fxPush: Net.Push? = nil
+-- The coins that can pay a rebirth (nil while the profile loads). The whole balance until Main wires the coin packs.
+local playCoins: (Player) -> number? = function(player: Player): number?
+	return Currency.Get(player, COINS)
+end
 
 local function config(): Config
 	assert(cfg, "RebirthService.Init has not run")
@@ -88,6 +95,11 @@ local function request(player: Player): Net.Result
 	if not Currency.CanAfford(player, COINS, cost) then
 		return Net.fail("NotEnough")
 	end
+	-- Bought coins cannot pay a rebirth (round 24): the coins that are not bought must cover the cost.
+	local own = playCoins(player)
+	if not own or own < cost then
+		return Net.fail("BoughtCoins")
+	end
 	-- Checks passed; nothing below yields.
 	Currency.Set(player, COINS, 0, "rebirth")
 	DiveService.ResetForRebirth(player)
@@ -103,6 +115,11 @@ local function request(player: Player): Net.Result
 	end
 	ActivityService.Action(player, "rebirth")
 	return Net.ok({ rebirths = n + 1, multiplier = RebirthMath.multiplier(n + 1, c.rebirth) })
+end
+
+-- Round 24: which coins can pay a rebirth (Main passes CoinPackService.PlayCoins).
+function RebirthService.SetPlayCoins(fn: (Player) -> number?)
+	playCoins = fn
 end
 
 function RebirthService.Init(newConfig: Config)

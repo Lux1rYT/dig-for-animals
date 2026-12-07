@@ -59,8 +59,8 @@ type Session = {
 	gained: number,
 }
 
--- Multiplies Dig Power per smash (the rebirth multiplier when Rebirth.boostsSmash).
--- Main sets it once RebirthService exists; until then every smash counts x1.
+-- Multiplies Dig Power per smash: the bought training step (round 24, TrainingService) x the rebirth multiplier when
+-- Rebirth.boostsSmash. Main sets it once those services exist; until then every smash counts x1.
 local gainMultiplier: (Player) -> number = function(_player: Player): number
 	return 1
 end

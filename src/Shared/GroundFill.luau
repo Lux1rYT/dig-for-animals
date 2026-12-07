@@ -171,7 +171,8 @@ function GroundFill.fit(fill: Fill, y: number)
 end
 
 -- Builds the ground for a floor (its top colour) at height y. `root`: the world to fit to (Workspace.World).
-function GroundFill.build(parent: Instance, pit: Pit, root: Instance?, y: number, colour: Color3): Fill
+-- `material`: the soil's (FloorLooks.soil; default SmoothPlastic).
+function GroundFill.build(parent: Instance, pit: Pit, root: Instance?, y: number, colour: Color3, material: Enum.Material?): Fill
 	local model = Instance.new("Model")
 	model.Name = "GroundFill"
 	local boxes: { Part } = {}
@@ -183,7 +184,7 @@ function GroundFill.build(parent: Instance, pit: Pit, root: Instance?, y: number
 		p.CanQuery = false
 		p.CanTouch = false
 		p.CastShadow = false
-		p.Material = Enum.Material.SmoothPlastic
+		p.Material = material or Enum.Material.SmoothPlastic
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
 		p.Color = colour
@@ -196,13 +197,17 @@ function GroundFill.build(parent: Instance, pit: Pit, root: Instance?, y: number
 	return fill
 end
 
-function GroundFill.paint(fill: Fill, colour: Color3)
-	if fill.colour == colour then
+-- `material` (optional): the soil's as well (FloorLooks.soil).
+function GroundFill.paint(fill: Fill, colour: Color3, material: Enum.Material?)
+	if fill.colour == colour and (material == nil or fill.boxes[1] == nil or fill.boxes[1].Material == material) then
 		return
 	end
 	fill.colour = colour
 	for _, box in fill.boxes do
 		box.Color = colour
+		if material then
+			box.Material = material
+		end
 	end
 end
 

@@ -14,8 +14,10 @@
 --     along it; level frames, no roll), ported here because that module keeps it to itself.
 --   * The fall follows Pure/DropMath.timeline, the server's numbers: it whooshes through the biomes it passes and
 --     slows in the one it stops in, where the luck number climbs. At the top of each biome a crust fills the pit, drawn
---     by this client only, in the ground look (FloorLooks V4: muted dirt, flat stones, a light tint of the biome above,
---     no rim). The shovel smashes through: the crust is swapped for one with a hole whose wall is shaded dark brown at
+--     by this client only, in the soil of the biome above (FloorLooks.soil: a biome listed in GameConfig.FloorLooks.soil
+--     gets its own textured material and colours, or an overlay image or MaterialVariant via FloorLooks.dress, as
+--     Wafer Cliffs' wafer grid; the 2026-12-05 sample for Max was Blossom Valley; the others keep the
+--     ground look, FloorLooks V4: muted dirt, flat stones, a light tint of the biome above, no rim). The shovel smashes through: the crust is swapped for one with a hole whose wall is shaded dark brown at
 --     the bottom to light brown at the top (the only shading: a real wall), and debris bursts out: dirt plus the
 --     biome's own material (petals, crystal shards, wafer crumbs, circuit chips: GameConfig.Drop.debris.byBiome).
 --     Coloured parts only: no glow, no aura, no upload.
@@ -25,7 +27,8 @@
 --     with; it freezes at the stop) and the rarest tier this biome can give (a tier, never an animal); a depth bar on
 --     the right edge with a tick per biome. The GUI's BiomeBanner only with Drop.banner on (it covered the shovel on
 --     phones).
---   * The stop: the shovel digs in with a dirt burst and cracked ground (dark flat cracks and a crater).
+--   * The stop: the shovel digs in with a dirt burst and cracked ground (a crack image picked at random from
+--     GameConfig.Drop.cracks, spreading out, over a dark hole mark).
 --     Ending A: the animal the server rolled bursts out (AnimalReveal), its name fills in, then it rides back up the
 --     pit (the biomes in reverse, the luck frozen) and lands beside you with a thump; opts.kept() fires as it starts
 --     up, so the server has banked it and the next throw is ready when it lands. Ending B: opts.arrive() puts you on
@@ -41,6 +44,30 @@
 -- load keeps the block-out's own): start/update/newRecord/setSkip/skipped/card/cardLetters/stop, depths in metres; the
 -- card's NEW! and income come from the server's strike reply. Run in Studio 2026-12-02 (desktop): the readouts through a
 -- fall into Crystal Falls, the record line, NEW! on a first find, the card's luck and income.
+-- Round 27 (G31, 2026-12-05): the sky event the throw was rolled under (drop.event) as DropHud's tag under the luck card
+-- and as the catch card's badge. Run in Studio 2026-12-05 (desktop, Golden Hour forced): the GOLDEN x4 tag through a
+-- fall into Blossom Valley. Not run: the badge (it needs a catch with the event's mutation), Lucky Hour at once.
+-- The stop camera's tilt (Max, 2026-12-05: "Yes, camera then fix"): ending A's stop pose swings down round the animal's
+-- middle by GameConfig.Drop.camera.landTilt degrees (15). Run in Studio 2026-12-05 (desktop, play solo, a stop in Glow
+-- Circuit): the view turns from 15 degrees down to level, the dirt drops from about 64% of the frame to about 48%, the
+-- animal stays in the middle above the catch card, and the show ends cleanly. Above about 20 the camera meets its
+-- 1.5-stud floor, so more adds little. Not run: a phone, a giant animal, a stop under a crust.
+-- The stop camera's side step (a trial, Max 2026-12-05: "Yes, try both"): after the floor clamp the pose moves
+-- GameConfig.Drop.camera.landSide studs (5) to world +X, the camera's left, still on the animal. Run in Studio 2026-12-05
+-- (desktop, play solo, a stop in Crystal Falls I with Drop.reach.intoStuds 20): the crystal castle shows beside the animal
+-- instead of behind it, and the catch card and HUD still read. Not run: a phone, a giant animal.
+-- The stop's cracks as images (Max, 2026-12-05: "make a decal/image instead ... different ones ... use the ones that
+-- are already uploaded"): one crack image from GameConfig.Drop.cracks.images at a random turn and size, never the same
+-- twice running, spreading out in 0.14 s, tinted a dark shade of the floor, over a dark hole mark. Run in Studio
+-- 2026-12-05 (desktop, play solo, two Crystal Falls I stops): dropCrack then craterNetwork, the spread plays, no errors;
+-- the five new images (art/vfx/cracks/ground/) were shown at the same stop as EditableImages and all read. Not run:
+-- ending B (the dive's own floor), reduced motion, a phone.
+-- The dig moment (Max, 2026-12-05: "when the players press dig that animation plays then the shovel begins digging",
+-- "Yes on every dig", "Keep the flash but add a setting for the people that have Epilepsy"): Dig() plays the dig clip
+-- with the animation chat's DigCinematic from the bar's press; Play waits for the clip's hit (+ holdAfterHit, 0.95 s in
+-- all), then the cinematic hands back the windup's view and the throw starts. The flash follows the FlashingEffects
+-- setting (SettingsService); reduced motion skips it; GameConfig.Drop.cinematic. In Studio, until ShovelDig is uploaded,
+-- the KeyframeSequence in ServerStorage plays as a stand-in.
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -49,6 +76,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Stats = game:GetService("Stats")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("LihFolk")
 local GameShared = ReplicatedStorage:WaitForChild("Game")
@@ -56,9 +84,11 @@ local Odds = require(Shared:WaitForChild("Odds")) :: any
 local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
 local DropMath = require(GameShared:WaitForChild("Pure"):WaitForChild("DropMath"))
 local LevelMath = require(GameShared:WaitForChild("Pure"):WaitForChild("LevelMath"))
+local RollMath = require(GameShared:WaitForChild("Pure"):WaitForChild("RollMath"))
 local PitGeometry = require(GameShared:WaitForChild("PitGeometry"))
 local FloorLooks = require(GameShared:WaitForChild("FloorLooks"))
 local GroundFill = require(GameShared:WaitForChild("GroundFill"))
+local VfxTextures = require(GameShared:WaitForChild("VfxTextures")) :: any
 local World = require(script.Parent.World)
 local Ui = require(script.Parent.Ui)
 local Sfx = require(script.Parent.Sfx)
@@ -66,6 +96,8 @@ local FxKit = require(script.Parent.FxKit)
 local AnimalModels = require(script.Parent.AnimalModels)
 local AnimalReveal = require(script.Parent.AnimalReveal)
 local HudController = require(script.Parent.HudController)
+local SkyController = require(script.Parent.SkyController)
+local DigCinematic = require(script.Parent.DigCinematic) :: any
 local Gui = script.Parent.Parent:WaitForChild("Gui")
 
 local DropController = {}
@@ -75,7 +107,6 @@ local LV = GameConfig.Levels -- three levels per biome (Max, 2026-12-02)
 local CAM = D.camera
 local DEB = D.debris
 local LOOKS = GameConfig.FloorLooks
-local SHADE = LOOKS.shade
 local SKIP_ACTION = "ShovelDropSkip"
 local SKIP_INPUTS = {
 	Enum.KeyCode.Space, Enum.KeyCode.Return, Enum.KeyCode.E, Enum.KeyCode.ButtonA, Enum.KeyCode.ButtonB, Enum.KeyCode.ButtonX,
@@ -84,12 +115,15 @@ local SKIP_INPUTS = {
 local UP = Vector3.yAxis
 local MAX_PITCH = math.rad(84)
 local FOLLOW_IN = 0.45 -- seconds the camera takes from the throw's view to above the falling shovel
+local LAND_FLOOR = 1.5 -- studs: the lowest the stop camera goes over the ground (GameConfig.Drop.camera.landTilt)
 local WINDUP_STEP = "ShovelDropWindup"
 local WINDUP_HIDDEN = { "Hud", "Smash" } -- at the bar (the Dive gui stays: its button presses the bar on phones)
 local SHOW_HIDDEN = { "Hud", "Dive", "Smash", "ThrowStandIns", "MyAnimalsStandIn" } -- during the show
 
 local player = Players.LocalPlayer
 local busy = false
+local stopCinematic: (run: any) -> () -- the dig moment (below)
+local prepareDig: (run: any, biome: number?) -> ()
 local banner: any = nil
 local hud: any = nil
 local styled: any = nil -- the GUI chat's DropHud (GameConfig.Drop.hud "styled"); nil: the greybox readouts
@@ -170,7 +204,7 @@ local function newRun(): Run
 	return { folder = folder, parts = 0, peak = 0, bits = {}, pool = {}, crusts = {}, pit = World.pit(), rows = World.rows() }
 end
 
-local function part(run: Run, parent: Instance, name: string, size: Vector3, cf: CFrame, colour: Color3, shape: Enum.PartType?): Part
+local function part(run: Run, parent: Instance, name: string, size: Vector3, cf: CFrame, colour: Color3, shape: Enum.PartType?, material: Enum.Material?): Part
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Anchored = true
@@ -178,7 +212,7 @@ local function part(run: Run, parent: Instance, name: string, size: Vector3, cf:
 	p.CanQuery = false
 	p.CanTouch = false
 	p.CastShadow = false
-	p.Material = Enum.Material.SmoothPlastic
+	p.Material = material or Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	if shape then
@@ -207,8 +241,8 @@ local function biomeColour(run: Run, index: number): Color3
 	return if row then rgb(row.color) else Color3.fromRGB(128, 128, 128)
 end
 
--- Flat stones on a top surface (the ground look's), the same layout for a seed every time.
-local function stones(run: Run, model: Model, yTop: number, count: number, seed: number): { Part }
+-- Flat stones on a top surface in the soil's stone look (FloorLooks.soil), the same layout for a seed every time.
+local function stones(run: Run, model: Model, yTop: number, count: number, seed: number, soil: FloorLooks.Soil): { Part }
 	local S = LOOKS.stones
 	local pit = run.pit
 	local rng = Random.new(seed)
@@ -219,7 +253,8 @@ local function stones(run: Run, model: Model, yTop: number, count: number, seed:
 		local r = math.sqrt(rng:NextNumber()) * reach
 		local size = S.sizes[rng:NextInteger(1, #S.sizes)]
 		local at = Vector3.new(pit.centre.X + math.cos(angle) * r, yTop + S.lift / 2, pit.centre.Z + math.sin(angle) * r)
-		local p = part(run, model, `Stone{i}`, Vector3.new(size, S.lift, size), CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, math.pi / 2), 0), rgb(S.colors[rng:NextInteger(1, #S.colors)]))
+		local p = part(run, model, `Stone{i}`, Vector3.new(size, S.lift, size), CFrame.new(at) * CFrame.Angles(0, rng:NextNumber(0, math.pi / 2), 0),
+			soil.stoneColors[rng:NextInteger(1, #soil.stoneColors)], nil, soil.stoneMaterial)
 		p:SetAttribute("R", r)
 		table.insert(out, p)
 	end
@@ -227,20 +262,22 @@ local function stones(run: Run, model: Model, yTop: number, count: number, seed:
 end
 
 -- A crust before the shovel reaches it: one disc over the whole pit (a circle through the 24-sided wall's corners: it
--- reaches into the wall by at most 0.3 studs between them) in the ground's colour for the biome above, and stones.
+-- reaches into the wall by at most 0.3 studs between them) in the soil of the biome above (FloorLooks.soil), and stones.
 local function buildCrust(run: Run, crust: DropMath.Crust): Run
 	local pit = run.pit
 	local yTop, yBottom = World.y(crust.top), World.y(crust.bottom)
 	local thickness = yTop - yBottom
 	local model = Instance.new("Model")
 	model.Name = `Crust{crust.index}`
-	local colour = FloorLooks.ground(biomeColour(run, crust.index - 1))
+	local soil = FloorLooks.soil(crust.index - 1, biomeColour(run, crust.index - 1))
+	local colour = soil.color
 	local radius = pit.apothem / math.cos(math.pi / pit.sides)
 	local body = part(run, model, "Body", Vector3.new(thickness, radius * 2, radius * 2),
-		CFrame.new(pit.centre.X, yTop - thickness / 2, pit.centre.Z) * CFrame.Angles(0, 0, math.rad(90)), colour, Enum.PartType.Cylinder)
-	local list = stones(run, model, yTop, D.crust.stones, 100 + crust.index)
+		CFrame.new(pit.centre.X, yTop - thickness / 2, pit.centre.Z) * CFrame.Angles(0, 0, math.rad(90)), colour, Enum.PartType.Cylinder, soil.material)
+	FloorLooks.dress(body, soil)
+	local list = stones(run, model, yTop, D.crust.stones, 100 + crust.index, soil)
 	model.Parent = run.folder
-	return { crust = crust, model = model, body = body, stones = list, yTop = yTop, yBottom = yBottom, colour = colour, broken = false }
+	return { crust = crust, model = model, body = body, stones = list, yTop = yTop, yBottom = yBottom, colour = colour, soil = soil, broken = false }
 end
 
 -- The shovel breaks through: the disc goes, and a ring of 24 boxes (each as wide as a side of the pit, from the hole
@@ -268,18 +305,22 @@ local function breakCrust(run: Run, c: Run)
 	for i = 0, pit.sides - 1 do
 		local angle = i * 360 / pit.sides
 		local middle = pit.centre + dir(angle) * ((A + r) / 2)
-		part(run, ring, `Side{i}`, Vector3.new(width, thickness, A - r),
-			CFrame.fromMatrix(Vector3.new(middle.X, c.yTop - thickness / 2, middle.Z), tangent(angle), UP), c.colour)
+		local side = part(run, ring, `Side{i}`, Vector3.new(width, thickness, A - r),
+			CFrame.fromMatrix(Vector3.new(middle.X, c.yTop - thickness / 2, middle.Z), tangent(angle), UP), c.colour, nil, c.soil.material)
+		FloorLooks.dress(side, c.soil)
 	end
 	local bands = D.crust.liningBands
 	local inner = r * 0.9 - 0.3
 	local shaft: PitGeometry.Pit = { centre = pit.centre, apothem = inner, sides = 12 }
-	local dark, mid, light = rgb(SHADE.dark), rgb(SHADE.mid), rgb(SHADE.light)
+	local dark, mid, light = c.soil.shade.dark, c.soil.shade.mid, c.soil.shade.light
 	local step = thickness / bands
 	for b = 1, bands do
 		local t = if bands > 1 then (b - 1) / (bands - 1) else 1
 		local colour = if t < 0.5 then dark:Lerp(mid, t * 2) else mid:Lerp(light, (t - 0.5) * 2)
-		local boxes = PitGeometry.wallRing(ring, shaft, `Lining{b}`, inner, c.yBottom + (b - 1) * step, step, 0.3, { color = colour })
+		local boxes = PitGeometry.wallRing(ring, shaft, `Lining{b}`, inner, c.yBottom + (b - 1) * step, step, 0.3, { color = colour, material = c.soil.material })
+		for _, box in boxes do
+			FloorLooks.dress(box, c.soil, pit.centre) -- the lining's face toward the shaft
+		end
 		run.parts += #boxes
 	end
 	local rng = Random.new(200 + c.crust.index)
@@ -287,9 +328,12 @@ local function breakCrust(run: Run, c: Run)
 		local angle = (i / D.crust.chunks) * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
 		local at = pit.centre + Vector3.new(math.cos(angle), 0, math.sin(angle)) * (r + rng:NextNumber(0.4, 2.2))
 		local s = rng:NextNumber(0.7, 1.6)
-		part(run, ring, `Chunk{i}`, Vector3.new(s, s * 0.6, s * 1.2),
+		local chunk = part(run, ring, `Chunk{i}`, Vector3.new(s, s * 0.6, s * 1.2),
 			CFrame.new(at.X, c.yTop + s * 0.2, at.Z) * CFrame.Angles(rng:NextNumber(-0.5, 0.5), rng:NextNumber(0, 6.28), rng:NextNumber(-0.5, 0.5)),
-			if i % 3 == 0 then rgb(LOOKS.stones.colors[1]) else c.colour:Lerp(rgb(SHADE.dark), 0.3))
+			if i % 3 == 0 then c.soil.stoneColors[1] else c.colour:Lerp(dark, 0.3), nil, if i % 3 == 0 then c.soil.stoneMaterial else c.soil.material)
+		if i % 3 ~= 0 then
+			FloorLooks.dress(chunk, c.soil)
+		end
 	end
 	ring.Parent = c.model
 end
@@ -299,10 +343,15 @@ local function buildLanding(run: Run, depth: number, look: string?)
 	local y = World.y(depth)
 	local colour = biomeColour(run, run.landIndex)
 	-- the ground out to the biome's walls round the floor (Shared/GroundFill), as round your own floor
-	local function ground(top: Color3)
+	local function ground(top: Color3, material: Enum.Material?, soil: FloorLooks.Soil?)
 		if GroundFill.enabled() and look ~= "V3" then
-			GroundFill.build(run.folder, run.pit, Workspace:FindFirstChild("World"), y, top)
+			local fill = GroundFill.build(run.folder, run.pit, Workspace:FindFirstChild("World"), y, top, material)
 			run.parts += GameConfig.GroundFill.rays
+			if soil then
+				for _, box in fill.boxes do
+					FloorLooks.dress(box, soil)
+				end
+			end
 		end
 	end
 	if run.ending == "B" and look then
@@ -315,46 +364,79 @@ local function buildLanding(run: Run, depth: number, look: string?)
 			end
 		end
 		local disc = model:FindFirstChild("Disc", true)
-		ground(if disc and disc:IsA("BasePart") then disc.Color else FloorLooks.ground(colour))
+		run.floorColour = if disc and disc:IsA("BasePart") then disc.Color else FloorLooks.ground(colour) -- the cracks' tint
+		ground(run.floorColour)
 		return
 	end
+	-- the biome's soil (FloorLooks.soil): its own textured material and colours, or the ground look
+	local soil = FloorLooks.soil(run.landIndex or 1, colour)
+	run.floorColour = soil.color
 	local model = Instance.new("Model")
 	model.Name = "Landing"
 	local pit = run.pit
 	local radius = pit.apothem / math.cos(math.pi / pit.sides)
-	part(run, model, "Body", Vector3.new(4, radius * 2, radius * 2), CFrame.new(pit.centre.X, y - 2, pit.centre.Z) * CFrame.Angles(0, 0, math.rad(90)),
-		FloorLooks.ground(colour), Enum.PartType.Cylinder)
-	stones(run, model, y, LOOKS.stones.count, LOOKS.stones.seed)
+	local body = part(run, model, "Body", Vector3.new(4, radius * 2, radius * 2), CFrame.new(pit.centre.X, y - 2, pit.centre.Z) * CFrame.Angles(0, 0, math.rad(90)),
+		soil.color, Enum.PartType.Cylinder, soil.material)
+	FloorLooks.dress(body, soil)
+	stones(run, model, y, LOOKS.stones.count, LOOKS.stones.seed, soil)
 	model.Parent = run.folder
-	ground(FloorLooks.ground(colour))
+	ground(soil.color, soil.material, soil)
 end
 
--- Cracked ground where the shovel stops: a dark crater and cracks running out from it, flat on the floor.
-local function cracks(run: Run, at: Vector3)
+-- Cracked ground where the shovel stops (Max, 2026-12-05: an image instead of the dark bars, and not the same one every
+-- time): one crack image from GameConfig.Drop.cracks.images, flat on the floor at a random turn and size, tinted a dark
+-- shade of the floor, spreading out from the shovel; and a darker hole mark under the shovel. Each is a Decal on the
+-- top of an invisible flat part. `spread` false puts them down at full size (a skip, reduced motion).
+local lastCrack: string? = nil
+local function cracks(run: Run, at: Vector3, spread: boolean)
 	local C = D.cracks
 	local model = Instance.new("Model")
 	model.Name = "Cracks"
-	local dark = Color3.fromRGB(38, 28, 22)
-	part(run, model, "Crater", Vector3.new(0.08, C.crater * 2, C.crater * 2), CFrame.new(at + UP * 0.04) * CFrame.Angles(0, 0, math.rad(90)), dark:Lerp(rgb(SHADE.dark), 0.4), Enum.PartType.Cylinder)
-	local rng = Random.new(700)
-	for i = 1, C.count do
-		local angle = (i / C.count) * math.pi * 2 + rng:NextNumber(-0.25, 0.25)
-		local length = rng:NextNumber(C.length[1], C.length[2])
-		local width = rng:NextNumber(C.width[1], C.width[2])
-		local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
-		local middle = at + out * (C.crater * 0.7 + length / 2) + UP * 0.05
-		part(run, model, `Crack{i}`, Vector3.new(width, 0.06, length), CFrame.lookAt(middle, middle + out), dark)
-		-- a short branch off each long crack
-		if length > (C.length[1] + C.length[2]) / 2 then
-			local bend = angle + rng:NextNumber(0.4, 0.8) * (if i % 2 == 0 then 1 else -1)
-			local bout = Vector3.new(math.cos(bend), 0, math.sin(bend))
-			local from = at + out * (C.crater * 0.7 + length * 0.6)
-			local blen = length * 0.45
-			local bmid = from + bout * (blen / 2) + UP * 0.05
-			part(run, model, `Branch{i}`, Vector3.new(width * 0.7, 0.06, blen), CFrame.lookAt(bmid, bmid + bout), dark)
+	local rng = Random.new()
+	local floor: Color3 = run.floorColour or FloorLooks.ground(biomeColour(run, run.landIndex or 1))
+	local black = Color3.new(0, 0, 0)
+	local grows = {}
+	local function mark(name: string, image: string, size: number, lift: number, tint: Color3, transparency: number)
+		local cf = CFrame.new(at + UP * lift) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+		local p = part(run, model, name, Vector3.new(size, 0.05, size), cf, tint)
+		p.Transparency = 1
+		local decal = Instance.new("Decal")
+		decal.Face = Enum.NormalId.Top
+		decal.Texture = image
+		decal.Color3 = tint
+		decal.Transparency = transparency
+		decal.Parent = p
+		if spread and C.grow > 0 then
+			p.Size = Vector3.new(size * C.growFrom, 0.05, size * C.growFrom)
+			table.insert(grows, { p = p, size = Vector3.new(size, 0.05, size) })
 		end
 	end
+	-- the crack: any listed image with an id, never the one the last stop showed (unless it is the only one)
+	local pool = {}
+	for name in C.images do
+		if VfxTextures[name] and name ~= lastCrack then
+			table.insert(pool, name)
+		end
+	end
+	table.sort(pool) -- the map's order is not fixed; the pick should only depend on the Random
+	if #pool == 0 and lastCrack and VfxTextures[lastCrack] then
+		pool = { lastCrack }
+	end
+	if #pool > 0 then
+		local name = pool[rng:NextInteger(1, #pool)]
+		lastCrack = name
+		model:SetAttribute("Image", name)
+		local size = rng:NextNumber(C.size[1], C.size[2]) * C.images[name]
+		mark("Crack", VfxTextures[name].id, size, 0.05, floor:Lerp(black, C.darken), C.transparency)
+	end
+	local hole = C.craterImage and VfxTextures[C.craterImage]
+	if C.crater > 0 and hole then
+		mark("Crater", hole.id, C.crater * 2, 0.06, floor:Lerp(black, C.craterDarken), C.transparency)
+	end
 	model.Parent = run.folder
+	for _, g in grows do
+		TweenService:Create(g.p, TweenInfo.new(C.grow, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = g.size }):Play()
+	end
 end
 
 -- The rotation that turns `from` onto `to` (unit vectors).
@@ -509,13 +591,14 @@ local function bitLook(run: Run, rng: Random, biome: number?): (Color3, string)
 			return rgb(own.colors[rng:NextInteger(1, #own.colors)]), own.kind
 		end
 	end
+	local soil = FloorLooks.soil(biome or 1, biomeColour(run, biome or 1))
 	local roll = rng:NextNumber()
 	if roll < 0.3 then
-		return rgb(LOOKS.stones.colors[rng:NextInteger(1, #LOOKS.stones.colors)]), "crumb"
+		return soil.stoneColors[rng:NextInteger(1, #soil.stoneColors)], "crumb"
 	elseif roll < 0.7 then
-		return FloorLooks.ground(biomeColour(run, biome or 1)), "crumb"
+		return soil.color, "crumb"
 	end
-	return rgb(if roll < 0.85 then SHADE.mid else SHADE.dark), "crumb"
+	return if roll < 0.85 then soil.shade.mid else soil.shade.dark, "crumb"
 end
 
 -- `count` pieces from `at`: outward at `out` studs/s, upward at `up` (negative: down), within a spread.
@@ -709,10 +792,163 @@ end
 -- The bar: the camera in front of you, the shovel big in your hand
 ---------------------------------------------------------------------------------------------------------------------
 
-function DropController.Windup(on: boolean)
+---------------------------------------------------------------------------------------------------------------------
+-- The dig moment (Max, 2026-12-05: "when the players press dig that animation plays then the shovel begins digging";
+-- "Yes on every dig"; "Keep the flash but add a setting for the people that have Epilepsy"). On the dig bar's press the
+-- dig clip plays on your character with the animation chat's DigCinematic (black bars, camera cuts, the game's guis
+-- hidden and put back), while the strike goes to the server. Play waits for the clip's hit plus holdAfterHit, then the
+-- cinematic hands back the windup's view, the clip fades out and the throw starts (GameConfig.Drop.cinematic). The
+-- windup's camera waits while the cinematic runs. Its white flash follows the player's FlashingEffects setting (the
+-- attribute Setting_FlashingEffects, from SettingsService; on until it loads). Reduced motion skips the whole moment.
+-- The clip: byBiome[target].clip or clip (an uploaded id); while that is empty, in Studio only, the KeyframeSequence the
+-- server copies to ReplicatedStorage.DevClips (from ServerStorage[standIn]), registered for the test; else none (the
+-- camera on its own clock).
+---------------------------------------------------------------------------------------------------------------------
+
+local CINEMATIC_LONGEST = 4 -- seconds Play waits for the hit at most; then it goes on
+local standInIds: { [string]: string } = {} -- the Studio stand-in's temporary ids, by KeyframeSequence name
+
+local function digClip(K: any, biome: number?): (Animation?, number)
+	local own = if biome and K.byBiome then K.byBiome[biome] else nil
+	local id = (own and own.clip) or K.clip
+	local hitAt = (own and own.hitAt) or K.hitAt
+	if type(id) ~= "string" or id == "" then
+		id = nil
+		local folder = RunService:IsStudio() and ReplicatedStorage:FindFirstChild("DevClips")
+		local sequence = folder and type(K.standIn) == "string" and folder:FindFirstChild(K.standIn)
+		if sequence and sequence:IsA("KeyframeSequence") then
+			local cached = standInIds[sequence.Name]
+			if not cached then
+				local ok, registered = pcall(function()
+					return game:GetService("KeyframeSequenceProvider"):RegisterKeyframeSequence(sequence)
+				end)
+				if ok and type(registered) == "string" then
+					cached = registered
+					standInIds[sequence.Name] = registered
+				end
+			end
+			id = cached
+		end
+	end
+	if not id then
+		return nil, hitAt
+	end
+	local animation = Instance.new("Animation")
+	animation.AnimationId = id
+	return animation, hitAt
+end
+
+-- Loads the dig clip's track for a throw into biome `biome` (not played), so it has loaded by the bar's press: the
+-- windup calls it when the bar starts (about 1.6 s before the press); Dig calls it if the windup did not.
+function prepareDig(run: any, biome: number?)
+	local K = D.cinematic
+	run.digPrepared = true
+	run.digBiome = biome
+	run.digTrack = nil
+	local animation, hitAt = digClip(K, biome)
+	run.digHitAt = hitAt
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	if not animation or not animator then
+		return
+	end
+	local ok, loaded = pcall(function()
+		return animator:LoadAnimation(animation)
+	end)
+	if ok and loaded then
+		loaded.Priority = Enum.AnimationPriority.Action
+		loaded.Looped = false
+		run.digTrack = loaded
+	else
+		warn(`[Drop] the dig clip {animation.AnimationId} did not load: {loaded}`)
+	end
+end
+
+function stopCinematic(run: any)
+	local h = run.cinematic
+	if h then
+		run.cinematic = nil
+		if not h.Done then
+			h:Stop()
+		end
+	end
+	local track = run.cinematicTrack
+	if track then
+		run.cinematicTrack = nil
+		if track.IsPlaying then
+			track:Stop(D.cinematic and D.cinematic.clipFadeOut or 0.25)
+		end
+	end
+end
+
+-- Plays the dig moment for this throw (once per windup), digging into biome `biome` (the throw's target). True when it
+-- started.
+function DropController.Dig(biome: number?): boolean
+	local K = D.cinematic
+	local run = stage
+	if not K or not K.on or not run or run.dug or busy or GuiService.ReducedMotionEnabled then
+		return false
+	end
+	local character = player.Character
+	if not character then
+		return false
+	end
+	run.dug = true
+	local speed = K.speed
+	if not run.digPrepared or run.digBiome ~= biome then
+		prepareDig(run, biome)
+	end
+	local track: AnimationTrack? = run.digTrack
+	local hitAt: number = run.digHitAt or K.hitAt
+	run.digTrack = nil
+	if track then
+		track:Play(0.1, 1, speed)
+	end
+	local handOff = hitAt + K.holdAfterHit -- clip seconds
+	run.handOffClip = handOff
+	run.handOffAt = os.clock() + handOff / speed
+	run.digAt = os.clock()
+	run.cinematicTrack = track
+	run.cinematic = DigCinematic.play(character, {
+		track = track,
+		speed = speed,
+		flash = player:GetAttribute("Setting_FlashingEffects") ~= false,
+		shake = player:GetAttribute("Setting_CameraShake") ~= false, -- Max: "Yes, both shakes"
+	})
+	return true
+end
+
+-- Waits for this throw's dig moment to reach its hand-off (Play, before it takes the camera), then ends it.
+local function awaitCinematic(run: any)
+	if run.handOffAt then
+		local limit = os.clock() + CINEMATIC_LONGEST
+		while os.clock() < limit do
+			local h = run.cinematic
+			local track = run.cinematicTrack
+			if h and h.Done then
+				break
+			end
+			if track and track.IsPlaying and track.Length > 0 then
+				if track.TimePosition >= run.handOffClip then
+					break
+				end
+			elseif os.clock() >= run.handOffAt then
+				break
+			end
+			RunService.Heartbeat:Wait()
+		end
+		run.handOffAt = nil
+		run.waited = os.clock() - (run.digAt or os.clock())
+	end
+	stopCinematic(run)
+end
+
+function DropController.Windup(on: boolean, biome: number?)
 	if not on then
 		local s = stage
 		if s then
+			stopCinematic(s) -- before the camera goes back: the cinematic puts back the windup's view first
 			stage = nil
 			RunService:UnbindFromRenderStep(WINDUP_STEP)
 			restoreHeld(s)
@@ -746,6 +982,9 @@ function DropController.Windup(on: boolean)
 	local at = Vector3.new(pit.centre.X + flat.X, root.Position.Y, pit.centre.Z + flat.Z)
 	character:PivotTo(CFrame.lookAt(at, Vector3.new(pit.centre.X, at.Y, pit.centre.Z)))
 	buildShovel(run)
+	if D.cinematic and D.cinematic.on and not GuiService.ReducedMotionEnabled then
+		prepareDig(run, biome) -- the dig clip loads while the bar charges
+	end
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = CAM.fieldOfView
 	local W = CAM.windup
@@ -755,8 +994,10 @@ function DropController.Windup(on: boolean)
 			return
 		end
 		local cf = r.CFrame
-		local position = cf.Position + cf.LookVector * W.distance + cf.RightVector * W.side + UP * W.height
-		camera.CFrame = CFrame.lookAt(position, cf.Position + UP * 1.2 + cf.RightVector * 0.8)
+		if not run.cinematic then -- the dig cinematic drives the camera while it runs (DropController.Dig)
+			local position = cf.Position + cf.LookVector * W.distance + cf.RightVector * W.side + UP * W.height
+			camera.CFrame = CFrame.lookAt(position, cf.Position + UP * 1.2 + cf.RightVector * 0.8)
+		end
 		poseInHand(run, character, r)
 	end)
 	stage = run
@@ -810,6 +1051,9 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		return false
 	end
 	busy = true
+	if stage then
+		awaitCinematic(stage) -- the dig cinematic hands back the windup's view, then the throw starts from it
+	end
 	local camera = Workspace.CurrentCamera
 	local run: Run = stage or newRun()
 	stage = nil
@@ -991,7 +1235,19 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	if run.ending == "A" then
 		local distance = math.max(CAM.landDistance, animalReach * 2.4)
 		local position = feet + Vector3.new(0, CAM.landHeight + animalReach * 0.3, -distance)
-		landPose = lookAt(position, feet + UP * (animalReach * 0.5), 0)
+		local aim = feet + UP * (animalReach * 0.5)
+		-- swung down round the animal's middle by CAM.landTilt degrees (Max, 2026-12-05): the view tilts up by that much,
+		-- so the pit wall and the biome fill more of the frame, and the animal stays in the middle, clear of the catch card
+		-- (tilting in place hid it behind the card); never lower than LAND_FLOOR studs over the ground
+		local offset = position - aim
+		local radius = offset.Magnitude
+		local elevation = math.asin(math.clamp(offset.Y / radius, -1, 1)) - math.rad(CAM.landTilt or 0)
+		position = aim + Vector3.new(0, math.sin(elevation) * radius, -math.cos(elevation) * radius)
+		position = Vector3.new(position.X, math.max(position.Y, feet.Y + LAND_FLOOR), position.Z)
+		-- moved to its left by CAM.landSide studs (world +X: the camera looks +Z, so its right is -X), still on the animal,
+		-- so the biome's landmark on the far wall shows beside the animal instead of behind it (Max, 2026-12-05)
+		position += Vector3.new(CAM.landSide or 0, 0, 0)
+		landPose = lookAt(position, aim, 0)
 	else
 		landPose = lookAt(Vector3.new(axisX, landY + 9, axisZ - 13), Vector3.new(axisX, landY + 1, axisZ), 0)
 	end
@@ -1009,7 +1265,17 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	end
 	-- mult: the Rainbow Cake's x100 past the cap on its throw (the server's LuckyMath.lifted); 1 otherwise
 	local mult = if type(drop.mult) == "number" then drop.mult else 1
-	local finalLuck = math.min(drop.luck * DropMath.luckAt(D, rows, depth, LV), drop.cap) * mult
+	local finalLuck = math.min(drop.luck * DropMath.luckAt(D, rows, depth, LV, GameConfig.Roll), drop.cap) * mult
+	-- Lucky Hour's tag under the luck card (round 23), read at the throw: drop.luck already includes its x2
+	local boostTag: string? = nil
+	local luckyKind = player:GetAttribute("LuckyHourKind")
+	if GameConfig.LuckyHour and GameConfig.LuckyHour.enabled and type(luckyKind) == "string" and luckyKind ~= "" then
+		boostTag = `LUCKY HOUR x{GameConfig.LuckyHour.multiplier}`
+	end
+	-- round 27 (G31): the sky event this throw's mutation was rolled under (the strike reply's drop.event). Its tag hangs
+	-- under the luck card through the fall, and its picture badges the catch's mutation chip when that is its mutation.
+	-- The roll's event, not the clock's: an event that starts mid-fall did not touch this catch, so it shows no tag
+	local skyEvent = if SkyController.Styled() then SkyController.EventView(drop.event) else nil
 
 	-- the readouts for a depth (the luck frozen once stopped: `luckDepth`)
 	local shownBiome, shownLevel = 0, 0
@@ -1046,10 +1312,12 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				level = level,
 				levels = LV.count,
 				through = through,
-				luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV), drop.cap) * mult,
+				luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV, GameConfig.Roll), drop.cap) * mult,
 				tier = rarest(index),
 				focus = focusPoint,
 				recordY = recordY,
+				boost = boostTag,
+				event = skyEvent,
 			})
 			return
 		end
@@ -1080,7 +1348,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				hud.segs[i].Size = UDim2.fromScale(math.clamp((d - from) / math.max(b.to - from, 1), 0, 1), 1)
 			end
 		end
-		local luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV), drop.cap) * mult
+		local luck = math.min(drop.luck * DropMath.luckAt(D, rows, luckDepth, LV, GameConfig.Roll), drop.cap) * mult
 		hud.luck.Text = `x{Ui.luck(luck)} LUCK`
 		local share = math.clamp(d / maxDepth, 0, 1)
 		hud.fill.Size = UDim2.fromScale(1, share)
@@ -1109,6 +1377,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	-- one frame of the show at clock t
 	local last = -1
 	local shakeUntil, shakeSeed = -1, 0
+	local shakeOff = player:GetAttribute("Setting_CameraShake") == false -- the player's CAMERA SHAKE switch
 	local nextTrail = line.fallAt
 	local recordAt = -1
 	local function event(e: any, silent: boolean)
@@ -1142,7 +1411,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 			end
 		elseif e.kind == "land" then
 			beat("land")
-			cracks(run, axis(landY))
+			cracks(run, axis(landY), not silent and not reduced)
 			if not silent then
 				burst(run, e.t, axis(landY + 0.4), 16, 500, { 6, 16 }, { 12, 30 }, 0.9, run.landIndex)
 				shakeUntil, shakeSeed = e.t + 0.3, 9
@@ -1229,7 +1498,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		else
 			cf = blend(fallAtLand, landPose, axis(landY), smooth((t - line.landAt) / 0.6))
 		end
-		if t < shakeUntil and not reduced then
+		if t < shakeUntil and not reduced and not shakeOff then
 			local k = (shakeUntil - t) / 0.25
 			cf = cf * CFrame.new(math.sin(t * 90 + shakeSeed) * 0.35 * k, math.cos(t * 77 + shakeSeed) * 0.35 * k, 0)
 		end
@@ -1275,6 +1544,12 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		local rankOf = table.find(GameConfig.RarityOrder, a.rarity) or 1
 		local fromRank = GameConfig.Luck.revealFromRank or 0
 		local chance = if type(a.p) == "number" and fromRank > 0 and rankOf >= fromRank then `   {Odds.OneIn(a.p)}` else ""
+		-- D3: every catch has its "1 in N" (animal x mutation x size) and, from GameConfig.Roll.tags, a tag
+		local d3 = GameConfig.Roll.mode == "rarestFirst" and type(a.combined) == "number"
+		local oneIn = if d3 then RollMath.oneIn(a.combined) else nil
+		if oneIn then
+			chance = `   {oneIn}{if a.tag then "  " .. a.tag else ""}`
+		end
 		if styled then
 			-- the card (D1): the name without the mutation (it shows apart, in its colour), NEW! from the server's Index
 			-- check, what it earns on the plot, and where it goes (a.goes: "pack" draws DropHud's TO BACKPACK tag, the
@@ -1287,7 +1562,15 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				end
 			end
 			local income = if type(a.income) == "number" then `+{Ui.number(a.income)}/s` else nil
-			styled.card({ name = fullName, rarity = a.rarity, mutation = mutation, new = a.new == true, luck = finalLuck, income = income, goes = a.goes })
+			-- oneIn / tag (D3): the catch's "1 in 12.3K" and "SUPER LUCKY!". DropHud draws both on the card (round 25,
+			-- G28); tagLevel is the tag's place in GameConfig.Roll.tags, which picks its colour
+			local tagLevel: number? = nil
+			for i, tag in GameConfig.Roll.tags do
+				if tag.text == a.tag then
+					tagLevel = i
+				end
+			end
+			styled.card({ name = fullName, rarity = a.rarity, mutation = mutation, new = a.new == true, luck = finalLuck, income = income, goes = a.goes, oneIn = oneIn, tag = a.tag, tagLevel = tagLevel, event = skyEvent })
 			styled.cardLetters(0)
 			return
 		end
@@ -1427,7 +1710,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				Sfx.play("Dig")
 				local settle = os.clock()
 				while os.clock() - settle < 0.35 do
-					local k = 1 - (os.clock() - settle) / 0.35
+					local k = if shakeOff then 0 else 1 - (os.clock() - settle) / 0.35
 					moveBits(run, t + (os.clock() - settle))
 					camera.CFrame = homePose * CFrame.new(math.sin(os.clock() * 80) * 0.3 * k, math.cos(os.clock() * 70) * 0.3 * k, 0)
 					RunService.RenderStepped:Wait()

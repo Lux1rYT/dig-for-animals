@@ -41,6 +41,8 @@ local RebirthService = require(Services.RebirthService)
 local ActivityService = require(Services.ActivityService)
 local LeaderboardService = require(Services.LeaderboardService)
 local LuckyHourService = require(Services.LuckyHourService)
+local TrainingService = require(Services.TrainingService)
+local CoinPackService = require(Services.CoinPackService)
 
 local Guards = GameConfig.Guards
 
@@ -60,6 +62,7 @@ Shop.Init(Config.Shop) -- snacks for coins
 WorldMap.Init()
 local biomes = WorldInfo.rows()
 PlotService.Init()
+require(Services.StationService).Init() -- S2: prompts on the hub's station pads; the Sell-stand check
 DenService.Init({
 	layers = biomes,
 	snacks = GameConfig.Snacks,
@@ -68,8 +71,9 @@ DenService.Init({
 	animals = GameConfig.Animals,
 	mutations = GameConfig.Mutations,
 	sizes = GameConfig.Sizes,
-	maxLuck = GameConfig.Luck.cap,
+	maxLuck = GameConfig.Roll.maxLuck,
 	luck = GameConfig.Luck,
+	roll = GameConfig.Roll, -- D3: the rarest-first roll, its tables and the pity
 	levels = GameConfig.Levels,
 	shovels = GameConfig.Shovels,
 	sky = GameConfig.Sky,
@@ -100,6 +104,7 @@ GearService.Init({
 	snacks = GameConfig.Snacks,
 	snackOrder = GameConfig.SnackOrder,
 	luck = GameConfig.Luck,
+	rollMode = GameConfig.Roll.mode, -- D3: the cap's room check is the ranked roll's only
 	rainbow = GameConfig.RainbowCake,
 	rates = Guards.rates,
 })
@@ -118,6 +123,7 @@ DiveService.Init({
 	reveal = GameConfig.Reveal,
 	drop = GameConfig.Drop,
 	levels = GameConfig.Levels,
+	roll = GameConfig.Roll, -- D3: luck by depth per level in rarestFirst
 	lanterns = GameConfig.Lanterns,
 	cages = GameConfig.Cages,
 	onboarding = GameConfig.Onboarding,
@@ -135,16 +141,40 @@ RebirthService.Init({ rebirth = GameConfig.Rebirth, ceiling = GameConfig.Limits.
 -- Both register profile slices, so they stay before PlayerData.Start.
 ActivityService.Init(GameConfig.ActiveTime)
 LeaderboardService.Init(GameConfig.Leaderboards)
+-- The player's own settings (2026-12-05: FlashingEffects, for the dig cinematic's flash): a profile slice, so before
+-- PlayerData.Start.
+require(Services.SettingsService).Init({ settings = GameConfig.Settings, rates = Guards.rates })
 
-if GameConfig.Rebirth.boostsSmash then
+-- Round 24's paid items (Max, 2026-12-05). Their config is checked against the Receipts products first; each service
+-- registers its slice, its receipt grants and its prompt checks, so they stay before Receipts.Start.
+require(ReplicatedStorage.Game.Pure.PaidMath).validate(GameConfig.Training, GameConfig.CoinPacks, GameConfig.RainbowCake, Config.Receipts.products)
+TrainingService.Init({ training = GameConfig.Training })
+CoinPackService.Init({ packs = GameConfig.CoinPacks, ceiling = GameConfig.Limits.currencyCeiling, rates = Guards.rates })
+RebirthService.SetPlayCoins(CoinPackService.PlayCoins) -- bought coins cannot pay a rebirth
+
+-- Dig Power per smash: the boulder's number x the bought training step (round 24) x the rebirth multiplier when
+-- Rebirth.boostsSmash is on.
+do
 	local RebirthMath = require(ReplicatedStorage.Game.Pure.RebirthMath)
 	SmashService.SetGainMultiplier(function(player: Player): number
-		return RebirthMath.multiplier(RebirthService.Count(player), GameConfig.Rebirth)
+		local rebirth = if GameConfig.Rebirth.boostsSmash then RebirthMath.multiplier(RebirthService.Count(player), GameConfig.Rebirth) else 1
+		return rebirth * TrainingService.Multiplier(player)
 	end)
 end
 
 -- Studio-only test hooks (DevTools refuses to run anywhere else).
 if game:GetService("RunService"):IsStudio() then
+	-- The dig clip's stand-in (GameConfig.Drop.cinematic.standIn): until Max uploads ShovelDig, clients play the
+	-- KeyframeSequence kept in ServerStorage, registered for the test (KeyframeSequenceProvider works in Studio only).
+	-- A copy goes where clients can read it.
+	local cinematic = GameConfig.Drop.cinematic
+	local standIn = cinematic and type(cinematic.standIn) == "string" and game:GetService("ServerStorage"):FindFirstChild(cinematic.standIn)
+	if standIn and standIn:IsA("KeyframeSequence") then
+		local devClips = Instance.new("Folder")
+		devClips.Name = "DevClips"
+		standIn:Clone().Parent = devClips
+		devClips.Parent = ReplicatedStorage
+	end
 	require(Services.DevTools).Init({
 		payOffline = IncomeService.PayOffline,
 		-- After a test sets Dig Power: republish DigPower, OpenLayer and the boulder.
@@ -174,6 +204,9 @@ if game:GetService("RunService"):IsStudio() then
 		luckyFree = function(player: Player, seconds: number)
 			LuckyHourService.GrantFree(player, seconds)
 		end,
+		-- Round 24 test grants, through the same functions the Receipts grants call
+		training = TrainingService.Grant,
+		coinPack = CoinPackService.Grant,
 	})
 end
 

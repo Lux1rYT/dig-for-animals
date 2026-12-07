@@ -7,8 +7,11 @@
 -- Depth is in studs below the pit's resting floor (as everywhere; Pure/BiomeBands). A biome row's crust is the ground
 -- between its `from` (the floor of the biome above, or the resting floor) and its `revealAt` (its ceiling).
 --   reach(D, rows, target, open, power, headStart, denMargin, levels)  the depth a throw stops at: inside the deepest
---                                 open level of the biome (Pure/LevelMath; Max's three levels per biome)
---   luckAt(D, rows, depth, L?)    the luck-by-depth factor there (x1 at the rim), times the level's step with L
+--                                 open level of the biome (Pure/LevelMath; Max's three levels per biome), at least
+--                                 reach.intoStuds under the level's top (reach.firstLevelStuds in level I, under the crust)
+--   luckAt(D, rows, depth, L?, R?)  the luck-by-depth factor there (x1 at the rim), times the level's step with L;
+--                                 with R (GameConfig.Roll) in rarestFirst (D3): x R.perLevel a level over the world's
+--                                 levels, blended inside the level by depth (RollMath.depthLuck), times the row's luck
 --   crusts(rows, depth)           the crusts a throw to `depth` breaks, top first: { index, top, bottom }
 --   timeline(D, rows, depth)      the fall: events (fall, crust, biome, land), the landing time and the show's length;
 --                                 per stretch seconds from GameConfig.Drop.fall (fast through the biomes it passes, slower
@@ -18,6 +21,7 @@
 -- Status: specs in tests/DropMath.spec.luau.
 
 local LevelMath = require(script.Parent:WaitForChild("LevelMath"))
+local RollMath = require(script.Parent:WaitForChild("RollMath"))
 
 local DropMath = {}
 
@@ -65,15 +69,23 @@ function DropMath.reach(D: any, rows: { any }, target: number, open: number, pow
 			share = math.clamp((power - here) / (need - here), 0, 1)
 		end
 	end
-	local room = math.max(bottom - top - R.intoStuds, 0)
-	local depth = top + R.intoStuds + share * R.powerShare * room + math.max(headStart, 0) * R.bonusScale
+	-- a biome's first level starts under its crust, so its stop goes deeper (Max, 2026-12-05: "lets do first level")
+	local into = if reached == 1 then R.firstLevelStuds or R.intoStuds else R.intoStuds
+	local room = math.max(bottom - top - into, 0)
+	local depth = top + into + share * R.powerShare * room + math.max(headStart, 0) * R.bonusScale
 	return math.clamp(depth, top, bottom)
 end
 
-function DropMath.luckAt(D: any, rows: { any }, depth: number, L: any?): number
+function DropMath.luckAt(D: any, rows: { any }, depth: number, L: any?, R: any?): number
 	local index = rowAt(rows, depth)
 	local row = rows[index]
 	local own = if row and type(row.luck) == "number" then row.luck else 1
+	if R and R.mode == "rarestFirst" and L and row then
+		local level = LevelMath.at(row, depth, L.count)
+		local b = LevelMath.bounds(row, L.count)[level]
+		local through = if b and b.to > b.from then (depth - b.from) / (b.to - b.from) else 0
+		return own * RollMath.depthLuck(R.perLevel, (index - 1) * L.count + level, through)
+	end
 	local level = if L and row then LevelMath.luck(L, LevelMath.at(row, depth, L.count)) else 1
 	return own * level * (1 + D.luck.perStud * math.max(depth, 0))
 end
@@ -152,6 +164,7 @@ function DropMath.validate(D: any)
 	assert(D.ending == "off" or D.ending == "A" or D.ending == "B", `GameConfig.Drop.ending must be "off", "A" or "B"`)
 	local R, F, C = D.reach, D.fall, D.crust
 	assert(R.intoStuds >= 0 and R.powerShare >= 0 and R.powerShare <= 1 and R.bonusScale >= 0, "GameConfig.Drop.reach: bad numbers")
+	assert(R.firstLevelStuds == nil or R.firstLevelStuds >= 0, "GameConfig.Drop.reach.firstLevelStuds must be >= 0")
 	assert(D.luck.perStud >= 0, "GameConfig.Drop.luck.perStud must be >= 0")
 	assert(F.crustSeconds >= 0 and #F.passSeconds >= 1 and F.approachScale > 0, "GameConfig.Drop.fall: bad crust, pass or approach seconds")
 	for _, seconds in F.passSeconds do
@@ -161,6 +174,15 @@ function DropMath.validate(D: any)
 	assert(F.frontierEndSpeed > 0 and F.frontierEndSpeed <= 1, "GameConfig.Drop.fall.frontierEndSpeed must be in (0, 1]")
 	assert(C.holeApothem > 0, "GameConfig.Drop.crust.holeApothem must be above 0")
 	assert(D.throwSeconds >= 0 and D.landSeconds >= 0 and D.skipAfter >= 0 and D.keepTimeoutSeconds > 0, "GameConfig.Drop: bad seconds")
+	local K = D.cinematic
+	if K then
+		assert(type(K.clip) == "string" and K.hitAt >= 0 and K.holdAfterHit >= 0 and K.speed > 0 and K.clipFadeOut >= 0, "GameConfig.Drop.cinematic: bad clip or seconds")
+		for biome, own in K.byBiome or {} do
+			assert(type(biome) == "number" and type(own) == "table", "GameConfig.Drop.cinematic.byBiome: [biome index] = { clip, hitAt }")
+			assert(own.clip == nil or type(own.clip) == "string", "GameConfig.Drop.cinematic.byBiome: clip must be a string")
+			assert(own.hitAt == nil or own.hitAt >= 0, "GameConfig.Drop.cinematic.byBiome: hitAt must be >= 0")
+		end
+	end
 end
 
 return DropMath

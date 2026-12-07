@@ -50,6 +50,13 @@ function World.plotCount(): number
 	return World.info().plotCount
 end
 
+-- S2: the plot's own frame (WorldMap.PlotFrame: on the paddock's ground at its centre, -Z towards the pit), from the
+-- ReplicatedStorage attribute PlotFrame<i> (never streamed out). nil before the server has published it.
+function World.plotFrame(index: number): CFrame?
+	local frame = ReplicatedStorage:GetAttribute(`PlotFrame{index}`)
+	return if typeof(frame) == "CFrame" then frame else nil
+end
+
 function World.plotModel(index: number): Model?
 	local world = Workspace:FindFirstChild("World")
 	local surface = world and world:FindFirstChild("Surface")

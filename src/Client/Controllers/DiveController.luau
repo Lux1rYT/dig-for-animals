@@ -26,6 +26,14 @@
 --     `drop` and DropController plays the throw and the fall instead of the ride (state Dropping). Ending A ends the
 --     dive with the tap that keeps the animal (Drop.Done); ending B lands you on your floor down there and the dig goes
 --     on as in step 1. The bar reads THROW instead of HEAD START.
+--   * The snack bar (the GUI chat's round 22c, approved G26; 2026-12-05): on a throw (ending A) the dig bar shows the
+--     snacks owned, strongest first, and the Rainbow Cake on top (its Roblox price while none are owned). A tap arms
+--     one for this throw (Gear.ArmSnack; the cake takes the free ones first), the armed one again disarms. The server
+--     takes it at the strike. The cake's BUY drops the throw (Dive.Surface, nothing rolled or taken) and opens the
+--     shop at the cake's row, where its effect and the odds come before Roblox's prompt.
+--   * The dig moment (2026-12-05, Max: "when the players press dig that animation plays then the shovel begins
+--     digging"): DropController.Dig(target) on the bar's press of a throw (or in runDrop when the server's time-out
+--     struck for us) plays the dig clip and DigCinematic; DropController.Play starts the throw at the clip's hit.
 -- Status: the dive's client rules ran in Studio on the old map (2026-11-26). The S1 rewrite ran in Studio on
 -- 2026-12-02 (play solo, keyboard E and a click on Pull up): the dig bar, rides, a den in the floor and its coax,
 -- reveals, the end after a death. Not run: touch, gamepad, the picker's arrows, Skip, the dig bar's time-out.
@@ -59,6 +67,7 @@ local AnimalModels = require(script.Parent.AnimalModels)
 local ArtConfig = require(GameShared:WaitForChild("ArtConfig")) :: any
 local ShovelController = require(script.Parent.ShovelController)
 local ThrowStandIns = require(script.Parent.ThrowStandIns)
+local ShopController = require(script.Parent.ShopController)
 local Gui = script.Parent.Parent:WaitForChild("Gui")
 local DigCharge = require(Gui:WaitForChild("DigCharge"))
 local Device = require(Gui:WaitForChild("Device"))
@@ -118,6 +127,9 @@ local levelBest = 0 -- the record depth when this dive started: reaching a level
 local cuedLevel = 0 -- biome x 10 + level the floor was last in (0 = not yet looked at)
 local struck: any = nil -- the server's own strike of a shovel drop (its time-out): Dive.Struck
 local dropEnded: any = nil -- ending A's Dive.Ended, kept until the show is over (the animal still rides back up)
+local snacksShown = false -- the dig bar shows the snack bar (a throw, ending A, while the bar charges)
+local buying = false -- the snack bar's BUY was tapped: this throw is dropped and the shop opens
+local snackBusy = false -- a Gear.ArmSnack request is on its way
 
 -- UI (created in Start)
 local actionButton: TextButton
@@ -375,7 +387,72 @@ local function lockMoves(): () -> ()
 	end
 end
 
--- Waits for the dig bar's press (or for the server's time-out, which strikes for us: Charging goes false).
+-- The snack bar's state for the dig bar (Gui/DigCharge setSnacks), from the server's attributes: the coin snacks owned
+-- (SnackStock_<id>), which one is armed (Snack + SnackArmed) and the Rainbow Cake (both stacks shown as one slot; the
+-- free ones are armed first). Roblox's price comes from the shop; a restricted account (PaidRandomAllowed false) gets no
+-- Robux path, so DigCharge shows the cake only while some are owned.
+local function snackBar(): any
+	local R = GameConfig.RainbowCake
+	local snacks = {}
+	for _, id in GameConfig.SnackOrder do
+		local count = attr(`SnackStock_{id}`, 0)
+		if id ~= "None" and count > 0 then
+			table.insert(snacks, { id = id, icon = `snack_{id}`, count = count, luck = GameConfig.Snacks[id].luck or 1 })
+		end
+	end
+	local current = attr("Snack", "None")
+	local armed: string? = nil
+	if attr("SnackArmed", false) == true and current ~= "None" then
+		armed = if current == R.freeId or current == R.paidId then R.paidId else current
+	end
+	return {
+		snacks = snacks,
+		armed = armed,
+		rainbow = {
+			id = R.paidId,
+			icon = `snack_{R.paidId}`,
+			count = attr(`SnackStock_{R.freeId}`, 0) + attr(`SnackStock_{R.paidId}`, 0),
+			luck = GameConfig.Snacks[R.paidId].luck,
+			price = ShopController.CakePrice(),
+			restricted = attr("PaidRandomAllowed", false) ~= true,
+			maxBar = GameConfig.Snacks[R.paidId].perfectBar == true,
+		},
+	}
+end
+
+-- Redraws the snack bar while it is shown (an attribute changed: armed, a count, the policy).
+local function refreshSnacks()
+	if snacksShown and bar then
+		bar.setSnacks(snackBar())
+	end
+end
+
+-- A snack tapped on the bar: arm it for this throw, or disarm the armed one. The server checks stock and state.
+local function armSnack(id: string)
+	if snackBusy or not snacksShown then
+		return
+	end
+	local R = GameConfig.RainbowCake
+	local current = attr("Snack", "None")
+	local armedNow = attr("SnackArmed", false) == true
+	local want: string
+	if id == R.paidId then
+		local cakeArmed = armedNow and (current == R.freeId or current == R.paidId)
+		want = if cakeArmed then "None" elseif attr(`SnackStock_{R.freeId}`, 0) > 0 then R.freeId else R.paidId
+	else
+		want = if armedNow and current == id then "None" else id
+	end
+	snackBusy = true
+	local result = Net.Request("Gear.ArmSnack", want)
+	snackBusy = false
+	if not result.ok then
+		HudController.Banner(Feedback.Text(result.code), Color3.fromRGB(255, 150, 120), 1.5)
+	end
+	refreshSnacks()
+end
+
+-- Waits for the dig bar's press (or for the server's time-out, which strikes for us: Charging goes false; or for the
+-- snack bar's BUY, which has already sunk the bar).
 local function waitForPress(): (boolean, number?)
 	local pressedAt: number? = nil
 	local done = false
@@ -386,8 +463,8 @@ local function waitForPress(): (boolean, number?)
 	end)
 	local deadline = os.clock() + GameConfig.DigBar.timeoutSeconds + 2
 	while not done and os.clock() < deadline do
-		if attr("Charging", false) ~= true then
-			break -- the server struck without us (its time-out)
+		if attr("Charging", false) ~= true or buying then
+			break -- the server struck without us (its time-out), or BUY dropped the throw
 		end
 		RunService.Heartbeat:Wait()
 	end
@@ -407,6 +484,7 @@ local function runDrop(data: any)
 	FloorController.Finish() -- the show draws its own crusts and landing; your floor comes back down there (B)
 	Sfx.music(false)
 	local unlock = lockMoves()
+	DropController.Dig(data.target or target()) -- the server's time-out struck for us: the dig moment plays here (once per throw)
 	local ending = data.drop.ending
 	local keptSent = false
 	local played = DropController.Play(data, {
@@ -486,8 +564,12 @@ local function startDive()
 	local B = result.data.bar
 	setState("Charging")
 	if result.data.drop == "A" or result.data.drop == "B" then
-		DropController.Windup(true) -- the camera in front of you, the shovel big in your hand
+		DropController.Windup(true, target()) -- the camera in front of you, the shovel big in your hand; the dig clip loads
 	end
+	-- D1: snacks are armed at the bar, for one throw (ending A); setSnacks comes before start (DigCharge)
+	buying = false
+	snacksShown = result.data.drop == "A"
+	bar.setSnacks(if snacksShown then snackBar() else nil)
 	bar.start({
 		zones = B.zones,
 		swing = B.swing,
@@ -502,13 +584,28 @@ local function startDive()
 		caption = if result.data.drop == "A" or result.data.drop == "B" then "THROW" else "HEAD START",
 	})
 	local unlock = lockMoves()
-	ThrowStandIns.Chip(result.data.drop == "A") -- D1: snacks are armed at the bar, for one throw
+	ThrowStandIns.Charging(true)
 	local pressed, seconds = waitForPress()
-	ThrowStandIns.Chip(false)
+	ThrowStandIns.Charging(false)
+	snacksShown = false
 	unlock()
+	if buying then
+		-- the snack bar's BUY (the Rainbow Cake with none left): the bar has sunk; drop this throw (nothing was rolled
+		-- or taken) and show the cake in the shop, its effect and odds before Roblox's prompt
+		buying = false
+		Net.Request("Dive.Surface")
+		DropController.Windup(false)
+		FloorController.Finish()
+		setState("Idle")
+		ShopController.OpenCake()
+		return
+	end
 	if state ~= "Charging" then
 		DropController.Windup(false)
 		return -- the dive ended meanwhile (rope, reset)
+	end
+	if pressed and (result.data.drop == "A" or result.data.drop == "B") then
+		DropController.Dig(target()) -- the dig clip and cinematic from the press, while the strike goes out; the throw waits for its hit
 	end
 	local strike = if pressed then Net.Request("Dive.Strike", seconds) else nil
 	local data: any = nil
@@ -883,6 +980,25 @@ function DiveController.Start()
 	end, { barGui })
 	bar.pressed.Event:Connect(function(result: any)
 		barPressed:Fire(if type(result) == "table" then result.t else nil)
+	end)
+	-- The snack bar (round 22c): a tap arms or disarms; BUY ends the wait above (the bar has already sunk).
+	bar.snackPressed.Event:Connect(function(id: any)
+		if type(id) == "string" then
+			armSnack(id)
+		end
+	end)
+	bar.buyPressed.Event:Connect(function()
+		if snacksShown then
+			buying = true
+		end
+	end)
+	for _, name in { "Snack", "SnackArmed", "PaidRandomAllowed" } do
+		player:GetAttributeChangedSignal(name):Connect(refreshSnacks)
+	end
+	player.AttributeChanged:Connect(function(name: string)
+		if string.sub(name, 1, 11) == "SnackStock_" then
+			refreshSnacks()
+		end
 	end)
 
 	-- The local player's power strike landed: flash in the shovel's colour and play the heavy hit (no camera shake:

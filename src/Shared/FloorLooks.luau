@@ -14,6 +14,10 @@
 --   V4  the ground: dirt and flat stones with NO rim, in a muted brown with a light tint of the biome's colour
 --       (after the world chat's blind scores of 2026-12-02: V1's free-standing rim cut across the lower terrace and
 --       its orange-brown clashed with Blossom Valley's pink; the shovel drop's crusts and ending B's floor use it)
+-- The soil (FloorLooks.soil, GameConfig.FloorLooks.soil; Max, 2026-12-05, "textures like mud ... the floor matches the
+-- biomes"): a biome's own built-in textured material and colours for the shovel drop's floor, its ground to the walls,
+-- the crusts and the shaft's lining; a biome not listed keeps the ground look (V4's colours). A sample: Blossom Valley.
+-- A soil may also carry an overlay image or a MaterialVariant (FloorLooks.dress; Wafer Cliffs' wafer grid, 2026-12-05).
 -- The client builds the player's own floor with it (FloorController); the capture rig builds the same in Edit mode
 -- (ServerStorage.Dev.FloorLookShots). Every part carries LookTransparency (its shown transparency) and LookCollide,
 -- so a caller can hide the floor and show it again without knowing the look. The model's pivot is level, at the middle
@@ -21,6 +25,7 @@
 -- Status: run in Studio 2026-12-02 (specs 8/8; every look built and switched live in play, V3 keeping the player on
 -- its floor; 48 captures). fitShade's wall-fitted mode ran in Edit mode only (default off).
 
+local MaterialService = game:GetService("MaterialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local GameShared = ReplicatedStorage:WaitForChild("Game")
@@ -241,6 +246,152 @@ end
 function FloorLooks.ground(biomeColour: Color3): Color3
 	local G = GameConfig.FloorLooks.ground
 	return rgb(G.color):Lerp(biomeColour, G.tint)
+end
+
+export type Soil = {
+	material: Enum.Material,
+	color: Color3,
+	shade: { dark: Color3, mid: Color3, light: Color3 },
+	stoneMaterial: Enum.Material,
+	stoneColors: { Color3 },
+	own: boolean, -- true: the biome has its own soil in GameConfig.FloorLooks.soil; false: the ground look
+	-- optional, see FloorLooks.dress: an image laid on one face of each soil part, or a MaterialVariant's name (when
+	-- the variant is in MaterialService; it then replaces the overlay and `material` is its base)
+	overlay: { image: string, studsPerTile: number, transparency: number }?,
+	variant: string?,
+}
+
+local function colours(list: { { number } }): { Color3 }
+	local out = {}
+	for _, c in list do
+		table.insert(out, rgb(c))
+	end
+	return out
+end
+
+-- A biome's soil (GameConfig.FloorLooks.soil, a sample for Max, 2026-12-05): its own textured material and colours
+-- where byBiome lists it, else the ground look (SmoothPlastic, `ground` tinted toward `biomeColour`, `shade`, the
+-- grey-brown stones). `index` is clamped to 1 and up (the surface crust takes biome 1's).
+function FloorLooks.soil(index: number, biomeColour: Color3): Soil
+	local L = GameConfig.FloorLooks
+	local S = L.soil
+	local own = S and S.on and S.byBiome[math.max(index, 1)]
+	if own then
+		local stones = own.stones or {}
+		local soil: Soil = {
+			material = (Enum.Material :: any)[own.material],
+			color = rgb(own.color),
+			shade = { dark = rgb(own.shade.dark), mid = rgb(own.shade.mid), light = rgb(own.shade.light) },
+			stoneMaterial = (Enum.Material :: any)[stones.material or "SmoothPlastic"],
+			stoneColors = colours(stones.colors or L.stones.colors),
+			own = true,
+		}
+		local o = own.overlay
+		if o then
+			soil.overlay = { image = o.image, studsPerTile = o.studsPerTile, transparency = o.transparency or 0 }
+		end
+		-- the MaterialVariant is made in Studio and saved in the place (a script-made one showed no texture in a test,
+		-- 2026-12-05); until it is there, the overlay stands in
+		local v = own.variant
+		local made = v and MaterialService:FindFirstChild(v.name)
+		if made and made:IsA("MaterialVariant") then
+			soil.material = made.BaseMaterial
+			soil.variant = v.name
+			soil.overlay = nil
+		end
+		return soil
+	end
+	return {
+		material = Enum.Material.SmoothPlastic,
+		color = FloorLooks.ground(biomeColour),
+		shade = { dark = rgb(L.shade.dark), mid = rgb(L.shade.mid), light = rgb(L.shade.light) },
+		stoneMaterial = Enum.Material.SmoothPlastic,
+		stoneColors = colours(L.stones.colors),
+		own = false,
+	}
+end
+
+local FACES = Enum.NormalId:GetEnumItems()
+
+-- Dresses one soil part in the soil's extras (Max, 2026-12-05: Wafer Cliffs "should resemble wafer instead of sand"):
+-- its MaterialVariant when there is one, else its overlay image on one face: the face looking up, or with `toward` the
+-- side facing that point (a shaft's lining faces the shaft). Nothing for a soil with neither.
+function FloorLooks.dress(p: BasePart, soil: Soil, toward: Vector3?)
+	if soil.variant then
+		p.MaterialVariant = soil.variant
+		return
+	end
+	local o = soil.overlay
+	if not o then
+		return
+	end
+	local want = if toward then (toward - p.Position) * Vector3.new(1, 0, 1) else Vector3.yAxis
+	want = if want.Magnitude > 1e-6 then want.Unit else Vector3.yAxis
+	local best, face = -math.huge, Enum.NormalId.Top
+	for _, f in FACES do
+		local d = p.CFrame:VectorToWorldSpace(Vector3.FromNormalId(f)):Dot(want)
+		if d > best then
+			best, face = d, f
+		end
+	end
+	local t = Instance.new("Texture")
+	t.Name = "SoilOverlay"
+	t.Texture = o.image
+	t.Face = face
+	t.StudsPerTileU = o.studsPerTile
+	t.StudsPerTileV = o.studsPerTile
+	t.Transparency = o.transparency
+	t.Parent = p
+end
+
+-- Checks GameConfig.FloorLooks.soil: every listed biome names a real material and has its colours (asserts).
+function FloorLooks.validateSoil()
+	local S = GameConfig.FloorLooks.soil
+	if not S then
+		return
+	end
+	assert(type(S.byBiome) == "table", "FloorLooks.soil.byBiome must be a table")
+	local function isMaterial(name: any): boolean
+		if type(name) ~= "string" then
+			return false
+		end
+		local ok, m = pcall(function()
+			return (Enum.Material :: any)[name]
+		end)
+		return ok and typeof(m) == "EnumItem"
+	end
+	local function isColour(c: any): boolean
+		return type(c) == "table" and #c == 3 and c[1] >= 0 and c[1] <= 255 and c[2] >= 0 and c[2] <= 255 and c[3] >= 0 and c[3] <= 255
+	end
+	for index, own in S.byBiome do
+		assert(type(index) == "number" and index >= 1, "FloorLooks.soil.byBiome keys are biome indexes")
+		assert(isMaterial(own.material), `FloorLooks.soil biome {index}: material must be an Enum.Material name`)
+		assert(isColour(own.color), `FloorLooks.soil biome {index}: color must be \{ r, g, b \}`)
+		assert(type(own.shade) == "table" and isColour(own.shade.dark) and isColour(own.shade.mid) and isColour(own.shade.light), `FloorLooks.soil biome {index}: shade needs dark, mid and light`)
+		if own.stones then
+			assert(own.stones.material == nil or isMaterial(own.stones.material), `FloorLooks.soil biome {index}: stones.material must be an Enum.Material name`)
+			for _, c in own.stones.colors or {} do
+				assert(isColour(c), `FloorLooks.soil biome {index}: a stone colour must be \{ r, g, b \}`)
+			end
+		end
+		if own.overlay then
+			local o = own.overlay
+			assert(type(o.image) == "string" and string.match(o.image, "^rbxassetid://%d+$") ~= nil, `FloorLooks.soil biome {index}: overlay.image must be rbxassetid://<id>`)
+			assert(type(o.studsPerTile) == "number" and o.studsPerTile > 0, `FloorLooks.soil biome {index}: overlay.studsPerTile must be above 0`)
+			assert(o.transparency == nil or (type(o.transparency) == "number" and o.transparency >= 0 and o.transparency <= 1), `FloorLooks.soil biome {index}: overlay.transparency must be 0 to 1`)
+		end
+		if own.variant then
+			local v = own.variant
+			assert(type(v.name) == "string" and v.name ~= "", `FloorLooks.soil biome {index}: variant.name must be a MaterialVariant's name`)
+			assert(v.base == nil or isMaterial(v.base), `FloorLooks.soil biome {index}: variant.base must be an Enum.Material name`)
+			assert(v.studsPerTile == nil or (type(v.studsPerTile) == "number" and v.studsPerTile > 0), `FloorLooks.soil biome {index}: variant.studsPerTile must be above 0`)
+			assert(v.pattern == nil or v.pattern == "Regular" or v.pattern == "Organic", `FloorLooks.soil biome {index}: variant.pattern must be Regular or Organic`)
+			for _, key in { "colorMap", "normalMap", "roughnessMap" } do
+				local id = v[key]
+				assert(id == nil or (type(id) == "string" and string.match(id, "^rbxassetid://%d+$") ~= nil), `FloorLooks.soil biome {index}: variant.{key} must be rbxassetid://<image id>`)
+			end
+		end
+	end
 end
 
 -- Shows or hides a floor built here (hidden: see-through and walk-through).

@@ -849,6 +849,12 @@ local trauma = 0
 local shaking = false
 
 function FxKit.shake(strength: number)
+	-- the player's CAMERA SHAKE switch (Settings, saved as the attribute Setting_CameraShake; Max, 2026-12-05: "Yes,
+	-- both shakes"): off, no shake (the catch effects call this)
+	local player = Players.LocalPlayer
+	if player and player:GetAttribute("Setting_CameraShake") == false then
+		return
+	end
 	trauma = math.min(1, trauma + strength)
 	if shaking then
 		return

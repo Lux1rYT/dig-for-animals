@@ -24,6 +24,9 @@
       },
       "StudShovels": {
         "$path": "art/shovels_stud/roblox/StudShovels"
+      },
+      "StudAnimals": {
+        "$path": "art/animals_stud/roblox/StudAnimals"
       }
     },
     "ServerScriptService": {

@@ -22,6 +22,15 @@
 --     Only plot animals are pushed to the other clients (their models stand on the plot).
 -- Remotes: Burrow.Snapshot(), Burrow.Release(uid), Burrow.ResolveOverflow(heldId, uid?)
 --          My Animals (D1): Burrow.Mine(), Burrow.PutOut(uid), Burrow.TakeIn(uid), Burrow.EquipBest()
+--          Burrow.Index() -> { counts = { [species] = caught } }: the caller's own Index, read-only (round 25)
+--          Burrow.Sell(uids) -> { coins, sold }: sells up to Guards.sellMax of the caller's animals at once (S2)
+-- Selling at the Sell stands only (S2, decision 8; GameConfig.Stations.sellAtStandsOnly): Burrow.Sell and Burrow.Release
+-- need the player at a Sell stand (StationService.AtSell). The one exception is Backpack full's one-tap SELL: with the
+-- plot and the backpack both full, Burrow.Release of the weakest animal (Weakest's pick) works anywhere. Swapping an
+-- animal out in the plot-full choice (ResolveOverflow) is not a sale at a stand and stays allowed anywhere.
+-- S2 also: publish tells PlotService the plot's space (its expansions), and My Animals' rows carry each animal's sell
+-- price (`price`, the Sell stand's card). S2 parts run in Studio 2026-12-05: Burrow.Sell at a stand, NotAtStand
+-- away from one (Sell and Release), and the full-backpack exception (only the weakest, only while plot and backpack are full).
 -- Push:    Burrow.Changed(plotIndex, ownerUserId, rooms, list), Burrow.HeldExpired(heldId, coins)
 --          Burrow.MineChanged(state) to the owner only (My Animals' state; see mineState)
 -- D1 (backpack, habitat, My Animals remotes, Weakest, IsNew, RateFor): reviewed, not run.
@@ -49,6 +58,8 @@ local PlayerData = require(Lib.PlayerData)
 local Currency = require(Lib.Currency)
 local Inventory = require(Lib.Inventory)
 local PlotService = require(script.Parent.PlotService)
+local StationService = require(script.Parent.StationService)
+local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
 local ActivityService = require(script.Parent.ActivityService)
 
 local T = Net.T
@@ -250,6 +261,7 @@ local function mineState(player: Player, profile: any): { [string]: any }
 				size = t.S,
 				rate = incomeOf(def, t) * habitat,
 				onPlot = not pack[uid],
+				price = releaseValue(def, t), -- what the Sell stand pays (S2)
 			})
 		end
 	end
@@ -284,6 +296,9 @@ local function publish(player: Player)
 	player:SetAttribute("PackSize", packSizeOf(profile))
 	player:SetAttribute("HabitatIncome", habitatOf(profile))
 	local index = PlotService.GetIndex(player)
+	if index then
+		PlotService.SetSpace(index, capacityOf(profile)) -- S2: the plot's expansions
+	end
 	if index and changedPush then
 		changedPush:FireAll(index, player.UserId, profile.Data.Burrow.Rooms, list)
 	end
@@ -457,11 +472,8 @@ function BurrowService.Deposit(player: Player, haul: { Animal }): { Banked }
 end
 
 -- Releases an owned animal for coins. Returns the coins, or nil if not owned.
-function BurrowService.Release(player: Player, uid: string): number?
-	local profile = PlayerData.Get(player)
-	if not profile then
-		return nil
-	end
+-- Sells one animal without telling anyone yet (the caller publishes). Returns the coins paid, nil if not owned.
+local function sellOne(player: Player, profile: any, uid: string): number?
 	local unique = Inventory.GetUnique(player, uid)
 	local animal = if unique then config().animals[unique.Item] else nil
 	if not animal then
@@ -475,8 +487,32 @@ function BurrowService.Release(player: Player, uid: string): number?
 	packOf(profile)[uid] = nil
 	Currency.Add(player, COINS, coins, "release")
 	PlayerData.MarkDirty(profile)
-	publish(player)
 	return coins
+end
+
+function BurrowService.Release(player: Player, uid: string): number?
+	local profile = PlayerData.Get(player)
+	if not profile then
+		return nil
+	end
+	local coins = sellOne(player, profile, uid)
+	if coins then
+		publish(player)
+	end
+	return coins
+end
+
+-- S2: may this player sell this animal where they stand? At a Sell stand always; elsewhere only Backpack full's
+-- one-tap SELL (plot and backpack both full, and the animal is Weakest's pick). `uid` nil = a sale of several.
+local function maySellHere(player: Player, uid: string?): boolean
+	if GameConfig.Stations.sellAtStandsOnly ~= true or StationService.AtSell(player) then
+		return true
+	end
+	if not uid or BurrowService.Goes(player) ~= nil then
+		return false -- there is room: the one-tap exception is only for a full plot and backpack
+	end
+	local weakest = BurrowService.Weakest(player)
+	return weakest ~= nil and weakest.uid == uid
 end
 
 -- One more room (GearService has already charged for it). Returns the new count.
@@ -781,6 +817,28 @@ function BurrowService.Init(newConfig: Config)
 			return if profile then Net.ok(mineState(player, profile)) else Net.fail("NotReady")
 		end,
 	})
+	-- The caller's own Index: how many of each species they have ever caught (round 25: the Index screen and the Odds
+	-- panel's found marks). Read-only, no arguments, the caller's save only, known species only (a bounded reply).
+	Net.Handle("Burrow.Index", {
+		rate = r.BurrowIndex,
+		args = {},
+		handler = function(player: Player): Net.Result
+			local profile = PlayerData.Get(player)
+			if not profile then
+				return Net.fail("NotReady")
+			end
+			local counts: { [string]: number } = {}
+			local index = profile.Data.Burrow.Index
+			if type(index) == "table" then
+				for species, entry in index do
+					if newConfig.animals[species] and type(entry) == "table" and type(entry.N) == "number" and entry.N > 0 then
+						counts[species] = entry.N
+					end
+				end
+			end
+			return Net.ok({ counts = counts })
+		end,
+	})
 	Net.Handle("Burrow.PutOut", { rate = r.BurrowMove, args = { T.guid }, handler = putOut })
 	Net.Handle("Burrow.TakeIn", { rate = r.BurrowMove, args = { T.guid }, handler = takeIn })
 	Net.Handle("Burrow.EquipBest", { rate = r.BurrowEquipBest, args = {}, handler = equipBest })
@@ -795,11 +853,46 @@ function BurrowService.Init(newConfig: Config)
 		rate = newConfig.rates.BurrowRelease,
 		args = { T.guid },
 		handler = function(player: Player, uid: string): Net.Result
+			if not maySellHere(player, uid) then
+				return Net.fail("NotAtStand")
+			end
 			local coins = BurrowService.Release(player, uid)
 			if coins then
 				ActivityService.Action(player, "release")
 			end
 			return if coins then Net.ok({ coins = coins }) else Net.fail("NotOwned")
+		end,
+	})
+	-- S2: the Sell stand's SELL (Gui/Sell picks several, then SURE?). All or what is owned; nothing is sold twice.
+	Net.Handle("Burrow.Sell", {
+		rate = r.BurrowSell,
+		args = { T.array(T.guid, GameConfig.Guards.sellMax) },
+		handler = function(player: Player, uids: { string }): Net.Result
+			local profile = PlayerData.Get(player)
+			if not profile then
+				return Net.fail("NotReady")
+			end
+			if not maySellHere(player, nil) then
+				return Net.fail("NotAtStand")
+			end
+			local seen: { [string]: boolean } = {}
+			local coins, sold = 0, 0
+			for _, uid in uids do
+				if not seen[uid] then
+					seen[uid] = true
+					local paid = sellOne(player, profile, uid)
+					if paid then
+						coins += paid
+						sold += 1
+					end
+				end
+			end
+			if sold == 0 then
+				return Net.fail("NotOwned")
+			end
+			publish(player)
+			ActivityService.Action(player, "release")
+			return Net.ok({ coins = coins, sold = sold })
 		end,
 	})
 	Net.Handle("Burrow.ResolveOverflow", {

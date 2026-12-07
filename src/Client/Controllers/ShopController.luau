@@ -21,6 +21,16 @@
 -- own maths), ODDS (the Odds panel on the cake's tab: its x100 past the cap), Roblox's price and BUY through
 -- Shop.PromptProduct; restricted accounts see only the free line (one every RainbowCake.freeEveryThrows throws) and the
 -- free cake's odds. Reviewed, not run.
+-- Round 24 (2026-12-05; Max approved proposal R24, "Yes, your picks"), greybox stand-ins for the GUI chat's SHOP cards:
+--   * the training ladder's row under Training (the owned step, the next one and what it does to this boulder's Dig
+--     Power per smash, Roblox's price, BUY through Shop.PromptProduct: the server checks the order);
+--   * the Rainbow Cake's packs of 3 and 10 under the cake's row (the same paid random item: the same Odds button, the
+--     same account rule, Roblox's price each);
+--   * coin packs (CoinPacks.Quote: the amounts come from the server's own function, the one the grant uses), hidden for
+--     an account that may not buy paid random items (bought coins can buy luck), with the two rules in words: bought
+--     coins cannot pay a rebirth and do not count on the coins leaderboard.
+--   Prices: Controllers/ProductPrice (Roblox's, never stored). On screen in Studio 2026-12-05: the three sets of rows
+--   with the server's amounts and "not on sale yet". Not run: a price, a Buy press that prompts (no product exists).
 -- Status: run in Studio (Phase 2; on screen 2026-11-26: the Training and luck rows, the shovel preview, buying and using a Carrot). Not clicked on screen: the gear rows and the Training-row Buy.
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -38,6 +48,8 @@ local Panel = require(script.Parent.Panel)
 local HudController = require(script.Parent.HudController)
 local Sfx = require(script.Parent.Sfx)
 local LihFolkConfig = require(ReplicatedStorage:WaitForChild("LihFolkConfig")) :: any
+local PaidMath = require(GameShared:WaitForChild("Pure"):WaitForChild("PaidMath"))
+local ProductPrice = require(script.Parent.ProductPrice)
 
 local ShopController = {}
 local shopPanel: Panel.Panel? = nil
@@ -48,9 +60,13 @@ local GREY = Color3.fromRGB(90, 95, 110)
 local BLUE = Color3.fromRGB(60, 120, 210)
 local MESSAGES: { [string]: string } = {
 	NotEnough = "Not enough coins yet.",
-	Unavailable = "Lucky Hour is not on sale yet.", -- no Developer Product id in LihFolkConfig yet
-	Restricted = "Lucky Hour is not available on your account.",
-	MaxStock = "You have the most Lucky Hour time you can hold.",
+	Unavailable = "That is not on sale yet.", -- no Developer Product id yet (GameConfig.ProductIds)
+	Restricted = "That is not available on your account.",
+	MaxStock = "You have the most of that you can hold.",
+	AlreadyOwned = "You already own that step.",
+	OutOfOrder = "Buy the step before it first.",
+	MaxCoins = "Your coins are almost at the most: that pack would not fit.",
+	NotReady = "One moment: your save is still loading.",
 	MaxLuck = "Your luck is already at the most.",
 	MaxReached = "That is the best one.",
 	NotOwned = "Buy one first.",
@@ -76,6 +92,16 @@ local cakePreview: { [string]: any }? = nil
 local cakePrice: number? = nil
 local cakeFetching = false
 local fetching = false
+-- Round 24: the training ladder's row, the cake packs' row and the coin packs' rows
+type TrainRow = { label: TextLabel, buy: TextButton }
+local train: TrainRow? = nil
+type CakePackRow = { label: TextLabel, odds: TextButton, buttons: { TextButton } }
+local cakePacks: CakePackRow? = nil
+type CoinRow = { id: string, hours: number, label: TextLabel, buy: TextButton }
+local coinRows: { CoinRow } = {}
+local coinNote: TextLabel? = nil
+local coinQuote: { [string]: any }? = nil -- CoinPacks.Quote
+local coinFetching = false
 
 local function attr(name: string, default: any): any
 	local value = player:GetAttribute(name)
@@ -135,7 +161,7 @@ local function previewLine(): string?
 		return nil
 	end
 	if p.atCap then
-		return `<font color="#c8f0c8">Your luck is already at the most (x{GameConfig.Luck.cap})</font>`
+		return `<font color="#c8f0c8">Your luck is already at the most (x{Ui.luck(GameConfig.Roll.maxLuck)})</font>`
 	end
 	return `<font color="#c8f0c8">{p.animal}: {p.now} -> {p.after}</font>`
 end
@@ -195,6 +221,89 @@ local function mmss(seconds: number): string
 	return string.format("%d:%02d", s // 60, s % 60)
 end
 
+-- The training ladder's row: the owned step, the next one, what it does to this boulder, Roblox's price.
+local function trainingNext(): (number, number?, string?)
+	local T = GameConfig.Training
+	local owned = PaidMath.owned(T.steps, attr("TrainingMultiplier", 1))
+	local index, multiplier = PaidMath.nextStep(T.steps, owned)
+	return owned, multiplier, if index then T.productKeys[index] else nil
+end
+
+local function refreshTraining()
+	local row = train
+	if not row then
+		return
+	end
+	local T = GameConfig.Training
+	local owned, nextOne, key = trainingNext()
+	local boulder = GameConfig.Smash.boulders[math.clamp(attr("BoulderTier", 1), 1, #GameConfig.Smash.boulders)]
+	local lines = { `<b>Training boost</b>  {if owned > 1 then `x{owned} Dig Power per smash` else "none bought yet"}` }
+	if nextOne and key then
+		table.insert(lines, `<font color="#9fd6ff">Next: x{nextOne}  ({boulder.name}: +{Ui.number(boulder.perSmash * owned)} -> +{Ui.number(boulder.perSmash * nextOne)} Dig Power per smash)</font>`)
+		table.insert(lines, `Kept for good, also when you rebirth. Bought in order, up to x{T.steps[#T.steps]}.`)
+		local price = ProductPrice.get(key)
+		row.buy.Text = if price and T.enabled then `Buy x{nextOne}\nR$ {price}` else "Not on\nsale yet"
+		row.buy.BackgroundColor3 = if price and T.enabled then GREEN else GREY
+	else
+		table.insert(lines, `<font color="#ffd36b">The top step: x{owned} for good, also when you rebirth.</font>`)
+		row.buy.Text = "MAX"
+		row.buy.BackgroundColor3 = GREY
+	end
+	row.label.Text = table.concat(lines, "\n")
+end
+
+local function hoursText(hours: number): string
+	if hours >= 48 and hours % 24 == 0 then
+		return `{hours // 24} days`
+	end
+	return if hours == 1 then "1 hour" else `{hours} hours`
+end
+
+-- The coin packs' rows: amounts from the server (the grant's own function), prices from Roblox.
+local function refreshCoins()
+	local q = coinQuote
+	local allowed = attr("PaidRandomAllowed", false) == true
+	local amounts: { [string]: any } = {}
+	for _, pack in (if q then q.packs else {}) :: { any } do
+		amounts[pack.id] = pack
+	end
+	for _, row in coinRows do
+		local pack = amounts[row.id]
+		local price = ProductPrice.get(row.id)
+		local lines = { `<b>{hoursText(row.hours)} of your income</b>  {if pack then `+{Ui.number(pack.amount)} coins` else "..."}` }
+		if not allowed then
+			lines = { `<b>{hoursText(row.hours)} of your income</b>  not available on your account` }
+		elseif q and q.floor then
+			table.insert(lines, "Your plot earns little yet: this is the smallest size a pack can be.")
+		elseif pack and not pack.fits then
+			table.insert(lines, "Your coins are almost at the most: this pack would not fit.")
+		end
+		row.label.Text = table.concat(lines, "\n")
+		row.buy.Visible = allowed
+		local onSale = price ~= nil and q ~= nil and q.enabled == true
+		row.buy.Text = if onSale then `Buy\nR$ {price}` else "Not on\nsale yet"
+		row.buy.BackgroundColor3 = if onSale and pack and pack.fits then GREEN else GREY
+	end
+	local note = coinNote
+	if note then
+		local bought = attr("CoinsBought", 0)
+		note.Text = `Bought coins buy gear and snacks. They cannot pay a rebirth and do not count on the coins leaderboard.{if bought > 0 then ` You hold {Ui.number(bought)} bought coins: they are spent first.` else ""}`
+	end
+end
+
+local function fetchCoins()
+	if coinFetching or #coinRows == 0 then
+		return
+	end
+	coinFetching = true
+	task.spawn(function()
+		local result = Net.Request("CoinPacks.Quote")
+		coinQuote = if result.ok then result.data else nil
+		coinFetching = false
+		refreshCoins()
+	end)
+end
+
 -- The Lucky Hour row (a stand-in for the GUI chat's card).
 local function refreshLucky()
 	local row = lucky
@@ -211,7 +320,7 @@ local function refreshLucky()
 		if p.extends then
 			table.insert(lines, `Adds {mmss(L.seconds)} to your Lucky Hour: luck stays x{Ui.luck(p.luckNow)} ({mmss(attr("LuckyHourLeft", 0))} left)`)
 		else
-			table.insert(lines, `<font color="#c8f0c8">{p.animal} ({p.layer}): {p.now} -> {p.after}   luck x{Ui.luck(p.luckNow)} -> x{Ui.luck(p.luckWith)} (most x{p.cap})</font>`)
+			table.insert(lines, `<font color="#c8f0c8">{p.animal} ({p.layer}): {p.now} -> {p.after}   luck x{Ui.luck(p.luckNow)} -> x{Ui.luck(p.luckWith)}{if p.uncapped then "" else ` (most x{p.cap})`}</font>`)
 		end
 		if p.maxed then
 			table.insert(lines, "You have the most Lucky Hour time you can hold.")
@@ -265,7 +374,9 @@ local function refreshCake()
 	local allowed = attr("PaidRandomAllowed", false) == true
 	local p = cakePreview
 	local free, paid = attr(`SnackStock_{R.freeId}`, 0), attr(`SnackStock_{R.paidId}`, 0)
-	local lines = { "<b>Rainbow Cake</b>  one throw: x100 luck past the luck cap, and a PERFECT dig" }
+	local lines = { if GameConfig.Roll.mode == "rarestFirst"
+		then "<b>Rainbow Cake</b>  one throw: x100 luck, and a PERFECT dig"
+		else "<b>Rainbow Cake</b>  one throw: x100 luck past the luck cap, and a PERFECT dig" }
 	if p then
 		table.insert(lines, `<font color="#f0c8f0">{p.animal} ({p.layer}): {p.now} -> {p.after}   luck x{Ui.luck(p.luckNow)} -> x{Ui.luck(p.luckWith)}</font>`)
 	end
@@ -274,6 +385,44 @@ local function refreshCake()
 	row.buy.Visible = allowed
 	row.buy.Text = if cakePrice then `Buy\nR$ {cakePrice}` else "Not on\nsale yet"
 	row.buy.BackgroundColor3 = if cakePrice and free + paid < R.maxOwned then GREEN else GREY
+	-- Round 24: the packs (the same cake, the same rules; each its own product with Roblox's own price)
+	local packs = cakePacks
+	if packs then
+		packs.label.Text = if allowed
+			then "<b>Rainbow Cake packs</b>  the same cake, more in one purchase\nThe same odds as one cake: the Odds button shows them."
+			else "<b>Rainbow Cake packs</b>  not available on your account"
+		packs.odds.Visible = allowed
+		for i, pack in R.packs :: { any } do
+			local button = packs.buttons[i]
+			if button then
+				local price = ProductPrice.get(pack.productKey)
+				button.Visible = allowed
+				button.Text = if price then `{pack.count} cakes\nR$ {price}` else `{pack.count} cakes\nnot on sale`
+				button.BackgroundColor3 = if price and free + paid + pack.count <= R.maxOwned then GREEN else GREY
+			end
+		end
+	end
+end
+
+-- Roblox's price for the Rainbow Cake (nil: no product id yet, or Roblox did not answer). Yields.
+local function lookUpCakePrice(): number?
+	local product = LihFolkConfig.Receipts.products[GameConfig.RainbowCake.productKey]
+	local id = if product then product.id else 0
+	if id <= 0 then
+		return nil
+	end
+	local ok, info = pcall(function()
+		return (MarketplaceService :: any):GetProductInfoAsync(id, Enum.InfoType.Product)
+	end)
+	if not ok then
+		ok, info = pcall(function()
+			return MarketplaceService:GetProductInfo(id, Enum.InfoType.Product)
+		end)
+	end
+	if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
+		return info.PriceInRobux
+	end
+	return nil
 end
 
 local function fetchCake()
@@ -286,22 +435,7 @@ local function fetchCake()
 		local allowed = attr("PaidRandomAllowed", false) == true
 		local result = Net.Request("Den.PreviewSnack", if allowed then R.paidId else R.freeId)
 		cakePreview = if result.ok then result.data else nil
-		local product = LihFolkConfig.Receipts.products[R.productKey]
-		local id = if product then product.id else 0
-		cakePrice = nil
-		if id > 0 then
-			local ok, info = pcall(function()
-				return (MarketplaceService :: any):GetProductInfoAsync(id, Enum.InfoType.Product)
-			end)
-			if not ok then
-				ok, info = pcall(function()
-					return MarketplaceService:GetProductInfo(id, Enum.InfoType.Product)
-				end)
-			end
-			if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
-				cakePrice = info.PriceInRobux
-			end
-		end
+		cakePrice = lookUpCakePrice()
 		cakeFetching = false
 		refreshCake()
 	end)
@@ -331,6 +465,21 @@ function ShopController.Start()
 		fetchPreview()
 		fetchLucky()
 		fetchCake()
+		refreshTraining()
+		fetchCoins()
+		-- Roblox's prices for round 24's products (asked once each; nil while a product has no id)
+		local keys = table.clone(GameConfig.Training.productKeys)
+		for _, pack in GameConfig.RainbowCake.packs do
+			table.insert(keys, pack.productKey)
+		end
+		for _, pack in GameConfig.CoinPacks.packs do
+			table.insert(keys, pack.id)
+		end
+		ProductPrice.load(keys, function()
+			refreshTraining()
+			refreshCake()
+			refreshCoins()
+		end)
 	end
 
 	local order = 0
@@ -349,6 +498,24 @@ function ShopController.Start()
 			request("Gear.Upgrade", "Boulder", math.clamp(attr("BoulderTier", 1), 1, #GameConfig.Smash.boulders) + 1)
 		end)
 	end
+	-- Round 24: the training ladder (Robux). The server checks the order at the prompt; a step is kept for good.
+	do
+		local label, buttons = Panel.row(panel, nextOrder(), 1, 84)
+		train = { label = label, buy = buttons[1] }
+		buttons[1].Activated:Connect(function()
+			local _, _, key = trainingNext()
+			if key then
+				request("Shop.PromptProduct", key)
+			end
+		end)
+		for _, name in { "TrainingMultiplier", "BoulderTier" } do
+			player:GetAttributeChangedSignal(name):Connect(function()
+				if panel.frame.Visible then
+					refreshTraining()
+				end
+			end)
+		end
+	end
 	Panel.heading(panel, nextOrder(), "Gear  (kept when you rebirth)")
 	-- D1: Habitat and Backpack in the lantern's and the cage's places
 	for _, kind in { "Shovel", "Habitat", "Backpack", "Room" } do
@@ -365,8 +532,27 @@ function ShopController.Start()
 	Panel.heading(panel, nextOrder(), "Snacks  (one is used per dive)")
 	for _, id in GameConfig.SnackOrder do
 		local buttons = if id == "None" then 1 else 3
-		local label, list = Panel.row(panel, nextOrder(), buttons)
+		local label, list = Panel.row(panel, nextOrder(), buttons, if id == "None" then nil else 84)
 		local row: SnackRow = { id = id, label = label, use = list[buttons] }
+		-- Each snack's own odds, before buying it (the styled Odds panel has no snack tabs; round 25). A narrow
+		-- button left of the row's own, with the text block made that much narrower.
+		local oddsWidth = 0.1
+		label.Size = UDim2.new(1 - buttons * 0.2 - 0.03 - oddsWidth - 0.015, 0, 1, -8)
+		local odds = Ui.button({
+			Name = "Odds",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1 - buttons * 0.2 - 0.01, 0, 0.5, 0),
+			Size = UDim2.new(oddsWidth, 0, 0, 48),
+			Text = "Odds",
+			TextScaled = false,
+			TextSize = 14,
+			BackgroundColor3 = Color3.fromRGB(60, 150, 255),
+			ZIndex = 23,
+		}, label.Parent)
+		Ui.corner(odds, 0.2)
+		odds.Activated:Connect(function()
+			HudController.OpenOdds(nil, id)
+		end)
 		if id ~= "None" then
 			row.buy1, row.buy10 = list[1], list[2]
 			list[1].Text = "Buy 1"
@@ -422,6 +608,9 @@ function ShopController.Start()
 			request("Shop.PromptProduct", GameConfig.RainbowCake.productKey)
 		end)
 		cake = { label = label, odds = buttons[1], buy = buttons[2] }
+		task.spawn(function()
+			cakePrice = lookUpCakePrice() -- the dig bar's cake slot shows it while none are owned
+		end)
 		player.AttributeChanged:Connect(function(name: string)
 			if (name == "PaidRandomAllowed" or name:sub(1, 11) == "SnackStock_" or name == "SnackArmed") and panel.frame.Visible then
 				fetchCake()
@@ -433,6 +622,56 @@ function ShopController.Start()
 			end
 		end)
 	end
+	-- Round 24: the Rainbow Cake's packs, right under the cake's own row (its effect line and its Odds come first)
+	do
+		local R = GameConfig.RainbowCake
+		local label, buttons = Panel.row(panel, nextOrder(), 1 + #R.packs, 84)
+		buttons[1].Text = "Odds"
+		buttons[1].Activated:Connect(function()
+			HudController.OpenOdds(nil, if attr("PaidRandomAllowed", false) == true then R.paidId else R.freeId)
+		end)
+		local list = {}
+		for i, pack in R.packs do
+			local button = buttons[i + 1]
+			table.insert(list, button)
+			button.Activated:Connect(function()
+				request("Shop.PromptProduct", pack.productKey)
+			end)
+		end
+		cakePacks = { label = label, odds = buttons[1], buttons = list }
+	end
+	-- Round 24: coin packs (Robux). Hours of your own income; the amounts come from the server.
+	if GameConfig.CoinPacks.enabled then
+		Panel.heading(panel, nextOrder(), "Coins  (Robux)")
+		for _, pack in GameConfig.CoinPacks.packs do
+			local label, buttons = Panel.row(panel, nextOrder(), 1)
+			local row: CoinRow = { id = pack.id, hours = pack.hours, label = label, buy = buttons[1] }
+			table.insert(coinRows, row)
+			row.buy.Activated:Connect(function()
+				request("Shop.PromptProduct", pack.id)
+			end)
+		end
+		local note = Panel.heading(panel, nextOrder(), "")
+		note.TextSize = 14
+		note.TextWrapped = true
+		note.Size = UDim2.new(1, -10, 0, 56)
+		coinNote = note
+		for _, name in { "IncomePerSecond", "CoinMultiplier", "PaidRandomAllowed", "CoinsBought" } do
+			player:GetAttributeChangedSignal(name):Connect(function()
+				if panel.frame.Visible then
+					fetchCoins()
+				end
+			end)
+		end
+	end
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId: number, _productId: number, purchased: boolean)
+		if purchased and userId == player.UserId then
+			task.delay(1, function()
+				refreshTraining()
+				fetchCoins()
+			end)
+		end
+	end)
 	local footer = Panel.heading(panel, nextOrder(), "Shovels and snacks raise your luck: rarer animals more often. Luck never makes anything certain. Exact odds: the Odds button. Deeper layers open only by training at the boulder.")
 	footer.TextSize = 14
 	footer.TextWrapped = true -- several lines: it must never be cut off on a phone
@@ -463,6 +702,8 @@ function ShopController.Start()
 		end)
 	end
 	refresh()
+	refreshTraining()
+	refreshCoins()
 end
 
 -- Opens the panel (the hub's gear shop and snack stand call this).
@@ -470,6 +711,35 @@ function ShopController.Open()
 	if shopPanel then
 		Panel.open(shopPanel)
 	end
+end
+
+-- The Rainbow Cake's Roblox price for the dig bar's snack slot (nil: not known yet, or the product has no id yet).
+function ShopController.CakePrice(): number?
+	return cakePrice
+end
+
+-- The dig bar's BUY (the Rainbow Cake tapped with none left): opens the shop at the cake's row, where its effect, the
+-- odds as they would be with it and the Odds button come before Roblox's prompt (the paid-random rules). This never
+-- prompts by itself: the row's Buy button does.
+function ShopController.OpenCake()
+	local panel = shopPanel
+	if not panel then
+		return
+	end
+	Panel.open(panel)
+	local row = cake
+	if not row then
+		return
+	end
+	task.defer(function()
+		local frame = row.label.Parent
+		if not frame or not frame:IsA("GuiObject") then
+			return
+		end
+		local list = panel.list
+		local y = frame.AbsolutePosition.Y - list.AbsolutePosition.Y + list.CanvasPosition.Y - 40 -- its heading too
+		list.CanvasPosition = Vector2.new(0, math.max(0, y))
+	end)
 end
 
 return ShopController

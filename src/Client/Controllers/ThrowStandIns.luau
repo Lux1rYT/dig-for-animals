@@ -4,17 +4,14 @@
 --
 -- Plain stand-ins for the D1 pieces the GUI chat has not drawn yet (the master chat, 2026-12-02: "use plain stand-ins
 -- and tell the GUI chat what data they need"). Greybox on purpose; they decide nothing, the server checks everything:
---   * the snack chip beside the dig bar (Chip(true) while the bar charges): the equipped snack, else the first one
---     owned, and how many are left. A tap arms one for this throw (Gear.ArmSnack(id)); a second tap disarms ("None").
---     The server takes it at the strike only when armed, and the luck card includes it.
 --   * "Backpack full!" when DIG is refused (Dive.Start "BackpackFull", data { weakest }): it names the weakest animal and
 --     what it sells for on the button, so the tap is the confirmation; it sells exactly that animal through the normal
 --     sell path (Burrow.Release(uid)). Nothing is sold without the tap.
 --   * MY ANIMALS: a plain button that opens the GUI chat's drafted panel (Gui/MyAnimals) on the server's state
 --     (Burrow.Mine, Burrow.MineChanged); PUT OUT / TAKE IN / EQUIP BEST go to Burrow.PutOut / TakeIn / EquipBest.
---   * the Rainbow Cake's chip (2026-12-02), under the snack chip while the bar charges and a cake is owned: a tap arms
---     one (the free ones first), a second tap disarms. Armed, the throw rolls at x100 past the cap and the server judges
---     the bar PERFECT; the GUI chat's DigCharge draws the full bar.
+--     It hides while the dig bar charges (Charging).
+-- The snack chip and the Rainbow Cake's chip are gone (2026-12-05): the GUI chat's snack bar on the dig bar replaced
+-- them (DiveController, Gui/DigCharge setSnacks).
 -- Status: reviewed, not run.
 
 local Players = game:GetService("Players")
@@ -31,136 +28,41 @@ local Gui = script.Parent.Parent:WaitForChild("Gui")
 local Device = require(Gui:WaitForChild("Device"))
 
 local player = Players.LocalPlayer
-local NONE = "None"
 
 local ThrowStandIns = {}
 
 local gui: ScreenGui? = nil
-local chip: TextButton? = nil
-local chipOn = false
 local full: Frame? = nil
 local fullText: TextLabel? = nil
 local sellButton: TextButton? = nil
 local offer: { [string]: any }? = nil
 local busy = false
 local animalsButton: TextButton? = nil
-local cakeChip: TextButton? = nil
 
 local function attr(name: string, default: any): any
 	local v = player:GetAttribute(name)
 	return if v == nil then default else v
 end
 
--- The snack the chip offers: the equipped one while some are left, else the first owned in SnackOrder.
-local function chipSnack(): string?
-	local equipped = attr("Snack", NONE)
-	-- only the coin ladder here: the Rainbow Cake has its own chip
-	if equipped ~= NONE and table.find(GameConfig.SnackOrder, equipped) and attr(`SnackStock_{equipped}`, 0) > 0 then
-		return equipped
-	end
-	for _, id in GameConfig.SnackOrder do
-		if id ~= NONE and attr(`SnackStock_{id}`, 0) > 0 then
-			return id
-		end
-	end
-	return nil
-end
+local charging = false
+local covered = false
 
-local function cakeIds(): (string, string)
-	return GameConfig.RainbowCake.freeId, GameConfig.RainbowCake.paidId
-end
-
-local function drawCake()
-	local k = cakeChip
-	if not k then
-		return
-	end
-	local freeId, paidId = cakeIds()
-	local free, paid = attr(`SnackStock_{freeId}`, 0), attr(`SnackStock_{paidId}`, 0)
-	k.Visible = chipOn and free + paid > 0
-	local current = attr("Snack", NONE)
-	local armed = attr("SnackArmed", false) == true and (current == freeId or current == paidId)
-	if armed then
-		k.Text = `RAINBOW CAKE READY  x100 luck + PERFECT  ({free + paid} left)`
-		k.BackgroundColor3 = Color3.fromRGB(200, 90, 200)
-	else
-		k.Text = `Rainbow Cake x{free + paid}  -  tap: x100 luck + full bar`
-		k.BackgroundColor3 = Color3.fromRGB(120, 70, 150)
-	end
-end
-
-local function tapCake()
-	if busy then
-		return
-	end
-	local freeId, paidId = cakeIds()
-	local current = attr("Snack", NONE)
-	local armed = attr("SnackArmed", false) == true and (current == freeId or current == paidId)
-	local id = if armed then NONE elseif attr(`SnackStock_{freeId}`, 0) > 0 then freeId else paidId
-	busy = true
-	local result = Net.Request("Gear.ArmSnack", id)
-	busy = false
-	if not result.ok then
-		HudController.Banner(Feedback.Text(result.code), Color3.fromRGB(255, 150, 120), 1.5)
-	end
-	drawCake()
-end
-
-local function drawChip()
-	drawCake()
-	local c = chip
-	if not c then
-		return
-	end
-	c.Visible = chipOn
+local function showAnimalsButton()
 	if animalsButton then
-		animalsButton.Visible = not chipOn
-	end
-	if not chipOn then
-		return
-	end
-	local id = chipSnack()
-	local armed = attr("SnackArmed", false) == true
-	if not id then
-		c.Text = "No snacks (the shop sells them)"
-		c.BackgroundColor3 = Color3.fromRGB(90, 90, 95)
-		c.AutoButtonColor = false
-		return
-	end
-	local def = GameConfig.Snacks[id]
-	local count = attr(`SnackStock_{id}`, 0)
-	c.AutoButtonColor = true
-	if armed and attr("Snack", NONE) == id then
-		c.Text = `{def.name} READY  x{Ui.luck(def.luck or 1)} luck  ({count} left)`
-		c.BackgroundColor3 = Color3.fromRGB(60, 170, 80)
-	else
-		c.Text = `Snack: {def.name} x{count}  - tap to use`
-		c.BackgroundColor3 = Color3.fromRGB(150, 110, 60)
+		animalsButton.Visible = not charging and not covered
 	end
 end
 
-local function tapChip()
-	if busy then
-		return
-	end
-	local id = chipSnack()
-	if not id then
-		return
-	end
-	busy = true
-	local armed = attr("SnackArmed", false) == true and attr("Snack", NONE) == id
-	local result = Net.Request("Gear.ArmSnack", if armed then NONE else id)
-	busy = false
-	if not result.ok then
-		HudController.Banner(Feedback.Text(result.code), Color3.fromRGB(255, 150, 120), 1.5)
-	end
-	drawChip()
+-- The dig bar charges (DiveController): MY ANIMALS steps aside.
+function ThrowStandIns.Charging(on: boolean)
+	charging = on
+	showAnimalsButton()
 end
 
--- Shows or hides the snack chip (DiveController: while the dig bar charges).
-function ThrowStandIns.Chip(on: boolean)
-	chipOn = on
-	drawChip()
+-- A server-wide announcement shows in its place (OddsScreens, round 25): MY ANIMALS steps aside for it too.
+function ThrowStandIns.Covered(on: boolean)
+	covered = on
+	showAnimalsButton()
 end
 
 local function hideFull()
@@ -209,33 +111,6 @@ end
 function ThrowStandIns.Start()
 	local screen = Ui.screen("ThrowStandIns", 8)
 	gui = screen
-
-	local c = Ui.button({
-		Name = "SnackChip",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 16, 0.4, 0),
-		Size = UDim2.fromOffset(300, 46),
-		Visible = false,
-	}, screen)
-	c.Activated:Connect(tapChip)
-	chip = c
-	local k = Ui.button({
-		Name = "CakeChip",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 16, 0.4, 54),
-		Size = UDim2.fromOffset(340, 46),
-		Visible = false,
-	}, screen)
-	k.Activated:Connect(tapCake)
-	cakeChip = k
-	for _, name in { "Snack", "SnackArmed" } do
-		player:GetAttributeChangedSignal(name):Connect(drawChip)
-	end
-	player.AttributeChanged:Connect(function(name: string)
-		if string.sub(name, 1, 11) == "SnackStock_" then
-			drawChip()
-		end
-	end)
 
 	local f = Ui.make("Frame", {
 		Name = "BackpackFull",
@@ -363,6 +238,7 @@ function ThrowStandIns.Start()
 		end
 	end)
 	animalsButton = open
+	showAnimalsButton()
 end
 
 return ThrowStandIns

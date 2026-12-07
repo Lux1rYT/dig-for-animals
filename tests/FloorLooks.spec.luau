@@ -158,4 +158,138 @@ return function()
 			h1:Destroy()
 		end)
 	end)
+
+	describe("FloorLooks.soil", function()
+		it("is valid, and gives a listed biome its own material and colours and the others the ground look", function()
+			FloorLooks.validateSoil()
+			local S = GameConfig.FloorLooks.soil
+			local pink = Color3.fromRGB(200, 100, 160)
+			local listed, unlisted = nil, nil
+			for index = 1, 10 do
+				if S.on and S.byBiome[index] then
+					listed = listed or index
+				else
+					unlisted = unlisted or index
+				end
+			end
+			if listed then
+				local own = S.byBiome[listed]
+				local soil = FloorLooks.soil(listed, pink)
+				expect(soil.own).to.equal(true)
+				expect(soil.material).to.equal((Enum.Material :: any)[own.material])
+				expect(soil.color).to.equal(Color3.fromRGB(own.color[1], own.color[2], own.color[3]))
+				expect(#soil.stoneColors > 0).to.equal(true)
+			end
+			if unlisted then
+				local soil = FloorLooks.soil(unlisted, pink)
+				expect(soil.own).to.equal(false)
+				expect(soil.material).to.equal(Enum.Material.SmoothPlastic)
+				expect(soil.color).to.equal(FloorLooks.ground(pink))
+			end
+			-- the surface crust (biome 0) takes biome 1's soil
+			expect(FloorLooks.soil(0, pink).material).to.equal(FloorLooks.soil(1, pink).material)
+		end)
+	end)
+
+	describe("FloorLooks.dress", function()
+		local pink = Color3.fromRGB(200, 100, 160)
+		local overlay = { image = "rbxassetid://112640579730049", studsPerTile = 4, transparency = 0 }
+		local function plain(o)
+			local soil = FloorLooks.soil(99, pink)
+			soil.overlay = o
+			return soil
+		end
+		local function textures(p)
+			local list = {}
+			for _, c in p:GetChildren() do
+				if c:IsA("Texture") then
+					table.insert(list, c)
+				end
+			end
+			return list
+		end
+
+		it("lays the overlay on the face that looks up, even on a turned cylinder", function()
+			local disc = Instance.new("Part")
+			disc.Shape = Enum.PartType.Cylinder
+			disc.CFrame = CFrame.Angles(0, 0, math.rad(90)) -- as the drop's floor and crusts: the cylinder's +X looks up
+			FloorLooks.dress(disc, plain(overlay))
+			local list = textures(disc)
+			expect(#list).to.equal(1)
+			expect(list[1].Face).to.equal(Enum.NormalId.Right)
+			expect(list[1].Texture).to.equal(overlay.image)
+			expect(list[1].StudsPerTileU).to.equal(4)
+			disc:Destroy()
+		end)
+		it("lays it on the side facing a point for a lining box", function()
+			local box = Instance.new("Part")
+			box.CFrame = CFrame.new(10, 5, 0) -- its -X side (Left) faces the shaft at the origin
+			FloorLooks.dress(box, plain(overlay), Vector3.new(0, -50, 0))
+			local list = textures(box)
+			expect(#list).to.equal(1)
+			expect(list[1].Face).to.equal(Enum.NormalId.Left)
+			box:Destroy()
+		end)
+		it("adds nothing for a soil with no overlay or variant", function()
+			local p = Instance.new("Part")
+			FloorLooks.dress(p, plain(nil))
+			expect(#textures(p)).to.equal(0)
+			expect(p.MaterialVariant).to.equal("")
+			p:Destroy()
+		end)
+		it("finds the place's MaterialVariant built from the config's values, and the soil uses it", function()
+			local MaterialService = game:GetService("MaterialService")
+			for index, own in GameConfig.FloorLooks.soil.byBiome do
+				local v = own.variant
+				local made = v and MaterialService:FindFirstChild(v.name)
+				if v and v.colorMap and GameConfig.FloorLooks.soil.on then
+					expect(made ~= nil and made:IsA("MaterialVariant")).to.equal(true)
+					expect(made.ColorMap).to.equal(v.colorMap)
+					expect(made.NormalMap).to.equal(v.normalMap or "")
+					expect(made.RoughnessMap).to.equal(v.roughnessMap or "")
+					expect(made.BaseMaterial.Name).to.equal(v.base or made.BaseMaterial.Name)
+					expect(made.StudsPerTile).to.equal(v.studsPerTile or made.StudsPerTile)
+					expect(made.MaterialPattern.Name).to.equal(v.pattern or made.MaterialPattern.Name)
+					local soil = FloorLooks.soil(index, Color3.new(1, 1, 1))
+					expect(soil.variant).to.equal(v.name)
+					expect(soil.material).to.equal(made.BaseMaterial)
+					expect(soil.overlay).to.equal(nil)
+				end
+			end
+		end)
+		it("uses a biome's MaterialVariant once it is in MaterialService, and the overlay until then", function()
+			local S = GameConfig.FloorLooks.soil
+			local index = nil
+			for i, own in S.byBiome do
+				if own.variant and own.overlay then
+					index = i
+				end
+			end
+			if not (S.on and index) then
+				return
+			end
+			local name = S.byBiome[index].variant.name
+			local MaterialService = game:GetService("MaterialService")
+			if MaterialService:FindFirstChild(name) then
+				return -- the real variant is in the place; the capture checks it
+			end
+			local before = FloorLooks.soil(index, pink)
+			expect(before.overlay ~= nil).to.equal(true)
+			expect(before.variant).to.equal(nil)
+			local v = Instance.new("MaterialVariant")
+			v.Name = name
+			v.BaseMaterial = Enum.Material.Concrete
+			v.Parent = MaterialService
+			local after = FloorLooks.soil(index, pink)
+			v:Destroy()
+			expect(after.variant).to.equal(name)
+			expect(after.overlay).to.equal(nil)
+			expect(after.material).to.equal(Enum.Material.Concrete)
+			local p = Instance.new("Part")
+			FloorLooks.dress(p, after)
+			expect(p.MaterialVariant).to.equal(name)
+			expect(#textures(p)).to.equal(0)
+			p:Destroy()
+		end)
+	end)
 end

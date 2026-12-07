@@ -46,7 +46,8 @@ Config.Inventory = {
 -- boosts, policy exclusion, EffectiveLuck attribute). The game has no eggs:
 -- den rolls go through DenService on top of Odds.
 Config.Eggs = {
-	maxLuck = GameConfig.Luck.cap,
+	-- the luck's one upper bound: Luck.cap in the ranked roll, Roll.ceiling in D3's rarest-first roll (no cap)
+	maxLuck = GameConfig.Roll.maxLuck,
 	eggs = {},
 }
 
@@ -68,16 +69,33 @@ Config.Shop = {
 	passes = {}, -- Phase 5
 }
 
+-- Developer Products (the one ProcessReceipt: LihFolk Receipts). The ids live in GameConfig.ProductIds (0 until Max
+-- creates the product); prices are never stored (the client shows GetProductInfoAsync's PriceInRobux).
+local ids = GameConfig.ProductIds :: { [string]: number }
+local products: { [string]: any } = {
+	-- Lucky Hour (GameConfig.LuckyHour): a luck modifier, so paidRandom (the Shop's prompt path gates it on
+	-- PolicyService, failing closed).
+	LuckyHour = { id = ids.LuckyHour or 0, paidRandom = true, custom = "LuckyHour" },
+	-- The Rainbow Cake (GameConfig.Snacks.RainbowCake): one bought cake per purchase, a luck modifier (paidRandom).
+	RainbowCake = { id = ids.RainbowCake or 0, paidRandom = true, reward = { kind = "item", item = "RainbowCake", count = 1 } },
+}
+-- Round 24 (Max, 2026-12-05). Rainbow Cake packs: the same paid random item, more cakes a purchase.
+for _, pack in GameConfig.RainbowCake.packs :: { any } do
+	products[pack.productKey] = { id = ids[pack.productKey] or 0, paidRandom = true, reward = { kind = "item", item = GameConfig.RainbowCake.paidId, count = pack.count } }
+end
+-- The training ladder: a fixed multiplier (not random, no gate). Each step's grant is registered under its own key
+-- (TrainingService).
+for _, key in GameConfig.Training.productKeys :: { string } do
+	products[key] = { id = ids[key] or 0, custom = key }
+end
+-- Coin packs: the grant is the buyer's own income (CoinPackService), registered under the pack's key. paidRandom:
+-- bought coins can buy luck (shovels, snacks), so an account that may not buy paid random items cannot buy coins.
+for _, pack in GameConfig.CoinPacks.packs :: { any } do
+	products[pack.id] = { id = ids[pack.id] or 0, paidRandom = true, custom = pack.id }
+end
+
 Config.Receipts = {
-	products = {
-		-- Lucky Hour (GameConfig.LuckyHour): a luck modifier, so paidRandom (the Shop's prompt path gates it on
-		-- PolicyService, failing closed). id 0 until Max creates the Developer Product on the Creator Dashboard; prices
-		-- are never stored here (the client shows GetProductInfoAsync's PriceInRobux).
-		LuckyHour = { id = 0, paidRandom = true, custom = "LuckyHour" },
-		-- The Rainbow Cake (GameConfig.Snacks.RainbowCake): one bought cake per purchase, a luck modifier (paidRandom).
-		-- id 0 until Max creates the Developer Product.
-		RainbowCake = { id = 0, paidRandom = true, reward = { kind = "item", item = "RainbowCake", count = 1 } },
-	},
+	products = products,
 }
 
 return Config

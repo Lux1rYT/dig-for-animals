@@ -9,7 +9,9 @@
 -- hourglass icon added: run in Studio (the HUD and the coins board showed "1.15K").
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Sfx = require(script.Parent.Sfx)
+local RollMath = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("RollMath"))
 
 local Ui = {}
 
@@ -199,6 +201,9 @@ end
 -- shows more luck than the server uses), trailing zeros trimmed.
 -- 1.15 -> "1.15", 2 -> "2", 1.05 x 1.2 = 1.26 -> "1.26".
 function Ui.luck(value: number): string
+	if value >= 1000 then
+		return RollMath.format(value) -- D3: luck has no cap, so big ones read 1,234 / 12.3K / 4.5M
+	end
 	local text = string.format("%.2f", math.floor(value * 100 + 1e-6) / 100)
 	return (text:gsub("0+$", ""):gsub("%.$", ""))
 end

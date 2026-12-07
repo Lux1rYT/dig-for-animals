@@ -10,6 +10,8 @@
 -- is what opens biomes, so the panel says a rebirth sends you back to the first
 -- biome, and the button waits until Rebirth.needsBiome is open (S1: it was a layer).
 -- Status: run in Studio (Phase 2; the Q18 lines and the locked needsLayer button on screen 2026-11-26); the unlocked button and a rebirth from it not run.
+-- Round 24 (2026-12-05): bought coins (the CoinsBought attribute, coin packs) are left out of what can pay a rebirth,
+-- and the kept list names the training boost. The server's refusal run 2026-12-05; the panel's lines not looked at.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,6 +40,7 @@ local MESSAGES: { [string]: string } = {
 	Busy = "Finish your dive (and any burrow choice) first.",
 	MaxReached = "You have reached the last rebirth.",
 	NeedsLayer = "Open the Magma Core first: train at the boulder.",
+	BoughtCoins = "Bought coins cannot pay a rebirth. Earn the rest by playing.",
 }
 local LINES = 8
 
@@ -92,6 +95,9 @@ function RebirthController.Start()
 		local n = attr("Rebirths", 0)
 		local cost = RebirthMath.cost(n, GameConfig.Rebirth)
 		local coins = attr("Coins", 0)
+		-- Round 24: bought coins (coin packs) cannot pay a rebirth; the server checks the same sum.
+		local bought = math.clamp(attr("CoinsBought", 0), 0, coins)
+		local own = coins - bought
 		local now, after = RebirthMath.multiplier(n, GameConfig.Rebirth), RebirthMath.multiplier(n + 1, GameConfig.Rebirth)
 		panel.title.Text = if cost then `Rebirth {n + 1}` else "Rebirth"
 		if not cost then
@@ -107,7 +113,9 @@ function RebirthController.Start()
 		local ready, needed = layerReady()
 		lines[1].Text = `<b>Coins per second</b>   x{Ui.number(now)}  ->  <font color="{KEEP}"><b>x{Ui.number(after)}</b></font>   forever`
 		lines[2].Text = if GameConfig.Rebirth.boostsSmash then `<b>Training</b>   x{Ui.number(now)}  ->  <font color="{KEEP}"><b>x{Ui.number(after)}</b></font>   forever` else ""
-		lines[3].Text = `<b>Costs</b>   {Ui.number(cost)} coins   (you have {Ui.number(coins)})`
+		lines[3].Text = if bought > 0
+			then `<b>Costs</b>   {Ui.number(cost)} coins   (you have {Ui.number(own)}; your {Ui.number(bought)} bought coins cannot pay a rebirth)`
+			else `<b>Costs</b>   {Ui.number(cost)} coins   (you have {Ui.number(coins)})`
 		lines[4].Text = if needed
 			then `<b>Needs</b>   the {needed.name} open   {if ready then `<font color="{KEEP}"><b>DONE</b></font>` else `<font color="{RED}"><b>train at the boulder</b></font>`}`
 			else ""
@@ -115,18 +123,18 @@ function RebirthController.Start()
 		lines[6].Text = `Dig Power   {Ui.number(attr("DigPower", 0))}  ->  {GameConfig.Dig.startPower}   <font color="{RED}"><b>RESETS: you dig from {World.rows()[1].name} again</b></font>`
 		lines[7].Text = `Burrow animals   {attr("BurrowCount", 0)}  ->  0   <font color="{RED}"><b>RESETS</b></font>`
 		lines[8].Text = `Snacks   all  ->  none   <font color="{RED}"><b>RESETS</b></font>`
-		keeps.Text = `<font color="{KEEP}"><b>You keep:</b> your shovels and their luck, your lantern and cage, your boulder, your burrow rooms, your animal index and your Personal Record.</font>`
+		keeps.Text = `<font color="{KEEP}"><b>You keep:</b> your shovels and their luck, your lantern and cage, your boulder{if attr("TrainingMultiplier", 1) > 1 then ` and your x{attr("TrainingMultiplier", 1)} training` else ""}, your burrow rooms, your animal index and your Personal Record.</font>`
 		if not ready and needed then
 			button.Text = `Open the {needed.name} first`
 			button.BackgroundColor3 = Color3.fromRGB(90, 95, 110)
 		elseif os.clock() < confirmUntil then
 			button.Text = "Tap again to rebirth"
 			button.BackgroundColor3 = Color3.fromRGB(220, 120, 40)
-		elseif coins >= cost then
+		elseif own >= cost then
 			button.Text = "Rebirth"
 			button.BackgroundColor3 = Color3.fromRGB(180, 90, 220)
 		else
-			button.Text = `Need {Ui.number(cost - coins)} more coins`
+			button.Text = `Need {Ui.number(cost - own)} more coins`
 			button.BackgroundColor3 = Color3.fromRGB(90, 95, 110)
 		end
 	end
@@ -137,7 +145,7 @@ function RebirthController.Start()
 
 	button.Activated:Connect(function()
 		local cost = RebirthMath.cost(attr("Rebirths", 0), GameConfig.Rebirth)
-		if not cost or attr("Coins", 0) < cost or not layerReady() then
+		if not cost or attr("Coins", 0) - math.max(attr("CoinsBought", 0), 0) < cost or not layerReady() then
 			return
 		end
 		if os.clock() >= confirmUntil then
@@ -172,7 +180,7 @@ function RebirthController.Start()
 	HudController.AddButton("Rebirth", Color3.fromRGB(176, 96, 246), function()
 		Panel.toggle(panel)
 	end, "★")
-	for _, name in { "Coins", "Rebirths", "DigPower", "BurrowCount", "OpenLayer" } do
+	for _, name in { "Coins", "CoinsBought", "Rebirths", "DigPower", "BurrowCount", "OpenLayer" } do
 		player:GetAttributeChangedSignal(name):Connect(function()
 			if panel.frame.Visible then
 				refresh()

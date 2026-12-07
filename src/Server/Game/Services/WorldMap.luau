@@ -9,7 +9,9 @@
 --   * DigVolume markers (tag): Biome (0 = the surface section), BiomeName, Top, Bottom, Radius, Sides. The surface
 --     marker's Top is the resting floor's top; its X and Z are the pit's axis.
 --   * ReplicatedStorage.WorldReveal.BiomeRevealData, if present: each biome's ceiling (where its reveal is due).
---   * World.Surface.Plots: Plot1..N models with a Plot attribute; parts tagged PlotSpawn and PlotOwnerSign inside.
+--   * World.Surface.Plots: Plot1..N models with a Plot attribute; parts tagged PlotSpawn and PlotOwnerSign inside, and
+--     the paddock ground named Grass (S2: the plot's frame, published as attributes Frame on the plot and PlotFrame<i>
+--     on ReplicatedStorage; a PlotBoulder pad is made at GameConfig.Plot.boulderAt when the plot has none).
 --   * The world's own floor under the deepest built biome, if built (tag BottomCap, attributes PitFloor and Top; the world
 --     chat, 2026-12-02): its Top goes to the ReplicatedStorage attribute WorldBottomCap, so clients drop their stand-in
 --     cap (GroundFill.cap) without needing the model streamed in. Reviewed, not run in Play (built into the dev place).
@@ -34,7 +36,8 @@ export type Plot = {
 	model: Model,
 	spawn: CFrame, -- on the spawn pad, facing the pit
 	sign: TextLabel?, -- the owner sign's text
-	smash: Vector3?, -- the Boulder Smash site (a PlotBoulder marker; S2, none yet)
+	smash: Vector3?, -- the Boulder Smash site (the PlotBoulder marker; S2 makes one at Plot.boulderAt when missing)
+	frame: CFrame, -- the plot's own frame (S2): on the paddock's ground at its centre, -Z towards the pit
 }
 
 local WorldMap = {}
@@ -137,13 +140,40 @@ local function readPlots(centre: Vector3)
 			local signPart = tagged(model, "PlotOwnerSign")
 			local gui = signPart and signPart:FindFirstChild("Sign_Front")
 			local label = gui and gui:FindFirstChild("Label")
+			-- S2: the plot's frame, from its paddock ground (the part named Grass) facing the pit. GameConfig.Plot's
+			-- positions are in this frame. Published as the plot's Frame attribute and as ReplicatedStorage's
+			-- PlotFrame<i> (clients have every frame from the start, wherever the world has streamed in).
+			local ground = model:FindFirstChild("Grass")
+			assert(ground and ground:IsA("BasePart"), `WorldMap: {model.Name} has no Grass part (the paddock ground)`)
+			local top = ground.Position + Vector3.new(0, ground.Size.Y / 2, 0)
+			local frame = CFrame.lookAt(top, Vector3.new(centre.X, top.Y, centre.Z))
+			model:SetAttribute("Frame", frame)
+			ReplicatedStorage:SetAttribute(`PlotFrame{index}`, frame) -- never streamed out, unlike the world's models
 			local boulder = tagged(model, "PlotBoulder")
+			if not boulder then
+				-- Decision 7a: a boulder in each plot's front corner by the gate. The world has no PlotBoulder marker,
+				-- so the game makes one at GameConfig.Plot.boulderAt (a runtime part; the world files are not changed).
+				local at = GameConfig.Plot.boulderAt
+				local pad = Instance.new("Part")
+				pad.Name = "SmashPad"
+				pad.Anchored = true
+				pad.CanCollide = false
+				pad.CanQuery = false
+				pad.CanTouch = false
+				pad.Transparency = 1
+				pad.Size = Vector3.new(6, 0.2, 6)
+				pad.CFrame = frame * CFrame.new(at[1], 0.1, at[2])
+				pad.Parent = model
+				CollectionService:AddTag(pad, "PlotBoulder")
+				boulder = pad
+			end
 			table.insert(plots, {
 				index = index,
 				model = model,
 				spawn = spawn,
 				sign = if label and label:IsA("TextLabel") then label else nil,
 				smash = if boulder then boulder.Position else nil,
+				frame = frame,
 			})
 		end
 	end

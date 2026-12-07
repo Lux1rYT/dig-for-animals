@@ -23,6 +23,7 @@ local Net = require(Shared:WaitForChild("Net"))
 local Odds = require(Shared:WaitForChild("Odds"))
 local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
 local IncomeMath = require(GameShared:WaitForChild("Pure"):WaitForChild("IncomeMath"))
+local RollMath = require(GameShared:WaitForChild("Pure"):WaitForChild("RollMath"))
 local Ui = require(script.Parent.Ui)
 local Juice = require(script.Parent.Juice)
 local Sfx = require(script.Parent.Sfx)
@@ -46,7 +47,12 @@ local oddsList: ScrollingFrame? = nil
 local oddsTitle: TextLabel? = nil
 local oddsSnack: string? = nil -- the snack tab shown; nil = the equipped one
 local oddsPreview: string? = nil -- a paid boost's preview (Lucky Hour): the odds as they would be once bought
+-- Round 25 (G28): OddsScreens hands these in once the GUI chat's styled Odds panel and rare catch announcement are
+-- built. nil (they could not be built): the greybox panel and banner below stay.
+local styledOdds: { toggle: () -> (), open: (string?, string?) -> (), refresh: () -> () }? = nil
+local styledRare: ((any) -> ())? = nil
 local buttonColumn: Frame? = nil
+local buttonColumn2: Frame? = nil -- right of the first, for what the first has no room for (the Index)
 local buttonCount = 0
 local floatLabel: TextLabel? = nil
 local portrait: ViewportFrame? = nil
@@ -108,6 +114,19 @@ function HudController.OpenOdds(previewName: string?, snackId: string?)
 	end
 end
 
+-- The styled Odds panel takes over the Odds button, HudController.OpenOdds and the live refresh.
+function HudController.SetStyledOdds(hooks: { toggle: () -> (), open: (string?, string?) -> (), refresh: () -> () })
+	styledOdds = hooks
+	if oddsPanel then
+		oddsPanel.Visible = false
+	end
+end
+
+-- The styled announcement takes over Den.RareCatch (the data is checked before it is handed on).
+function HudController.SetRareCatch(show: (any) -> ())
+	styledRare = show
+end
+
 function HudController.SetPrompt(text: string?)
 	if promptLabel then
 		promptLabel.Text = text or ""
@@ -151,8 +170,9 @@ end
 
 -- Adds a square tile to the column under the stats (Odds, Shop, Rebirth...). icon is a Ui.icon kind
 -- ("shovel") or a short piece of text ("%"); the name sits under it.
-function HudController.AddButton(text: string, color: Color3, onPress: () -> (), icon: string?): TextButton
-	assert(buttonColumn, "HudController.Start must run first")
+-- second: put it in the second column (right of the first; three buttons fill the first on a short screen).
+function HudController.AddButton(text: string, color: Color3, onPress: () -> (), icon: string?, second: boolean?): TextButton
+	assert(buttonColumn and buttonColumn2, "HudController.Start must run first")
 	buttonCount += 1
 	local button = Ui.button({
 		Name = `{text}Button`,
@@ -161,7 +181,7 @@ function HudController.AddButton(text: string, color: Color3, onPress: () -> (),
 		LayoutOrder = buttonCount,
 		Text = "",
 		BackgroundColor3 = color,
-	}, buttonColumn)
+	}, if second then buttonColumn2 else buttonColumn)
 	Ui.corner(button, 0.22)
 	if icon == "shovel" or icon == "coin" or icon == "burrow" then
 		Ui.icon(icon, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.06), Size = UDim2.fromScale(0.62, 0.62) }, button)
@@ -186,6 +206,10 @@ function HudController.Reveal(animal: { [string]: any }, note: string?)
 	local rankOf = table.find(GameConfig.RarityOrder, animal.rarity) or 1
 	local fromRank = GameConfig.Luck.revealFromRank or 0
 	local chance = if type(animal.p) == "number" and fromRank > 0 and rankOf >= fromRank then `    {Odds.OneIn(animal.p)}` else ""
+	if type(animal.combined) == "number" and GameConfig.Roll.mode == "rarestFirst" then
+		-- D3: every catch shows its "1 in N" (animal x mutation x size), and the tag it earned
+		chance = `    {RollMath.oneIn(animal.combined)}{if animal.tag then "  " .. animal.tag else ""}`
+	end
 	rarityLabel.Text = `{animal.rarity}    +{Ui.number(HudController.Income(animal.species, animal.mutation, animal.size))}/s{chance}`
 	rarityLabel.TextColor3 = Color3.new(1, 1, 1) -- the card itself carries the rarity colour
 	noteLabel.Text = note or ""
@@ -258,6 +282,11 @@ end
 ---------------------------------------------------------------------------
 
 local function renderOdds()
+	local styledNow = styledOdds
+	if styledNow then
+		styledNow.refresh() -- the styled panel asks the server again if it is open
+		return
+	end
 	local panel, list, title = oddsPanel, oddsList, oddsTitle
 	if not panel or not list or not title or not panel.Visible then
 		return
@@ -300,13 +329,23 @@ local function renderOdds()
 		row(odds.restrictedNote, Color3.fromRGB(255, 200, 120), true)
 	end
 	-- The luck the server used, and where it comes from (the shovel is today's only permanent source).
-	local tail = if odds.capped then `  (capped at x{L.cap})` else `  (most possible x{L.cap})`
+	local D3 = odds.roll -- set while the rarest-first roll is on (GameConfig.Roll.mode): no luck cap
+	local tail = if D3 then "" elseif odds.capped then `  (capped at x{L.cap})` else `  (most possible x{L.cap})`
 	local breakdown = if odds.snackLuck > 1
 		then `Luck x{Ui.luck(odds.luck)} = shovel x{Ui.luck(odds.baseLuck)} x {odds.snackName} x{Ui.luck(odds.snackLuck)}`
 		else `Luck x{Ui.luck(odds.luck)} from your shovel`
 	row(breakdown .. tail, Color3.fromRGB(150, 235, 150), true)
 	-- Short rows: each one is a single line, so long sentences are split rather than cut off on a phone.
-	if L.ranked then
+	if D3 then
+		row("Every animal has its own 1 in N. Luck divides that N.", Color3.fromRGB(200, 200, 200), false)
+		row("The rarest animal is tried first. The first one caught is yours.", Color3.fromRGB(200, 200, 200), false)
+		row(`Deeper is luckier: x{Ui.luck(D3.perLevel)} luck for every level you pass.`, Color3.fromRGB(200, 200, 200), false)
+		row("The chances below are at the top of each biome.", Color3.fromRGB(200, 200, 200), false)
+		if D3.pity and D3.pity.enabled then
+			row(`Pity: after {Ui.luck(D3.pity.startAt)}x the usual tries without a biome's rarest,`, Color3.fromRGB(200, 200, 200), false)
+			row(`its chance grows, up to x{Ui.luck(D3.pity.max)}. Nothing is ever certain.`, Color3.fromRGB(200, 200, 200), false)
+		end
+	elseif L.ranked then
 		row("Luck makes the rarest animal in each layer up to that many times as likely.", Color3.fromRGB(200, 200, 200), false)
 		row("Rarer animals get more of the boost. Nothing is ever certain.", Color3.fromRGB(200, 200, 200), false)
 	else
@@ -324,9 +363,18 @@ local function renderOdds()
 		end
 		local need = World.rows()[index].powerRequired
 		row(if index > open and need then `{layer.name}  (opens at {Ui.number(need)} Dig Power)` else layer.name, white, true)
+		if D3 and layer.entryLuck then
+			row(`   Depth luck x{Ui.luck(layer.entryLuck)} at its top, x{Ui.luck(layer.bottomLuck)} at its bottom`, Color3.fromRGB(150, 235, 150), false)
+		end
 		for _, entry in layer.rows do
 			local rarity = GameConfig.Rarities[entry.tier]
-			row(`   {entry.name}  -  {entry.tier}  -  {entry.text}  ({entry.oneIn})`, if rarity then Ui.rgb(rarity.color) else white, false)
+			local text = if D3 and entry.base
+				then `   {entry.name}  -  {entry.tier}  -  {entry.base}  -  for you {entry.oneIn}`
+				else `   {entry.name}  -  {entry.tier}  -  {entry.text}  ({entry.oneIn})`
+			row(text, if rarity then Ui.rgb(rarity.color) else white, false)
+		end
+		if D3 and layer.pity and layer.pity.mult > 1 then
+			row(`   Pity on: {layer.pity.name} is x{Ui.luck(layer.pity.mult)} as likely until you catch one`, Color3.fromRGB(255, 220, 90), false)
 		end
 	end
 	local function luckyAny(list: { any }): boolean
@@ -338,13 +386,13 @@ local function renderOdds()
 		return false
 	end
 	if #odds.mutations > 1 then
-		row(if luckyAny(GameConfig.Mutations) then "Mutation (every layer; luck raises the rarer ones)" else "Mutation (every layer; luck does not change these)", white, true)
+		row(if luckyAny(GameConfig.Mutations) and not D3 then "Mutation (every layer; luck raises the rarer ones)" else "Mutation (every layer; luck does not change these)", white, true)
 		for _, entry in odds.mutations do
 			row(`   {if entry.id == "None" then "No mutation" else entry.id}  -  {entry.text}  ({entry.oneIn})`, white, false)
 		end
 	end
 	if #odds.sizes > 1 then
-		row(if luckyAny(GameConfig.Sizes) then "Size (every layer; luck raises the rarer ones)" else "Size (every layer; luck does not change these)", white, true)
+		row(if luckyAny(GameConfig.Sizes) and not D3 then "Size (every layer; luck raises the rarer ones)" else "Size (every layer; luck does not change these)", white, true)
 		for _, entry in odds.sizes do
 			row(`   {entry.id}  -  {entry.text}  ({entry.oneIn})`, white, false)
 		end
@@ -426,11 +474,28 @@ function HudController.Start()
 	buttonColumn = Ui.make("Frame", { Name = "Buttons", Position = UDim2.fromScale(0.015, 0.36), Size = UDim2.fromScale(0.07, 0.5), BackgroundTransparency = 1 }, gui)
 	Ui.make("UISizeConstraint", { MinSize = Vector2.new(58, 0) }, buttonColumn)
 	Ui.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }, buttonColumn)
+	-- The second column follows the first (its place and size in pixels, the minimum width included).
+	do
+		local first = buttonColumn :: Frame
+		local column2 = Ui.make("Frame", { Name = "Buttons2", BackgroundTransparency = 1 }, gui)
+		Ui.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }, column2)
+		buttonColumn2 = column2
+		local function place()
+			local origin = gui.AbsolutePosition
+			column2.Position = UDim2.fromOffset(first.AbsolutePosition.X - origin.X + first.AbsoluteSize.X + 8, first.AbsolutePosition.Y - origin.Y)
+			column2.Size = UDim2.fromOffset(first.AbsoluteSize.X, first.AbsoluteSize.Y)
+		end
+		first:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+		first:GetPropertyChangedSignal("AbsolutePosition"):Connect(place)
+		place()
+	end
 	floatLabel = Ui.label({ Name = "Float", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromScale(0.2, 0.05), TextColor3 = Color3.fromRGB(200, 200, 255), Visible = false }, gui)
 
 	promptLabel = Ui.label({ Name = "Prompt", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.88), Size = UDim2.fromScale(0.56, 0.06), Visible = false }, gui)
 	-- ZIndex 2: drawn over the reveal card and its portrait, which are created later at the default ZIndex (bug 14).
-	bannerLabel = Ui.label({ Name = "Banner", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.1), Size = UDim2.fromScale(0.6, 0.08), Visible = false, ZIndex = 2 }, gui)
+	-- 2026-12-05: 128 px down, below the top row (the dig power bar and the MY ANIMALS button own the top centre; at
+	-- 10 % of the screen the text drew under MY ANIMALS). S3 replaces this greybox with the GUI chat's Toasts.
+	bannerLabel = Ui.label({ Name = "Banner", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 128), Size = UDim2.fromScale(0.6, 0.08), Visible = false, ZIndex = 2 }, gui)
 
 	local frame = Ui.make("Frame", {
 		Name = "Reveal",
@@ -523,6 +588,11 @@ function HudController.Start()
 	Ui.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) }, list)
 	oddsList = list
 	local oddsButton = HudController.AddButton("Odds", Color3.fromRGB(60, 150, 255), function()
+		local styledNow = styledOdds
+		if styledNow then
+			task.spawn(styledNow.toggle)
+			return
+		end
 		panel.Visible = not panel.Visible
 		oddsSnack = nil
 		oddsPreview = nil
@@ -530,6 +600,11 @@ function HudController.Start()
 	end, "%")
 	-- The shop's Lucky Hour row opens the odds with the boost applied, before the purchase (the paid-random rules).
 	openOddsWith = function(previewName: string?, snackId: string?)
+		local styledNow = styledOdds
+		if styledNow then
+			task.spawn(styledNow.open, previewName, snackId)
+			return
+		end
 		panel.Visible = true
 		oddsSnack = snackId -- the Rainbow Cake's own odds (its x100 past the cap), before buying it
 		oddsPreview = previewName
@@ -566,6 +641,22 @@ function HudController.Start()
 	-- Luck changed (a boost started or ended): open panels must show the true odds.
 	Net.On("Eggs.OddsChanged", function()
 		task.spawn(renderOdds)
+	end)
+	-- D3: a catch rarer than GameConfig.Roll.announceOneIn, told to every player: the GUI chat's styled announcement
+	-- (round 25, through OddsScreens), or this greybox banner if that could not be built. The server sends it after
+	-- the catcher's own show.
+	Net.On("Den.RareCatch", function(data: any)
+		if type(data) ~= "table" or type(data.name) ~= "string" or not GameConfig.Animals[data.species] then
+			return
+		end
+		local styledNow = styledRare
+		if styledNow then
+			styledNow(data)
+			return
+		end
+		local rarity = GameConfig.Rarities[data.rarity]
+		local what = HudController.DisplayName(data.species, data.mutation, data.size)
+		HudController.Banner(`{data.name} caught {what}!  {data.text}{if data.tag then "  " .. data.tag else ""}`, if rarity then Ui.rgb(rarity.color) else nil, 6)
 	end)
 	-- EggHatch re-checks luck only once a second; a new shovel, snack or open layer re-renders at once.
 	for _, name in { "ShovelTier", "Snack", "OpenLayer" } do

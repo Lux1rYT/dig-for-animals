@@ -29,6 +29,9 @@
 -- like any snack (Gear.ArmSnack) and published as SnackStock_<id>; ArmedSnack lets the strike judge its PERFECT bar;
 -- CountThrow gives a free cake every GameConfig.RainbowCake.freeEveryThrows throws; the product's prompt check refuses
 -- past maxOwned. Not in SnackOrder: kept through a rebirth. Reviewed, not run.
+-- Round 24 (2026-12-05): the packs of 3 and 10 (GameConfig.RainbowCake.packs) get the same prompt check, counting the
+-- whole pack. Run in Studio 2026-12-05 through DevTools (Product adds 3 and 10; Prompt answers MaxStock when the
+-- pack would not fit under maxOwned).
 -- Signal: GearService.Upgraded(player, kind, tier)
 -- Status: run in Studio (Phase 2; 2026-11-26 from a client: shovel luck, the dive check, boulder upgrades, a repeated request with the same expected tier, Stale and bad input; on screen: the Chalk Rock upgrade with F).
 -- The ActivityService.Action hooks (2026-12-02): Gear.EquipSnack run in Studio (it opened the active-time window); Gear.Upgrade reviewed, not run.
@@ -69,6 +72,7 @@ export type Config = {
 	snacks: { [string]: any },
 	snackOrder: { string },
 	luck: any, -- GameConfig.Luck (cap and boostRoom)
+	rollMode: string?, -- GameConfig.Roll.mode (D3)
 	rainbow: any, -- GameConfig.RainbowCake (its product, the free one, the most owned)
 	rates: any, -- GameConfig.Guards.rates
 }
@@ -393,7 +397,8 @@ function GearService.Init(newConfig: Config)
 	end
 	local L = newConfig.luck
 	local best = newConfig.shovels[#newConfig.shovels].luck * topSnackLuck
-	assert(best * L.boostRoom <= L.cap + 1e-9, `GearService: best coin luck x{best} must leave x{L.boostRoom} of room under Luck.cap x{L.cap}`)
+	-- the room check is the ranked roll's (D3's rarest-first roll has no cap: GameConfig.Roll.mode)
+	assert(newConfig.rollMode == "rarestFirst" or best * L.boostRoom <= L.cap + 1e-9, `GearService: best coin luck x{best} must leave x{L.boostRoom} of room under Luck.cap x{L.cap}`)
 	GearMath.validateLadder("Lanterns", newConfig.lanterns, "seconds")
 	GearMath.validateLadder("Cages", newConfig.cages, "capacity")
 	GearMath.validateLadder("Backpacks", newConfig.backpacks, "size")
@@ -425,18 +430,27 @@ function GearService.Init(newConfig: Config)
 		args = { T.key(newConfig.snacks) },
 		handler = equipSnack,
 	})
-	-- The Rainbow Cake's product: never past maxOwned cakes (bought and free together).
+	-- The Rainbow Cake's products (the single cake, and round 24's packs of 3 and 10): never past maxOwned cakes
+	-- (bought and free together), the whole pack counted, so nobody pays for cakes that do not fit.
 	local R = newConfig.rainbow
-	if R and Receipts.GetProduct(R.productKey) then
-		Receipts.SetPromptCheck(R.productKey, function(player: Player): (boolean, string?)
-			if not PlayerData.Get(player) then
-				return false, "NotReady"
+	if R then
+		local sold = { { productKey = R.productKey, count = 1 } }
+		for _, pack in R.packs or {} do
+			table.insert(sold, pack)
+		end
+		for _, item in sold do
+			if Receipts.GetProduct(item.productKey) then
+				Receipts.SetPromptCheck(item.productKey, function(player: Player): (boolean, string?)
+					if not PlayerData.Get(player) then
+						return false, "NotReady"
+					end
+					if Inventory.Count(player, R.paidId) + Inventory.Count(player, R.freeId) + item.count > R.maxOwned then
+						return false, "MaxStock"
+					end
+					return true, nil
+				end)
 			end
-			if Inventory.Count(player, R.paidId) + Inventory.Count(player, R.freeId) >= R.maxOwned then
-				return false, "MaxStock"
-			end
-			return true, nil
-		end)
+		end
 	end
 	Net.Handle("Gear.ArmSnack", {
 		rate = r.GearArmSnack,
