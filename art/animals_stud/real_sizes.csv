@@ -21,6 +21,7 @@ Cerberus,invented,horse,length,4,design choice,"a three-headed hound about horse
 Coelophysis,extinct,Coelophysis bauri,length,3,https://en.wikipedia.org/wiki/Coelophysis,full-grown about 3 m with tail
 CometKitten,invented,domestic cat (kitten),length,0.45,design choice,"a young kitten, about 0.45 m nose to comet-tail tip"
 CookieCrab,invented,edible crab (Cancer pagurus),length,0.2,design choice,edible crab shell typically 15 cm wide; about 0.2 m front to back with claws
+CoralMantis,invented,zebra mantis shrimp,length,0.4,design choice,"sized as the zebra mantis shrimp (Lysiosquillina maculata), up to about 40 cm (not verified); shown at the 3-stud minimum"
 CoreDragon,invented,none,length,18,design choice,"The biggest creature in the game: half again as long as the T-Rex and far bulkier. Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 30 m. the biggest creature, sized to dwarf the 12 m T-Rex (2.5x its length)"
 CrystalDeer,themed,red deer (stag),length,2.1,https://en.wikipedia.org/wiki/Red_deer,stag 1.75-2.5 m nose to tail base
 CrystalGolem,invented,none,height,5,design choice,"a stone giant about 5 m tall, the tallest of the land giants"
@@ -35,6 +36,7 @@ EmberFox,themed,red fox,length,1.1,https://en.wikipedia.org/wiki/Red_fox,body 45
 Eudimorphodon,extinct,Eudimorphodon ranzii,wingspan,1,https://en.wikipedia.org/wiki/Eudimorphodon,wingspan about 1 m; body about 1 m long with tail
 Flamingo,real,greater flamingo,height,1.3,https://www.marwell.org.uk/animal/greater-flamingo/,standing height 120-145 cm (Wikipedia 110-150 cm); wingspan 1.4-1.65 m
 Fox,real,red fox,length,1.1,https://en.wikipedia.org/wiki/Red_fox,body 45-90 cm + tail 30-55.5 cm
+GarnetCentipede,invented,Arthropleura,length,2.6,design choice,"sized as Arthropleura, the giant extinct arthropod, about 2.6 m long (not verified)"
 GemTortoise,themed,African spurred tortoise (sulcata),length,0.85,https://en.wikipedia.org/wiki/African_spurred_tortoise,"carapace 58 cm (female) to 86 cm (male) plus head; total estimated, not verified"
 GeodeSnail,invented,giant African land snail,length,0.2,design choice,sized as a giant African land snail (20 cm or more)
 Ghost,invented,none,height,1,design choice,a small bedsheet ghost about a child's height
@@ -63,6 +65,7 @@ Mole,real,European mole,length,0.135,https://en.wikipedia.org/wiki/European_mole
 MoonMouse,invented,house mouse,height,0.09,design choice,a house mouse sitting up (head and body 7.5-10 cm)
 Mosasaurus,extinct,Mosasaurus hoffmannii,length,12,https://en.wikipedia.org/wiki/Mosasaurus,recent estimates up to about 12 m; films show it far larger
 Narwhal,real,narwhal (male),length,6.5,https://en.wikipedia.org/wiki/Narwhal,body 3-5.5 m plus tusk 1.5-3 m; model length includes the tusk
+NebulaRam,invented,bighorn sheep (ram),length,1.6,design choice,"sized as a bighorn ram, about 1.6 m nose to tail (not verified); the asteroid it stands on is not counted"
 Octopus,real,common octopus,length,0.6,https://animaldiversity.org/accounts/Octopus_vulgaris/,1-3 ft (0.3-0.9 m) including arms
 Orca,real,orca (male),length,7,https://en.wikipedia.org/wiki/Orca,males 6-8 m (tall back fin); females 5-7 m
 OrigamiChick,invented,chicken chick,height,0.1,design choice,a young chick about 10 cm tall (not verified)

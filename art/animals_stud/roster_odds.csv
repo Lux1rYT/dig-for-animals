@@ -1,0 +1,116 @@
+id,title,biome,biome_name,tier,oneIn,odds,fallback,income,moved,why
+Bunny,Bunny,1,Blossom Valley,Common,2,1 in 2,true,,,"the first animal anyone finds, a garden rabbit; stays biome 1's fallback"
+Mole,Mole,1,Blossom Valley,Uncommon,4,1 in 4,false,,,digs under the terraces; kept where it is today
+Bee,Bee,1,Blossom Valley,Uncommon,6,1 in 6,false,,,busy in the blossoms
+OrigamiChick,Origami Chick,1,Blossom Valley,Uncommon,10,1 in 10,false,,,"the bible's own Blossom Valley chick, folded from pink paper"
+Hedgehog,Hedgehog,1,Blossom Valley,Rare,30,1 in 30,false,,,a garden hedgehog under the lanterns; kept where it is today
+Hummingbird,Hummingbird,1,Blossom Valley,Rare,50,1 in 50,false,,,"drinks from the blossoms, tiny and quick"
+PetalKoi,Petal Koi,1,Blossom Valley,Rare,90,1 in 90,false,,,the bible's koi from the terrace pools
+Shiba,Shiba,1,Blossom Valley,Rare,200,1 in 200,false,,,a Shiba from the pagoda garden
+Panda,Panda,1,Blossom Valley,Epic,500,1 in 500,false,,,eats the bamboo by the moon bridge
+GoldenHamster,Golden Hamster,1,Blossom Valley,Epic,800,1 in 800,false,,,"today's Epic of biome 1, kept there"
+Tiger,Tiger,1,Blossom Valley,Epic,1200,"1 in 1,200",false,,,"a tiger among the blossoms, as in East Asian paintings"
+Kitsune,Kitsune,1,Blossom Valley,Epic,2000,"1 in 2,000",false,,,"the lantern garden's nine-tailed fox spirit: biome 1's rarest, the first big chase"
+Meerkat,Meerkat,2,Crystal Falls,Common,2,1 in 2,true,,,"today's common of biome 2, kept as its fallback"
+Fox,Fox,2,Crystal Falls,Uncommon,5,1 in 5,false,,,kept where it is today
+PrismDragonfly,Prism Dragonfly,2,Crystal Falls,Uncommon,8,1 in 8,false,,,the bible's Crystal Falls dragonfly with crystal-slab wings
+QuartzLizard,Quartz Lizard,2,Crystal Falls,Uncommon,14,1 in 14,false,,placeholder B05 Common to B02 Uncommon,the crystal animals move to the crystal cavern (biome 5 is now a bathhouse)
+Armadillo,Armadillo,2,Crystal Falls,Rare,40,1 in 40,false,,,kept where it is today
+GeodeSnail,Geode Snail,2,Crystal Falls,Rare,90,1 in 90,false,,,"the bible's Crystal Falls snail, sparkling inside"
+GemTortoise,Gem Tortoise,2,Crystal Falls,Rare,250,1 in 250,false,,placeholder B05 Uncommon to B02 Rare,a gem-shelled tortoise; moves with the crystal animals
+HoneyBadger,Honey Badger,2,Crystal Falls,Epic,800,1 in 800,false,,,"today's Epic of biome 2, kept"
+CrystalDeer,Crystal Deer,2,Crystal Falls,Epic,3000,"1 in 3,000",false,,placeholder B05 Rare to B02 Epic,crystal antlers; moves with the crystal animals
+CrystalGolem,Crystal Golem,2,Crystal Falls,Legendary,15000,"1 in 15,000",false,,,a crystal giant: the cavern's first Legendary
+DiamondRhino,Diamond Rhino,2,Crystal Falls,Legendary,50000,"1 in 50,000",false,,placeholder B05 Legendary to B02 Legendary,a rhino of diamond: Crystal Falls' rarest and most striking crystal creature
+Bat,Bat,3,Wafer Cliffs,Common,2,1 in 2,true,,,"today's common of biome 3, kept as its fallback"
+Raccoon,Raccoon,3,Wafer Cliffs,Uncommon,5,1 in 5,false,,,kept where it is today; raids the bakery
+CookieCrab,Cookie Crab,3,Wafer Cliffs,Uncommon,9,1 in 9,false,,,the bible's Wafer Cliffs crab with a biscuit shell
+Slime,Slime,3,Wafer Cliffs,Uncommon,15,1 in 15,false,,,a jelly blob at home among the sweets
+Pangolin,Pangolin,3,Wafer Cliffs,Rare,40,1 in 40,false,,,kept where it is today
+MallowSheep,Mallow Sheep,3,Wafer Cliffs,Rare,100,1 in 100,false,,,the bible's marshmallow sheep
+Toucan,Toucan,3,Wafer Cliffs,Rare,250,1 in 250,false,,,a candy-coloured bill in the candy canyon
+JamHippo,Jam Hippo,3,Wafer Cliffs,Epic,1000,"1 in 1,000",false,,,the bible's hippo in a jar of jam
+CaveBear,Cave Bear,3,Wafer Cliffs,Epic,4000,"1 in 4,000",false,,,"today's Epic of biome 3, kept (the odds note's sample made it the top)"
+PeacockDeer,Peacock Deer,3,Wafer Cliffs,Legendary,60000,"1 in 60,000",false,,,a peacock-tailed deer like a cake decoration
+Unicorn,Unicorn,3,Wafer Cliffs,Legendary,500000,"1 in 500,000",false,,,a pastel rainbow unicorn: the candy canyon's rarest
+CaveFrog,Cave Frog,4,Glow Circuit,Common,2,1 in 2,true,,,"today's common of biome 4, kept as its fallback"
+Axolotl,Axolotl,4,Glow Circuit,Uncommon,5,1 in 5,false,,,"kept where it is today, in the glowing canals"
+ByteBeetle,Byte Beetle,4,Glow Circuit,Uncommon,9,1 in 9,false,,,the bible's Glow Circuit beetle with a little screen
+Platypus,Platypus,4,Glow Circuit,Rare,40,1 in 40,false,,,kept where it is today
+LampOwl,Lamp Owl,4,Glow Circuit,Rare,90,1 in 90,false,,,the bible's owl with lamp eyes
+ElectricEel,Electric Eel,4,Glow Circuit,Rare,250,1 in 250,false,,,lights up like the city's cables
+Anglerfish,Anglerfish,4,Glow Circuit,Epic,1000,"1 in 1,000",false,,,a glowing lure in the dark canals
+HuetideJelly,Huetide Jelly,4,Glow Circuit,Epic,3000,"1 in 3,000",false,,,a colour-changing glowing jelly
+Mimic,Mimic,4,Glow Circuit,Legendary,40000,"1 in 40,000",false,,,"a toy chest that bites, in the toy machine city"
+Silverback,Silverback,4,Glow Circuit,Legendary,300000,"1 in 300,000",false,,,a giant gorilla on the city's towers
+AlbinoCrocodile,Albino Crocodile,4,Glow Circuit,Mythic,5000000,"1 in 5,000,000",false,,Legendary to Mythic,"today's showpiece of biome 4 becomes its Mythic top, as in the odds note"
+Penguin,Penguin,5,Sudsy Springs,Common,2,1 in 2,true,,,the bible's sauna penguin: the bathhouse's fallback
+Seahorse,Seahorse,5,Sudsy Springs,Uncommon,5,1 in 5,false,,,floats in the warm pools
+Pufferfish,Pufferfish,5,Sudsy Springs,Uncommon,9,1 in 9,false,,,puffs up like a bath toy
+Capybara,Capybara,5,Sudsy Springs,Uncommon,15,1 in 15,false,,,the hot-spring capybara
+Sloth,Sloth,5,Sudsy Springs,Rare,40,1 in 40,false,,,"the bible's cucumber sloth, far too relaxed to move"
+Flamingo,Flamingo,5,Sudsy Springs,Rare,100,1 in 100,false,,,a pink pool flamingo
+SeaTurtle,Sea Turtle,5,Sudsy Springs,Rare,250,1 in 250,false,,,swims laps in the big pool
+Octopus,Octopus,5,Sudsy Springs,Epic,1000,"1 in 1,000",false,,,hides among the giant's bottles
+Elephant,Elephant,5,Sudsy Springs,Epic,3500,"1 in 3,500",false,,,takes showers with its trunk
+Mammoth,Woolly Mammoth,5,Sudsy Springs,Legendary,30000,"1 in 30,000",false,,,a cold-climate giant warming up
+Yeti,Yeti,5,Sudsy Springs,Legendary,250000,"1 in 250,000",false,,,a snow giant soaking in the hot spring
+Kraken,Kraken,5,Sudsy Springs,Mythic,50000000,"1 in 50,000,000",false,,,a kraken in the giant's bathtub: Sudsy Springs' rarest
+LavaSalamander,Lava Salamander,6,Ember Core,Common,2,1 in 2,true,,placeholder B07 to B06,the fire biome's fallback; the fire animals move to Ember Core (biome 7 is now the Upside Outback)
+EmberFox,Ember Fox,6,Ember Core,Uncommon,5,1 in 5,false,,placeholder B07 to B06,a fox of embers; moves with the fire animals
+Raptor,Raptor,6,Ember Core,Uncommon,9,1 in 9,false,,placeholder B06 Common to Uncommon,"today's biome 6 dinosaurs stay, now in a volcano world"
+Coelophysis,Coelophysis,6,Ember Core,Uncommon,15,1 in 15,false,,,a slender early hunter by the lava
+MagmaBear,Magma Bear,6,Ember Core,Rare,40,1 in 40,false,,placeholder B07 to B06,moves with the fire animals
+Dilophosaurus,Dilophosaurus,6,Ember Core,Rare,100,1 in 100,false,,,a crested hunter of the volcano age
+Postosuchus,Postosuchus,6,Ember Core,Rare,250,1 in 250,false,,,an armoured Triassic hunter
+Stegosaurus,Stegosaurus,6,Ember Core,Epic,800,1 in 800,false,,placeholder B06 Uncommon to Epic,"stays in biome 6, now rarer"
+Allosaurus,Allosaurus,6,Ember Core,Epic,3000,"1 in 3,000",false,,,a big Jurassic hunter
+Triceratops,Triceratops,6,Ember Core,Legendary,50000,"1 in 50,000",false,,placeholder B06 Rare to Legendary,"stays in biome 6, close to the odds note's sample"
+Cerberus,Cerberus,6,Ember Core,Legendary,300000,"1 in 300,000",false,,,the three-headed hound of the underworld
+Spinosaurus,Spinosaurus,6,Ember Core,Mythic,5000000,"1 in 5,000,000",false,,,the sail-backed giant
+TRex,T-Rex,6,Ember Core,Mythic,40000000,"1 in 40,000,000",false,,placeholder B06 Legendary to Mythic,"the king of the dinosaurs, just below the fire showpieces"
+Phoenix,Phoenix,6,Ember Core,Secret,150000000,"1 in 150,000,000",false,,placeholder B07 Mythic to B06 Secret,"the firebird, reborn in the lava"
+CoreDragon,Core Dragon,6,Ember Core,Secret,500000000,"1 in 500,000,000",false,,placeholder B07 Secret to B06 Secret,the dragon of the planet's core: Ember Core's rarest (the odds note's sample made it the game's last)
+Kangaroo,Kangaroo,7,Upside Outback,Common,2,1 in 2,true,,,the Outback's fallback
+Parrot,Parrot,7,Upside Outback,Uncommon,5,1 in 5,false,,,a bright parrot in the hanging gum trees
+Eudimorphodon,Eudimorphodon,7,Upside Outback,Uncommon,9,1 in 9,false,,,a small Triassic flier over the clouds
+Pterodactyl,Pterodactyl,7,Upside Outback,Uncommon,15,1 in 15,false,,,a small Jurassic flier
+Eagle,Eagle,7,Upside Outback,Rare,40,1 in 40,false,,,hunts over the cloud terraces
+Lystrosaurus,Lystrosaurus,7,Upside Outback,Rare,90,1 in 90,false,,,a tusked burrower that dug through to the far side
+Archaeopteryx,Archaeopteryx,7,Upside Outback,Rare,200,1 in 200,false,,,the first bird
+Giraffe,Giraffe,7,Upside Outback,Rare,300,1 in 300,false,,,browses the upside-down gum trees
+Pachycephalosaurus,Pachycephalosaurus,7,Upside Outback,Epic,700,1 in 700,false,,,a dome-headed dinosaur of the lost bushland
+Plateosaurus,Plateosaurus,7,Upside Outback,Epic,1200,"1 in 1,200",false,,,an early long-neck
+Ankylosaurus,Ankylosaurus,7,Upside Outback,Epic,2000,"1 in 2,000",false,,,an armoured tank among the gums
+Parasaurolophus,Parasaurolophus,7,Upside Outback,Epic,4000,"1 in 4,000",false,,,calls through its crest across the clouds
+Pteranodon,Pteranodon,7,Upside Outback,Legendary,20000,"1 in 20,000",false,,,a great flier over the cloud terraces
+Therizinosaurus,Therizinosaurus,7,Upside Outback,Legendary,200000,"1 in 200,000",false,,,the giant-clawed plant eater
+Brachiosaurus,Brachiosaurus,7,Upside Outback,Mythic,10000000,"1 in 10,000,000",false,,,a long-neck as tall as the hanging trees
+BurrowWyrm,Burrow Wyrm,7,Upside Outback,Secret,300000000,"1 in 300,000,000",false,,,the worm that dug through the whole planet
+Thunderbird,Thunderbird,7,Upside Outback,Secret,2000000000,"1 in 2,000,000,000",false,,,"the storm bird on its cloud: the Outback's rarest, as in the odds note"
+SproutAlien,Sprout Alien,8,Star Side,Common,2,1 in 2,true,,,a little alien: Star Side's fallback
+RocketBeetle,Rocket Beetle,8,Star Side,Uncommon,6,1 in 6,false,,,a beetle with thrusters
+SaucerCrab,Saucer Crab,8,Star Side,Rare,60,1 in 60,false,,,a crab under a flying saucer
+SaturnSnail,Saturn Snail,8,Star Side,Epic,1500,"1 in 1,500",false,,,a snail whose shell is a ringed planet
+CometKitten,Comet Kitten,8,Star Side,Legendary,100000,"1 in 100,000",false,,,the bible's Star Side kitten with a comet tail
+Griffin,Griffin,8,Star Side,Mythic,10000000,"1 in 10,000,000",false,,,flies between the asteroids
+WingedLion,Winged Lion,8,Star Side,Secret,500000000,"1 in 500,000,000",false,,,the winged star lion
+StarWhale,Star Whale,8,Star Side,Divine,50000000000,"1 in 50,000,000,000",false,,,"a whale with the night sky on its back, swimming between asteroids: Star Side's rarest"
+MoonMouse,Moon Mouse,9,Cheddar Moon,Common,2,1 in 2,true,,,the bible's Cheddar Moon mouse with its cheese: the fallback
+Jackalope,Jackalope,9,Cheddar Moon,Uncommon,6,1 in 6,false,,,"the moon rabbit, with antlers"
+BlackCat,Black Cat,9,Cheddar Moon,Rare,60,1 in 60,false,,,the black cat on the moon
+Wolf,Wolf,9,Cheddar Moon,Epic,2000,"1 in 2,000",false,,,howls at the Earth from the moon
+StarMoth,Star Moth,9,Cheddar Moon,Legendary,100000,"1 in 100,000",false,,,a moon moth with night-sky wings
+ThornWyvern,Thorn Wyvern,9,Cheddar Moon,Mythic,20000000,"1 in 20,000,000",false,,,nests in the moon's holes
+Ghost,Ghost,9,Cheddar Moon,Secret,300000000,"1 in 300,000,000",false,,,"the moon's ghost, almost never seen"
+DawnDragon,Dawn Dragon,9,Cheddar Moon,Divine,500000000000,"1 in 500,000,000,000",false,,,"the eastern dragon with its pearl, chasing the moon: Cheddar Moon's rarest"
+DriftManta,Drift Manta,10,Void Isles,Common,2,1 in 2,true,,,the bible's manta that swims through the air between the isles: the fallback
+Shark,Shark,10,Void Isles,Uncommon,6,1 in 6,false,,,circles in the sea of stars
+Narwhal,Narwhal,10,Void Isles,Rare,60,1 in 60,false,,,the unicorn of the star sea
+Plesiosaurus,Plesiosaurus,10,Void Isles,Epic,2000,"1 in 2,000",false,,,a long neck rising out of the star sea
+Orca,Orca,10,Void Isles,Legendary,100000,"1 in 100,000",false,,,hunts in the sea of stars
+Mosasaurus,Mosasaurus,10,Void Isles,Mythic,20000000,"1 in 20,000,000",false,,,the giant sea lizard of the void
+SeaSerpent,Sea Serpent,10,Void Isles,Secret,1000000000,"1 in 1,000,000,000",false,,,the serpent of the star sea
+Gulper,Gulper,10,Void Isles,Divine,100000000000,"1 in 100,000,000,000",false,,,a gulper the size of a whale
+VoidPup,Void Pup,10,Void Isles,Celestial,1000000000000,"1 in 1,000,000,000,000",false,,,"a puppy made of deep space, as in the odds note"
+AbyssElder,Abyss Elder,10,Void Isles,Celestial,5000000000000,"1 in 5,000,000,000,000",false,,,the towering elder of the void: the game's rarest animal
