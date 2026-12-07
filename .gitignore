@@ -62,3 +62,9 @@ art/world/research/phase3/floor_looks_blind/
 art/ui/icons2d/out/
 art/ui/icons3d/out/
 art/world/studio/versions/
+# Commit of D3 to S2 (2026-12-07): the model lab's renders, review sheets and GLB builds, and the shovel concept
+# sheets, stay on disk and out of git like the other build outputs above (the scripts next to them rebuild them)
+art/model_lab/*/out/
+art/model_lab/**/*.png
+art/model_lab/**/*.glb
+art/shovels_long/concepts/out/
