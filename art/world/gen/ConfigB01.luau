@@ -48,9 +48,9 @@ return {
 	ceilingTile = true, -- the slab's underside gets our tile (CP2 review: a flat ceiling read as a void)
 	wallColor = "cliffDeep", -- fix round 3: the colour key every cliff of the shell takes over the palette's cliff (Biome01.deepWall), a clear value step under the tree
 	terraces = {
-		{ floor = 8, inner = 64, outer = 96 }, -- lower terrace: ponds, footbridges, lanterns. At +8, not the bible's +12 (Max, 2026-12-01, option A of the Phase 3 fix spec): the bottom floor faces a 4-stud ledge and the close view sees across this terrace
-		{ floor = 36, inner = 96, outer = 128 }, -- middle terrace: the landmarks' feet, the groves at its lip and the tea garden
-		{ floor = 88, inner = 128, outer = 160 }, -- balcony: groves at its lip, the tea pavilion at north, the waterfalls' sources
+		{ floor = 0, inner = 64, outer = 96 }, -- (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it, see gen/FloorEdges.luau) lower terrace: ponds, footbridges, lanterns. At +8, not the bible's +12 (Max, 2026-12-01, option A of the Phase 3 fix spec): the bottom floor faces a 4-stud ledge and the close view sees across this terrace
+		{ floor = 42.667, inner = 96, outer = 128 }, -- (2026-12-05, Max's floor edge with the final stop depths: was 36, a 3-7 stud step over level III's shallowest stops +28.7..+32.7 once intoStuds went back to 10; on the level line +42.667 it is a wall over level III and under level II's dirt) middle terrace: the landmarks' feet, the groves at its lip and the tea garden
+		{ floor = 85.333, inner = 128, outer = 160 }, -- (2026-12-05, Max's floor edge: was 88; on the level line +85.333) balcony: groves at its lip, the tea pavilion at north, the waterfalls' sources
 	},
 	-- the backdrop: the bible's own bands again (back1 to back4, cream to peach to pink, 8 studs each from the ceiling
 	-- down to the balcony): round 1's darker haze bands read as dusty mauve (B01-05)
@@ -512,15 +512,19 @@ return {
 	},
 	-- A recessed niche behind each secondary hero (B01-07: a change of tone behind the hero): a dark panel between two
 	-- stone pilasters under a lintel. { angle, half width, from, to (band y) }.
-	niches = { { 55, 12, 46, 81 }, { 125, 14, 44, 81 }, { 278, 14, 40, 81 } }, -- behind the pagoda, the gate (the fall's sheet in front of it) and the mill house
+	niches = { { 55, 12, 52.667, 81 }, { 125, 14, 50.667, 81 }, { 278, 14, 46.667, 81 } }, -- behind the pagoda, the gate (the fall's sheet in front of it) and the mill house (2026-12-05, final stop depths: their feet were 46, 44 and 40, now the same 10, 8 and 4 over the middle terrace at 42.667; tops kept)
 	niche = { proud = 0.3, depth = 0.6, pilaster = Vector3.new(2, 0, 1.2), lintel = 3, lintelDepth = 0.6, lintelOver = 1 }, -- at the gate (125) the niche fitted to the wall stands inside the east fall's upper sheet (rings 125.8 to 127): its panel and lintel leave the sheet's width open (Biome01.wallDetail)
 	-- Rock buttresses in the gaps between places (B01-07): stepped blocks against a cliff, bottom first { width, height,
 	-- depth, colour }, from that cliff's foot to 4 studs over the cap above it, with a moss slab on top. { angle,
 	-- terrace whose cliff it stands against }, each at the middle of a side of the wall.
 	buttresses = { { 90, 3 }, { 150, 3 }, { 225, 3 }, { 315, 3 }, { 30, 2 }, { 315, 2 } },
 	buttress = {
-		[3] = { { 22, 16, 6, "rock" }, { 18, 16, 6, "rock" }, { 14, 14, 4, "rockLight" }, { 10, 10, 4, "rock" } }, -- mostly the darker rock: quiet, a step darker and greyer than the deep wall (fix round 3: the stone of round 2 is lighter than it)
-		[2] = { { 18, 12, 6, "rock" }, { 14, 12, 4, "rockLight" }, { 10, 8, 4, "rock" } },
+		[3] = { { 22, 12, 6, "rock" }, { 18, 12, 6, "rock" }, { 14, 10, 4, "rockLight" }, { 10, 8, 4, "rock" } }, -- mostly the darker rock: quiet, a step darker and greyer than the deep wall (fix round 3: the stone of round 2 is lighter than it)
+		[2] = { { 18, 14, 6, "rock" }, { 14, 14, 4, "rockLight" }, { 10, 14, 4, "rock" } },
+		-- (2026-12-05, Max's floor edge with the final stop depths: [3] was 16/16/14/10 (56, from the middle terrace at 36 to
+		-- 4 over the balcony at 88) and [2] 12/12/8 (32, from the deck at 8 to 4 over 36). Each is now 42 plus the moss, from
+		-- its foot to 0.3 over the cap above (85.667 and 43.0 with the moss): a top in a gap between two levels' stops, so the
+		-- dirt never ends a few studs under a buttress's top. At the old heights [3] stood 13 studs into the balcony's groves.)
 		moss = 1,
 	},
 	alcoves = { -- { angle, which terrace's cliff it is cut into (2 = middle cliff, 3 = back wall), height above that cliff's foot }: beside the cliff houses and heroes, one height on the back wall

@@ -14,9 +14,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Dev = {}
 
-Dev.MODULES = { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette",
-	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "Biome01", "Biome02", "Biome03", "Biome04", "SharedBuild", "BiomeAmbience",
-	"AmbienceTools", "WorldChecks", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "Dev" }
+Dev.MODULES = { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "ConfigB05", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette",
+	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "SharedBuild", "BiomeAmbience",
+	"AmbienceTools", "WorldChecks", "FloorEdges", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "Dev" }
 Dev.SERVER = "http://127.0.0.1:34999/"
 
 -- Fresh ModuleScripts for every generator (require() caches a module, so an edited Source alone would not run).
@@ -230,6 +230,20 @@ function Dev.actions.overlaps(area: string): string
 end
 
 -- Installs the runtime ambience pieces (AmbienceTools.install) with the preview script's source from the repo.
+-- Max's floor edge (2026-12-05): where the game's dirt at a stop ends at a low terrace step instead of a wall. One biome
+-- or every built one; `wide` scans the stops of intoStuds 10 too. Read-only.
+function Dev.actions.edges(index: number?, wide: boolean?): string
+	local gen = ServerStorage.WorldGen :: any
+	local Config = require(gen.WorldConfig) :: any
+	local FloorEdges = require(gen.FloorEdges) :: any
+	local lines = {}
+	for i = index or 1, index or Config.BuiltBiomes do
+		local _, line = FloorEdges.biome(Config, i, wide)
+		table.insert(lines, line)
+	end
+	return table.concat(lines, "\n")
+end
+
 function Dev.actions.ambienceInstall(): string
 	local gen = ServerStorage.WorldGen :: any
 	local Config = require(gen.WorldConfig) :: any

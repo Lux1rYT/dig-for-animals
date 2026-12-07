@@ -43,8 +43,8 @@ return {
 	strongTile = false, -- the soft tile, for a bright wall (BiomePalette[3].tile = "soft")
 	ceilingTile = true, -- the sponge underside carries our tile
 	terraces = {
-		{ floor = 8, inner = 64, outer = 96 }, -- lower terrace: the basins, the Sweet Shop's front, the Layer Cake Tower, the gardens, animal spots
-		{ floor = 72, inner = 96, outer = 160 }, -- the plateau, the cake's flat top: the Fountain, the Dispenser, the Lollies, the gate (48 studs of headroom)
+		{ floor = 0, inner = 64, outer = 96 }, -- (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) lower terrace: the basins, the Sweet Shop's front, the Layer Cake Tower, the gardens, animal spots
+		{ floor = 85.333, inner = 96, outer = 160 }, -- (2026-12-05, Max's floor edge with the final stop depths: was 74, and before that 72. Level II stops went back to intoStuds 10 (+75.3 to +43.7), so the plateau at 74 was a 0.7-7.7 stud curb at stops +66.3 to +73.3. On the level line +85.333 it stands 10 or more over every level II stop and 1 under the shallowest level I stop (+86.3), see gen/FloorEdges.luau. The Dispenser's body and the giant lolly's stick are shorter, so their crowns still end 2 under the ceiling (band 118)) the plateau, the cake's flat top: the Fountain, the Dispenser, the Lollies, the gate (34.667 studs of headroom; was 46)
 	},
 	-- The shared fix round 2 keys (BiomeBuild): the terrace tops a calm caramel wafer checker with a cream lip at each pit edge
 	-- (XB-01, XB-06: from the rim the band read near white, and at the landing the terrace matched the cream rail, XB-11);
@@ -62,7 +62,7 @@ return {
 	-- against capCalm (Oklab dE 0.015); milk chocolate stands 2.2:1.
 	footColor = "milkChoc",
 	-- the far wall, top first: caramel under the ceiling (now with our tile, B03-08; the icing ledge hides its top), wafer bands below
-	backdrop = { ring = 160, bands = { { 14, "back5", tile = true }, { 18, "back4", tile = true }, { 16, "back3", tile = true } } },
+	backdrop = { ring = 160, bands = { { 32 / 3, "back5", tile = true }, { 12, "back4", tile = true }, { 12, "back3", tile = true } } }, -- (2026-12-05, final stop depths: was 14 / 18 / 14 over the plateau at 74 (and back3 16 at 72); the plateau rose to 85.333, so the bands sum to 34.667)
 	trim = { { 2, "choc" }, { 4, "cliff", tile = true }, { 2, "caramel" } }, -- a cake's edge; no white stripe over the first sight, no Neon
 	nameSides = { 6, 12, 18 },
 	-- Fix round 3, Rule 1: a compass piece per direction in the top floor's strip. Every part of one carries Element =
@@ -220,16 +220,23 @@ return {
 	-- where a fall pours over (B03-06), with its own wallShade strip under it.
 	wall = {
 		proud = 2, lip = 1, lipOver = 0.5, -- layer faces on ring 94, lips on 93.5
+		-- (2026-12-05, Max's floor edge, Max: "looks good but fix it up a bit"): a 6th value in a layer is its own depth, its
+		-- lip flush (Biome03.layerDepth). The five layers with bottoms at +20 to +36 sat 0 to 8 studs over the dirt at the
+		-- common level III stops (+32.7 down to about +14, intoStuds 10) and in the fall, so they read as rails over the dirt;
+		-- they are 0.6 deep now (were 2, lips 2.5), with their colours, heights, lips, under-strips and drips kept. The four
+		-- layers with bottoms at +48 to +56 did the same over level II's deeper stops (+43.7 to about +62; seen at +58 from
+		-- the fall camera), so they are 0.6 deep too. The two at +38 and +40 stay proud: level III's dirt stays 5.3 or more
+		-- under them (7.3 from +40), and level II's dirt meets them only on its last 0.3 studs (+43.7 to +44).
 		under = { height = 2, proud = 0.4, icing = "wallShade" }, -- the under-strips (faces on ring 95.6); `icing` is the strip's colour under the icing band
 		sectors = { -- whole sides (side i faces 15 i degrees), each place's accent colour (wall drips) and its layers, bottom first:
 			-- { bottom above the band's bottom, height with the lip, body colour, lip colour (lighter), under-strip colour (darker) }
 			-- Fix round 3: the Fountain's accent is the gold of its rims (caramel; was candy blue), the Garden's the lollipop's blue (was mint)
-			{ name = "Fountain", accent = "caramel", sides = { 22, 23, 0, 1, 2, 3 }, layers = { { 20, 6, "choc", "milkChoc", "wallShade" }, { 38, 6, "choc", "milkChoc", "wallShade" }, { 56, 6, "choc", "milkChoc", "wallShade" } } }, -- thick dark chocolate
-			{ name = "Shop", accent = "candyRed", sides = { 4, 5, 6, 7, 8 }, layers = { { 24, 4, "caramel", "caramelLight", "milkChoc" }, { 40, 4, "caramel", "caramelLight", "milkChoc" }, { 56, 4, "caramel", "caramelLight", "milkChoc" } } }, -- toffee, higher
-			{ name = "Court", accent = "pop", sides = { 9, 10, 11, 12, 13, 14, 15, 16 }, layers = { { 20, 4, "choc", "milkChoc", "wallShade" }, { 36, 4, "caramel", "caramelLight", "milkChoc" }, { 52, 4, "choc", "milkChoc", "wallShade" } } }, -- the layer cake
-			{ name = "Garden", accent = "pop", sides = { 17, 18, 19, 20, 21 }, layers = { { 28, 4, "choc", "milkChoc", "wallShade" }, { 48, 4, "caramel", "caramelLight", "milkChoc" } } }, -- two bands, more wafer: the bakery shelves stand on them
+			{ name = "Fountain", accent = "caramel", sides = { 22, 23, 0, 1, 2, 3 }, layers = { { 20, 6, "choc", "milkChoc", "wallShade", 0.6 }, { 38, 6, "choc", "milkChoc", "wallShade" }, { 56, 6, "choc", "milkChoc", "wallShade", 0.6 } } }, -- thick dark chocolate
+			{ name = "Shop", accent = "candyRed", sides = { 4, 5, 6, 7, 8 }, layers = { { 24, 4, "caramel", "caramelLight", "milkChoc", 0.6 }, { 40, 4, "caramel", "caramelLight", "milkChoc" }, { 56, 4, "caramel", "caramelLight", "milkChoc", 0.6 } } }, -- toffee, higher
+			{ name = "Court", accent = "pop", sides = { 9, 10, 11, 12, 13, 14, 15, 16 }, layers = { { 20, 4, "choc", "milkChoc", "wallShade", 0.6 }, { 36, 4, "caramel", "caramelLight", "milkChoc", 0.6 }, { 52, 4, "choc", "milkChoc", "wallShade", 0.6 } } }, -- the layer cake
+			{ name = "Garden", accent = "pop", sides = { 17, 18, 19, 20, 21 }, layers = { { 28, 4, "choc", "milkChoc", "wallShade", 0.6 }, { 48, 4, "caramel", "caramelLight", "milkChoc", 0.6 } } }, -- two bands, more wafer: the bakery shelves stand on them
 		},
-		icing = { bottom = 68, height = 4, face = 94, color = "icingWarm" }, -- laid over the cap's lip (ring 95): the middle floor's eye line
+		icing = { bottom = 81.333, height = 4, face = 94, color = "icingWarm" }, -- laid over the cap's lip (ring 95): the middle floor's eye line (2026-12-05: was 68 with the plateau at 72, 70 at 74; at 85.333 it sits on the lip again, 6 or more over every level II stop (+75.3) and under every level I stop's dirt)
 	},
 	drips = { -- drips hang under the icing band and under every layer (in its colour), clear of the layer or ground below
 		icing = { perSide = 5, depth = 2, lengths = { 4, 8, 2, 6 }, accentEvery = 3 }, -- every third one in its place's accent colour (XB-02: the accent repeats round the band at the middle floor's eye line)
@@ -252,7 +259,7 @@ return {
 		tiers = { -- bottom first: width along the ring, front and back ring, body height, body and icing colours; `dots` puts
 			-- candy-blue dots near the body's foot or its top; `drips = false` leaves the drips out (white icing on a white body);
 			-- `compass` (studs) is the body's top band that belongs to the S compass piece, built as a part of its own
-			{ width = 64, front = 66, back = 88, height = 20, body = "icing", icing = "pop", dots = "foot" },
+			{ width = 64, front = 66, back = 88, height = 28, body = "icing", icing = "pop", dots = "foot" }, -- (2026-12-05: was 20 with the terrace at 8; the terrace went to 0, so the tower's top stays at band 112 and its top tier is not level with the +100 stop, edges council)
 			{ width = 56, front = 68, back = 88, height = 18, body = "pop", icing = "icing" },
 			{ width = 48, front = 70, back = 88, height = 18, body = "icing", icing = "pop", dots = "foot" },
 			{ width = 40, front = 72, back = 88, height = 18, body = "pop", icing = "icing" },
@@ -287,29 +294,29 @@ return {
 		-- starts under the sightline's level; the gumballs are red, cream, caramel and blue (no mint, no lemon).
 		angle = 90, ring = 108, direction = "E",
 		plinth = Vector3.new(64, 2, 18),
-		cabinet = Vector3.new(40, 14, 16),
-		panel = Vector3.new(20, 8, 1), panelAt = Vector2.new(-4, 4), -- on the cabinet's face: its middle this far along, its bottom this far above the cabinet's bottom (over the chute)
-		window = Vector3.new(16, 4, 0.4), windowAt = 2, -- Neon candy blue on the panel, its bottom this far above the panel's (2 studs of panel round it)
+		cabinet = Vector3.new(40, 10, 16), -- (2026-12-05, final stop depths: was 14; the plateau rose 11.333, the body lost 12 so the knob still ends at band 117.3)
+		panel = Vector3.new(20, 6, 1), panelAt = Vector2.new(-4, 2), -- on the cabinet's face: its middle this far along, its bottom this far above the cabinet's bottom (over the chute) (2026-12-05: was 8 tall at 4, for the 10-stud cabinet)
+		window = Vector3.new(16, 4, 0.4), windowAt = 1, -- Neon candy blue on the panel, its bottom this far above the panel's (1 stud of panel round it; 2026-12-05: was 2)
 		chute = Vector3.new(8, 2, 4), -- the chocolate tray the sweets drop into, at the cabinet's foot under the panel, out towards the pit
-		crank = Vector3.new(2, 2, 2), crankAt = Vector2.new(12, 9), knob = Vector3.new(4, 4, 2), -- a stem out of the face and a Neon candy-blue knob on it (the knob's bottom even), 4 studs right of the panel
+		crank = Vector3.new(2, 2, 2), crankAt = Vector2.new(12, 5), knob = Vector3.new(4, 4, 2), -- a stem out of the face and a Neon candy-blue knob on it (the knob's bottom even), 4 studs right of the panel (2026-12-05: crankAt was (12, 9), for the 10-stud cabinet)
 		neck = Vector3.new(40, 2, 16), -- a sugar band on the cabinet, as wide as the cage
-		cage = Vector2.new(40, 16), post = 2, cageHeight = 12, -- four sugar corner posts on the neck, the crown on them
+		cage = Vector2.new(40, 16), post = 2, cageHeight = 6, -- (2026-12-05: was 12, then 10 with the plateau at 74; 6 with it at 85.333, the pile two rows deep so it still stands 2 over the posts) four sugar corner posts on the neck, the crown on them
 		gumball = 4, -- the pile, 8 x 3, 7 x 2 and 6 x 1 gumballs, 6 of them Neon: { studs along, bottom above the cage's floor, studs towards the pit, colour, Neon }
 		gumballs = {
 			{ -14, 0, 4, "candyRed" }, { -10, 0, 4, "sugar" }, { -6, 0, 4, "pop", true }, { -2, 0, 4, "candyRed" }, { 2, 0, 4, "caramel" }, { 6, 0, 4, "candyRed", true }, { 10, 0, 4, "sugar" }, { 14, 0, 4, "pop" },
 			{ -14, 0, 0, "pop" }, { -10, 0, 0, "candyRed" }, { -6, 0, 0, "sugar" }, { -2, 0, 0, "candyRed" }, { 2, 0, 0, "caramel" }, { 6, 0, 0, "candyRed" }, { 10, 0, 0, "pop" }, { 14, 0, 0, "sugar" },
 			{ -14, 0, -4, "candyRed" }, { -10, 0, -4, "caramel" }, { -6, 0, -4, "candyRed" }, { -2, 0, -4, "sugar" }, { 2, 0, -4, "pop" }, { 6, 0, -4, "candyRed" }, { 10, 0, -4, "sugar" }, { 14, 0, -4, "candyRed" },
-			{ -12, 4, 2, "sugar" }, { -8, 4, 2, "candyRed", true }, { -4, 4, 2, "pop" }, { 0, 4, 2, "candyRed" }, { 4, 4, 2, "caramel" }, { 8, 4, 2, "candyRed" }, { 12, 4, 2, "sugar" },
-			{ -12, 4, -2, "candyRed" }, { -8, 4, -2, "pop" }, { -4, 4, -2, "sugar" }, { 0, 4, -2, "candyRed" }, { 4, 4, -2, "candyRed" }, { 8, 4, -2, "caramel" }, { 12, 4, -2, "pop" },
-			{ -10, 8, 0, "candyRed" }, { -6, 8, 0, "sugar" }, { -2, 8, 0, "pop", true }, { 2, 8, 0, "candyRed", true }, { 6, 8, 0, "caramel" }, { 10, 8, 0, "candyRed", true },
+			{ -12, 4, 2, "sugar" }, { -8, 4, 2, "candyRed", true }, { -4, 4, 2, "pop" }, { 0, 4, 2, "candyRed", true }, { 4, 4, 2, "caramel" }, { 8, 4, 2, "candyRed" }, { 12, 4, 2, "sugar" },
+			{ -12, 4, -2, "candyRed" }, { -8, 4, -2, "pop" }, { -4, 4, -2, "sugar" }, { 0, 4, -2, "candyRed" }, { 4, 4, -2, "candyRed", true }, { 8, 4, -2, "caramel" }, { 12, 4, -2, "pop", true },
+			-- (2026-12-05, final stop depths: the third row (6 gumballs at 8, 3 of them Neon) is gone with the shorter cage; three of row two are Neon in its place)
 		},
 		frame = Vector3.new(42, 4, 18), -- the crown: a red frame on the posts, 1 stud over the cage each side ...
-		dome = { Vector3.new(34, 4, 14), Vector3.new(24, 4, 10) }, -- ... a stepped red dome on it ...
+		dome = { Vector3.new(34, 2, 14), Vector3.new(24, 2, 10) }, -- ... a stepped red dome on it ... (2026-12-05, final stop depths: steps 4 -> 2 tall)
 		top = Vector3.new(6, 4, 6), -- ... and the Neon candy-blue knob (band 114 to 118)
-		jars = { along = 26, base = Vector3.new(8, 2, 8), body = Vector3.new(6, 16, 6), label = Vector3.new(6.4, 4, 6.4), labelAt = 6, rim = Vector3.new(8, 2, 8), sweet = 2,
+		jars = { along = 26, base = Vector3.new(8, 2, 8), body = Vector3.new(6, 12, 6), label = Vector3.new(6.4, 4, 6.4), labelAt = 6, rim = Vector3.new(8, 2, 8), sweet = 2,
 			sweets = { { -1, 0, -1, "candyRed" }, { 1, 0, -1, "pop" }, { -1, 0, 1, "caramel" }, { 1, 0, 1, "candyRed" }, { 0, 2, 0, "pop" } } }, -- on the plinth, their bases 2 studs off the cabinet and 2 in from the plinth's ends; base in footColor, body caramel, label cream, rim red; sweets: { x, bottom over the rim, z, colour } (all Neon)
 		jarColors = { body = "caramel", label = "sugar" },
-		light = { range = 30, brightness = 0.8, color = Color3.fromRGB(225, 235, 255), at = 24, out = 2 }, -- inside the pile (the gumball of its second layer at 0 along, 2 out)
+		light = { range = 30, brightness = 0.8, color = Color3.fromRGB(225, 235, 255), at = 20, out = 2 }, -- inside the pile (the gumball of its second layer at 0 along, 2 out; 2026-12-05: was 24, the cabinet is 4 shorter)
 		sweets = { rate = 0.7, lifetime = { 0.7, 1 }, speed = { 4, 7 }, size = { 1.2, 1.2 }, sizeJitter = 0.25, transparency = { 0, 0 }, fade = 0.02, spread = 25, accel = Vector3.new(0, -40, 0), spin = 200 },
 	},
 	lollies = { -- the Checker Lollies (W): lollipops with heads of 4-stud cubes, the corners left out (a stepped disc facing the pit),
@@ -320,9 +327,9 @@ return {
 		-- flank it, their heads (band 82 to 98, 82 to 94) under the sightline: red and caramel, each with a sugar checker.
 		angle = 270, direction = "W",
 		pops = { -- { studs along, ring, head's top above the plateau, cells across, cells tall, colours in turn along the head's diagonals, the compass piece }
-			{ 0, 108, 46, 7, 6, { "pop", "pop", "sugar" }, true },
-			{ -22, 104, 26, 4, 4, { "candyRed", "sugar" } },
-			{ 22, 104, 22, 3, 3, { "caramel", "sugar" } },
+			{ 0, 108, 32, 7, 6, { "pop", "pop", "sugar" }, true }, -- (2026-12-05: heads' tops were 46, 26, 22 over the plateau at 72, 44, 24, 20 at 74; the giant's is 32 at 85.333, its stick 12 shorter, so its head stays at band 94 to 118; the small ones keep 24 and 20, 11.3 higher)
+			{ -22, 104, 24, 4, 4, { "candyRed", "sugar" } },
+			{ 22, 104, 20, 3, 3, { "caramel", "sugar" } },
 		},
 		cell = 4, stick = 4, stripe = 4, base = Vector3.new(8, 2, 8), -- the base in footColor
 		round = 6, cornerCut = { small = 0, large = 1 }, -- a head leaves out every cell whose distance from a corner (in cells, both ways added) is at most `large` (three cells a corner) when it is `round` cells across and tall or more, else at most `small` (one cell)

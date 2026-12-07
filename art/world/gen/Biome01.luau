@@ -153,6 +153,10 @@ local function lead(cfg: any, B: any, ctx: any, parent: Instance)
 	local foot = L.terraces[T.terrace].floor - L.bottom -- the terrace's floor in band y (8 with option A, 12 with B)
 	local m = Art.model("GreatBlossomTree", "lead_great_blossom_tree", B.name)
 	m:SetAttribute("Landmark", "lead")
+	-- the audit reads the ground under the middle of a model's box: the tree's box (rings 76 to 119) has its middle at ring
+	-- 97.5, just over the middle terrace's edge (ring 96), so once that terrace went to the level line +42.667 the audit read
+	-- 36% buried (2026-12-05, final stop depths; it was under 35% at 36). The root stands on the deck (measured 0.0 on 0.0).
+	m:SetAttribute("LF_AllowBury", true)
 	local base = Kit.frame(cfg, T.angle, T.out, L.bottom) -- heights below are band y
 	local function box(name: string, size: Vector3, x: number, y: number, z: number, color: Color3): Part
 		local p = Kit.box(m, name, size, base * CFrame.new(x, y + size.Y / 2, z), { color = color })
@@ -379,6 +383,10 @@ local function falls(cfg: any, B: any, ctx: any, parent: Instance)
 	for n, angle in B.falls do
 		local m = Art.model(`Waterfall{n}`, "waterfall", B.name)
 		m:SetAttribute("LF_AllowFloat", true)
+		-- the audit reads the ground under the middle of a model's box: a fall steps down three terraces, so that middle is
+		-- on the middle terrace, 41% up the fall once the deck went to the level line (2026-12-05; was 35% at deck 8). The pond
+		-- sits on the deck (measured -144.00 on -144.00), so nothing is sunk.
+		m:SetAttribute("LF_AllowBury", true)
 		m:SetAttribute("Flow", "waterfall")
 		local function at(out: number, y: number, along: number?): CFrame
 			return Kit.frame(cfg, angle, out, y, along)

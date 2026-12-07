@@ -41,8 +41,8 @@ return {
 	strongTile = true, -- the strong tile, for a dark wall
 	ceilingTile = true, -- the slab's underside gets our tile (CP2 review: a near-black ceiling read as a void)
 	terraces = {
-		{ floor = 8, inner = 64, outer = 128 }, -- wide lower terrace: glowing pools, a meadow, crystal clusters
-		{ floor = 64, inner = 128, outer = 160 }, -- upper shelf: the crystal forest
+		{ floor = 0, inner = 64, outer = 128 }, -- (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) wide lower terrace: glowing pools, a meadow, crystal clusters
+		{ floor = 42.667, inner = 128, outer = 160 }, -- (2026-12-05, Max's floor edge: was 64, a low curb ring at level II stops +56.3 to +63.3. On the level line +42.667, so every level II stop's dirt covers it and from level III it stands as a wall, see gen/FloorEdges.luau. Not up: the ceiling's underside is band 120, and Geode Hall (40 tall, its burst tuned to end 2.5 under the ceiling) and the 38.8 tree stand on the shelf, so any rise puts them into the ceiling) upper shelf: the crystal forest
 	},
 	-- Terrace tops (CP3 review XB-01, XB-06, B02-11): the flat palette cap rendered as neon cyan and was the brightest,
 	-- largest surface in view and, from the rim, a cyan disc. Now every top is a calm deep teal with our tile, the bright
@@ -66,8 +66,8 @@ return {
 	-- deep indigo and a deep blue-teal, about half the value of the bible's lavender and blue-grey (CP3 review B02-06:
 	-- the lavender haze had the crystals' own colour, so every lilac crystal lost its outline against it; lavender is for
 	-- crystals only now). The lowest band is rockFoot, not the palette's back5 (luminance 0.031: near-black).
-	backdrop = { ring = 160, bands = { { 10, "haze1" }, { 10, "haze2" }, { 12, "back3", tile = true }, { 12, "back4", tile = true }, { 12, "rockFoot", tile = true } } },
-	rockTop = 36, -- the far wall is rock up to this height above the shelf (its three lower bands)
+	backdrop = { ring = 160, bands = { { 10, "haze1" }, { 10, "haze2" }, { 18, "back3", tile = true }, { 18, "back4", tile = true }, { 64 / 3, "rockFoot", tile = true } } }, -- (2026-12-05: the rock bands were 12, 12, 12; the shelf went down 21.333 to 42.667, so the rock is 57.333 and its top stays at band 100)
+	rockTop = 172 / 3, -- the far wall is rock up to this height above the shelf (its three lower bands; was 36 with the shelf at 64; 57.333 over the shelf at 42.667: the far spires still stand at band 100)
 	-- the trim ring, top first: a 1-stud glow line at half strength under a 1-stud dark line (CP2: the 2-stud full glow
 	-- clipped to flat cyan, the largest and brightest shape in view). Its 4-stud stripe is the calm terrace-top teal with
 	-- the tile, not the bright cap (CP3 review B02-01: from the top floor the cap stripe, right over the dressed strip,
@@ -593,7 +593,7 @@ return {
 	-- wall on ring 128 (foot: the lower terrace), 2 the far wall (foot: the shelf). Each stays under its wall's top (the
 	-- generator checks it).
 	wallGroups = {
-		{ 64, 1, 26, { "lilac", "ice" } }, -- the lower wall left of the geode, where the vein at 66 was
+		{ 64, 1, 20, { "lilac", "ice" } }, -- the lower wall left of the geode, where the vein at 66 was (2026-12-05: ledge 26 -> 20, the wall is 42.667 tall now, was 56)
 		{ 106, 2, 10, { "orchid", "lilac" } }, -- the far wall's rock right of the geode
 		{ 348, 1, 20, { "lilac", "orchid" } }, -- the lower wall between the organ and the elevator rail (348, not 344: at 344 a small crystal leaned 1 stud into the organ's last pipe; still on side 345)
 	},

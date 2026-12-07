@@ -13,7 +13,7 @@ if not gen then
 	gen:SetAttribute("Note", "Edit-time world generators. Source of truth: repo art/world/gen. Safe to delete; not gameplay code.")
 end
 -- order matters only for reading: every module requires its neighbours through script.Parent when it first runs
-for _, n in { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette", "LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "Biome01", "Biome02", "Biome03", "Biome04", "SharedBuild", "BiomeAmbience", "AmbienceTools", "WorldChecks", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "Dev" } do
+for _, n in { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "ConfigB05", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette", "LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "SharedBuild", "BiomeAmbience", "AmbienceTools", "WorldChecks", "FloorEdges", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "Dev" } do
 	local ok, src = pcall(Http.GetAsync, Http, "http://127.0.0.1:34999/" .. n .. ".luau?t=" .. tostring(os.clock()))
 	if ok then
 		-- a fresh ModuleScript each time: require() caches a module, so an edited Source alone would not run

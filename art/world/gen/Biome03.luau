@@ -156,6 +156,18 @@ end
 -- along its side is whole studs from an even spacing plus a seeded jitter, clamped to the side (critique S5); it ends
 -- `gap` over the layer or ground below it (or is left out), and none hangs near a fall, an alcove, a bakery shelf, the
 -- lead or the Sweet Shop.
+-- A cake-wall layer's depth in front of the wafer and its lip's overhang: the wall's `proud` and `lipOver`, or the layer's
+-- own depth (its 6th value) with the lip flush. Max's floor edge (2026-12-05: "looks good but fix it up a bit"): the
+-- layers that sit within a few studs over the dirt at a level II or III stop are flat, so the dirt never ends under a
+-- ledge; their colours, heights, lips, under-strips and drips stay.
+local function layerDepth(W: any, l: { any }): (number, number)
+	local own = l[6]
+	if own ~= nil then
+		return own, 0
+	end
+	return W.proud, W.lipOver
+end
+
 local function cakeWall(cfg: any, B: any, ctx: any, parent: Instance, rng: Random, sectors: { [number]: any })
 	local C, L, W = ctx.colors, ctx.L, B.wall
 	local ring = L.terraces[2].inner -- the wafer's face (96)
@@ -186,8 +198,10 @@ local function cakeWall(cfg: any, B: any, ctx: any, parent: Instance, rng: Rando
 				return if side == cside and sectors[cside] == s and layerCuts[k] then layerCuts[k] else "full"
 			end
 			local what = `{s.name} layer {k}`
-			facing(`{s.name}Layer{k}`, ring - W.proud, W.proud, bottom, height - W.lip, colour(body, what), solid)
-			facing(`{s.name}Lip{k}`, ring - W.proud - W.lipOver, W.proud + W.lipOver, bottom + height - W.lip, W.lip, colour(lip, what .. "'s lip"), solid)
+			local proud, over = layerDepth(W, l)
+			assert(U.proud < proud, `biome {B.name}: {what}'s under-strip must stand behind its body (wall.under.proud under its depth)`)
+			facing(`{s.name}Layer{k}`, ring - proud, proud, bottom, height - W.lip, colour(body, what), solid)
+			facing(`{s.name}Lip{k}`, ring - proud - over, proud + over, bottom + height - W.lip, W.lip, colour(lip, what .. "'s lip"), solid)
 			-- the dark under-strip runs on behind the cascade's steps: they stand in front of it
 			facing(`{s.name}Under{k}`, ring - U.proud, U.proud, bottom - U.height, U.height, colour(under, what .. "'s under-strip"), function(side: number): any
 				return if mine(side) then "full" else "skip"
@@ -281,7 +295,7 @@ local function cakeWall(cfg: any, B: any, ctx: any, parent: Instance, rng: Rando
 		for k, l in layers do
 			if (side + k) % DL.every == 0 then -- staggered: neighbouring layers drip on alternate sides
 				local below: number = if k > 1 then layers[k - 1][1] + layers[k - 1][2] else B.terraces[1].floor
-				hang(side, l[1], l[1] - below, DL.perSide, DL.depth, DL.lengths, C[l[3]])
+				hang(side, l[1], l[1] - below, DL.perSide, if l[6] ~= nil then l[6] else DL.depth, DL.lengths, C[l[3]]) -- a flat layer's drips as flat as it
 			end
 		end
 	end
@@ -352,7 +366,8 @@ local function shelves(cfg: any, B: any, ctx: any, kit: Instance, parent: Instan
 			return Biome.onWall(cfg, angle, ring, proud, L.bottom + h, x)
 		end
 		Kit.box(m, "Board", S.board, at(S.board.Z / 2, y + S.board.Y / 2, 0), { color = C[S.color] })
-		local lips = W.proud + W.lipOver -- the layers' lips stand this far in front of the wafer
+		local proud, over = layerDepth(W, l)
+		local lips = proud + over -- the layer's lip stands this far in front of the wafer
 		assert(S.board.Z > lips + S.bracket.Z, `biome {B.name}: the bakery shelf's brackets must stand under its board`)
 		for _, sx in { -1, 1 } do
 			Kit.box(m, "Bracket", S.bracket, at(lips + S.bracket.Z / 2, y - S.bracket.Y / 2, sx * S.bracketAt), { color = C[S.bracketColor] })

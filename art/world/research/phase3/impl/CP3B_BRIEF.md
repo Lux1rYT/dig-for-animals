@@ -1,6 +1,75 @@
 # CP3b brief: spec, then build, one biome (5 Sudsy Springs or 6 Ember Core), 2026-12-02
 
-## v2, Shovel Drop (2026-12-02, later): this section wins over everything below it
+## v3, after biome 5 (2026-12-05): this section wins over everything below it, v2 included
+
+**Max accepted biome 5 (Sudsy Springs) on 2026-12-05 ("Accept, go to 6-10").** It scored 8.8 with the game's tilted
+stop camera and 5.8 with the old one (`research/phase3/b05_fix1_council_v001.md`). The world fix round alone moved
+nothing; the camera did. Biomes 6-10 are designed for the tilted camera from the start, with these lessons.
+
+**The stop camera is tilted now** (`GameConfig.Drop.camera.landTilt = 15`, in the game-code chat's build; copied in
+`gen/DropShots.stopPose`):
+- r = max(size, 2); feet = (0, stop height, -3.2) (the animal 3.2 north of the axis); position = feet + (0, 4 + 0.3r,
+  -max(12, 2.4r)); aim = feet + (0, 0.5r, 0). The camera is then swung 15 degrees down round the aim, and kept at
+  least 1.5 studs over the dirt. Field of view 70.
+- For the 4-stud stand-in this puts the camera about 2 studs over the dirt, 12.4 studs north of the animal, looking
+  level and south. The horizon is the middle of the frame: the lower half is the game's dirt, the upper half is the
+  biome.
+- **Two trials Max said yes to (2026-12-05, "Yes, try both"; in the dev place, not committed, he may still undo
+  them):**
+  - `GameConfig.Drop.camera.landSide = 5`: after the pose above, the camera moves 5 studs along world +X (its left)
+    and still looks at the animal. The view turns about 22 degrees toward angle 270.
+  - `GameConfig.Drop.reach.intoStuds = 20` (was 10), for every level: the shallowest stop is 20 studs under the
+    level's top, and the luck share moves it down at most 0.6 x the room left. Without a head start the stops fall in
+    **level I +100 to +92, level II +65.3 to +52.3, level III +22.7 to +9.7** (band-relative); a head start can go down
+    to 1 above the level's bottom line.
+- **The stop frame with both trials** (calculated for a 16:9 frame from the pose; not measured on a phone):
+  - from the horizon up to about 28 degrees above it (the DropHud covers the top 12%);
+  - the arc seen from the axis is about **140-245 degrees**, centred near 202; the HUD's right fifth covers beyond
+    about 245;
+  - **the animal hides about 193-214 degrees**, from the dirt up to about 10 degrees above the horizon.
+- `gen/DropShots.luau` captures this pose (`stopPose` has `tilt` and `side`; defaults 15 and 5). It is not in
+  `Dev.MODULES`: reload it by hand (HTTP GET into `ServerStorage.WorldGen`) after an edit.
+
+**Lessons from biome 5, to meet in the spec, not in a fix round:**
+1. **The animal hides what is straight behind it.** The stand-in covers about 17 degrees of the frame's width, from the
+   dirt to about 10 degrees above the horizon. Biome 5's tub sat straight behind it (camera unshifted) and was hidden
+   at most stops. With the side trial the hidden patch is about **193-214 degrees**, not 180. So:
+   - the lead at 180 now shows beside the animal; keep it there;
+   - put no level's focal point only inside 193-214; a piece there must be taller than about 10 degrees above the
+     horizon at that stop, or have a twin outside the patch;
+   - if Max undoes the side trial, the patch goes back to about 172-188: design so the lead still reads then (wider
+     than the patch, or masses on both sides of it).
+2. **The shallowest stop of level I is +100** (with `intoStuds` 20; it was +110), so level I's frame is a band of
+   about 20 studs between the dirt and the ceiling at +120. Put level I's focal point in it: ceiling pieces that hang
+   down to about +105, crowns that reach into the band, a lit band near the crust. If Max undoes the trial it goes back
+   to a 10-stud slot at +110: keep something in +110 to +118 as well.
+3. **Light and mood were 1 from every seat (W4).** Build them in: each level has its own light (a warm or cool step
+   and a value step from level to level), at least one lit focal point inside each level's stop frame, glow on the
+   lead at the player's height, and a mood that reads without shadows (phones below quality 4 have none).
+4. **Every level's frame needs detail at its own height.** In biome 5 the stop frames were a thin strip until the
+   mid-wall ledges, shelves and props went in. Design a band of props just above each level's possible dirt heights,
+   all round the seen arc.
+5. **The dirt cuts props at stops.** Every slice the dirt can make through a prop is round or at least 6 studs across:
+   no thin legs, holes or arched handles in the dirt's reach (the prop research's rule 19).
+6. **Defects that cost points in biome 5, avoid them:**
+   - Neon on a saturated colour renders as a hot glow of another hue (violet came out pink). Use plain colour plus a
+     small light-coloured glint, or Neon only on near-white.
+   - Pale discs and flat tops on a pale wall read as grey ovals; give props a dark or saturated anchor (rule 11).
+   - A flat slab reads as nothing; every prop needs a silhouette that names it.
+   - A pale vertical piece on a wall of the same hue vanishes (the tap). Keep a value step between a hero and its
+     backdrop.
+7. **The fall view held up** (the tops of the lead and the bottles read). Keep the lead's crown and the terrace rings
+   readable from above.
+
+**Scoring:** the council judges the fall, the pass and the stop frames with the game's current pose (tilt 15, side 5)
+at **+100, +93, +60 and +17** in each biome's own band (level I's shallowest and a typical level I stop, then a level
+II and a level III stop), with the HUD zones marked and the dirt, crust, HUD and stand-in named as fixed. Median per criterion, bar
+8.5, at most three fix rounds.
+
+**Not in force any more:** the floor-look pick (the game draws its own dirt at the stop, and the floor-look council
+showed the floor is not the lever).
+
+## v2, Shovel Drop (2026-12-02, later): this section wins over the sections below it
 
 **Max picked the game's core loop: Shovel Drop.**
 - The player throws the shovel from the rim. The camera falls with it down the pit's axis past every open biome and

@@ -80,6 +80,70 @@ Started 2026-12-02 after Max chose "Biomes 5-10" on the CP3a report. Owner: the 
       That is about 38 degrees down, not the 70 the chat's summary said; on the axis it clamps at 84.
     - The stop: the animal 3.2 north of the shovel; the camera max(12, 2.4 x size) north of it, 4 + 0.3 x size up,
       looking at the animal's middle.
+  - **Biome 5 sample scored (2026-12-05):** 5.8 (`research/phase3/b05_sample_council_v001.md`). The stops were the
+    weak view.
+  - **Max (2026-12-05, "Yes, tilt and fix", relayed as "Yes, camera then fix"):** the game-code chat tilts the stop
+    camera; one biome 5 fix round in the world place; then a blind re-score. Biomes 6-10 wait for Max's word.
+    - The game's tilt: `GameConfig.Drop.camera.landTilt = 15` swings the stop camera 15 degrees down round the
+      animal's middle (about 2 over the dirt, 12.4 back, looking level). `gen/DropShots.stopPose` copies it.
+    - Fix round 1 done (world place saved, HttpEnabled off; all checks pass, self-test 8 of 8): darker low cliff,
+      foam front band and ceiling foam, plain violet bath bombs with a glint, warm under-tub light, white steam,
+      mid-wall ledges, shelves and towels. Backups in `versions/*_pre_fix1_2026-12-05.luau`.
+    - **Re-score** (`research/phase3/b05_fix1_council_v001.md`, sheets in `screens/drop_b05_v002/`):
+      - today's camera 5.8;
+      - the tilted camera 8.8 by the median rule. No seat alone reached 8.5 (7.5, 8.3, 7.5), and W4 light is 1
+        from every seat.
+    - Limits found: the +110 stop is a 10-stud slot under the crust whatever the camera does (game lever:
+      `Drop.reach intoStuds`); at the tilt the animal hides the tub behind it.
+    - **Max accepted biome 5 (2026-12-05, "Accept, go to 6-10").** The game-code chat was told it can take the
+      SudsySprings preset (`gen/BiomeAmbience.luau`) into the dev place; the master chat was told.
+    - **Handed over to the dev place (2026-12-05)** from `handover/b05/HANDOVER.md`, by the game-code chat: all four
+      signatures match the world place, all checks pass, self-test 8 of 8, `WorldBottomCap` -656, play solo reads 5
+      biomes. Not playable until Max sets `GameConfig.Biomes` row 5 (gates, swings, luck, animals). Rollback:
+      `build/backup/DigForAnimalsDev-World_pre-biome5_2026-12-05.rbxl`.
+  - **Biomes 6-10 started (2026-12-05):**
+    - `impl/CP3B_BRIEF.md` v3: the tilted stop camera and biome 5's lessons (the animal hides angle 180, the +110 slot,
+      light per level, detail per level, the dirt cut rule, the defects to avoid). The floor-look pick is dropped.
+    - Ember Core spec v002 in work (from v001 and its critique), then an adversarial critique, then the code.
+    - Two camera trials (Max: "Yes, try both", in the dev place, not committed): `landSide = 5` (the stop camera 5
+      studs to its left, so the animal hides about 193-214 degrees instead of 180) and `intoStuds = 20` (the
+      shallowest stop of each level 20 under its top: level I +100). `gen/DropShots.stopPose` has `side` (default 5);
+      the brief's capture stops are now +100, +93, +60, +17. Biome 5 was scored before both trials.
+    - Still open: the bible's Sudsy Springs entry (cross-section on the level lines, foam shade `#D2CCE8`, `cliffLow`,
+      the front and ceiling foam, plain bath bombs).
+  - **Max's floor edge (2026-12-05, through the master chat, done with biome 6):** "create so u cant see the edge of
+    the "mud" floor/circle on the different levels on each biome ... Make it connect to the biomes "wall"".
+    - Cause: at some stops a terrace top sat 0.3-8 studs over the game's dirt, so the dirt ended at a low curb.
+    - Rule now: at every stop (`intoStuds` 20) a terrace top is under the dirt or 8+ studs over it. The level lines
+      (0, 42.667, 85.333) meet it. A proud band on a wall is safe only at +30.7..+43.7 or from +73.3.
+    - Moved: B01 deck 8 to 0, balcony 88 to 85.333; B02 lower 8 to 0, shelf 64 to 42.667; B03 lower 8 to 0, plateau
+      72 to 74 (plus the cake and icing fixes of round 2); B04 street 4 to 0, rooftops 52 to 42.667, deck 100 to
+      85.333. The ceiling's underside is +120: B02's shelf and B03's plateau could not go to the higher line.
+    - New scan `gen/FloorEdges.luau` (`Dev.actions.edges(index?, wide?)`): B01-B05 clear on every level. With
+      `intoStuds` 10, B01 L3 +28.7..32.7 and B03 L2 +66.3..73.3 would still show a step.
+    - Checks: ALL CHECKS PASS, self-test 8 of 8, 0 overlaps.
+    - Blind council at the game's stop pose (`research/phase3/edges_council_v001.md`, sheets in
+      `screens/edges_v001/`): every seat finds B01, B02 and B04 clean; B03 clean at the stops after round 2. The B03
+      fall still shows the cake wall's proud layers at +20..+28.
+    - Scores at the stop camera (first time for biomes 1-4): B01 7.1, B02 6.7, B03 8.3, B04 6.7, all under 8.5.
+      The causes are not the fix: sparse level I, the flat dirt, B04's dark floor.
+    - Hand-over: `handover/edges/HANDOVER.md` (signatures listed). Open for Max: B03's cake-wall layers, a re-dress
+      of biomes 1-4 for the stop camera, the `intoStuds` 10 caveat.
+    - **Round 2 (2026-12-05, the final depths):** level I `firstLevelStuds` 20 (+100..+86.3), levels II and III
+      `intoStuds` 10 (+75.3..+43.7, +32.7..+1), read from `GameConfig.Drop.reach` by `FloorEdges.levels()`. The two
+      steps it showed are fixed: B01 middle terrace 36 to 42.667 (buttresses 42 tall, niches 6.667 higher, the tree
+      `LF_AllowBury`); B03 plateau 74 to 85.333 (backdrop, icing band, a shorter Sweet Dispenser and giant lolly).
+      Sheets `screens/edges_v002/`; council round 2 in `research/phase3/edges_council_v001.md`.
+    - **B03 cake wall (Max: "looks good but fix it up a bit"):** nine of eleven layers are 0.6 deep with flush lips
+      (were 2 deep, lips 2.5): the five at +20 to +36 (level III and the fall) and the four at +48 to +56 (level II's
+      deeper stops, seen at +58). Colours, heights, drips and under-strips kept; nothing moved; +38 and +40 stay 2
+      deep. A flat stripe still lines the dirt where a stop lands inside one (Fountain at +58): Max's call.
+      `Biome03.layerDepth` reads a layer's optional 6th value. Before and after: `screens/edges_v003/
+      CAKE_B03_before_after_v001.jpg`; B03 at every stop: `EDGE_B03_sheet_hud_v003.jpg`.
+    - Measured after the cake wall: scan B01-B05 `L1 clear; L2 clear; L3 clear` (B03 wide too), ALL CHECKS PASS,
+      self-test 8 of 8; only B03's signature changed (`2606/-25703.679`). World place saved, HttpEnabled off.
+    - Open for Max: OK the cake wall and the v002 sheets, then the hand-over goes to the game-code chat. The B01-B04
+      re-dress for the stop camera stays for later.
 - **Queued after the biome 5 sample (Max, through the master chat, 2026-12-02):** a day-and-night sky at the hub with
   sky events, using skies from freestylized.com.
   - His words: "When making the world, be sure to use sky textures or other useful stuff from this website" and "Make

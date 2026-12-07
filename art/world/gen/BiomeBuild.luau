@@ -210,7 +210,10 @@ function Biome.shell(cfg: any, B: any, root: Instance): any
 		local pitEdge = i == 1
 		if cliffTop - below > 0.01 then
 			local uu, hh = Art.ringTileU(cfg, t.inner), Kit.halfSide(cfg, t.inner)
-			for _, e in Art.ringFace(shell, cfg, "Cliff" .. i, t.inner, cliffTop, cliffTop - below, Sh.cliffThickness, { color = C.cliff, collide = pitEdge, query = true }, if pitEdge then north(notch, "full") else nil) do
+			-- B.cliffColors[i] (optional, a colour key or Color3) gives terrace i's cliff its own colour (Sudsy Springs' darker
+			-- wall III, 2026-12-05); without it every cliff is the palette's cliff, as before
+			local cliffColor: Color3 = if B.cliffColors ~= nil and B.cliffColors[i] ~= nil then colorOf(B, C, B.cliffColors[i], `cliffColors[{i}]`) else C.cliff
+			for _, e in Art.ringFace(shell, cfg, "Cliff" .. i, t.inner, cliffTop, cliffTop - below, Sh.cliffThickness, { color = cliffColor, collide = pitEdge, query = true }, if pitEdge then north(notch, "full") else nil) do
 				e.part:SetAttribute("Element", "cliff" .. i)
 				Art.tileWall(cfg, e.part, "Back", strong, uu, e.from + hh)
 			end

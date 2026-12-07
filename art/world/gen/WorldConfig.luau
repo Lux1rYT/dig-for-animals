@@ -1020,7 +1020,7 @@ Config.Shared = {
 	-- built band, in a Neon colour of the biome below it. neon[i] = { the palette's Neon part colour, scale } for biome i,
 	-- each on a starred row of the Neon chart; no entry, no marker (biomes 5, 7 and 9 have placeholder palettes).
 	-- out: 5.75 until 2026-12-02; 5.8 puts the marker in the plane of the notch's back panel (notchDepth - thickness / 2).
-	nextMarker = { size = Vector3.new(8, 12, 0.4), out = 5.8, neon = { [2] = { "glowPart", 0.75 }, [3] = { "orePart", 1 }, [4] = { "glowPart", 1 } } },
+	nextMarker = { size = Vector3.new(8, 12, 0.4), out = 5.8, neon = { [2] = { "glowPart", 0.75 }, [3] = { "orePart", 1 }, [4] = { "glowPart", 1 }, [5] = { "orePart", 1 } } }, -- [5] the Fizz Gem's violet, uncalibrated (b05 spec v002 22.6)
 	-- The notch's back (Max, 2026-12-02, "Yes, go ahead" on the world fixes): a solid panel at the back of the notch over
 	-- each built band, in that band's wall colour with its tile, CanQuery on (the game's ground rays stop on it), behind
 	-- the rail. It leaves the next-biome marker's 12 studs to the marker (the same plane) and stays open over the
@@ -1049,7 +1049,7 @@ Config.Shared = {
 -- the middle terrace and rise past the balcony (the balcony has 32 studs under the ceiling; a 45 to 60-stud landmark
 -- does not fit on it). Everything stays at 65 studs or more from the pit's axis.
 -- ---------------------------------------------------------------------------------------------------------------------
-Config.BuiltBiomes = 4 -- how many biomes are built: the rail, the ruler, the markers and the checks reach this deep
+Config.BuiltBiomes = 5 -- how many biomes are built: the rail, the ruler, the markers and the checks reach this deep
 
 Config.B01 = require(script.Parent.ConfigB01) -- its table lives in ConfigB01.luau (a ModuleScript holds at most 200,000 characters)
 
@@ -1114,6 +1114,28 @@ Config.B03 = require(script.Parent.ConfigB03) -- its table lives in ConfigB03.lu
 -- to 5 never arrived. Names stay placeholders. Neon part colours other than glowNeon are uncalibrated (spec v002 21.4).
 -- ---------------------------------------------------------------------------------------------------------------------
 Config.B04 = require(script.Parent.ConfigB04) -- its table lives in ConfigB04.luau (a ModuleScript holds at most 200,000 characters)
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- BIOME 5: SUDSY SPRINGS (BIOME_BIBLE.md; palette from BiomePalette[5]). A giant's bathhouse, mint-tiled and kept warm
+-- by the lava below, the bright interlude between Glow Circuit's dark grid and Ember Core's dark rock. Three terraces
+-- on the level lines: the pool deck (level III, rings 64 to 128), the bath shelf (+42.667, level II, 128 to 144) and
+-- the tile gallery (+85.333, level I, 144 to 160); three walls with three looks: the soap steps (ring 128, giant soap
+-- bars), the tile wall (ring 144, story groups and portholes) and the arcade (ring 160, arches with far halls painted
+-- in their heads).
+-- Shape language: balls and cylinders. The Overflowing Tub at 180 is a violet tub under a heap of white foam balls in
+-- three sections, one per level, so wherever the client's dirt cuts it at a stop it reads as foam rising out of the
+-- ground; nothing thinner than 6 studs stands free across a stop height, and every hung piece ends at +111 or higher.
+-- Heroes either side of every stop frame: the Bottle Huddle and the Great Plug with its warm drain on the left, the
+-- Big Tap and its three-step cascade on the right (at 206, left of a phone's luck card).
+-- Values: the white foam is the lightest mass; walls bright mint; one accent family (the violet and its pale tints);
+-- the drain's warm light and steam are the only warm note. Under the SudsySprings preset only the foam's tops, the
+-- Neon skylights and the Neon bath bombs bloom.
+-- Heights are studs above the BOTTOM of the band; rings are studs from the pit's axis; angles as everywhere (0 =
+-- north, clockwise); "along" is studs clockwise. Built for the Shovel Drop's fall and stop poses (spec v002 sections 1,
+-- 11 and 12). Changed against the bible: spec v002 section 24. Names stay placeholders. Neon part colours other than
+-- glowNeon are uncalibrated (spec v002 22.6).
+-- ---------------------------------------------------------------------------------------------------------------------
+Config.B05 = require(script.Parent.ConfigB05) -- its table lives in ConfigB05.luau (a ModuleScript holds at most 200,000 characters)
 
 function Config.square(side: number?, overrides: { [string]: any }?): any
 	local copy = Config.with(overrides or {})

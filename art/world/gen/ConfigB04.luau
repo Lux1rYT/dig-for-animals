@@ -68,13 +68,13 @@ return {
 	wallFallback = true,
 	fallback = { cliff = Color3.fromRGB(48, 72, 126), facade = Color3.fromRGB(64, 96, 160) }, -- #30487E (luminance 0.068) and #4060A0, the values Max approved (fix round 3; round 2 had a facade of 80, 114, 180)
 	terraces = {
-		{ floor = 4, inner = 64, outer = 96 }, -- the street: the Ring Reactor, vending cubes, cable pylons, animal spots (level with the bottom floor)
-		{ floor = 52, inner = 96, outer = 128 }, -- the rooftops: three landmarks, vents, screens, parked drones
-		{ floor = 100, inner = 128, outer = 160 }, -- the skyline deck: tower tops, antennas, a group per place (20 studs under the ceiling)
+		{ floor = 0, inner = 64, outer = 96 }, -- (2026-12-05, Max's floor edge: was 4; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) the street: the Ring Reactor, vending cubes, cable pylons, animal spots (level with the bottom floor)
+		{ floor = 42.667, inner = 96, outer = 128 }, -- (2026-12-05, Max's floor edge: was 52; on the level line +42.667, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) the rooftops: three landmarks, vents, screens, parked drones
+		{ floor = 85.333, inner = 128, outer = 160 }, -- (2026-12-05, Max's floor edge: was 100; on the level line +85.333, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) the skyline deck: tower tops, antennas, a group per place (34.7 studs under the ceiling; was 20)
 	},
 	-- the far wall, top first: { height, colour, tile }. Dark navy to a lighter horizon (the bible's bands, lifted); the
 	-- far towers are at most 12 tall, so they stand on the horizon band only
-	backdrop = { ring = 160, bands = { { 4, "sky1" }, { 4, "sky2" }, { 12, "sky3", tile = true } } },
+	backdrop = { ring = 160, bands = { { 32 / 3, "sky1" }, { 12, "sky2" }, { 12, "sky3", tile = true } } }, -- (2026-12-05: sky1 and sky2 were 4 and 4 over the deck at 100; at 85.333 the bands total 104 / 3, the horizon band stays 12)
 	trim = { { 2, "trimDark" }, { 4, "trimMid", tile = true }, { 1, "trimDark" }, { 1, "traceNeon", neon = true } }, -- a thin, dim glow line on the ceiling's edge (CP2: the 2-stud stripe was the brightest shape)
 	nameSides = { 6, 12, 18 },
 	colors = {
