@@ -1,6 +1,9 @@
 """Writes art/shovels_long/roblox/setup_long_shovels.luau from <out_dir>/shovels.json (made by build.py).
 
-  python art/shovels_long/make_setup.py <out_dir>
+  python art/shovels_long/make_setup.py <out_dir> [<dest .luau>]
+
+The mesh prefix (Long, Spear ...) is read from the pack's ids, so a second set can sit in the same place as the first
+without its meshes being taken for the first set's. Default dest: roblox/setup_long_shovels.luau.
 
 The Luau runs in Studio (Edit) after the pack <out_dir>/<pack>.glb was imported with the 3D Importer. It turns the
 imported meshes into the 24 templates the game uses: one Model per GameConfig.Shovels id in
@@ -15,6 +18,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "out")
 data = json.load(open(os.path.join(OUT, "shovels.json"), encoding="utf-8"))
+IDS = [s["id"] for s in data["shovels"]]
+PREFIX = IDS[0][:-2]
+assert all(i[:-2] == PREFIX and i[-2:].isdigit() for i in IDS), "every shovel id must be one prefix and two digits"
 
 
 def lua(v):
@@ -37,7 +43,7 @@ for s in data["shovels"]:
 
 HEAD = '''--!strict
 -- Dig for Animals: turns the imported long shovels into the templates the game uses.
--- Run in Studio (Edit mode) AFTER importing %s.glb (art/shovels_long/out) with the 3D Importer.
+-- Run in Studio (Edit mode) AFTER importing %s.glb (%s) with the 3D Importer.
 -- It only READS the imported meshes: it copies them into a new ReplicatedStorage.%s folder and never changes or
 -- deletes what the importer made. Safe to run again: it rebuilds only a folder it made itself.
 -- Each template is a Model named by the shovel's GameConfig.Shovels id (RustySpade ...). Body is the PrimaryPart and
@@ -53,7 +59,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FOLDER = "ShovelTemplates" -- ArtConfig.Shovels.folder
 local MARK = %s -- size of the marker cubes in each Mark mesh
 local PACK = %s -- the file that was imported
-local FIRST = "Long01_Body" -- a mesh only this pack has
+local PREFIX = %s -- every mesh of this pack is named <PREFIX><tier>_<class>
+local FIRST = %s -- a mesh only this pack has
 local BODY_TINT = 0.72 -- painted parts are multiplied by this: Roblox's bright light washed the first set's colours out
 local NEON_SATURATION, NEON_VALUE = 1.15, 0.8 -- Neon renders brighter and yellower than its Color
 local GEM_TINT = 0.72
@@ -76,7 +83,7 @@ for _, child in workspace:GetChildren() do
 		base = child
 	elseif child:IsA("Model") then
 		for _, d in child:GetDescendants() do
-			if d:IsA("MeshPart") and string.match(d.Name, "^Long%d%d_Body$") then
+			if d:IsA("MeshPart") and string.match(d.Name, "^" .. PREFIX .. "%d%d_Body$") then
 				table.insert(patches, child)
 				break
 			end
@@ -89,7 +96,7 @@ end
 local function meshesOf(model: Instance): { [string]: MeshPart }
 	local out = {}
 	for _, d in model:GetDescendants() do
-		if d:IsA("MeshPart") and d.MeshId ~= "" and string.match(d.Name, "^Long%d%d_%w+$") and not out[d.Name] then
+		if d:IsA("MeshPart") and d.MeshId ~= "" and string.match(d.Name, "^" .. PREFIX .. "%d%d_%w+$") and not out[d.Name] then
 			out[d.Name] = d
 		end
 	end
@@ -101,11 +108,11 @@ for _, patch in patches do
 	local fresh = meshesOf(patch)
 	local ids = {}
 	for name in fresh do
-		ids[string.sub(name, 1, 6)] = true
+		ids[string.sub(name, 1, #PREFIX + 2)] = true
 	end
 	for id in ids do
 		for name in found do
-			if string.sub(name, 1, 6) == id then
+			if string.sub(name, 1, #PREFIX + 2) == id then
 				found[name] = nil
 			end
 		end
@@ -182,7 +189,7 @@ for _, def in SHOVELS do
 		part.CanQuery = false
 		part.CanTouch = false
 		part.Massless = true
-		part.CastShadow = m.kind == "body"
+		part.CastShadow = m.kind == "body" and not m.float -- a circling piece's shadow would sweep across the blade
 		part.Color = Color3.new(BODY_TINT, BODY_TINT, BODY_TINT)
 		part.Material = Enum.Material.SmoothPlastic
 		pcall(function()
@@ -246,8 +253,9 @@ table.sort(missing)
 return `{#report} shovel templates made in ReplicatedStorage.{FOLDER}, missing: {table.concat(missing, ", ")}, taken from later imports: {table.concat(patched, ", ")}\n` .. table.concat(report, "\n")
 '''
 
-dest = os.path.join(HERE, "roblox", "setup_long_shovels.luau")
+dest = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "roblox", "setup_long_shovels.luau")
 os.makedirs(os.path.dirname(dest), exist_ok=True)
 with open(dest, "w", encoding="utf-8", newline="\n") as f:
-    f.write(HEAD % (data["pack"], "ShovelTemplates", lua(data["mark"]), lua(data["pack"]), "\n".join(rows)) + BODY)
+    where = os.path.relpath(os.path.abspath(OUT), os.path.dirname(os.path.dirname(HERE))).replace(os.sep, "/")  # from the repo root
+    f.write(HEAD % (data["pack"], where, "ShovelTemplates", lua(data["mark"]), lua(data["pack"]), lua(PREFIX), lua(IDS[0] + "_Body"), "\n".join(rows)) + BODY)
 print("wrote", dest, os.path.getsize(dest), "bytes,", len(rows), "shovels")

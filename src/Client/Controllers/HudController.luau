@@ -51,6 +51,12 @@ local oddsPreview: string? = nil -- a paid boost's preview (Lucky Hour): the odd
 -- built. nil (they could not be built): the greybox panel and banner below stay.
 local styledOdds: { toggle: () -> (), open: (string?, string?) -> (), refresh: () -> () }? = nil
 local styledRare: ((any) -> ())? = nil
+-- S3 (2026-12-07): the styled HUD (HudScreen) takes over the greybox stats, button columns, Dig Power bar, banner
+-- and float. AddButton still makes the greybox tile (hidden) and keeps its handler by name, so the styled HUD's
+-- buttons press the same handlers (HudController.Press).
+type StyledHooks = { banner: ((string, Color3?, number?) -> ())?, float: ((string) -> ())? }
+local styled: StyledHooks? = nil
+local pressHandlers: { [string]: () -> () } = {}
 local buttonColumn: Frame? = nil
 local buttonColumn2: Frame? = nil -- right of the first, for what the first has no room for (the Index)
 local buttonCount = 0
@@ -127,6 +133,55 @@ function HudController.SetRareCatch(show: (any) -> ())
 	styledRare = show
 end
 
+-- S3: the styled HUD takes over (see `styled` above). The greybox pieces it replaces are hidden; their code keeps
+-- running, so GameConfig.Gui.styledHud = false brings them back.
+-- A hook left out (no toasts) keeps that greybox piece.
+function HudController.SetStyled(hooks: StyledHooks)
+	styled = hooks
+	if gui then
+		local hide = { "Stats", "Buttons", "Buttons2", "DigBar" }
+		if hooks.banner then
+			table.insert(hide, "Banner")
+		end
+		if hooks.float then
+			table.insert(hide, "Float")
+		end
+		for _, name in hide do
+			local item = gui:FindFirstChild(name)
+			if item and item:IsA("GuiObject") then
+				item.Visible = false
+			end
+		end
+	end
+end
+
+function HudController.Styled(): boolean
+	return styled ~= nil
+end
+
+-- Presses a menu button by the name AddButton was given ("Shop", "Rebirth", "Odds", "Index"). False: no such button.
+function HudController.Press(name: string): boolean
+	local handler = pressHandlers[name]
+	if not handler then
+		return false
+	end
+	task.spawn(handler)
+	return true
+end
+
+-- S3: the prompt line keeps above the styled HUD's big DIG (px it takes at the bottom; 0: its usual place).
+function HudController.SetPromptLift(px: number)
+	local label = promptLabel
+	if not label then
+		return
+	end
+	if px > 0 then
+		label.Position = UDim2.new(0.5, 0, 1, -(px + 6))
+	else
+		label.Position = UDim2.fromScale(0.5, 0.88)
+	end
+end
+
 function HudController.SetPrompt(text: string?)
 	if promptLabel then
 		promptLabel.Text = text or ""
@@ -136,6 +191,12 @@ end
 
 -- A big line near the top for a moment (layer names, "3 animals!").
 function HudController.Banner(text: string, color: Color3?, seconds: number?)
+	local hooks = styled
+	local banner = hooks and hooks.banner
+	if banner then
+		banner(text, color, seconds)
+		return
+	end
 	local label = bannerLabel
 	if not label then
 		return
@@ -152,6 +213,12 @@ end
 
 -- A small rising number near the action button ("+3 Dig Power").
 function HudController.Float(text: string)
+	local hooks = styled
+	local float = hooks and hooks.float
+	if float then
+		float(text)
+		return
+	end
 	local label = floatLabel
 	if not label then
 		return
@@ -190,6 +257,7 @@ function HudController.AddButton(text: string, color: Color3, onPress: () -> (),
 	end
 	Ui.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.97), Size = UDim2.fromScale(0.94, 0.3), Text = text }, button)
 	button.Activated:Connect(onPress)
+	pressHandlers[text] = onPress
 	return button
 end
 
@@ -206,9 +274,9 @@ function HudController.Reveal(animal: { [string]: any }, note: string?)
 	local rankOf = table.find(GameConfig.RarityOrder, animal.rarity) or 1
 	local fromRank = GameConfig.Luck.revealFromRank or 0
 	local chance = if type(animal.p) == "number" and fromRank > 0 and rankOf >= fromRank then `    {Odds.OneIn(animal.p)}` else ""
-	if type(animal.combined) == "number" and GameConfig.Roll.mode == "rarestFirst" then
-		-- D3: every catch shows its "1 in N" (animal x mutation x size), and the tag it earned
-		chance = `    {RollMath.oneIn(animal.combined)}{if animal.tag then "  " .. animal.tag else ""}`
+	if type(animal.chance) == "number" and GameConfig.Roll.mode == "rarestFirst" then
+		-- D3: every catch shows the animal's "1 in N" and the tag it earned
+		chance = `    {RollMath.oneIn(animal.chance)}{if animal.tag then "  " .. animal.tag else ""}`
 	end
 	rarityLabel.Text = `{animal.rarity}    +{Ui.number(HudController.Income(animal.species, animal.mutation, animal.size))}/s{chance}`
 	rarityLabel.TextColor3 = Color3.new(1, 1, 1) -- the card itself carries the rarity colour
@@ -337,9 +405,16 @@ local function renderOdds()
 	row(breakdown .. tail, Color3.fromRGB(150, 235, 150), true)
 	-- Short rows: each one is a single line, so long sentences are split rather than cut off on a phone.
 	if D3 then
-		row("Every animal has its own 1 in N. Luck divides that N.", Color3.fromRGB(200, 200, 200), false)
+		local from = GameConfig.Roll.luckyFrom
+		if from then
+			-- the commons rule (Max, 2026-12-08): luck divides only Roll.luckyFrom and rarer
+			row(`Every animal has its own 1 in N. Luck divides it for {from} and rarer.`, Color3.fromRGB(200, 200, 200), false)
+			row(`Animals below {from} always keep their own 1 in N.`, Color3.fromRGB(200, 200, 200), false)
+		else
+			row("Every animal has its own 1 in N. Luck divides that N.", Color3.fromRGB(200, 200, 200), false)
+		end
 		row("The rarest animal is tried first. The first one caught is yours.", Color3.fromRGB(200, 200, 200), false)
-		row(`Deeper is luckier: x{Ui.luck(D3.perLevel)} luck for every level you pass.`, Color3.fromRGB(200, 200, 200), false)
+		row(`Deeper in a biome is luckier: x{Ui.luck(D3.perLevel)} luck for every level you pass; each biome starts at x1.`, Color3.fromRGB(200, 200, 200), false)
 		row("The chances below are at the top of each biome.", Color3.fromRGB(200, 200, 200), false)
 		if D3.pity and D3.pity.enabled then
 			row(`Pity: after {Ui.luck(D3.pity.startAt)}x the usual tries without a biome's rarest,`, Color3.fromRGB(200, 200, 200), false)
@@ -670,7 +745,7 @@ end
 function HudController.SetDigBarVisible(visible: boolean)
 	local frame = digBarFrame
 	if frame then
-		frame.Visible = visible
+		frame.Visible = visible and styled == nil -- the styled HUD's depth gauge shows Dig Power instead
 	end
 end
 

@@ -6,7 +6,8 @@
 # not wings), pale claw tips flat on the ground, and two long tail legs ending in faceted garnet
 # gems (two crossed diamonds, not spikes). Colours: the red and orange families and gold as the one accent (the garnet
 # is the red family's dark tone, its facet the light tone).
-# Sample of three, not on the roster: see the vault note "Dig for Animals - Imaginary Animals (sample of three)".
+# On the roster since 2026-12-07 (Crystal Falls, Epic, 1 in 1,500; Max let the animals chat pick): see the vault note
+# "Dig for Animals - Imaginary Animals (sample of three)".
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import Animal
@@ -60,7 +61,8 @@ for (a, c, w, d, bn) in ((N0, N1, 2.3, 1.45, 'neck1'), (N1, N2, 2.1, 1.3, 'neck2
     m = along(a, u, 0.28)
     A.limb(along(m, u, -0.15), along(m, u, 0.15), w + 0.12, d + 0.2, 'G1', bn)            # gold band
     o = -(d / 2)                                                            # belly plate on the front face
-    A.limb(tuple(a[k] + back[k] * o for k in range(3)), tuple(c[k] + back[k] * o for k in range(3)), 1.5, 0.12, 'O2', bn, extend=0.1)
+    A.limb(tuple(a[k] + back[k] * o for k in range(3)), tuple(c[k] + back[k] * o for k in range(3)), 1.5, 0.12, 'O1', bn, extend=0.1)
+    # (Q2 (b), 2026-12-07: the main orange, not the light one, which was as light as the gold, so gold read as two big areas)
 
 # ---- head: big, flat, held level facing forward; the top cap between the antennae stays plain for the crown ----
 A.bone('head', N2, (0, -3.0, 5.85), 'neck2')
@@ -79,7 +81,10 @@ for sx, s in ((1, 'L'), (-1, 'R')):
 # ---- antennae: from the head's top corners, long, banded light-dark-light orange, reaching forward and up ----
 for sx, s in ((1, 'L'), (-1, 'R')):
     a = 'antenna.' + s
-    P = [(1.05 * sx, -4.0, 5.5), (1.4 * sx, -4.9, 6.2), (1.5 * sx, -5.15, 6.4), (1.95 * sx, -6.0, 6.95)]
+    # Q2 (b), 2026-12-07: level and reaching out more than forward (rising, they stood up like rabbit ears from behind,
+    # where the camera looks down and anything reaching forward shows as up, and like an oni's horns head-on; reaching
+    # far forward, the near one crossed the eyes in a low 3/4 view in Studio); they stay above the eyes
+    P = [(1.05 * sx, -4.0, 5.5), (1.6 * sx, -4.6, 5.55), (1.8 * sx, -4.8, 5.57), (2.6 * sx, -5.45, 5.65)]
     A.bone(a, P[0], P[3], 'head')
     A.limb(P[0], P[1], 0.42, 0.42, 'O1', a, extend=0.1)
     A.limb(P[1], P[2], 0.5, 0.5, 'O4', a, extend=0.12)                      # dark band
@@ -93,6 +98,9 @@ A.rb((0, 6.787, 1.167), (1.8, 0.28, 0.76), 'G1', 'tail1', rot=TILT)
 A.bone('tail2', (0, 6.75, 1.1), (0, 8.2, 1.5), 'tail1')
 A.limbs((0.5, 6.6, 1.05), (1.0, 7.75, 1.55), 0.4, 0.4, 'O1', 'tail2', extend=0.2)        # tail legs
 G = (1.12, 7.95, 1.62)
+U = unit((0.5, 6.6, 1.05), (1.0, 7.75, 1.55))                              # a gold collar where each tail leg meets its garnet
+C = along(G, U, -0.5)                                                      # (Q2 (b): the gems read as mace heads, as dark as the plates)
+A.limbs(along(C, U, -0.12), along(C, U, 0.12), 0.62, 0.62, 'G1', 'tail2')
 A.rbs(G, (0.8, 0.66, 0.8), 'GM', 'tail2', rot=(0, 45, 0))                 # garnet: a dark diamond seen from behind,
 A.rbs(G, (0.66, 0.8, 0.8), 'GF', 'tail2', rot=(45, 0, 0))               # crossed with a light one seen from the side
 globals().update(A.module())

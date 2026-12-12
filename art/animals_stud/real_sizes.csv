@@ -1,6 +1,7 @@
 name,kind,based_on,measure,metres,source,note
+AbyssAmmonite,invented,ammonite (Parapuzosia seppenradensis),height,1.8,design choice,"sized as the biggest known ammonite, Parapuzosia seppenradensis, its shell about 1.8 m across (from memory, not verified); the coil sets the height"
 AbyssElder,invented,none,height,12,design choice,"As tall as the Brachiosaurus, the tallest real animal in the set. Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 15 m. a towering deep-sea titan, about as tall as the Core Dragon"
-AlbinoCrocodile,themed,Nile crocodile,length,4.25,https://en.wikipedia.org/wiki/Nile_crocodile,adult male 3.5-5 m with tail; Nile chosen for the lotus crown
+AlbinoCrocodile,themed,Nile crocodile,length,6,https://en.wikipedia.org/wiki/Nile_crocodile,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 4.25 m. the biggest Nile crocodiles reach about 6 m (from memory, not verified). adult male 3.5-5 m with tail; Nile chosen for the lotus crown"
 Allosaurus,extinct,Allosaurus fragilis,length,7.75,https://en.wikipedia.org/wiki/Allosaurus,A. fragilis averaged 7.5-8 m with tail
 Anglerfish,real,humpback anglerfish (Melanocetus johnsonii),length,0.15,https://en.wikipedia.org/wiki/Humpback_anglerfish,females grow to about 15 cm (males under 3 cm); no average published
 Ankylosaurus,extinct,Ankylosaurus magniventris,length,7,https://en.wikipedia.org/wiki/Ankylosaurus,range 6-8 m with tail club
@@ -10,11 +11,13 @@ Axolotl,real,axolotl,length,0.23,https://en.wikipedia.org/wiki/Axolotl,adults 15
 Bat,real,little brown bat,wingspan,0.245,https://en.wikipedia.org/wiki/Little_brown_bat,wingspan 22.2-26.9 cm; a common cave bat
 Bee,real,western honey bee (worker),length,0.0125,https://biokids.umich.edu/critters/Apis_mellifera,workers 10-15 mm (queens 18-20 mm)
 BlackCat,real,domestic cat,length,0.46,https://en.wikipedia.org/wiki/Cat,head and body 46 cm; tail (30 cm) left out as the model holds it straight up
-Brachiosaurus,extinct,Brachiosaurus altithorax,height,12,https://en.wikipedia.org/wiki/Brachiosaurus,head height with neck raised (estimates 9.4 m and 12-13 m); length 18-22 m; model is as tall as long
+Brachiosaurus,extinct,Brachiosaurus altithorax,height,13,https://en.wikipedia.org/wiki/Brachiosaurus,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 12 m. the top of the 12-13 m head-height estimate. head height with neck raised (estimates 9.4 m and 12-13 m); length 18-22 m; model is as tall as long"
 Bunny,real,European rabbit,length,0.37,https://en.wikipedia.org/wiki/European_rabbit,adults typically 36-38 cm
 BurrowWyrm,invented,none,height,8,design choice,Its arch rises 8 m out of the ground (about 11 m across). Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 12 m. colossal worm whose arch rises 12 m out of the ground (about 16.5 m across)
 ByteBeetle,invented,Goliath beetle,length,0.085,design choice,"sized as a Goliath beetle, one of the largest beetles (males 6-11 cm)"
+CandyCaneSerpent,invented,boa constrictor,length,3.0,design choice,"Christmas event animal: sized as a big boa constrictor, about 3 m (from memory, not verified)"
 Capybara,real,capybara,length,1.2,https://en.wikipedia.org/wiki/Capybara,range 106-134 cm; no visible tail
+CaramelCamel,invented,Bactrian camel,length,3.0,design choice,"sized as a Bactrian camel, about 3 m long (from memory, not verified)"
 CaveBear,extinct,cave bear (Ursus spelaeus),length,2.7,https://kents-cavern.co.uk/uploads/Downloads/cavebear.pdf,"Kents Cavern museum sheet: length 2.7 m, height 1.5 m"
 CaveFrog,themed,American bullfrog,length,0.12,https://en.wikipedia.org/wiki/American_bullfrog,snout-vent 9-15 cm (a sitting frog's length)
 Cerberus,invented,horse,length,4,design choice,"a three-headed hound about horse-sized, 4 m with its flame tail"
@@ -26,7 +29,7 @@ CoreDragon,invented,none,length,18,design choice,"The biggest creature in the ga
 CrystalDeer,themed,red deer (stag),length,2.1,https://en.wikipedia.org/wiki/Red_deer,stag 1.75-2.5 m nose to tail base
 CrystalGolem,invented,none,height,5,design choice,"a stone giant about 5 m tall, the tallest of the land giants"
 DawnDragon,invented,none,length,15,design choice,"A long eastern dragon, second only to the Core Dragon. Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 20 m. a long eastern dragon, second only to the Core Dragon"
-DiamondRhino,themed,white rhinoceros,length,3.85,https://en.wikipedia.org/wiki/White_rhinoceros,bull head and body 3.7-4 m
+DiamondRhino,themed,white rhinoceros,length,4,https://en.wikipedia.org/wiki/White_rhinoceros,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 3.85 m. the top of the bull range below. bull head and body 3.7-4 m"
 Dilophosaurus,extinct,Dilophosaurus wetherilli,length,6.5,https://en.wikipedia.org/wiki/Dilophosaurus,6.03 m holotype to about 7 m largest; not the small film version
 DriftManta,invented,giant oceanic manta ray,wingspan,4.5,design choice,sized as a giant manta: typical disc 4.5 m across
 Eagle,real,bald eagle,wingspan,2.05,https://en.wikipedia.org/wiki/Bald_eagle,typical wingspan 1.8-2.3 m
@@ -36,10 +39,12 @@ EmberFox,themed,red fox,length,1.1,https://en.wikipedia.org/wiki/Red_fox,body 45
 Eudimorphodon,extinct,Eudimorphodon ranzii,wingspan,1,https://en.wikipedia.org/wiki/Eudimorphodon,wingspan about 1 m; body about 1 m long with tail
 Flamingo,real,greater flamingo,height,1.3,https://www.marwell.org.uk/animal/greater-flamingo/,standing height 120-145 cm (Wikipedia 110-150 cm); wingspan 1.4-1.65 m
 Fox,real,red fox,length,1.1,https://en.wikipedia.org/wiki/Red_fox,body 45-90 cm + tail 30-55.5 cm
+FrostFox,real,Arctic fox,length,0.85,design choice,"Christmas event animal: an Arctic fox, about 0.85 m with its tail (from memory, not verified); shown at the 3-stud minimum if smaller"
 GarnetCentipede,invented,Arthropleura,length,2.6,design choice,"sized as Arthropleura, the giant extinct arthropod, about 2.6 m long (not verified)"
 GemTortoise,themed,African spurred tortoise (sulcata),length,0.85,https://en.wikipedia.org/wiki/African_spurred_tortoise,"carapace 58 cm (female) to 86 cm (male) plus head; total estimated, not verified"
 GeodeSnail,invented,giant African land snail,length,0.2,design choice,sized as a giant African land snail (20 cm or more)
 Ghost,invented,none,height,1,design choice,a small bedsheet ghost about a child's height
+GingerbreadBear,invented,bear cub,height,1.0,design choice,"Christmas event animal: a cookie as tall as a standing bear cub, about 1 m (from memory, not verified)"
 Giraffe,real,giraffe,height,5,https://en.wikipedia.org/wiki/Giraffe,4.3-5.7 m to the top of the head; males taller
 GoldenHamster,themed,Syrian (golden) hamster,length,0.175,https://www.msdvetmanual.com/all-other-pets/hamsters/description-and-physical-characteristics-of-hamsters,adults about 15-20 cm (6-8 in)
 Griffin,invented,lion,wingspan,5,design choice,lion body a bit bigger than a real lion (about 4 m long) with 5 m eagle wings
@@ -50,6 +55,7 @@ HuetideJelly,invented,moon jellyfish,height,0.5,design choice,moon jelly bell 25
 Hummingbird,real,ruby-throated hummingbird,length,0.08,https://en.wikipedia.org/wiki/Ruby-throated_hummingbird,7-9 cm bill to tail; wingspan 8-11 cm
 Jackalope,invented,black-tailed jackrabbit,length,0.6,design choice,folklore jackrabbit with antlers; a jackrabbit is about 61 cm long
 JamHippo,invented,common hippopotamus,length,3.4,design choice,a real hippo's size: head and body typically 3.3-3.45 m
+JingleReindeer,real,reindeer,length,2.0,design choice,"Christmas event animal: a reindeer, head and body about 2 m (from memory, not verified)"
 Kangaroo,real,red kangaroo (female),height,1.1,https://denverzoo.org/?p=3855,"a mother with joey: females stand about 1.1 m, males 1.8 m"
 Kitsune,invented,horse,length,3,design choice,"nine-tailed fox spirit grown horse-sized, 3 m with its tails"
 Kraken,invented,giant squid,length,13,design choice,A little bigger than a giant squid (about 12 m with its feeding tentacles). Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 16 m. tentacle spread; bigger than a giant squid (about 12 m with feeding tentacles)
@@ -58,16 +64,18 @@ LavaSalamander,themed,fire salamander,length,0.2,https://en.wikipedia.org/wiki/F
 Lystrosaurus,extinct,Lystrosaurus (genus),length,0.75,https://en.wikipedia.org/wiki/Lystrosaurus,"L. murrayi about 0.5 m, L. declivis over 1 m; middle taken"
 MagmaBear,themed,brown bear,length,1.9,https://en.wikipedia.org/wiki/Brown_bear,head and body 1-2.8 m; short tail
 MallowSheep,invented,domestic sheep,length,1.5,design choice,sized as a domestic sheep (body 1.2-1.8 m)
-Mammoth,extinct,woolly mammoth,height,3.35,https://en.wikipedia.org/wiki/Woolly_mammoth,"Ground to the top of the head dome: the model's back is at 89% of its height, so a 3.0 m shoulder gives 3.35 m. male shoulder height averages 2.8-3.15 m (females 2.3-2.6 m); length rarely given"
+Mammoth,extinct,woolly mammoth,height,3.9,https://en.wikipedia.org/wiki/Woolly_mammoth,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 3.35 m. big bulls about 3.5 m at the shoulder (from memory, not verified), so 3.9 m to the head dome. Ground to the top of the head dome: the model's back is at 89% of its height, so a 3.0 m shoulder gives 3.35 m. male shoulder height averages 2.8-3.15 m (females 2.3-2.6 m); length rarely given"
 Meerkat,real,meerkat,height,0.3,https://www.sanbi.org/animal-of-the-week/meerkat/,standing upright about 30 cm
 Mimic,invented,none,height,1.5,design choice,"a big treasure chest on legs, about 1.2 m wide, 1.5 m with the lid open"
 Mole,real,European mole,length,0.135,https://en.wikipedia.org/wiki/European_mole,range 11-16 cm
 MoonMouse,invented,house mouse,height,0.09,design choice,a house mouse sitting up (head and body 7.5-10 cm)
+MoonTardigrade,invented,tardigrade,length,0.0012,design choice,"sized as a tardigrade, up to about 1.2 mm (from memory, not verified); shown at the 3-stud minimum"
 Mosasaurus,extinct,Mosasaurus hoffmannii,length,12,https://en.wikipedia.org/wiki/Mosasaurus,recent estimates up to about 12 m; films show it far larger
 Narwhal,real,narwhal (male),length,6.5,https://en.wikipedia.org/wiki/Narwhal,body 3-5.5 m plus tusk 1.5-3 m; model length includes the tusk
 NebulaRam,invented,bighorn sheep (ram),length,1.6,design choice,"sized as a bighorn ram, about 1.6 m nose to tail (not verified); the asteroid it stands on is not counted"
 Octopus,real,common octopus,length,0.6,https://animaldiversity.org/accounts/Octopus_vulgaris/,1-3 ft (0.3-0.9 m) including arms
-Orca,real,orca (male),length,7,https://en.wikipedia.org/wiki/Orca,males 6-8 m (tall back fin); females 5-7 m
+OrbitChameleon,invented,Parson's chameleon,length,0.65,design choice,"sized as Parson's chameleon, the biggest chameleon, about 0.65 m (from memory, not verified); shown at the 3-stud minimum if smaller"
+Orca,real,orca (male),length,9.8,https://en.wikipedia.org/wiki/Orca,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 7 m. the biggest male on record, about 9.8 m (from memory, not verified). males 6-8 m (tall back fin); females 5-7 m"
 OrigamiChick,invented,chicken chick,height,0.1,design choice,a young chick about 10 cm tall (not verified)
 Pachycephalosaurus,extinct,Pachycephalosaurus wyomingensis,length,4.5,https://en.wikipedia.org/wiki/Pachycephalosaurus,estimated about 4.5 m with tail
 Panda,real,giant panda,height,1,https://en.wikipedia.org/wiki/Giant_panda,"sitting height estimated, not verified; adults 1.2-1.9 m long, 60-90 cm at shoulder"
@@ -83,13 +91,14 @@ Platypus,real,platypus,length,0.47,https://en.wikipedia.org/wiki/Platypus,"avera
 Plesiosaurus,extinct,Plesiosaurus dolichodeirus,length,3.2,https://en.wikipedia.org/wiki/Plesiosaurus,range 2.87-3.5 m
 Postosuchus,extinct,Postosuchus kirkpatricki,length,5.5,https://en.wikipedia.org/wiki/Postosuchus,estimated 5-6 m with its long tail
 PrismDragonfly,invented,giant petaltail dragonfly,wingspan,0.16,design choice,"sized as the giant petaltail, the largest living dragonfly (16 cm)"
-Pteranodon,extinct,Pteranodon longiceps (male),wingspan,5.6,https://en.wikipedia.org/wiki/Pteranodon,average adult male; females about 3.8 m
+Pteranodon,extinct,Pteranodon longiceps (male),wingspan,6.25,https://en.wikipedia.org/wiki/Pteranodon,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 5.6 m. the biggest specimens about 6.25 m across (from memory, not verified). average adult male; females about 3.8 m"
 Pterodactyl,extinct,Pterodactylus antiquus,wingspan,1.04,https://en.wikipedia.org/wiki/Pterodactylus,adult wingspan about 1.04 m (only adult known; most fossils are young)
 Pufferfish,real,long-spine porcupinefish (Diodon holocanthus),length,0.15,https://www.fishbase.se/summary/Diodon-holocanthus.html,"a spiny puffer like the model; common length 15 cm, max 50 cm"
 QuartzLizard,themed,central bearded dragon,length,0.55,https://australian.museum/learn/animals/reptiles/central-bearded-dragon/,55 cm total length with tail
 Raccoon,real,common raccoon,length,0.8,https://en.wikipedia.org/wiki/Raccoon,body 40-70 cm + tail usually about 25 cm
 Raptor,extinct,Velociraptor mongoliensis,length,1.8,https://en.wikipedia.org/wiki/Velociraptor,"range 1.5-2.07 m; turkey-sized, not the film raptor"
 RocketBeetle,invented,Goliath beetle,length,0.1,design choice,a big beetle (Goliath males 6-11 cm) plus thruster flames
+RoverTortoise,invented,Galapagos tortoise,length,1.5,design choice,"sized as a Galapagos tortoise, about 1.5 m long (from memory, not verified); the solar panels are not counted in the length"
 SaturnSnail,invented,giant African land snail,length,0.2,design choice,an alien snail the size of a giant African land snail (20 cm); the ring makes it wider
 SaucerCrab,invented,edible crab (Cancer pagurus),length,0.25,design choice,a large crab under a saucer about 25 cm across
 SeaSerpent,invented,giant oarfish,length,16,design choice,"Sized to the legend, a little shorter than the Core Dragon. Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 18 m. legend often traced to the oarfish (commonly 3 m, record 8 m); sized to the legend"
@@ -100,18 +109,20 @@ Shiba,real,Shiba Inu,length,0.65,https://www.dimensions.com/element/shiba-inu,bo
 Silverback,invented,western gorilla,height,4,design choice,giant gorilla monster about 2.4x a real silverback (males stand about 1.67 m)
 Slime,invented,none,height,0.4,design choice,a knee-high jelly blob
 Sloth,real,three-toed sloth (Bradypus),height,0.45,https://en.wikipedia.org/wiki/Three-toed_sloth,"The model sits upright hugging a log, so head and body run along its height. head and body around 45 cm (brown-throated sloth 42-80 cm); tail 2.5-9 cm not included"
-Spinosaurus,extinct,Spinosaurus aegyptiacus,length,14,https://en.wikipedia.org/wiki/Spinosaurus,2022 estimate 14 m; older estimates 12.6-15 m
+SoapWalrus,invented,walrus (bull),length,3.6,design choice,"sized as a big bull walrus, about 3.6 m long (from memory, not verified)"
+Spinosaurus,extinct,Spinosaurus aegyptiacus,length,15,https://en.wikipedia.org/wiki/Spinosaurus,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 14 m. the top of the older estimates below. 2022 estimate 14 m; older estimates 12.6-15 m"
 SproutAlien,invented,none,height,0.4,design choice,a small cat-sized alien critter
 StarMoth,invented,Atlas moth,wingspan,0.27,design choice,sized as an Atlas moth (wingspan often 25-30 cm)
 StarWhale,invented,humpback whale,length,14.5,design choice,a humpback-sized whale (adults generally 14-15 m)
 Stegosaurus,extinct,Stegosaurus stenops,length,6.8,https://en.wikipedia.org/wiki/Stegosaurus,"S. stenops 6.5 m, S. ungulatus 7 m"
-TRex,extinct,Tyrannosaurus rex,length,12,https://en.wikipedia.org/wiki/Tyrannosaurus,adults about 12 m with tail; Sue 12.3-12.4 m
-Therizinosaurus,extinct,Therizinosaurus cheloniformis,height,4.5,https://en.wikipedia.org/wiki/Therizinosaurus,"4-5 m tall, 9-10 m long; planned model is taller than long"
+SunfrillLizard,invented,frilled lizard,length,0.9,design choice,"sized as a frilled lizard, about 0.9 m with its tail (from memory, not verified)"
+TRex,extinct,Tyrannosaurus rex,length,12.4,https://en.wikipedia.org/wiki/Tyrannosaurus,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 12 m. Sue, the longest well-known specimen. adults about 12 m with tail; Sue 12.3-12.4 m"
+Therizinosaurus,extinct,Therizinosaurus cheloniformis,height,5,https://en.wikipedia.org/wiki/Therizinosaurus,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 4.5 m. the top of the 4-5 m range. 4-5 m tall, 9-10 m long; planned model is taller than long"
 ThornWyvern,invented,none,length,9,design choice,"Three quarters of a T-Rex in length, with wings as wide as it is long. Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 12 m. a wyvern as long as a T-Rex (12 m)"
 Thunderbird,invented,Quetzalcoatlus,wingspan,8,design choice,"Bigger than any real flying bird (Argentavis, 5-6 m), smaller than the largest pterosaur. Kept inside what the game can show: no invented creature is longer than a plot is wide (64 studs = 18 m). Researched proposal: 10 m. storm bird with Quetzalcoatlus-sized wings (10-11 m), the largest known flyer"
 Tiger,real,Bengal tiger,length,2.7,https://en.wikipedia.org/wiki/Bengal_tiger,"total with tail: males average 2.82 m, females 2.54 m"
 Toucan,real,toco toucan,length,0.56,https://en.wikipedia.org/wiki/Toco_toucan,average 56 cm including the 18-20 cm bill; wingspan not found in a reliable source
-Triceratops,extinct,Triceratops horridus,length,8.5,https://en.wikipedia.org/wiki/Triceratops,range 8-9 m
+Triceratops,extinct,Triceratops horridus,length,9,https://en.wikipedia.org/wiki/Triceratops,"Record size (Max's call through the master chat, 2026-12-07: a real-animal showpiece is a record-sized one of its kind); was 8.5 m. the top of the 8-9 m range. range 8-9 m"
 Unicorn,invented,horse,length,2.4,design choice,"horse-sized (riding horse 1.42-1.63 m at withers, about 2.4 m long, not verified)"
 VoidPup,invented,dog (puppy),height,0.3,design choice,a young medium-breed puppy sitting about 30 cm tall
 WingedLion,invented,lion,wingspan,5,design choice,a lion about 1.4x a real male (2.8 m with tail) with 5 m wings

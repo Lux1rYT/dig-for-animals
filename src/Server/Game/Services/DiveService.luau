@@ -63,6 +63,10 @@
 -- The shovel drop (2026-12-02) ran in Studio: ending A's roll, keep and bank; ending B's start at the landing and its
 -- skip moving the swings and the lantern forward; DropEnding switched live. Not run: the server's strike time-out push
 -- (Dive.Struck), leaving or dying mid-drop.
+-- The guide slice of S3 (2026-12-12; Max, GUI round 29: "Off for first throw"): ending A's strike reply carries
+-- drop.firstThrow on the player's first throw (the client offers no SKIP, hurry or QUICK REVEALS then), and a Drop.Done
+-- before that show has landed ends the dive when it lands. Run in Studio 2026-12-12 (desktop, keyboard, a fresh profile, twice): Space, Return and E
+-- through the show skipped nothing ("skipped false"); Dives 1 at the landing.
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
@@ -122,7 +126,7 @@ export type Den = {
 	easy: boolean,
 	state: string, -- "Waiting" | "Taken" | "Skipped"
 	p: number?, -- the rolled chance of this animal (nil for a scripted grant)
-	combined: number?, -- D3: the chance of this exact catch (animal x mutation x size), for the server-wide announce
+	chance: number?, -- D3: the animal's own chance on its roll (its 1 in N), for the server-wide announce
 	tag: string?, -- D3: what the catch earns (GameConfig.Roll.tags)
 }
 
@@ -281,7 +285,7 @@ local function addDens(player: Player, dive: Dive, layerIndex: number, from: num
 				index = #dive.dens + 1, depth = placement.depth, side = placement.side,
 				species = roll.species, rarity = roll.rarity,
 				paid = roll.paid, mutation = roll.mutation, size = roll.size, easy = false, state = "Waiting",
-				p = roll.p, combined = roll.combined, tag = roll.tag,
+				p = roll.p, chance = roll.chance, tag = roll.tag,
 			}
 		end
 		table.insert(dive.dens, den)
@@ -499,9 +503,9 @@ function DiveService.Carry(player: Player, dive: Dive, den: Den): boolean
 		traits = { M = den.mutation, S = den.size },
 	})
 	player:SetAttribute("Carried", #dive.carried)
-	if den.combined then
+	if den.chance then
 		-- D3: a catch rare enough is told to every player (nothing below GameConfig.Roll.announceOneIn)
-		DenService.Announce(player, { species = den.species, rarity = den.rarity, mutation = den.mutation, size = den.size, combined = den.combined, tag = den.tag } :: any)
+		DenService.Announce(player, { species = den.species, rarity = den.rarity, mutation = den.mutation, size = den.size, chance = den.chance, tag = den.tag } :: any)
 	end
 	return #dive.carried >= dive.capacity
 end
@@ -584,10 +588,13 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 		drop = {
 			-- shown luck = min(luck x depth factor, cap) x mult: mult is the Rainbow Cake's x100 past the cap (else 1)
 			ending = "A", depth = depth, luck = luck, cap = cap, mult = mult, record = record,
+			-- the player's first throw: no SKIP, no hurry, no QUICK REVEALS (Max, GUI round 29: "Off for first throw");
+			-- dropDone holds the end until the show has landed
+			firstThrow = dive.firstDive,
 			animal = {
 				species = roll.species, rarity = roll.rarity, mutation = roll.mutation, size = roll.size, p = roll.p,
-				-- D3: the chance of this exact catch (animal x mutation x size), the tag it earns and the pity it used
-				combined = roll.combined, tag = roll.tag, pity = roll.pity,
+				-- D3: the animal's own chance (its 1 in N), the tag it earns and the pity it used
+				chance = roll.chance, tag = roll.tag, pity = roll.pity,
 				new = BurrowService.IsNew(player, roll.species),
 				income = BurrowService.RateFor(player, roll.species, traits),
 				goes = BurrowService.Goes(player) or "pack",
@@ -884,6 +891,17 @@ local function dropDone(player: Player): Net.Result
 		return Net.fail("NotDropping")
 	end
 	if drop.ending == "A" then
+		-- The first throw cannot be skipped (Max, GUI round 29: "Off for first throw"): a Drop.Done before its show has
+		-- landed ends the dive when it lands, as the full show would (the guide slice of S3, 2026-12-12).
+		local wait = if dive.firstDive then drop.landAt - os.clock() else 0
+		if wait > 0 then
+			task.delay(wait, function()
+				if dives[player] == dive and not dive.ending then
+					DiveService.End(player, "Drop")
+				end
+			end)
+			return Net.ok(nil)
+		end
 		DiveService.End(player, "Drop")
 		return Net.ok(nil)
 	end
@@ -937,6 +955,24 @@ function DiveService.Init(newConfig: Config)
 	revealPush = Net.Push("Dive.Reveal")
 	fxPush = Net.Push("Dive.Fx")
 	struckPush = Net.Push("Dive.Struck")
+	-- The biome picker's numbers (Den.GetOdds): where a throw into biome `index` lands for this player, as the strike
+	-- works it out (DropMath.reach without the dig bar's head start). nil: a biome the player cannot throw into (not open
+	-- yet, or any but the first before the first throw), or no shovel drop.
+	DenService.SetLanding(function(player: Player, index: number): (number?, number?)
+		local c = config()
+		local profile = PlayerData.Get(player)
+		if not profile or dropEnding() == "off" then
+			return nil, nil
+		end
+		local stats = profile.Data.Dig
+		local open = openFor(stats.Power)
+		if index > open or (stats.Dives == 0 and index ~= 1) then
+			return nil, nil
+		end
+		local depth = DropMath.reach(c.drop, c.layers, index, open, stats.Power, 0, c.dive.denMargin, c.levels.count)
+		return DropMath.luckAt(c.drop, c.layers, depth, c.levels, c.roll), LevelMath.at(c.layers[index], depth, c.levels.count)
+	end)
+
 	local rates = newConfig.guards.rates
 	Net.Handle("Drop.Done", {
 		rate = rates.DropDone,

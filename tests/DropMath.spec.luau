@@ -103,6 +103,23 @@ return function()
 			expect(DropMath.luckAt(D, rows, d1, L)).to.be.near(DropMath.luckAt(D, rows, d1))
 			expect(DropMath.luckAt(D, rows, d3, L)).to.be.near(DropMath.luckAt(D, rows, d3) * (1 + 2 * L.luckStep))
 		end)
+		it("D3, real odds (Max, 2026-12-07): starts again at x1 at every biome's top and reaches perLevel ^ levels at its bottom", function()
+			local L, R = GameConfig.Levels, table.clone(GameConfig.Roll)
+			R.mode = "rarestFirst"
+			for i, row in rows do
+				local b = LevelMath.bounds(row, L.count)
+				local own = if type(row.luck) == "number" then row.luck else 1
+				expect(DropMath.luckAt(D, rows, b[1].from, L, R)).to.be.near(own)
+				local bottom = DropMath.luckAt(D, rows, b[L.count].to - 1e-6, L, R)
+				expect(bottom).to.be.near(own * R.perLevel ^ L.count, 0.01)
+				if i > 1 then
+					-- the same depth luck in every biome: no climb over the world's levels any more
+					local mid = (b[2].from + b[2].to) / 2
+					local first = LevelMath.bounds(rows[1], L.count)[2]
+					expect(DropMath.luckAt(D, rows, mid, L, R) / own).to.be.near(DropMath.luckAt(D, rows, (first.from + first.to) / 2, L, R) / (if type(rows[1].luck) == "number" then rows[1].luck else 1), 0.01)
+				end
+			end
+		end)
 	end)
 
 	describe("DropMath.timeline", function()

@@ -53,8 +53,25 @@ def stud_roster() -> list:
 
 ANIMAL_IDS = stud_roster()
 
+
+def event_animals() -> dict:
+    """Christmas 2026 (the animals chat, 2026-12-10): event animals are not on the roster; art/animals_stud/events.csv
+    lists them (id, title, event, ...). They get a sheet of their own per event, uploaded apart from the launch pack."""
+    import csv
+    path = os.path.join(STUD, "events.csv")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8", newline="") as fh:
+        return {row["id"]: row["event"] for row in csv.DictReader(fh)}
+
+
+EVENT_ANIMALS = event_animals()
+# an event's sheet and the folder it is uploaded from (the launch pack in UPLOAD stays as it is)
+EVENT_SHEETS = {"Christmas2026": "atlas_xmas"}
+
 REPO = os.path.dirname(ART)
 UPLOAD = os.path.join(HERE, "upload")
+UPLOAD_EVENT = os.path.join(HERE, "upload_xmas")  # Christmas 2026: its own upload, after the launch pack
 ASSET_MAP = os.path.join(REPO, "src", "Client", "Gui", "AssetMap.luau")
 
 # Whole images in the upload pack: the tiled ones must stay whole (ScaleType.Tile draws the whole
@@ -63,6 +80,8 @@ WHOLE = ["stud", "paper", "stripes", "pattern_dig", "stitch", "sunburst", "glow"
 # Atlas sheets: cell size in pixels (or (w, h)), the prefix (or list) of keys on each, and the
 # padding inside a cell (0 keeps pixel art at its exact size; it is drawn with Pixelated).
 SHEETS = [
+    # Christmas 2026: the event animals' exact keys, before the roster's "animal_" prefix so they land here
+    ("atlas_xmas", 160, [f"animal_{aid}" for aid, ev in EVENT_ANIMALS.items() if ev == "Christmas2026"], 4),
     ("atlas_icons", 128, ["icon_", "snack_", "sky_", "rivet", "ring"], 4),  # round 27: sky_<event id>
     ("atlas_animals", 160, ["animal_"], 4),  # round 16: 115 stud animals, split over several sheets
     ("atlas_shovels", 192, ["shovel_"], 4),
@@ -77,6 +96,14 @@ BOULDERS = [
     ("Granite", (150, 150, 155)), ("Marble", (235, 228, 240)), ("Basalt", (70, 72, 85)),
     ("Obsidian", (40, 30, 50)), ("Jade", (70, 190, 130)), ("Meteorite", (120, 60, 160)),
     ("Comet", (170, 220, 255)), ("Starfall", (255, 215, 110)), ("Nebula", (190, 90, 255)),
+    # launch (2026-12-10): the two boulders for biomes 7-8 (GameConfig.Smash.boulders: Quasar Rock, Supernova)
+    ("Quasar", (80, 230, 220)), ("Supernova", (255, 120, 70)),
+    # launch (2026-12-11, Max through the master chat): row 9 Cheddar Moon's two boulders, Moon Rock (+2,900 a smash) and
+    # Moon Cheese (+5,200); ids MoonRock and MoonCheese (GameConfig gets them from the game-code chat)
+    ("MoonRock", (215, 205, 120)), ("MoonCheese", (250, 175, 40)),
+    # launch (2026-12-12, Max through the master chat): biome 10's two boulders, 17 Amethyst (+9,400 a smash; crystals) and
+    # 18 Void Heart (+16,900; a glowing void core)
+    ("Amethyst", (217, 60, 255)), ("VoidHeart", (78, 46, 124)),
 ]
 
 
@@ -378,6 +405,22 @@ def make_boulder(kind, color, size=256):
         rx, ry = S * 0.40, S * 0.32
         if kind == "Clod":
             rx, ry = S * 0.42, S * 0.28
+        if kind == "Amethyst":
+            # launch: three crystal points behind the rock's top edge (the rock covers their feet), the middle one
+            # tallest, leaning apart; each lit on its left face
+            import math
+            for (bx, bw, bh, ang) in [(0.34, 0.14, 0.30, -22), (0.64, 0.13, 0.27, 20), (0.49, 0.17, 0.37, 2)]:
+                x0, y0, cw, ch = S * bx, S * 0.43, S * bw, S * bh
+                a = math.radians(ang)
+                def at(px, py):
+                    return (x0 + px * math.cos(a) - py * math.sin(a), y0 + px * math.sin(a) + py * math.cos(a))
+                left = [at(-cw / 2, 0), at(-cw / 2, -ch * 0.72), at(0, -ch), at(0, 0)]
+                right = [at(0, 0), at(0, -ch), at(cw / 2, -ch * 0.72), at(cw / 2, 0)]
+                d.polygon(left, fill=_shade((255, 150, 255), 1.0))
+                d.polygon(right, fill=_shade(color, 0.85))
+                d.polygon([at(-cw * 0.36, -ch * 0.05), at(-cw * 0.36, -ch * 0.66), at(-cw * 0.2, -ch * 0.78), at(-cw * 0.2, -ch * 0.05)], fill=(255, 255, 255, 190))
+                outline = [at(-cw / 2, 0), at(-cw / 2, -ch * 0.72), at(0, -ch), at(cw / 2, -ch * 0.72), at(cw / 2, 0)]
+                d.line(outline + [outline[0]], fill=INK, width=int(5 * f), joint="curve")
         pts = _rock_points(S * 0.5, S * 0.56, rx, ry, len(kind) * 7 + 3, 10 if kind != "Basalt" else 6)
         cx, cy, w, h, mask = _draw_rock(img, f, pts, color, 1)
         over = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -416,6 +459,28 @@ def make_boulder(kind, color, size=256):
                 star = [(x, y - r), (x + r * 0.28, y - r * 0.28), (x + r, y), (x + r * 0.28, y + r * 0.28), (x, y + r), (x - r * 0.28, y + r * 0.28), (x - r, y), (x - r * 0.28, y - r * 0.28)]
                 d2 = ImageDraw.Draw(img)
                 d2.polygon(star, fill=(255, 255, 255, 255) if kind != "Starfall" else (255, 250, 210, 255))
+        if kind == "VoidHeart":
+            # launch: a black void core in the rock's middle with a glowing lilac ring and a faint halo, a swirl inside
+            x, y, r = cx - w * 0.02, cy - h * 0.04, w * 0.16
+            od.ellipse([x - r * 1.5, y - r * 1.5, x + r * 1.5, y + r * 1.5], fill=(170, 110, 255, 90))
+            od.ellipse([x - r * 1.14, y - r * 1.14, x + r * 1.14, y + r * 1.14], fill=(222, 180, 255, 255))
+            od.ellipse([x - r, y - r, x + r, y + r], fill=(14, 6, 26, 255))
+            od.arc([x - r * 0.62, y - r * 0.62, x + r * 0.62, y + r * 0.62], 200, 330, fill=(150, 100, 230, 255), width=int(3 * f))
+            od.ellipse([x - r * 0.98, y - r * 1.02, x - r * 0.62, y - r * 0.66], fill=(255, 255, 255, 230))
+        if kind in ("MoonRock", "MoonCheese"):
+            # launch (2026-12-11): Cheddar Moon's boulders read as moon pieces: craters on the rock, round holes in the
+            # cheese. Each a dark pit with its lit lower-right wall (light from the top left), sizes mixed, not a grid
+            def tone(k, a=255):
+                return (int(color[0] * k), int(color[1] * k), int(color[2] * k), a)
+            spots = [(-0.2, -0.06, 0.12), (0.21, 0.16, 0.085), (0.1, -0.27, 0.06), (-0.31, 0.24, 0.05)] if kind == "MoonRock"                 else [(-0.22, -0.13, 0.13), (0.19, 0.04, 0.095), (-0.04, 0.27, 0.07), (0.3, -0.24, 0.05), (-0.36, 0.16, 0.04)]
+            pit, wall = (0.5, 0.74) if kind == "MoonRock" else (0.62, 0.84)
+            for (sx, sy, sr) in spots:
+                x, y, r = cx + w * sx, cy + h * sy, w * sr
+                od.ellipse([x - r, y - r, x + r, y + r], fill=tone(pit), outline=tone(pit * 0.7), width=int(2 * f))
+                o, r2 = r * 0.24, r * 0.72
+                od.ellipse([x + o - r2, y + o - r2, x + o + r2, y + o + r2], fill=tone(wall))
+                if kind == "MoonRock":  # a crater's raised rim catches the light on its top-left
+                    od.arc([x - r * 1.18, y - r * 1.18, x + r * 1.18, y + r * 1.18], 190, 290, fill=tone(1.18), width=int(3 * f))
         clipped = Image.composite(over, Image.new("RGBA", img.size, (0, 0, 0, 0)), mask)
         img.alpha_composite(clipped)
     return supersample((size, size), draw, 3)
@@ -518,6 +583,8 @@ def build_upload_pack():
             os.remove(os.path.join(UPLOAD, old))
     entries: dict = {}
     files: dict = {}
+    event_files: dict = {}
+    os.makedirs(UPLOAD_EVENT, exist_ok=True)
     for key in WHOLE:
         img = SHIPPED[key]
         fname = f"dfa_ui_{key}.png"
@@ -547,10 +614,20 @@ def build_upload_pack():
                 # the image's own rectangle, so Fit draws it exactly like the whole image
                 entries[key] = {"sheet": part_name, "x": ox, "y": oy, "w": img.size[0], "h": img.size[1]}
             fname = f"dfa_ui_{part_name}.png"
-            sheet.save(os.path.join(UPLOAD, fname))
-            files[part_name] = {"file": fname, "size": list(sheet.size), "images": len(part)}
+            if name in EVENT_SHEETS.values():
+                sheet.save(os.path.join(UPLOAD_EVENT, fname))
+                event_files[part_name] = {"file": fname, "size": list(sheet.size), "images": len(part)}
+            else:
+                sheet.save(os.path.join(UPLOAD, fname))
+                files[part_name] = {"file": fname, "size": list(sheet.size), "images": len(part)}
+    event_sheets = set(event_files)
     with open(os.path.join(UPLOAD, "manifest.json"), "w", encoding="ascii") as fh:
-        json.dump({"files": files, "images": entries}, fh, indent=1, sort_keys=True)
+        json.dump({"files": files, "images": {k: v for k, v in entries.items() if v["sheet"] not in event_sheets}}, fh, indent=1, sort_keys=True)
+    if event_files:
+        with open(os.path.join(UPLOAD_EVENT, "manifest.json"), "w", encoding="ascii") as fh:
+            json.dump({"files": event_files, "images": {k: v for k, v in entries.items() if v["sheet"] in event_sheets}}, fh, indent=1, sort_keys=True)
+    all_files = dict(files)
+    all_files.update(event_files)
     lines = [
         "--!strict",
         "-- Dig for Animals: Gui/AssetMap",
@@ -562,7 +639,7 @@ def build_upload_pack():
         "",
         "local AssetMap = {}",
         "",
-        "AssetMap.Sheets = { " + ", ".join(f'"{k}"' for k in sorted(files)) + " }",
+        "AssetMap.Sheets = { " + ", ".join(f'"{k}"' for k in sorted(all_files)) + " }",
         "",
         "AssetMap.Images = {",
     ]
@@ -596,11 +673,35 @@ def icon_from_render(path: str, outlined) -> Image.Image:
     return canvas
 
 
-def stud_portrait(render: str, mask: str, outlined) -> Image.Image:
+def trim_grey_base(rgb: Image.Image, from_frac: float = 0.66, max_sat: float = 0.2) -> Image.Image:
+    """Launch (2026-12-10, the master chat): Nebula Ram's render stands on a grey slab no other animal has. Clear the
+    grey (low-saturation) pixels in the bottom part of the silhouette; the legs (navy) and hoof bands (gold) keep."""
+    import colorsys
+    a = rgb.getchannel("A")
+    box = a.point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not box:
+        return rgb
+    y0 = round(box[1] + (box[3] - box[1]) * from_frac)
+    px = rgb.load()
+    for y in range(y0, rgb.height):
+        for x in range(rgb.width):
+            r, g, b, al = px[x, y]
+            if al and colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)[1] < max_sat:
+                px[x, y] = (r, g, b, 0)
+    return rgb
+
+
+PORTRAIT_FIXES = {"NebulaRam": trim_grey_base}
+
+
+def stud_portrait(render: str, mask: str, outlined, fix=None) -> Image.Image:
     """A stud animal's three-quarter render cut out with its own mask, cropped, an ink outline round it."""
     rgb = Image.open(render).convert("RGBA")
     alpha = Image.open(mask).convert("RGBA").getchannel("A")
     rgb.putalpha(alpha)
+    if fix:
+        rgb = fix(rgb)
+        alpha = rgb.getchannel("A")
     box = alpha.point(lambda v: 255 if v > 24 else 0).getbbox()
     if box:
         rgb = rgb.crop(box)
@@ -665,14 +766,14 @@ def main():
     sys.path.insert(0, HERE)
     import make_dig_art  # noqa: E402
 
-    for aid in ANIMAL_IDS:
+    for aid in ANIMAL_IDS + [a for a in EVENT_ANIMALS if a not in ANIMAL_IDS]:
         out = os.path.join(CARDS, "animals_stud", aid + ".png")
         render = os.path.join(STUD, "out", aid, "render", "view_q34.png")
         mask = os.path.join(STUD, "out", aid, "render", "view_q34_mask.png")
         if not recut and os.path.exists(out):
             img = Image.open(out).convert("RGBA")
         elif os.path.exists(render) and os.path.exists(mask):
-            img = stud_portrait(render, mask, make_dig_art.outlined)
+            img = stud_portrait(render, mask, make_dig_art.outlined, PORTRAIT_FIXES.get(aid))
             os.makedirs(os.path.dirname(out), exist_ok=True)
             img.save(out)
         else:

@@ -130,16 +130,24 @@ return function()
 	end)
 
 	describe("Boulder ladder against the layer gates", function()
-		-- A boulder priced at most 0.4 x the first rebirth is a "first-life" boulder (the sim's buy cap).
-		local function firstLife()
+		-- A boulder priced at most 0.4 x a rebirth's cost is one bought in that life (the sim's buy cap): the first life's
+		-- with the first rebirth, the second life's with the second (baseCost x costGrowth).
+		local function boughtBefore(cost: number)
 			local out = {}
 			for _, boulder in S.boulders do
-				if boulder.price <= 0.4 * GameConfig.Rebirth.baseCost then
+				if boulder.price <= 0.4 * cost then
 					table.insert(out, boulder)
 				end
 			end
 			return out
 		end
+		local function firstLife()
+			return boughtBefore(GameConfig.Rebirth.baseCost)
+		end
+		-- The first life's biomes: up to one past the rebirth gate (Rebirth.needsBiome). Deeper biomes (Ember Core, row 6
+		-- since 2026-12-08: 225k, Max's OK) are for the second life: the best first-life boulder takes about 6 min from
+		-- biome 5's gate and 8 min from 0, so they are checked against the second life's boulders below.
+		local FIRST_LIFE = math.min(GameConfig.Rebirth.needsBiome + 1, #GameConfig.Biomes)
 		-- Max's levels (2026-12-02, a grind game): the first training goal is biome 1's level II, no longer biome 2.
 		it("opens the first level gate within a minute of smashing on the free boulder", function()
 			local rate = SmashMath.perSecond(S.boulders[1].perSmash, 1, S)
@@ -147,7 +155,7 @@ return function()
 		end)
 		it("has a first-life boulder that opens each deeper layer in 1 to 3 minutes", function()
 			local layers = GameConfig.Biomes
-			for L = 4, #layers do
+			for L = 4, FIRST_LIFE do
 				local ok = false
 				for _, boulder in firstLife() do
 					local t = SmashMath.seconds(layers[L - 1].powerRequired, layers[L].powerRequired, SmashMath.perSecond(boulder.perSmash, 1, S))
@@ -161,8 +169,40 @@ return function()
 		it("lets the best first-life boulder reopen every layer from 0 within 5 minutes", function()
 			local list = firstLife()
 			local best = list[#list]
-			local t = SmashMath.seconds(0, GameConfig.Biomes[#GameConfig.Biomes].powerRequired, SmashMath.perSecond(best.perSmash, 1, S))
+			local t = SmashMath.seconds(0, GameConfig.Biomes[FIRST_LIFE].powerRequired, SmashMath.perSecond(best.perSmash, 1, S))
 			expect(t <= 300).to.equal(true)
+		end)
+		it("has a boulder that opens each biome past the first life in 1 to 3 minutes", function()
+			local layers = GameConfig.Biomes
+			for L = FIRST_LIFE + 1, #layers do
+				local ok = false
+				for _, boulder in S.boulders do
+					local t = SmashMath.seconds(layers[L - 1].powerRequired, layers[L].powerRequired, SmashMath.perSecond(boulder.perSmash, 1, S))
+					if t >= 60 and t <= 180 then
+						ok = true
+					end
+				end
+				expect(ok).to.equal(true)
+			end
+		end)
+		-- Max's rule (2026-12-10, "(a) 5 min a life later"): each biome past the first life reopens from 0 within 5 minutes
+		-- with the best boulder of the life after the one in which players first reach it. Biome 6 is first reached in the
+		-- first life, 7 in the third and 8 in the fifth, so they reopen with the second life's boulder (Comet Rock), the
+		-- fourth's (Nebula Rock) and the sixth's (Supernova). Biome 9 (Cheddar Moon, 2026-12-11) is first reached in the
+		-- seventh life (the economy sim: after 6 rebirths at the median, never sooner) and reopens with the eighth's (Moon Cheese).
+		-- Biome 10 (Void Isles, 2026-12-12) is first reached in the eighth life (the sim: after 7 rebirths at the median) and
+		-- reopens with the ninth's (Void Heart). A new biome fails here until it has a row.
+		local FIRST_REACHED = { [6] = 1, [7] = 3, [8] = 5, [9] = 7, [10] = 8 }
+		it("lets each deeper biome reopen from 0 within 5 minutes, a life after players first reach it", function()
+			for L = FIRST_LIFE + 1, #GameConfig.Biomes do
+				local reached = FIRST_REACHED[L]
+				expect(reached ~= nil and "has a row" or `biome {L} has no FIRST_REACHED row`).to.equal("has a row")
+				local life = reached + 1
+				local list = boughtBefore(GameConfig.Rebirth.baseCost * GameConfig.Rebirth.costGrowth ^ (life - 1))
+				local best = list[#list]
+				local t = SmashMath.seconds(0, GameConfig.Biomes[L].powerRequired, SmashMath.perSecond(best.perSmash, 1, S))
+				expect(if t <= 300 then "within 5 min" else `biome {L}: {t} s with {best.name} (life {life})`).to.equal("within 5 min")
+			end
 		end)
 	end)
 end

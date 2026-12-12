@@ -5,13 +5,17 @@
 -- The player's own settings, saved in the profile's "Settings" slice. GameConfig.Settings.defaults names each setting
 -- and its default; a value sent must have its default's type. Each one is published as the player attribute
 -- Setting_<name> for the client (nil until the profile loads: the client uses the default until then).
--- Remote: Settings.Set(name, value)   name: a key of GameConfig.Settings.defaults; value: of the default's type
---                                     (a boolean for every setting so far). Changes nothing but the setting itself.
+-- Remote: Settings.Set(name, value)   name: a key of GameConfig.Settings.defaults; value: of the default's type.
+--                                     A number must lie in GameConfig.Settings.ranges[name] (Music, Sounds: 0..1), a
+--                                     string must be one of GameConfig.Settings.choices[name] (Graphics). Changes
+--                                     nothing but the setting itself.
 -- FlashingEffects (Max, 2026-12-05: "Keep the flash but add a setting for the people that have Epilepsy"): on by
 -- default; off, the dig cinematic draws no white flash (DropController.Dig). The Settings screen's switch is the GUI
 -- chat's; it shows when S3 wires the screen. Until then a test sets it with Net.Request("Settings.Set", ...).
 -- CameraShake (Max, 2026-12-05: "Yes, both shakes"): on by default; off, no camera shake from the dig cinematic, the
 -- drop or the catch effects (DropController, FxKit.shake).
+-- S3 (2026-12-07): the Settings screen's other rows (Music, Sounds, Graphics, OthersEffects, QuickReveals,
+-- ServerMessages) are saved here too; numbers and strings need their bounds in GameConfig.Settings (Init checks it).
 -- Status: reviewed, not run.
 
 local Players = game:GetService("Players")
@@ -27,7 +31,11 @@ local PlayerData = require(Lib.PlayerData)
 local T = Net.T
 
 export type Config = {
-	settings: { defaults: { [string]: boolean | number | string } },
+	settings: {
+		defaults: { [string]: boolean | number | string },
+		ranges: { [string]: { number } }?, -- a number setting's { min, max }
+		choices: { [string]: { string } }?, -- a string setting's allowed values
+	},
 	rates: any, -- GameConfig.Guards.rates
 }
 
@@ -72,6 +80,18 @@ local function set(player: Player, name: string, value: any): Net.Result
 	if type(value) ~= type(default) then
 		return Net.fail("Invalid")
 	end
+	assert(cfg, "SettingsService.Init has not run")
+	if type(value) == "number" then
+		local range = (cfg.settings.ranges or {})[name]
+		if not range or value ~= value or value < range[1] or value > range[2] then
+			return Net.fail("Invalid")
+		end
+	elseif type(value) == "string" then
+		local choices = (cfg.settings.choices or {})[name]
+		if not choices or not table.find(choices, value) then
+			return Net.fail("Invalid")
+		end
+	end
 	local s = stateOf(profile)
 	if s[name] ~= value then
 		s[name] = value
@@ -98,8 +118,14 @@ function SettingsService.Init(newConfig: Config)
 		assert(type(name) == "string" and #name <= 64, "SettingsService: a setting's name must be a short string")
 		local kind = type(default)
 		assert(kind == "boolean" or kind == "number" or kind == "string", `SettingsService: {name}'s default must be a boolean, number or string`)
-		-- only booleans are sent so far: a number or string setting needs its own bounds in the remote's check first
-		assert(kind == "boolean", `SettingsService: {name} is not a boolean; give Settings.Set bounds for it first`)
+		-- a number or string setting needs its bounds (the remote's check refuses everything without them)
+		if kind == "number" then
+			local range = (newConfig.settings.ranges or {})[name]
+			assert(type(range) == "table" and type(range[1]) == "number" and type(range[2]) == "number" and range[1] <= default and default <= range[2], `SettingsService: {name} needs GameConfig.Settings.ranges.{name} round its default`)
+		elseif kind == "string" then
+			local choices = (newConfig.settings.choices or {})[name]
+			assert(type(choices) == "table" and table.find(choices, default) ~= nil, `SettingsService: {name} needs GameConfig.Settings.choices.{name} with its default in it`)
+		end
 	end
 	cfg = newConfig
 
@@ -113,7 +139,12 @@ function SettingsService.Init(newConfig: Config)
 
 	Net.Handle("Settings.Set", {
 		rate = newConfig.rates.SettingsSet,
-		args = { T.key(newConfig.settings.defaults), T.boolean },
+		-- the value's own bounds are checked in set() per setting; here only its shape (a boolean, a finite number or
+		-- a short string)
+		args = { T.key(newConfig.settings.defaults), function(v: any): boolean
+			local kind = type(v)
+			return kind == "boolean" or (kind == "number" and v == v and v > -math.huge and v < math.huge) or (kind == "string" and #v <= 16)
+		end },
 		handler = set,
 	})
 

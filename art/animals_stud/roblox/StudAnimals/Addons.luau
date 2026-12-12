@@ -405,7 +405,9 @@ function kits.crown(ctx, look)
 			piece(ctx, e.part, frame * CFrame.new(s * (half + th * 0.45), bh * 0.5, 0), Vector3.new(th * 0.6, bh * 0.6, th * 1.5), rgb(look.gem2 or look.gem), "Neon")
 		end
 	end
-	if look.gem then
+	if look.gem and look.gemTop then -- on the front point, above the face (low on a small face it can read as a tongue)
+		piece(ctx, e.part, frame * CFrame.new(0, bh + bh * 1.05, -half - th * 0.7), Vector3.new(th * 1.1, bh * 0.65, th * 0.5), rgb(look.gem), "Neon")
+	elseif look.gem then
 		piece(ctx, e.part, frame * CFrame.new(0, bh * 0.5, -half - th * 0.45), Vector3.new(th * 1.7, bh * 0.7, th * 0.6), rgb(look.gem), "Neon")
 	end
 end
@@ -935,9 +937,15 @@ function Addons.aura(ctx, look)
 		end
 	end
 	if look.pillar then
-		local height = ctx.size.Y * look.pillar
-		local cf = CFrame.new(centre.X, height / 2, centre.Z) * CFrame.Angles(0, 0, math.rad(90))
-		piece(ctx, ctx.root, cf, Vector3.new(height, reach * 0.9, reach * 0.9), color, "Neon", { cylinder = true, transparency = look.pillarFade or 0.8, tag = "Aura", name = "AuraPillar" })
+		-- pillarMax: a Titan Brachiosaurus is about 140 studs tall, so 6 times its height would be 850 studs (and a Part
+		-- stops at 2,048); pillarWidth keeps a giant's beam a beam, not a glowing tube round its whole body
+		-- It rises out of the animal's back (from 0.8 of its height) instead of standing round it: a see-through Neon
+		-- tube round the body tinted the whole animal its colour (a Titan Fox came out pink, 2026-12-07).
+		local height = math.min(ctx.size.Y * look.pillar, look.pillarMax or 2000)
+		local width = math.min(reach * 0.9, height * (look.pillarWidth or 1), math.min(ctx.size.X, ctx.size.Z) * 0.5)
+		local base = ctx.lo.Y + ctx.size.Y * 0.8
+		local cf = CFrame.new(centre.X, base + height / 2, centre.Z) * CFrame.Angles(0, 0, math.rad(90))
+		piece(ctx, ctx.root, cf, Vector3.new(height, width, width), color, "Neon", { cylinder = true, transparency = look.pillarFade or 0.8, tag = "Aura", name = "AuraPillar" })
 	end
 end
 

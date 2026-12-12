@@ -1,5 +1,80 @@
 # CP3b brief: spec, then build, one biome (5 Sudsy Springs or 6 Ember Core), 2026-12-02
 
+## v5, after biome 7 (2026-12-08): adds to v4 (v4 stays in force)
+
+Biome 7 (Upside Outback) scored 5.0 before and after its fix round (`research/phase3/b07_sample_council_v001.md`).
+Its middle level was strong; these cost the points:
+1. **One readable focal piece per level, not a crowd.** Biome 7's top level hung six props (house, tank, windmill root,
+   tree belly, ute, gum clumps) in one band; no seat found a focal point. Give level I one big, bright, simple shape in
+   front, and keep the rest of the hung band sparse and lower in value.
+2. **Light effects are not slabs.** Opaque Neon columns read as "flat yellow bars, not light". Make a light shaft from
+   a soft translucent sleeve plus particles or a Beam, with at most a thin bright core.
+3. **Stay in the stud/voxel language.** Smooth balls and plain smooth rings read as off-style beside stepped voxel
+   shapes. Build round silhouettes from stepped boxes. Where the edge rule forbids level tops in a band, use pieces
+   turned so no face is within 20 degrees of horizontal (the `Round` exemption), or move the piece out of the band.
+4. **No large plain wall at any level.** A level III wall needs painted pattern, value steps or a scene across the seen
+   arc (biome 7's blank cloud wall cost a point from every seat until it became sky with clouds).
+5. **Neon calibration:** (204,112,26) renders warm gold, (226,96,24) orange; pale oranges render lemon yellow.
+6. **Value structure per level comes first (Max, 2026-12-08, after four rounds of biome 7 at 5.0).** In the spec, give
+   each level a value plan before any prop: what is darkest, what is lightest, and the one focal piece that carries the
+   biggest step against what is behind it. Colour passes after the build did not move biome 7's median at all.
+7. **The top level must carry the biome's identity on its own.** Most drops stop on level I and the game's crust and
+   dirt take most of that frame: what shows in +86 to +120 has to say which biome this is. Biome 7 put its best material
+   (the sky) below level II and showed only the underside of things at level I.
+8. **Studs on organic shapes:** crowns, bushes and clouds as level studded Plastic boxes (`Material.Plastic`, every face
+   `SurfaceType.Studs`), not balls or turned cubes (turned cubes read as "faceted low-poly"). Ruling (world session,
+   2026-12-08): foliage hanging in open air, marked `Foliage`, is exempt from rule 2; the cut rule still holds.
+9. **Biome 8 (Star Side) met the bar on its first build (8.75)** with this method: a value plan per level in the spec,
+   the critic step, then v002 and the code. One lead whose section changes per level (nose, window, fins) named the level
+   in every frame. Its one weakness, from all three seats: level I's focal piece (the nose cone) was too small under the
+   crust. Make level I's focal piece big: about a third of the frame's width at +100, not a distant cone. Also give
+   secondary heroes a lighter rim so they part from a dark backdrop. Afloat bodies in open air are exempt from rule 2
+   like Foliage (world session, 2026-12-08).
+
+## v4, after biome 6 (2026-12-07): this section wins over everything below it, v3 included
+
+**Biome 6 (Ember Core) scored 5.8, then 6.3 after fix round 1** (`research/phase3/b06_sample_council_v001.md`,
+`b06_fix1_council_v001.md`); a last round on level I followed. The master chat (on Max's behalf) set the process for
+7-10: **one build, one council, at most one fix round, then move on**, because the seats move about 1.5 points between
+rounds on their own (one seat went 7.1 to 5.4 on frames that fixed what it named).
+
+**The stop rule is final** (Max, 2026-12-05, "lets do first level"; `GameConfig.Drop.reach`): level I's shallowest stop
+is `firstLevelStuds` 20 under the ceiling, levels II and III `intoStuds` 10 under their top line. Stops: **level I +100
+to +86.3, level II +75.3 to +43.7, level III +32.7 to +1** (v3's "intoStuds 20 everywhere" is gone). `landTilt` 15 and
+`landSide` 5 stay. `gen/FloorEdges.levels()` reads them. Capture at +100, +93, +75.3, +60, +43.7, +32.7, +17, +1, the
+fall (shovel +80 before a +17 stop) and the pass (shovel +95, no dirt).
+
+**The world session's rulings (2026-12-07), in force:**
+- R1, rule 2 (no proud band 0 to 8 studs over a stop) covers **horizontal edges** only: a top edge, sill, ledge, lip
+  or strap edge. Vertical pieces rising out of the dirt pass. A strip **0.6 proud or less is paint** (Max accepted
+  0.6-deep layers in biome 3).
+- R2, BiomeBuild's 1-stud cap overhang stays as in biomes 1-6.
+- R3, hung pieces keep `hangFloor` 101 (one over the highest stop) and chunky bodies under `hangThin` 110.
+- R4, a floor-standing top is safe at +1.3 or under, +40.7 to +44, +83.3 to +86.6, or +108 and up (rule 1).
+- R5, at most 12 lights (all on the lead and heroes) and 30 emitters; the build asserts both.
+
+**Lessons from biome 6, to meet in the spec:**
+1. **BiomeBuild needs `ceiling`, `plate`, `plateText` and `recess` in `B0N.colors`**, or the shell build errors.
+2. **Every wall piece calls `fits()`** (a piece crossing a corner of the 24-gon asserts); at most 12 AnimalSpots
+   (`Biome.alcove` makes one per alcove).
+3. **Wall-mounted models under a terrace need `LF_AllowBury` as well as `LF_AllowFloat`:** the audit drops its ray
+   from above and meets the terrace first (44 wall-paint models failed the first check run).
+4. **The top-level stops are every biome's weakest frames.** The game's crust and dirt fill most of the frame; level I
+   is a band from the dirt (+86.3 to +100) to the ceiling (+120). Put a big, bright focal piece in +101 to +118 (it hangs,
+   so it is never cut), a lit horizon behind it (a backdrop band can be Neon: `backdrop.bands` entries take
+   `neon = true` since 2026-12-07), and keep the level I foreground from merging into one dark mass (a value step between
+   neighbouring props).
+5. **Grade and haze:** keep the preset's grade in the family (Contrast 0.12 to 0.16, Saturation 0.15 to 0.25) and the
+   atmosphere thin (Density 0.15 or less, Haze 0.1 or less). Biome 6's first preset (0.05 / 0.08, Density 0.22) read as
+   muddy to every seat.
+6. **Neon renders brighter and shifts hue** (a pale orange rendered lemon yellow): pick Neon colours a step darker and
+   more saturated than the target, and look at one capture before the council.
+7. **No blank slabs:** a run of same-colour columns reads as one slab. Alternate colours and give each a seam.
+8. **Dark iron with Neon accents** reads better than pale iron under a warm haze: a hero needs a value step against
+   the ceiling and wall behind it.
+9. Biome 6's wall-mounted dressing, cut check (`B6.cutRisks`) and edge rule handling are a working template: copy
+   them.
+
 ## v3, after biome 5 (2026-12-05): this section wins over everything below it, v2 included
 
 **Max accepted biome 5 (Sudsy Springs) on 2026-12-05 ("Accept, go to 6-10").** It scored 8.8 with the game's tilted

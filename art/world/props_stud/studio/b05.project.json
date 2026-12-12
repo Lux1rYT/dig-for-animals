@@ -1,0 +1,25 @@
+{
+  "name": "B05_SudsyPreview",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "Deck": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [400, 2, 400], "Position": [0, -1, 0], "Color": [0.7608, 0.9294, 0.8627], "Material": "SmoothPlastic", "TopSurface": "Smooth", "BottomSurface": "Smooth" }
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "ClockTime": 12, "GeographicLatitude": 23.5, "Brightness": 1.1,
+        "Ambient": [0.8314, 0.8863, 0.8706], "OutdoorAmbient": [0.8314, 0.8863, 0.8706],
+        "ColorShift_Top": [0.9412, 0.9804, 1.0], "ColorShift_Bottom": [0.251, 0.3373, 0.3137],
+        "EnvironmentDiffuseScale": 0, "EnvironmentSpecularScale": 0, "ExposureCompensation": 0, "GlobalShadows": false
+      },
+      "Atmosphere": { "$className": "Atmosphere", "$properties": { "Density": 0.18, "Offset": 0.05, "Color": [0.8863, 0.9647, 0.9333], "Decay": [0.6275, 0.8392, 0.7686], "Glare": 0, "Haze": 0.5 } },
+      "ColorCorrection": { "$className": "ColorCorrectionEffect", "$properties": { "Brightness": 0, "Contrast": 0.06, "Saturation": 0.05, "TintColor": [0.9725, 1.0, 0.9882] } },
+      "Bloom": { "$className": "BloomEffect", "$properties": { "Intensity": 0.45, "Size": 24, "Threshold": 1.1 } }
+    }
+  }
+}

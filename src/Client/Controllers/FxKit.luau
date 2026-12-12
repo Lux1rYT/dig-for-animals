@@ -357,6 +357,15 @@ function FxKit.emitter(parent: Instance, spec: { [string]: any }): ParticleEmitt
 	return e
 end
 
+-- True when FxKit can draw `name`: a VfxTextures or RareFxConfig.Textures name, or a raw "rbxasset..." id. An unknown
+-- name would draw Roblox's default sparkle, so an effect whose texture is not uploaded yet checks this and leaves it out.
+function FxKit.hasTexture(name: string?): boolean
+	if type(name) ~= "string" then
+		return false
+	end
+	return Textures[name] ~= nil or Config.Textures[name] ~= nil or string.sub(name, 1, 8) == "rbxasset"
+end
+
 -- An invisible part that shaped emitters use for their size (sphere, disc, box).
 function FxKit.host(cf: CFrame, size: Vector3, parent: Instance): Part
 	return FxKit.anchor(cf, parent, size)

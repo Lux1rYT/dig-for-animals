@@ -26,7 +26,8 @@ local live = 0
 local rng = Random.new()
 local music: Sound? = nil
 
-function Sfx.play(name: string, volumeScale: number?)
+-- pitch (optional) replaces the entry's jitter: the GUI's Kit.sound sends its own
+function Sfx.play(name: string, volumeScale: number?, pitch: number?)
 	local def = AudioConfig.Sounds[name]
 	local pool = pools[name]
 	if not def or not pool or #pool == 0 then
@@ -44,14 +45,32 @@ function Sfx.play(name: string, volumeScale: number?)
 	nextTake[name] = take
 	local sound = pool[take]
 	sound.Volume = def.volume * (volumeScale or 1)
-	sound.PlaybackSpeed = rng:NextNumber(def.pitch[1], def.pitch[2])
-	sound.TimePosition = 0
+	sound.PlaybackSpeed = pitch or rng:NextNumber(def.pitch[1], def.pitch[2])
+	sound.TimePosition = def.start or 0 -- S4: some clips' attack comes late (AudioConfig's start)
 	sound:Play()
 	lastSound[name] = sound
 	live += 1
 	task.delay(math.max(sound.TimeLength, 0.5), function()
 		live = math.max(0, live - 1)
 	end)
+end
+
+-- S3 (2026-12-07): the player's MUSIC and SOUNDS sliders (Settings, saved by the server as Setting_Music and
+-- Setting_Sounds). `scale` 0..1 multiplies the bus's own level in AudioConfig.Buses. "Music" sets the Music bus,
+-- "Sounds" every other bus (digs, catches and buttons).
+local scales: { [string]: number } = {}
+local function applyScales()
+	for name, group in groups do
+		local key = if name == "Music" then "Music" else "Sounds"
+		group.Volume = (AudioConfig.Buses[name] or 1) * (scales[key] or 1)
+	end
+end
+function Sfx.setVolume(which: string, scale: number)
+	if (which ~= "Music" and which ~= "Sounds") or type(scale) ~= "number" or scale ~= scale then
+		return
+	end
+	scales[which] = math.clamp(scale, 0, 1)
+	applyScales()
 end
 
 -- Surface music on or off (off while diving, so the dig sounds carry the dive).
@@ -73,6 +92,7 @@ function Sfx.Start()
 		group.Parent = SoundService
 		groups[name] = group
 	end
+	applyScales() -- a slider moved before Start (the settings arrive with the profile)
 	local preload = {}
 	for name, def in AudioConfig.Sounds do
 		pools[name] = {}

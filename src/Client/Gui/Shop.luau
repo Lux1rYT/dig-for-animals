@@ -102,6 +102,8 @@ export type State = {
 	boulders: { Gear },
 	boosts: { Boost },
 	examples: boolean?, -- the preview: headings say the items and prices are examples
+	luckyFrom: string?, -- the rarest-luck rule's first tier (GameConfig.Roll.luckyFrom; Max, 2026-12-08: luck boosts only
+	-- Epic and rarer): the SHOVELS note names it. nil: "Epic"
 	focus: string?, -- round 22c: an item's id to open on (the snack bar's BUY opens the rainbow snack's card)
 	boostsNote: string?, -- round 23: a gold line under the boosts (the free path: "Free Lucky Hour: 15 minutes every 200
 	-- throws. Next in 37."); it stays when a restricted account sees no paid cards
@@ -125,6 +127,10 @@ export type Shop = {
 	-- upper case, never empty (the server checks it and sends the result back as State.codes)
 	codeBox: TextBox?, -- round 28: the CODES tab's box (the SHOP only; nil in the SHOVEL SHOP), for the game to focus it
 	-- (codeBox:CaptureFocus()) or clear it (codeBox.Text = "", or set with codes.typed = "" once)
+	-- launch (2026-12-10, the game-code chat's S3b): only the wallet strip's words (coins, and luck or Dig Power by the
+	-- open tab) when only the wallet changes; nil keeps a value. The cards' BUY / can't-afford state follows at the next
+	-- set()
+	setWallet: (coins: number, luck: number?, power: number?) -> (),
 }
 
 local SUFFIXES = { "", "K", "M", "B", "T", "Qa" }
@@ -203,9 +209,20 @@ local function clear(container: Instance)
 end
 
 -- kind (round 20): "gear" (default) the SHOVEL SHOP, "robux" the SHOP
-function Shop.new(gui: ScreenGui, kind: string?): Shop
+-- opts.hide (launch, 2026-12-10): tab names left out of this shop, e.g. { "CODES" } while the codes are not live, or
+-- { "PASSES" } until the passes exist; a set() that asks for a hidden tab opens the first shown one
+function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): Shop
 	local robux = kind == "robux"
-	local TABS = if robux then ROBUX_TABS else GEAR_TABS
+	local TABS: { TabDef } = {}
+	local hidden: { [string]: boolean } = {}
+	for _, name in (opts and opts.hide) or {} do
+		hidden[name] = true
+	end
+	for _, def in (if robux then ROBUX_TABS else GEAR_TABS) do
+		if not hidden[def.name] then
+			table.insert(TABS, def)
+		end
+	end
 	local W = 900
 	-- round 16: the best shovel (Wild Crown) over the SHOVEL SHOP's title; its render already leans. The SHOP has the
 	-- chest (the HUD's SHOP button)
@@ -787,6 +804,10 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 	end
 
 	local function render(s: State)
+		-- launch: a hidden tab (opts.hide) opens the first shown one
+		if not tabs[s.tab] and TABS[1] then
+			s.tab = TABS[1].name
+		end
 		state = s
 		stopSpinners()
 		clear(list)
@@ -827,7 +848,7 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 			typedPending = nil
 		elseif s.tab == "SHOVELS" then
 			local featured = featureCard("shovel", s.shovels, width, s.coins)
-			gearGrid("shovel", s.shovels, if featured then "ALL SHOVELS" else "SHOVELS", "Shovels never dig deeper. Each one adds luck for rarer animals.", width, not featured)
+			gearGrid("shovel", s.shovels, if featured then "ALL SHOVELS" else "SHOVELS", `Shovels never dig deeper. Each one adds luck for {s.luckyFrom or "Epic"} and rarer animals.`, width, not featured)
 		elseif s.tab == "BOULDERS" then
 			local featured = featureCard("boulder", s.boulders, width, s.coins)
 			gearGrid("boulder", s.boulders, if featured then "ALL BOULDERS" else "BOULDERS", "Smash your boulder to train Dig Power. More Dig Power opens deeper biomes.", width, not featured)
@@ -988,10 +1009,28 @@ function Shop.new(gui: ScreenGui, kind: string?): Shop
 		end)
 	end
 
+	-- launch: the wallet strip's words only (see the type); the stored state keeps the new values for the next render
+	local function setWallet(coins: number, luck: number?, power: number?)
+		local s = state
+		if s then
+			s.coins = coins
+			s.luck = luck or s.luck
+			s.power = power or s.power
+		end
+		coinsText.Text = short(coins)
+		local boulderTab = s ~= nil and s.tab == "BOULDERS"
+		if boulderTab and power then
+			statText.Text = short(power)
+		elseif not boulderTab and luck then
+			statText.Text = luckText(luck)
+		end
+	end
+
 	return {
 		root = panel.root,
 		pop = panel.pop,
 		set = set, -- round 28: set (it was render): codes.typed goes into the box once per call
+		setWallet = setWallet,
 		layout = layout,
 		open = function()
 			Kit.open(panel.root, panel.pop)

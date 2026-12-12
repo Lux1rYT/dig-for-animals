@@ -27,12 +27,14 @@ return function()
 			for _, ev in E.events do
 				boosted[ev.mutation] = true
 			end
+			-- Silver and Ruby (2026-12-07) came with odds only: rare finds with no sky event of their own
+			local noEvent = { None = true, Silver = true, Ruby = true }
 			for _, row in M do
-				if row.id ~= "None" then
+				if not noEvent[row.id] then
 					expect(boosted[row.id]).to.equal(true)
 				end
 			end
-			expect(#M).to.equal(12)
+			expect(#M).to.equal(14)
 			expect(M[1].id).to.equal("None")
 		end)
 	end)
@@ -125,10 +127,19 @@ return function()
 					none = row.weight
 				end
 			end
+			-- the config's own Lava and plain rows (looked up by id: rows are added between them, 2026-12-07 Silver)
+			local lavaRow, noneRow
+			for _, row in M do
+				if row.id == "Lava" then
+					lavaRow = row
+				elseif row.id == "None" then
+					noneRow = row
+				end
+			end
 			expect(total).to.be.near(100, 1e-9)
-			expect(lava / none).to.be.near(4 * 1 / 85.1, 1e-9) -- x4 against the plain outcome
+			expect(lava / none).to.be.near(4 * lavaRow.weight / noneRow.weight, 1e-9) -- x4 against the plain outcome
 			DenTables.traits("Mutations (Lava Moon)", rows) -- a valid table
-			expect(M[5].weight).to.equal(1) -- the config rows are not changed
+			expect(lavaRow.weight).to.equal(1) -- the config rows are not changed
 		end)
 	end)
 end

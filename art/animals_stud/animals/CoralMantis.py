@@ -23,25 +23,33 @@ A.b(-4.36, -4.3, -0.5, 0.5, 1.3, 1.45, 'DK', 'head')                       # mou
 # ---- round eyes on stalks at the front corners and the antennal paddles: one antenna bone a side ----
 for sx, s in ((1, 'L'), (-1, 'R')):
     e = 'antenna.' + s
-    A.bone(e, (0.65 * sx, -4.1, 2.5), (0.85 * sx, -4.8, 4.45), 'head')
-    A.limb((0.6 * sx, -4.05, 2.5), (0.85 * sx, -4.75, 4.1), 0.5, 0.5, 'C3', e)          # stalk
-    A.b(-5.3, -4.3, 0.35 * sx, 1.4 * sx, 4.0, 4.9, 'EY', e)                          # dark eyeball: two crossed boxes,
-    A.b(-5.25, -4.35, 0.45 * sx, 1.3 * sx, 3.9, 5.0, 'EY', e)                        # so the corners are cut round
-    A.b(-5.36, -5.2, 0.55 * sx, 1.2 * sx, 4.22, 4.68, 'GL', e)                       # one glowing iris, centred on the front
-    A.b(-5.38, -4.7, 0.27 * sx, 0.9 * sx, 4.6, 5.1, 'C3', e)                          # angry brow over the iris's inner corner
-    A.rb((1.15 * sx, -4.7, 2.0), (0.5, 1.1, 0.75), 'O1', e, rot=(0, 0, 25 * sx))       # antennal paddle, front end out
+    # Q2 (b), 2026-12-07: the stalks lean out further so teal shows between the eyes (side by side they read as
+    # sunglasses), a teal cap backs each eyeball (from behind they were plain black) and the paddles are flat plates
+    # pointing out (as blocks low beside the face they read as cheeks)
+    A.bone(e, (0.65 * sx, -4.1, 2.5), (1.15 * sx, -4.8, 4.45), 'head')
+    A.limb((0.6 * sx, -4.05, 2.5), (1.15 * sx, -4.75, 4.1), 0.5, 0.5, 'C3', e)          # stalk
+    A.b(-5.3, -4.3, 0.65 * sx, 1.7 * sx, 4.0, 4.9, 'EY', e)                          # dark eyeball: two crossed boxes,
+    A.b(-5.25, -4.35, 0.75 * sx, 1.6 * sx, 3.9, 5.0, 'EY', e)                        # so the corners are cut round
+    A.b(-5.36, -5.2, 0.85 * sx, 1.5 * sx, 4.22, 4.68, 'GL', e)                       # one glowing iris, centred on the front
+    A.b(-5.38, -4.7, 0.57 * sx, 1.2 * sx, 4.6, 5.1, 'C3', e)                          # angry brow over the iris's inner corner
+    A.b(-4.4, -4.2, 0.8 * sx, 1.55 * sx, 4.1, 4.8, 'C3', e)                           # teal cap on the eyeball's back
+    A.rb((1.4 * sx, -4.8, 2.15), (0.45, 1.5, 0.3), 'O1', e, rot=(0, 0, 45 * sx))       # antennal paddle, a flat plate, front end out
 
 # ---- the punch clubs (feature 1): cocked beside the head like a boxer's fists, the left one higher and pulled back ----
-for sx, s, up, back in ((1, 'L', 1.0, 0.8), (-1, 'R', 0.0, 0.0)):
+# Q2 (b), 2026-12-07: the left club cocked higher and further back (the pose was small), each club two crossed boxes
+# with cut corners (one box read as a cube), the wrist band in the club's dark orange (black, it read from behind as a
+# floating slab)
+for sx, s, up, back in ((1, 'L', 1.6, 1.2), (-1, 'R', 0.3, 0.0)):
     c = 'claw.' + s
     z0, z1 = 1.5 + up, 3.2 + up; y0, y1 = -5.1 + back, -3.6 + back
     A.bone(c, (1.6 * sx, -3.3, 1.5), (2.65 * sx, (y0 + y1) / 2, (z0 + z1) / 2), 'head')
     A.limb((1.45 * sx, -3.2, 1.5), (2.65 * sx, y1 - 0.3, z0 + 0.35), 0.65, 0.65, 'O1', c)   # upper arm, from the head's side to behind the club
-    A.b(y0, y1, 2.3 * sx, 3.6 * sx, z0, z1, 'O1', c)                                    # the club
-    A.b(y0 + 0.25, y1 - 0.25, 2.55 * sx, 3.35 * sx, z1, z1 + 0.25, 'O2', c)             # light top
-    A.b(y0 - 0.1, y0, 2.45 * sx, 3.45 * sx, z0 + 0.25, z0 + 1.05, 'HL', c)              # pale striking heel, facing forward
-    A.b(y0 - 0.07, y1 + 0.07, 2.23 * sx, 3.67 * sx, z0 - 0.05, z0 + 0.22, 'DK', c)      # dark joint band at the wrist
-    A.b(y1 - 0.05, y1 + 0.35, 2.55 * sx, 3.35 * sx, z1 - 1.0, z1 - 0.15, 'O3', c)       # the folded finger behind
+    A.b(y0, y1, 2.45 * sx, 3.45 * sx, z0, z1, 'O1', c)                                  # the club: narrow and full height ...
+    A.b(y0 + 0.1, y1 - 0.1, 2.3 * sx, 3.6 * sx, z0 + 0.22, z1 - 0.22, 'O1', c)          # ... crossed with a wide, shorter box
+    A.b(y0 + 0.25, y1 - 0.25, 2.6 * sx, 3.3 * sx, z1, z1 + 0.25, 'O2', c)               # light top
+    A.b(y0 - 0.1, y0, 2.55 * sx, 3.35 * sx, z0 + 0.25, z0 + 1.05, 'HL', c)              # pale striking heel, facing forward
+    A.b(y0 - 0.07, y1 + 0.07, 2.38 * sx, 3.52 * sx, z0 - 0.05, z0 + 0.22, 'O4', c)      # dark joint band at the wrist
+    A.b(y1 - 0.05, y1 + 0.35, 2.6 * sx, 3.3 * sx, z1 - 1.0, z1 - 0.15, 'O3', c)         # the folded finger behind
 
 
 # ---- the abdomen: plates widening toward the tail, each with a gold edge along its upper side edges (none across the top) ----
@@ -83,8 +91,9 @@ def fan(base, size, key, rot, up=0.0, back=0.0, both=False):
     return tuple(base[k] + ax[2][k] * (up + size[2]) for k in range(3)), ax[2]
 
 
-TROT = (-20, 0, 0)                                                         # telson 20 degrees off upright, facing back
-UROT = (-20, 35, -20)                                                      # side blades splayed out wide
+TROT = (-30, 0, 0)                                                         # telson 30 degrees off upright, facing back (Q2 (b):
+UROT = (-30, 35, -20)                                                      # 10 more, so head-on it is not a crest over the crown);
+                                                                           # side blades splayed out wide
 BT, BU = (0, 4.42, 1.7), (0.75, 4.45, 1.75)
 top, tz = fan(BT, (1.4, 0.9, 2.5), 'B1', TROT)                             # telson, thick enough to show from the side
 fan(BT, (0.5, 0.4, 1.6), 'SP', TROT, up=0.45, back=0.3)                    # dark keel stripe on its back face only

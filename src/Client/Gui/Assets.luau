@@ -29,6 +29,7 @@ Assets.Ids = {
 	-- atlas_decor = "rbxassetid://",
 	-- atlas_icons = "rbxassetid://",
 	-- atlas_shovels = "rbxassetid://",
+	-- atlas_xmas = "rbxassetid://", -- Christmas 2026: the four event animals (art/ui/upload_xmas/, uploaded apart from the launch pack)
 	-- glow = "rbxassetid://",
 	-- grass_blades = "rbxassetid://",
 	-- grass_drips = "rbxassetid://",

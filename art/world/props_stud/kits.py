@@ -19,9 +19,19 @@ def get(name='hub'):
         P, C, info = b01.kit()
         info['glb'] = info['key'] + '.glb'
         return P, C, info
+    if name == 'xmas':                         # the Christmas hub sample (xmas.py): tree, gifts, lights, snow caps
+        import xmas
+        return xmas.PROPS, xmas.PALETTE, dict(key='Xmas', name='Christmas hub', glb='XmasKit.glb')
+    if name == 'xmasview':                     # the same, with each snow cap shown on its hub prop (render sheets only)
+        import xmas
+        return xmas.VIEW_PROPS, xmas.PALETTE, dict(key='XmasView', name='Christmas hub (views)', glb='XmasView.glb')
     if name.startswith('file:'):              # one prop module, for design variants: file:<path to .py>
-        from biome_v2 import b05
-        P, C, info = b05.from_modules([name[5:]])      # its biome: the module's INDEX (default 5)
+        from biome_v2 import b05              # or file:<folder>: every module in it (a batch checked together)
+        import os
+        path = name[5:]
+        paths = b05.module_paths(path) if os.path.isdir(path) else [path]
+        assert paths, f'no prop modules in {path}'
+        P, C, info = b05.from_modules(paths)      # its biome: the modules' INDEX (default 5)
         info['key'] = 'Variant'
         info['glb'] = 'Variant.glb'
         return P, C, info

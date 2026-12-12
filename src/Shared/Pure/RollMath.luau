@@ -6,28 +6,32 @@
 -- The roll is rarest-first: a biome's table is walked from its rarest animal to its commonest; each one is caught with
 -- chance min(1, luck / N) (its base "1 in N"); the first success wins; the biome's fallback (its commonest) takes what
 -- is left. The odds shown come from finals(), the same walk written as a product, so the odds shown are the odds rolled.
+-- The commons rule (Max, 2026-12-08: option C of the sim v3 report): a row marked `lucky = false` (Common, Uncommon and
+-- Rare; GameConfig.Roll.luckyFrom = "Epic") is caught at its base 1 in N whatever the luck, so no gear makes it certain.
 --   order(rows)                       the walk (rarest first) and the fallback row
 --   chance(oneIn, luck, mult?)        one row's chance on the walk: min(1, luck x mult / oneIn)
+--   luckOf(row, luck)                 the luck a row gets: x1 for a row marked lucky = false, else luck
 --   finals(rows, luck, pity?)         every row's real chance (sums to 1), commonest first: { id, tier, rank, p, oneIn }
 --                                     (oneIn = the base N); pity = { [id] = multiplier } on a row's chance
 --   steps(c, step)                    the draw's steps for a chance c: whole 1-in-`step` steps while c is below 1/step,
 --                                     then the rest; their product is c (so no step needs more than a double's bits)
 --   draw(c, rng, step)                one yes/no draw with chance c, in those steps
 --   pick(rows, luck, rng, step, pity?) the walk itself: (row, its chance in finals)
---   depthLuck(perLevel, level, through)  x perLevel a level over the world's levels: x1 at the top of level 1, blended
---                                     inside a level by `through` (0..1), so a deeper landing still helps a little
+--   depthLuck(perLevel, level, through)  x perLevel a level inside one biome (level 1 .. Levels.count): x1 at the top
+--                                     of every biome (Max, 2026-12-07: real odds), blended inside a level by `through`
+--                                     (0..1), so a deeper landing still helps a little; x perLevel ^ 3 at a biome's bottom
 --   pity(P, misses, expected)         the soft pity's multiplier on a biome's rarest animal (1 until misses pass
 --                                     P.startAt x expected, then + P.step every P.stepEvery x expected, at most P.max)
 --   format(n)                         1,234 / 12.3K / 4.5M / 2B / 7.1T / 3Qa / 1Qi (the one formatter for odds and luck)
 --   oneIn(p)                          "1 in 12.3K" ("never" for 0)
---   tag(oneIn, tags)                  the catch's tag by its combined 1 in N (nil below the first threshold)
+--   tag(oneIn, tags)                  the catch's tag by the animal's 1 in N (nil below the first threshold)
 --   stretch(luck, top, oldTop)        a ladder value moved so oldTop becomes top and x1 stays x1 (two decimals)
 --   validate(R, tables)               errors on a bad GameConfig.Roll or table
 -- Status: specs in tests/RollMath.spec.luau.
 
 local RollMath = {}
 
-export type Row = { id: string, oneIn: number, tier: string?, fallback: boolean? }
+export type Row = { id: string, oneIn: number, tier: string?, fallback: boolean?, lucky: boolean? }
 export type Final = { id: string, tier: string, rank: number, p: number, oneIn: number }
 
 -- The walk (rarest first; ties keep their listed order) and the fallback.
@@ -62,12 +66,17 @@ function RollMath.chance(oneIn: number, luck: number, mult: number?): number
 	return math.min(1, math.max(luck, 0) * (mult or 1) / oneIn)
 end
 
+-- Luck leaves a row marked lucky = false alone (the commons rule); a row without the mark takes the luck.
+function RollMath.luckOf(row: Row, luck: number): number
+	return if row.lucky == false then 1 else luck
+end
+
 function RollMath.finals(rows: { Row }, luck: number, pity: { [string]: number }?): { Final }
 	local walk, fallback = RollMath.order(rows)
 	local survive = 1
 	local walked: { Final } = {}
 	for _, row in walk do
-		local c = RollMath.chance(row.oneIn, luck, pity and pity[row.id])
+		local c = RollMath.chance(row.oneIn, RollMath.luckOf(row, luck), pity and pity[row.id])
 		table.insert(walked, { id = row.id, tier = row.tier or "", rank = 0, p = survive * c, oneIn = row.oneIn })
 		survive *= 1 - c
 	end
@@ -115,7 +124,7 @@ function RollMath.pick(rows: { Row }, luck: number, rng: any, step: number, pity
 	local walk, fallback = RollMath.order(rows)
 	local survive = 1
 	for _, row in walk do
-		local c = RollMath.chance(row.oneIn, luck, pity and pity[row.id])
+		local c = RollMath.chance(row.oneIn, RollMath.luckOf(row, luck), pity and pity[row.id])
 		if RollMath.draw(c, rng, step) then
 			return row, survive * c
 		end
@@ -220,6 +229,9 @@ function RollMath.validate(R: any, tables: { [string]: { Row } }?)
 			assert(type(row.id) == "string" and not seen[row.id], `Roll table {id}: each animal once`)
 			seen[row.id] = true
 			assert(type(row.oneIn) == "number" and row.oneIn >= 1 and row.oneIn < math.huge, `Roll table {id}: {row.id} needs oneIn >= 1`)
+			-- real odds (Max, 2026-12-07: "Real odds, 10M cap"): nothing rarer than R.maxOneIn when it is set
+			assert(R.maxOneIn == nil or row.oneIn <= R.maxOneIn, `Roll table {id}: {row.id} is rarer than 1 in {R.maxOneIn}`)
+			assert(row.lucky == nil or type(row.lucky) == "boolean", `Roll table {id}: {row.id}'s lucky must be true, false or nil`)
 			if row.fallback then
 				fallbacks += 1
 			end

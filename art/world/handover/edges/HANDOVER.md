@@ -4,7 +4,10 @@ Max (through the master chat, 2026-12-05): "create so u cant see the edge of the
 levels on each biome ... Make it connect to the biomes "wall" so it looks good and u just dont see the edge."
 
 Source: the world place `art/world/studio/DigForAnimals_World.rbxl`. The game-code chat writes the dev place; the world
-session wrote this list and has not touched the dev place. Nothing is committed.
+session wrote this list and has not touched the dev place. The files are committed in `3383b04` (pushed).
+
+**Status (2026-12-07): released.** Max accepted the flattened B03 cake wall as it is, through the master chat ("Go with
+your picks"), so this hand-over goes to the game-code chat now. The dark +58 stripe (caveats) stays as it is.
 
 ## What changed
 
@@ -40,8 +43,12 @@ and `*_pre_cakeflat_2026-12-05.luau` (ConfigB03 and Biome03 before the cake wall
 
 ## Steps (in the dev place, edit mode)
 
-1. Check `http://127.0.0.1:34999/ConfigB01.luau` answers (the generator server serving `art/world/gen`).
-2. Paste `art/world/gen/_load.luau` once. It replaces every `ServerStorage.WorldGen` module with the repo's copy
+1. **Port 34997, not 34999 (2026-12-07):** another chat's file server (shovel set-up files) now holds 34999, so the
+   world chat serves `art/world/gen` on `http://127.0.0.1:34997/` while it works. Check
+   `http://127.0.0.1:34997/ConfigB01.luau` answers. If it does not, start it:
+   `python -I -m http.server 34997 --bind 127.0.0.1 --directory "D:/roblox obs/dig-for-animals/art/world/gen"`.
+2. Paste `art/world/gen/_load.luau` once (it and `Dev` now use 34997; a `Server` attribute on
+   `ServerStorage.WorldGen` overrides the port). It replaces every `ServerStorage.WorldGen` module with the repo's copy
    (adds `FloorEdges`). If you edited `WorldGen.Dev` in the dev place, keep a copy first.
 3. `local Dev = require(game.ServerStorage.WorldGen.Dev)`, then `Dev.run("biome", 1)` to `Dev.run("biome", 4)`:
    rebuilds `Biomes.B0N_*`, `_Markers.B0N_*` and `WorldKit.*` for each.

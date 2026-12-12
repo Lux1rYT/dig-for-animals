@@ -323,3 +323,148 @@ B09 to -1168, B10 to -1296.
 
   - The floor look is not the lever. The rim and the shading lose because they block the band.
   - Sent to the master chat for Max.
+- 2026-12-07, **biome 6, Ember Core, built and scored** (Max: "Go with your picks", through the master chat).
+  - Spec v003 (`research/phase3/b06_ember_core_spec_v003.md`) answers all 28 items of critique v002, with the world
+    session's rulings: rule 2 covers horizontal edges only, a strip 0.6 proud or less is paint, hung pieces keep
+    `hangFloor` 101, the bridge deck sits in the +83.333 to +85.333 window.
+  - Code `gen/ConfigB06.luau` and `gen/Biome06.luau`; splices in WorldConfig (`B06`, `BuiltBiomes` 6, nextMarker
+    neon[6]), Dev, `_load` and BiomeAmbience (`EmberCore`). Generator server moved to port 34997.
+  - Built first time in the world place: 2,189 parts, 2,642 instances, 10 lights, 25 emitters, 11 AnimalSpots. All
+    checks pass, self-test 8 of 8, `cutRisks` 0, FloorEdges clear L1-L3 for B01-B06. 44 wall-paint models needed
+    `LF_AllowBury` (the audit's ray meets the terrace above them). Biomes 1-5 unchanged.
+  - Captures at the game's stop pose: `screens/drop_b06_v001/`. Blind council 5.8 (AD 7.1, PA 5.8, SK 5.8), bar 8.5
+    not met: `research/phase3/b06_sample_council_v001.md`. Proposed fix round: the crucible's glow, a stronger grade,
+    the level III colonnades, the foundry wall and spires. Waits for Max.
+- 2026-12-07, **biome 6 fix round 1** (master chat on Max's behalf): crucible glow and pour stream, a stronger grade
+  and thinner haze, colonnades as alternating columns with Neon seams, a warmer foundry wall, glowing spire tips. All
+  checks pass. Re-score 6.3 (AD 5.4, PA 6.7, SK 7.5), up from 5.8, bar not met: `research/phase3/b06_fix1_council_v001.md`.
+  All seats: the top-level stops are still the weak point. Waits for Max: accept, or a round on level I only.
+- 2026-12-07, **biome 6 fix round 2 (level I, the last round)**: crucible 1.2x wider, the Ember Line in Neon, lighter
+  spires, three more drapes. All checks pass. Re-score **7.1** (AD 7.1, PA 7.9, SK 7.1; seats' mean 7.4), up from 6.3 and
+  5.8, nothing worse: `research/phase3/b06_fix2_council_v001.md`. Biome 6 is done for now; biome 7 next (brief v4 in
+  `impl/CP3B_BRIEF.md`). Not in the dev place, not committed; the hand-over waits for Max's look.
+- 2026-12-07, **Max accepted biome 6** ("Accept, go 7-10"); hand-over `handover/b06/HANDOVER.md`, built into the dev place
+  by the game-code chat the same evening (all signatures match, checks pass).
+- 2026-12-07/08, **biome 7, Upside Outback:** spec v001 (`research/phase3/b07_upside_outback_spec_v001.md`, 70 KB),
+  critique v001 (4 blockers, 6 majors, 10 minors). World session's rulings (2026-12-08): the windmill wheel counts as
+  round under the edge rule if no blade face is within 20 degrees of horizontal (cut rule still holds); BiomeBuild gets
+  an optional per-cliff tile switch instead of a cloud skin; Neon lips on both terraces accepted; nextMarker neon[7]
+  white; translucent sun shafts accepted but level III needs an opaque warm anchor; the sun leaves the animal-hidden
+  patch; Neon colours a step darker. Spec v002 and the code in work.
+- 2026-12-08, **biome 7 built and scored:** spec v002 + code built first time (1,414 parts, 10 lights, 20 emitters);
+  two fence posts moved off the windmill's plates; all checks pass. BiomeBuild `untiledCliffs` added (biomes 5 and 6
+  rebuild to the same signatures). Council 5.0 (5.0 / 6.3 / 5.0); fix round 1 (sky-blue cloud wall with white billows,
+  rust-red ute) re-scored 5.0 (6.3 / 5.8 / 5.0, mean 5.4 to 5.7). Done per the process; design-pass items: the top
+  level's focal point, the shafts as light not bars, voxel crowns. `research/phase3/b07_sample_council_v001.md`.
+  Waits for Max's look before the hand-over. Next: biome 8, Star Side (one helper writes spec and code; the Studio
+  checks replace the critic, to save usage).
+- 2026-12-08, **biome 7, Max's design rounds:** a design pass (top-level focal globe, thinned band, shafts as light,
+  turned-cube crown) and a last pass (red-earth underside, light props, studded crown) both scored 5.0; all four
+  rounds 5.0. Hand-over `handover/b07/HANDOVER.md` sent to the game-code chat (Max: the hand-over follows whatever the
+  score). Brief v5 gained the lessons: value structure per level first, level I carries the identity, studs on organic
+  shapes (Foliage ruling). Next: biome 8 with the critic step.
+- 2026-12-08, **biome 1 prop swap (props chat):** the shipping FlowerPatch is 6 x 5 x 2 (a tilted oval of whole-stud
+  columns, box x -3..3, y -2.5..2.5, z 0..2; today's is 5 x 5 x 1.5). At scale 1 its tightest gaps are 1.41 (BambooClump,
+  LipGarden StoneLantern), 1.50 SteppingStones, 1.60 BlossomTreeM, 2.11 CliffShrine: all over the 1.00 the props chat's
+  group check needs, so no FlowerPatch moves in ConfigB01. The scale-1 change itself lands with the swap (after Max's
+  import).
+- 2026-12-08 evening, **biome 8, Star Side:** spec v001 (67.5 KB, a value plan per level first), critique v001 (5
+  blockers, 6 majors, 10 minors), spec v002 + `gen/ConfigB08.luau`, `gen/Biome08.luau` and the splices (backups
+  `versions/*_pre_b08_2026-12-08.luau`). In the world place it compiled and built first time: 1,432 parts, 10 lights, 23
+  emitters, 9 AnimalSpots; ALL CHECKS PASS, self-test 8 of 8, `B8.cutRisks` 0, edges clear L1-L3; ambience and reveal
+  installed. **Not captured and not saved:** Studio stopped drawing (captures timed out, the PC idle about 90 minutes),
+  then the Studio MCP connection dropped. The place file is still the 15:23 save (biome 7 done); the open session holds
+  biome 8 plus a capture stand-in and the StarSide preset on Lighting. Rebuild from the repo if that session is lost.
+- 2026-12-08 night, **biome 8 captured and scored** (after Max woke the PC): **8.75** (8.75 / 8.75 / 5.8), the bar met on
+  the first build. The value plan per level and the critic step worked. Weak: the top-level stops (a small nose cone).
+  `research/phase3/b08_sample_council_v001.md`. Hand-over waits for Max's look.
+- 2026-12-11, **biome 1 "Move the three"** (Max, for launch): ConfigB01 placements LipGarden 182 -> 181, GroveT2
+  213 -> 223, BambooGroup 210 -> 213 (the props chat's numbers) clear the voted Great Blossom Tree by a stud. Rebuilt in
+  the world place: all checks pass, edges clear, saved; B01 signature 3348/59344.724 (was 3348/59721.228). Goes to the dev
+  place with the next hand-over. The lip guard for the hero's low left lantern lands with the hero swap port.
+- 2026-12-11, **biome 9 Cheddar Moon built** (spec v002 + code from the resumed writer; it compiled and built first
+  time): 1,072 parts, 1,314 instances, 8 lights, 21 emitters, 9 AnimalSpots. ALL CHECKS PASS, self-test 8 of 8,
+  B9.cutRisks 0, edges clear L1-L3. Signatures B09 1314/-77756.246, Shared 338/-20510.928 (bottom cap at -1168).
+  Ambience and reveal installed (9 biomes), place saved clean. Frames `screens/drop_b09_v001/`, evidence
+  `research/phase3/b09_sample_council_evidence_v001.md`; the blind council is running.
+- 2026-12-11, **biome 9 first council 5.8** (AD 7.1, PA 6.25, Skeptic 5.0): flat compressed value, weak level I, holes
+  as flat stickers on a checker wall. **Fix round 1** (`research/phase3/b09_fix1_changes_v001.md`): wall darker (about
+  0.65 / 0.63 / 0.565) with no tile, the ceiling darker, holes with a lit lip and a two-tone inside in 9 to 26 sizes,
+  a bigger summit house with warm windows, a bigger lantern, the far moon visible at levels I and II, the Hotel lighter
+  (0.75, rim 0.9) and leaning left out of the HUD, three lit houses on the right wall, Contrast 0.28, 11 lights. It
+  compiled and built first time: 1,167 parts, ALL CHECKS PASS, self-test 8, cutRisks 0, edges clear. B09 signature
+  1317/-82134.719. Saved; frames `screens/drop_b09_v002/`; the second council (fresh blind seats) is running.
+- 2026-12-11, **biome 9 fix 1 council 7.1** (AD 6.25, PA 7.5, Skeptic 5.8; W2 and W3 now 2). **Fix round 2** (the last;
+  `research/phase3/b09_fix2_changes_v001.md`): the wedge cream to about 0.80 with softer house lights, a stepped shade band
+  and rind ribs, holes in clusters; holes, houses and dark rind bands on the right wall (sides 240, 255); a big lantern
+  on cheese strings at level I (x 0.59-0.64). The world session moved that string from ring 69 to 70 (its glint host was
+  0.51 inside the dig cylinder). Built: 1,444 parts, 12 of 12 lights, 22 emitters; ALL CHECKS PASS, self-test 8,
+  cutRisks 0, edges clear. Saved. Round 2 frames show the game's real crust (Star Side's Slate) and the proposed biome 9
+  soil (pale moon dust, Limestone 236,222,178; Max picks). Captures wait: Studio stopped drawing on the idle PC.
+- 2026-12-11, **biome 10 Void Isles built** (spec v001, critique 2 blockers / 4 majors / 12 minors, the world session's
+  rulings: Afloat bodies follow the cut rule only, not rule 1's top windows; Beams, the newel, the seen-side rind and the
+  fourth sky band kept; the Root Arch only with a value step; plan for the real floor (proposed violet Slate 84,70,120)
+  and crust (biome 9's proposed moon dust, about 0.74)). Spec v002 and code compiled and built first time: 1,082 parts,
+  1,191 instances, 7 lights, 22 emitters, 9 spots; ALL CHECKS PASS (biomes 1-10), self-test 8, B10.cutRisks 0, edges
+  clear L1-L3 for B09 and B10. Ambience and reveal installed for 10 biomes; saved. Signatures: B09 1598/-111382.636,
+  B10 1191/-90866.774, Shared 361/-23325.117 (bottom cap -1296), _Markers.B10 28/-928.297. Captures wait for the display.
+- 2026-12-11 (evening, after the app restart reopened the world place as Studio 06c84afe): **biome 9 fix round 2
+  council 5.8** (AD 7.92, PA 5.83, Skeptic 5.83; history 5.8 / 7.1 / 5.8), the last allowed round; frames
+  `screens/drop_b09_v003/`. All seats: the pale moon-dust floor sits at the cheese's value. **Biome 10 first council 5.8**
+  (AD 5.0, PA 7.92, Skeptic 5.83); frames `screens/drop_b10_v001/`. All seats: the dark violet floor sits at the void's
+  value. Soil re-proposal to Max, unscored tests: biome 9 dark moon rock Slate (104,100,112), biome 10 light lavender
+  Slate (158,144,200) (`screens/SOIL_b09_b10_compare_v001.jpg`). Biome 10 fix round 1 sent to its writer.
+- 2026-12-11, **biome 9 handed over** (Max: "Hand it over for launch"; soils "Dark rock 9 + lavender 10"):
+  `handover/b09/HANDOVER.md` with biome 1's "Move the three" and both soils, sent to the game-code chat. Because `gen`
+  already holds biome 10, the hand-over carries 9-biome `WorldConfig.luau` and `BiomeAmbience.luau` (the pre_b10 copies)
+  and builds with `Dev.actions.*` (`Dev.run` reloads every module from the server). Tested in the world place with
+  biome 10 set aside: ALL CHECKS PASS; Shared 338/-20510.928 (bottom cap -1168), B09 1598/-111382.636, B01
+  3348/59344.724. The world place was restored to 10 biomes, verified (all signatures, ALL CHECKS PASS) and saved.
+- 2026-12-11, **biome 9 is in the dev place** (game-code chat): biome 1 matched 3348/59721.228 before its rebuild;
+  ALL CHECKS PASS, self-test 8, edges(9) clear, all seven signatures equal; row 9 and soils 9 and 10 in GameConfig; the
+  bottom cap reads -1168 in Play. The dark moon-rock floor's cracks read in the stop frame, so the colour stays
+  (104,100,112). The commit is held for Max's OK; the world chat's path list went to game code, with the option to wait
+  for biome 10.
+- 2026-12-11, **biome 10 fix round 1 built** (code from the resumed writer, `research/phase3/b10_fix1_changes_v001.md`;
+  backups moved from gen/versions to versions/*_pre_b10f1_2026-12-11.luau): the level III treads turned 60 degrees east
+  so the stair and warm lantern clear the box, the Summit a seven-tier stepped mass +103 to +116.5 with the lantern under
+  it, studded nebula and cross-bar stars, eight studded moonstone rubble rounds at rings 72 to 76. Compiled and built
+  first time: 1,185 parts, 1,302 instances, 7 lights, 22 emitters, 9 spots; ALL CHECKS PASS, self-test 8, cutRisks 0,
+  edges clear. B10 1302/-99018.799. Frames `screens/drop_b10_v002/` with Max's soils (lavender floor, dark moon-rock
+  crust). Saved. WorldConfig's B10 comment updated for the new Summit. Council running.
+- 2026-12-11, **biome 10 fix round 1 council 6.7** (AD 6.67, PA 6.67, Skeptic 5.83; history 5.8 / 6.7). Style 2 on every
+  seat, mood 2 on two. All seats: the top-level stops show no landmark (dark crust, far skyline, the Summit "a stripey
+  blob"); the scene is one violet hue. Fix round 2 (the last) sent to the writer: a tall close vertical at level I beside
+  the animal, a big warm moon lantern, warm or cool accents (or a modest VoidIsles grade change), the II/III landing
+  clear of the box.
+- 2026-12-11, **biome 10 fix round 2 built** (the last; `research/phase3/b10_fix2_changes_v001.md`): the Moon
+  Lighthouse at 151.5 ring 72 as level I's landmark (white tower, red bands, warm lamp room, tip at +118), the Summit
+  narrowed to 32 with a big warm moon lantern, a warm lantern under the I/II landing, every third star cyan, VoidIsles
+  grade Saturation 0.2 -> 0.12 and Tint (246,240,255), the landings clear of the box (x 0.423). Compiled and built
+  first time: 1,247 parts, 1,368 instances, 9 lights, 24 emitters, 9 spots; ALL CHECKS PASS, self-test 8, cutRisks 0,
+  edges clear. B10 1368/-104356.337. Ambience and reveal installed, saved. WorldConfig's B10 comment updated. Captures
+  wait: the PC idle 72 minutes, Studio not drawing.
+- 2026-12-12, biome 10 fix round 2 **captured** after the PC woke: ten frames in `screens/drop_b10_v003/` (sheet
+  `DROP_b10_sheet_hud_v003.jpg`; the pass frame retaken without the stop floor, as in v002). The lighthouse reads as a
+  red-and-white lighthouse at +93 and +75.3; the warm moon lantern shows under the Summit at level I. Evidence
+  `research/phase3/b10_fix2_council_evidence_v001.md`; three fresh blind seats scoring.
+- 2026-12-12, **biome 10 fix round 2 council 7.9** (per-criterion median; AD 7.08, PA 7.92, Skeptic 6.67; history
+  5.8 / 6.7 / 7.9). Navigation 2, style 2, mood 2; composition 1 on every seat (empty floor half, landmarks cropped by
+  the HUD at the deeper stops). Both fix rounds used: reported to the master for Max's call.
+- 2026-12-12, **biome 10 hand-over drafted** (`handover/b10/HANDOVER.md`, marked DRAFT until Max's call; not sent to
+  game code). The flow it gives (Dev.run from `gen`, shared, checks, edges, installs) was re-run in the world place:
+  signatures unchanged (B10 1368/-104356.337, M10 28/-928.297, Shared 361/-23325.117), ALL CHECKS PASS, self-test 8,
+  edges clear B01-B10, bottom cap Top -1296; zones and reveal files match the installed modules byte for byte. Saved.
+- 2026-12-12, **biome 10 handed over.** Max: "Hand it over for launch" (saw the v003 sheet). `handover/b10/HANDOVER.md`
+  final (DRAFT line removed; Max's composition polish noted for after launch), sent to the game-code chat. All ten
+  biomes are now handed over. Biome 10's theme line and boulder ideas (17 moonstone, 18 Dusk Fleck) sent to the master.
+  Next: the snowy hub plan for Dec 24 (off the launch build). The world commit goes with game code on Max's OK.
+- 2026-12-12, **biome 10 in the dev place** (game code): ALL CHECKS PASS, self-test 8, B10 edges clear, every signature
+  matches (B10, M10, Shared; B09, B08, B01 unchanged), the three data files byte for byte. HttpEnabled off, saved.
+  **Phase 3 world build complete: biomes 1-10 in the dev place.** Not committed.
+- 2026-12-12, **snowy hub for Dec 24 started** (master: go ahead, off the launch build; S5 first when game code
+  calls). `gen/XmasHub.luau` (the switch: ground snow by part name, the baked set parked or in the world, the Season
+  attribute), `BiomeAmbience.seasons.Winter`, `AmbienceTools.apply(name, season)`, `gen/XmasDressing.luau` (the props
+  chat's, ported), Dev actions xmas / xmasInstall. Run in the world place: 262 ground parts, off restores the hub
+  exactly, bake with stand-ins 449 caps / 156 lights / 4 placed. Sheet `screens/xmas_hub_v001/`. Plan and status
+  `handover/xmas/PLAN.md`. Waiting on Max's import (hub v2 + XmasKit), then the hub v2 swap and the real bake. Saved.

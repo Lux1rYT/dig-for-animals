@@ -1,0 +1,454 @@
+[
+ {
+  "name": "ChristmasTree",
+  "tris": 3744,
+  "per": {
+   "trunkB": 26,
+   "leafC": 1920,
+   "leafShade": 724,
+   "cloud": 792,
+   "flowerYellow": 48,
+   "bulbRed": 26,
+   "xmasRed": 48,
+   "bulbGold": 24,
+   "bulbBlue": 22,
+   "starGold": 114
+  },
+  "partial": 1418,
+  "studded": 361,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -8.0,
+   -8.0,
+   0.0
+  ],
+  "hi": [
+   8.0,
+   8.0,
+   31.0
+  ],
+  "unknown": [],
+  "secs": 0.27
+ },
+ {
+  "name": "GiftPile",
+  "tris": 232,
+  "per": {
+   "xmasRed": 106,
+   "flowerYellow": 30,
+   "leafC": 32,
+   "cloud": 64
+  },
+  "partial": 40,
+  "studded": 76,
+  "pieces": 2,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -2.5,
+   0.0
+  ],
+  "hi": [
+   3.5,
+   1.5,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "FenceLights",
+  "tris": 78,
+  "per": {
+   "leafShade": 48,
+   "bulbRed": 10,
+   "bulbGold": 10,
+   "bulbBlue": 10
+  },
+  "partial": 0,
+  "studded": 0,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -0.5,
+   4.5
+  ],
+  "hi": [
+   3.0,
+   0.5,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_TreeS",
+  "tris": 104,
+  "per": {
+   "cloud": 104
+  },
+  "partial": 0,
+  "studded": 52,
+  "pieces": 2,
+  "floating": 0,
+  "lo": [
+   -5.0,
+   -5.0,
+   12.0
+  ],
+  "hi": [
+   4.0,
+   4.0,
+   15.0
+  ],
+  "unknown": [],
+  "secs": 0.02
+ },
+ {
+  "name": "SnowCap_TreeM",
+  "tris": 272,
+  "per": {
+   "cloud": 272
+  },
+  "partial": 0,
+  "studded": 136,
+  "pieces": 4,
+  "floating": 0,
+  "lo": [
+   -9.0,
+   -7.0,
+   18.0
+  ],
+  "hi": [
+   10.0,
+   7.0,
+   27.0
+  ],
+  "unknown": [],
+  "secs": 0.08
+ },
+ {
+  "name": "SnowCap_TreeL",
+  "tris": 372,
+  "per": {
+   "cloud": 372
+  },
+  "partial": 0,
+  "studded": 186,
+  "pieces": 12,
+  "floating": 0,
+  "lo": [
+   -11.0,
+   -8.0,
+   20.0
+  ],
+  "hi": [
+   12.0,
+   8.0,
+   35.0
+  ],
+  "unknown": [],
+  "secs": 0.19
+ },
+ {
+  "name": "SnowCap_Bush",
+  "tris": 20,
+  "per": {
+   "cloud": 20
+  },
+  "partial": 0,
+  "studded": 10,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -1.0,
+   -1.0,
+   5.0
+  ],
+  "hi": [
+   3.0,
+   2.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_BushWide",
+  "tris": 42,
+  "per": {
+   "cloud": 42
+  },
+  "partial": 6,
+  "studded": 15,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -2.0,
+   -2.0,
+   4.0
+  ],
+  "hi": [
+   3.0,
+   1.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "SnowCap_Rock",
+  "tris": 156,
+  "per": {
+   "cloud": 156
+  },
+  "partial": 51,
+  "studded": 27,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -4.0,
+   -2.0,
+   1.0
+  ],
+  "hi": [
+   4.0,
+   2.0,
+   4.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "SnowCap_Lamp",
+  "tris": 116,
+  "per": {
+   "cloud": 116
+  },
+  "partial": 44,
+  "studded": 14,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -1.5,
+   -1.5,
+   12.0
+  ],
+  "hi": [
+   1.5,
+   1.5,
+   14.5
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "SnowCap_Bench",
+  "tris": 20,
+  "per": {
+   "cloud": 20
+  },
+  "partial": 4,
+  "studded": 6,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -1.0,
+   2.0
+  ],
+  "hi": [
+   3.0,
+   0.5,
+   3.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_Signpost",
+  "tris": 82,
+  "per": {
+   "cloud": 82
+  },
+  "partial": 24,
+  "studded": 17,
+  "pieces": 2,
+  "floating": 0,
+  "lo": [
+   -5.0,
+   -1.0,
+   4.0
+  ],
+  "hi": [
+   5.0,
+   1.0,
+   8.5
+  ],
+  "unknown": [],
+  "secs": 0.01
+ },
+ {
+  "name": "SnowCap_Crates",
+  "tris": 50,
+  "per": {
+   "cloud": 50
+  },
+  "partial": 4,
+  "studded": 21,
+  "pieces": 3,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -1.5,
+   3.0
+  ],
+  "hi": [
+   3.5,
+   2.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_Barrel",
+  "tris": 36,
+  "per": {
+   "cloud": 36
+  },
+  "partial": 0,
+  "studded": 18,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -2.0,
+   -2.0,
+   5.0
+  ],
+  "hi": [
+   2.0,
+   2.0,
+   6.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_Hay",
+  "tris": 24,
+  "per": {
+   "cloud": 24
+  },
+  "partial": 0,
+  "studded": 12,
+  "pieces": 2,
+  "floating": 0,
+  "lo": [
+   -2.5,
+   -1.5,
+   2.0
+  ],
+  "hi": [
+   3.5,
+   2.0,
+   5.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_Trough",
+  "tris": 12,
+  "per": {
+   "cloud": 12
+  },
+  "partial": 0,
+  "studded": 6,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.5,
+   -1.5,
+   2.5
+  ],
+  "hi": [
+   3.5,
+   1.5,
+   3.5
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_FencePost",
+  "tris": 12,
+  "per": {
+   "cloud": 12
+  },
+  "partial": 0,
+  "studded": 6,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -1.0,
+   -1.0,
+   6.0
+  ],
+  "hi": [
+   1.0,
+   1.0,
+   7.0
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_FenceRails",
+  "tris": 12,
+  "per": {
+   "cloud": 12
+  },
+  "partial": 4,
+  "studded": 2,
+  "pieces": 1,
+  "floating": 0,
+  "lo": [
+   -3.0,
+   -0.5,
+   4.0
+  ],
+  "hi": [
+   3.0,
+   0.5,
+   4.5
+  ],
+  "unknown": [],
+  "secs": 0.0
+ },
+ {
+  "name": "SnowCap_FenceGate",
+  "tris": 36,
+  "per": {
+   "cloud": 36
+  },
+  "partial": 0,
+  "studded": 18,
+  "pieces": 3,
+  "floating": 0,
+  "lo": [
+   -9.0,
+   -1.0,
+   4.0
+  ],
+  "hi": [
+   9.0,
+   1.0,
+   11.0
+  ],
+  "unknown": [],
+  "secs": 0.01
+ }
+]

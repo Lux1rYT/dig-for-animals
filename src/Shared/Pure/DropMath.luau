@@ -10,8 +10,9 @@
 --                                 open level of the biome (Pure/LevelMath; Max's three levels per biome), at least
 --                                 reach.intoStuds under the level's top (reach.firstLevelStuds in level I, under the crust)
 --   luckAt(D, rows, depth, L?, R?)  the luck-by-depth factor there (x1 at the rim), times the level's step with L;
---                                 with R (GameConfig.Roll) in rarestFirst (D3): x R.perLevel a level over the world's
---                                 levels, blended inside the level by depth (RollMath.depthLuck), times the row's luck
+--                                 with R (GameConfig.Roll) in rarestFirst (D3): x R.perLevel a level inside the biome
+--                                 (x1 at every biome's top since 2026-12-07, real odds), blended inside the level by
+--                                 depth (RollMath.depthLuck), times the row's luck
 --   crusts(rows, depth)           the crusts a throw to `depth` breaks, top first: { index, top, bottom }
 --   timeline(D, rows, depth)      the fall: events (fall, crust, biome, land), the landing time and the show's length;
 --                                 per stretch seconds from GameConfig.Drop.fall (fast through the biomes it passes, slower
@@ -84,7 +85,8 @@ function DropMath.luckAt(D: any, rows: { any }, depth: number, L: any?, R: any?)
 		local level = LevelMath.at(row, depth, L.count)
 		local b = LevelMath.bounds(row, L.count)[level]
 		local through = if b and b.to > b.from then (depth - b.from) / (b.to - b.from) else 0
-		return own * RollMath.depthLuck(R.perLevel, (index - 1) * L.count + level, through)
+		-- real odds (Max, 2026-12-07): the depth luck starts again at x1 at every biome's top
+		return own * RollMath.depthLuck(R.perLevel, level, through)
 	end
 	local level = if L and row then LevelMath.luck(L, LevelMath.at(row, depth, L.count)) else 1
 	return own * level * (1 + D.luck.perStud * math.max(depth, 0))

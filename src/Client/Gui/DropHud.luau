@@ -73,7 +73,9 @@ export type Card = {
 	luck: number, -- the luck it was rolled at
 	income: string?, -- "+90/s"
 	goes: string?, -- round 22: "plot" | "pack" (the strike reply's goes); "pack" shows a TO BACKPACK tag
-	oneIn: string?, -- round 25 (D3): the whole catch's odds, "1 in 12.3K" (animal x mutation x size); nil: no odds bar
+	oneIn: string?, -- round 25 (D3): the catch's odds, "1 in 1,200"; since Max's real odds (2026-12-07) the animal's own 1 in N,
+	-- never multiplied by the mutation's or the size's chance (those show as the mutation chip and the size in the name);
+	-- nil: no odds bar
 	tag: string?, -- round 25: the catch's luck tag from GameConfig.Roll.tags ("SUPER LUCKY!"); nil: none
 	tagLevel: number?, -- round 25: that tag's index in GameConfig.Roll.tags (its colour); nil: by the default four texts
 	event: { id: string, name: string, mutation: string }?, -- round 27: the sky event the mutation was rolled under (the
@@ -351,8 +353,8 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	local packLabel = Kit.text({ Name = "Text", Text = PACK_TEXT, Size = UDim2.fromOffset(packTextW, 36), TextSize = PACK_SIZE, Font = "Display", Stroke = 2, LayoutOrder = 2, ZIndex = 10, Parent = packTag })
 	-- Luckiest Guy sits high in its box (Kit.DisplayLift)
 	Kit.padding(packLabel, 0, math.floor(PACK_SIZE * Kit.DisplayLift + 0.5), 0, 0)
-	-- round 25 (D3): the whole catch's odds (animal x mutation x size) in a dark bar along the card's bottom, with the
-	-- ODDS button's magnifier. Body font: Luckiest Guy has capitals only ("2.4Qa" would read "2.4QA")
+	-- round 25 (D3): the catch's odds (since 2026-12-07 the animal's own 1 in N) in a dark bar along the card's bottom, with
+	-- the ODDS button's magnifier. Body font: Luckiest Guy has capitals only ("1 in" would read "1 IN")
 	local oddsBar = Kit.frame({ Name = "Odds", Position = UDim2.fromOffset(12, CATCH_H - 6), Size = UDim2.new(1, -24, 0, ODDS_BAR), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.3, Visible = false, ZIndex = 5, Parent = catchFace })
 	Kit.corner(oddsBar, 12)
 	Kit.image("icon_magnifier", { Name = "Icon", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0), Size = UDim2.fromOffset(32, 32), ZIndex = 6, Parent = oddsBar })

@@ -153,7 +153,6 @@ C.ThemeByRarity = { Common = "Sky", Uncommon = "Sky", Rare = "Sky", Epic = "Arca
 -- false: made for pure glow (additive) only.
 ---------------------------------------------------------------------------------------------------------------------
 C.Textures = {
-	lensStar = { id = "rbxassetid://14590086212", alpha = false }, -- thin sharp cross star
 	sparkStreak = { id = "rbxassetid://8030734851", alpha = false }, -- one soft streak (VelocityParallel + Squash)
 	softGlow = { id = "rbxassetid://867619398" }, -- big soft blob
 	flashDot = { id = "rbxassetid://16879789169", alpha = false }, -- small soft dot, used very big

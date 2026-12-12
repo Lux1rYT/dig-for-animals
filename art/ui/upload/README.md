@@ -1,5 +1,9 @@
 # GUI upload pack (Dig for Animals)
 
+**PACK FINAL 2026-12-12 for the Christmas launch** (the GUI chat; Max uploads once). 22 PNGs, 268 images,
+5.38 MB (2026-12-12: boulders Amethyst and Void Heart; 2026-12-11: boulders Moon Rock and Moon Cheese; 2026-12-10: boulders Quasar Rock and Supernova, the three pass card pictures, Nebula Ram without its base). Two rebuilds in a row are byte for byte the same; `manifest.json` and `AssetMap.luau` agree. Do not
+re-run the build until the ids are in, or the four animal sheets' rectangles may move.
+
 22 PNGs hold every image the new GUI uses. All of it is our own art (drawn by
 `art/ui/make_icons.py`, `art/ui/make_dig_art.py` and `art/ui/make_ui_textures.py`, or cut out of our own
 Blender renders).
@@ -8,7 +12,7 @@ Nothing here comes from the vault's icon pack or any other third party.
 | File | What |
 |---|---|
 | `dfa_ui_atlas_icons.png` | 30 icons and snacks (round 5 added the lantern, the rope and the cage; round 11 the scroll), the fish, the corner rivet, the binder ring; round 18: the nine menu and button pictures (book, shovel, dig, chest, rebirth, scroll, magnifier, gift, gear) are graphic SVG drawings from `art/ui/icons2d/build_icons2d.py` (Max turned down the 3D renders) |
-| `dfa_ui_atlas_animals_1.png` to `_4` | round 16: the 115 accepted stud animals (`art/animals_stud/roster.txt`), three-quarter portraits with an ink outline, 36 a sheet |
+| `dfa_ui_atlas_animals_1.png` to `_4` | round 16: the stud animals of `art/animals_stud/roster.txt` (124 since the final roster, 2026-12-09), three-quarter portraits with an ink outline, 36 a sheet (the fourth 960 x 480) |
 | `dfa_ui_atlas_shovels.png` | round 16: the 24 long cartoon shovels of `GameConfig.Shovels` |
 | `dfa_ui_atlas_boulders.png` | 12 boulders |
 | `dfa_ui_stud.png`, `paper`, `stripes`, `pattern_dig`, `stitch` | textures that repeat (must stay whole) |

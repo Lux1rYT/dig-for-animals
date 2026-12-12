@@ -1020,7 +1020,7 @@ Config.Shared = {
 	-- built band, in a Neon colour of the biome below it. neon[i] = { the palette's Neon part colour, scale } for biome i,
 	-- each on a starred row of the Neon chart; no entry, no marker (biomes 5, 7 and 9 have placeholder palettes).
 	-- out: 5.75 until 2026-12-02; 5.8 puts the marker in the plane of the notch's back panel (notchDepth - thickness / 2).
-	nextMarker = { size = Vector3.new(8, 12, 0.4), out = 5.8, neon = { [2] = { "glowPart", 0.75 }, [3] = { "orePart", 1 }, [4] = { "glowPart", 1 }, [5] = { "orePart", 1 } } }, -- [5] the Fizz Gem's violet, uncalibrated (b05 spec v002 22.6)
+	nextMarker = { size = Vector3.new(8, 12, 0.4), out = 5.8, neon = { [2] = { "glowPart", 0.75 }, [3] = { "orePart", 1 }, [4] = { "glowPart", 1 }, [5] = { "orePart", 1 }, [6] = { "glowPart", 1 }, [7] = { "glowPart", 1 }, [8] = { "glowPart", 1 }, [9] = { "glowPart", 1 }, [10] = { "glowPart", 1 } } }, -- [5] the Fizz Gem's violet, uncalibrated (b05 spec v002 22.6); [6] Ember Core's glow (b06 spec v003 14); [7] Upside Outback's near-white glow (b07 spec v002 14); [8] Star Side's cyan glow, uncalibrated (b08 spec v002 14, ruling 6); [9] Cheddar Moon's near-white glow, uncalibrated (b09 spec v002 14); [10] Void Isles' violet glow, measured #9C00F2 (b10 spec v002 14)
 	-- The notch's back (Max, 2026-12-02, "Yes, go ahead" on the world fixes): a solid panel at the back of the notch over
 	-- each built band, in that band's wall colour with its tile, CanQuery on (the game's ground rays stop on it), behind
 	-- the rail. It leaves the next-biome marker's 12 studs to the marker (the same plane) and stays open over the
@@ -1049,7 +1049,7 @@ Config.Shared = {
 -- the middle terrace and rise past the balcony (the balcony has 32 studs under the ceiling; a 45 to 60-stud landmark
 -- does not fit on it). Everything stays at 65 studs or more from the pit's axis.
 -- ---------------------------------------------------------------------------------------------------------------------
-Config.BuiltBiomes = 5 -- how many biomes are built: the rail, the ruler, the markers and the checks reach this deep
+Config.BuiltBiomes = 10 -- how many biomes are built: the rail, the ruler, the markers and the checks reach this deep
 
 Config.B01 = require(script.Parent.ConfigB01) -- its table lives in ConfigB01.luau (a ModuleScript holds at most 200,000 characters)
 
@@ -1136,6 +1136,88 @@ Config.B04 = require(script.Parent.ConfigB04) -- its table lives in ConfigB04.lu
 -- glowNeon are uncalibrated (spec v002 22.6).
 -- ---------------------------------------------------------------------------------------------------------------------
 Config.B05 = require(script.Parent.ConfigB05) -- its table lives in ConfigB05.luau (a ModuleScript holds at most 200,000 characters)
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- BIOME 6: EMBER CORE (BIOME_BIBLE.md; palette from BiomePalette[6]). The foundry at the planet's core: a black wall over
+-- a cinder floor, a ring of lava, a field of ember spires under a ceiling of glowing fissures.
+-- Shape language: stepped squares and octagons, hard edges, chains. The Great Crucible at 180 in three sections, one per
+-- level: an iron crucible hung from the ceiling (level I), its twin lavafalls to the lava ring (levels II and I) and the
+-- Lavafall Dam on the black wall (level III). Heroes: the Ember Bridge (146 to 160) and the Obsidian Crown (218) either
+-- side of the stop frames, the Spare Ladle and a cage lantern hung on level I's flanks.
+-- Built for the Shovel Drop's final stops (level I +100 to +86.3, II +75.3 to +43.7, III +32.7 to +1) and its rules: the
+-- cut rule, rule 1 (floor props flat or out of the window) and rule 2 (no proud horizontal edge 0.3 to 8 studs over a
+-- stop); B6.cutRisks lists what breaks them. Heights are studs above the BOTTOM of the band; rings are studs from the
+-- pit's axis; angles as everywhere (0 = north, clockwise). Spec: research/phase3/b06_ember_core_spec_v003.md (its
+-- section 25 lists what changed against the bible). Names stay placeholders. The cream Neon is uncalibrated (spec 5.5).
+-- ---------------------------------------------------------------------------------------------------------------------
+Config.B06 = require(script.Parent.ConfigB06) -- its table lives in ConfigB06.luau (a ModuleScript holds at most 200,000 characters)
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- BIOME 7: UPSIDE OUTBACK (BIOME_BIBLE.md; palette from BiomePalette[7]). The far side of the world, upside down: sunny
+-- bushland hangs from the ceiling, open sky below it, and the terraces are white clouds: the cloud deck (+0.4, level
+-- III's floor) and the cloud bank (+42.667), whose untiled face on ring 112 is the cloud wall; above it the sky on ring
+-- 160 up to the land. The Topsy Windmill at 180 in three sections, one per level: its root with the stock tank and a
+-- lamp globe (level I), the platform on the I/II line and an 8-blade wheel (level II), a warm sun shaft from the cloud
+-- deck up to the wheel (level III). Heroes: the Bottle Tree (226, all three levels, its own sun shaft), the Roof-Down
+-- Homestead (152) and the ute (240) hung in level I, the Hanging Mesa (146) with its rim on the I/II line, the sun on
+-- the sky (210). Built for the Shovel Drop's final stops and rules as biome 6, with the world session's ruling of
+-- 2026-12-08 for the round wheel; B7.cutRisks lists what breaks them. Heights are studs above the BOTTOM of the band;
+-- rings are studs from the pit's axis; angles as everywhere (0 = north, clockwise). Spec:
+-- research/phase3/b07_upside_outback_spec_v002.md (its section 25 lists what changed against the bible). Names stay
+-- placeholders. The warm Neon colours are uncalibrated (spec v002 5.6).
+-- ---------------------------------------------------------------------------------------------------------------------
+Config.B07 = require(script.Parent.ConfigB07) -- its table lives in ConfigB07.luau (a ModuleScript holds at most 200,000 characters)
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- BIOME 8: STAR SIDE (BIOME_BIBLE.md; palette from BiomePalette[8]). Open space under the far side's sky: one floor, the
+-- Launch Rock (+0.4, the biggest asteroid's top), and space on ring 160 in three bands, one per level, with stars, a level
+-- I nebula, a ringed planet, a level II nebula band, dust, a far asteroid belt and two comets; under the ceiling (deep
+-- navy) Neon stars and six studded cloud banks with aqua edges. The Launch Rocket at 180 in three stages with its joints
+-- on the level lines: the lower stage with flared fins (level III), the main stage with a round window (level II), the
+-- capsule and the windowed nose to +118 (level I). Heroes: the Wheel Station (158) and the Asteroid Base (232) in level
+-- II, the Dish Field (228) in level III, a satellite at level I (156), the planet (225). Asteroids float (Afloat), a
+-- broken Ring Station necklace marks the II/III line. Built for the Shovel Drop's final stops and rules as biomes 6 and
+-- 7, with the world session's rulings of 2026-12-08 (Afloat, the nose as Hung); B8.cutRisks lists what breaks them.
+-- Heights are studs above the BOTTOM of the band; rings are studs from the pit's axis; angles as everywhere (0 = north,
+-- clockwise). Spec: research/phase3/b08_star_side_spec_v002.md (its section 24 lists what changed against the bible).
+-- Names stay placeholders. The aqua Neon is uncalibrated (spec v002 5.6).
+-- ---------------------------------------------------------------------------------------------------------------------
+Config.B08 = require(script.Parent.ConfigB08) -- its table lives in ConfigB08.luau (a ModuleScript holds at most 200,000 characters)
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- BIOME 9: CHEDDAR MOON (BIOME_BIBLE.md; palette from BiomePalette[9]). Inside a giant hole in a hollow moon made of
+-- cheese: one floor, the hole floor (+0.4, cream), and the hole's cheese wall as the backdrop on ring 128 (yellow, a step
+-- darker at level III), with the moon's broken side painted deep blue on it (stepped, wider going up) and one far cheese
+-- moon. The crust overhead yellow with our tile, a stepped sky patch behind the lead, round holes, two sagging cheese
+-- strings with moonglow lanterns. The Great Wedge at 180 (a cream WedgePart slope from +116 at 148 degrees down to 222):
+-- the summit with a mouse house, a lantern and two lookout mice (level I), a row of three mouse houses on its slope
+-- (level II), the Big Hole (level III), rind porches on the level lines. The Hole Hotel at 234 (three studded holey
+-- blocks, the top one Round), the Big Stretch at 128 (flow). Every round is a stepped voxel round. Built for the Shovel
+-- Drop's final stops and rules as biomes 6 to 8; B9.cutRisks lists what breaks them. Heights are studs above the BOTTOM
+-- of the band; rings are studs from the pit's axis; angles as everywhere (0 = north, clockwise). Spec:
+-- research/phase3/b09_cheddar_moon_spec_v002.md (its section 24 lists what changed against the bible). Names stay
+-- placeholders. The warm window Neon is biome 7's measured colour; the marker's glow is uncalibrated.
+-- ---------------------------------------------------------------------------------------------------------------------
+Config.B09 = require(script.Parent.ConfigB09) -- its table lives in ConfigB09.luau (a ModuleScript holds at most 200,000 characters)
+-- ---------------------------------------------------------------------------------------------------------------------
+-- BIOME 10: VOID ISLES (BIOME_BIBLE.md; palette from BiomePalette[10]). The last biome: a deep violet void under the
+-- cheese moon, with pale moonstone isles floating in it. One floor (+0.4) out to the sky on ring 160 (no wall at ring
+-- 128, open void), the sky in four bands (the fourth, back4, under +20) with its paint: 2 x 2, 3 x 3 and cross stars,
+-- stepped far isles, a nebula and a far tower. The moon's rind and two warm holes only right of the animal (sides 195 to
+-- 255), star cubes hung from the ceiling and star tiles further out, two root chains. The Tumbledown Steps at 180, one
+-- form per level: a built stair of solid treads round a pale newel with a hung warm lantern (level III), pale slabs with
+-- amethyst prisms round a cool light pillar (level II), the Summit Isle, a seven-tier stepped mass from +103 to +116.5
+-- 32 wide with a big warm moon lantern under its lip (level I; fix rounds 1 and 2, research/phase3/b10_fix1_changes_v001.md
+-- and b10_fix2_changes_v001.md), and a warm lantern under the I/II landing. Heroes: the Moon Lighthouse at 151.5 (level
+-- I's landmark, a white tower with red bands and a warm lamp room), Obelisk Row at 226, the Amethyst Heart at 154, the
+-- Root Arch between 218 and 238; every third star cyan; three small isles, ten drifting cubes, star-dust falls. Light pillars are Beams (ruling 2). Built for the Shovel
+-- Drop's final stops and rules as biomes 6 to 9, with the world session's rulings of 2026-12-11 (Afloat bodies follow
+-- the cut rule only); B10.cutRisks lists what breaks them. Heights are studs above the BOTTOM of the band; rings are studs
+-- from the pit's axis; angles as everywhere (0 = north, clockwise). Spec: research/phase3/b10_void_isles_spec_v002.md
+-- (its section 27 maps the critique of v001 to its fixes). Names stay placeholders. The marker's glow renders #9C00F2
+-- (measured).
+-- ---------------------------------------------------------------------------------------------------------------------
+Config.B10 = require(script.Parent.ConfigB10) -- its table lives in ConfigB10.luau (a ModuleScript holds at most 200,000 characters)
 
 function Config.square(side: number?, overrides: { [string]: any }?): any
 	local copy = Config.with(overrides or {})

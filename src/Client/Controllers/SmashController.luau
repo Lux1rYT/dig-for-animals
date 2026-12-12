@@ -19,8 +19,8 @@
 --     boulder through Gear.Upgrade("Boulder", nextTier) - coins, never Dig Power.
 --   * Only Dig Power opens layers (Q18): the prompt says how long smashing
 --     takes to open the next one, and that a boulder only makes it faster.
--- Training effects (chunks, the rock's shake, a quieter sound) are not dig
--- effects, so ArtConfig.DigFx does not cover them; there is no camera shake.
+-- Training effects (chunks, the rock's shake, a quieter sound) are training's
+-- own, not shovel effects; there is no camera shake.
 -- Status: run in Studio (2026-11-26, real E, F and clicks): hold-to-start, Stop, a short tap, walking away, the stop banner, cracks, F refused, the Chalk Rock upgrade with F. Seen only with local fakes (captures skip AlwaysOnTop): the +N float, the TRAIN marker, KEEP GOING and the pause prompt. Not seen: boulder looks past Chalk Rock, a layer opening through real training, UPGRADE BOULDER by click or touch, two players.
 -- Fixes of 2026-11-26, run in Studio that evening (desktop, keyboard): the post label hidden on the owned plot, "+6" on the rock's upper face below the name (captured with AlwaysOnTop off and the rock see-through), "[F]" clear of the title, the TRAIN marker at its final size and offset (local OpenLayer fake), "1 smash" and "117 smashes". Not seen: the title on touch, phones.
 
@@ -528,7 +528,9 @@ function SmashController.Start()
 					-- Other players' smashing: a local clock while their SmashState is On or Warn.
 					if owner ~= player then
 						local state = owner:GetAttribute("SmashState")
+						-- S3b: OTHERS' EFFECTS off (Settings) leaves out their chunks; the boulder still shakes and cracks
 						local near = camera ~= nil and (camera.CFrame.Position - s.boulder.Position).Magnitude <= FX.fxBeyond
+							and player:GetAttribute("Setting_OthersEffects") ~= false
 						if (state == "On" or state == "Warn") and now >= s.nextFx then
 							s.nextFx = now + 1 / SMASH.hitsPerSecond
 							s.shakeUntil = now + FX.shakeSeconds

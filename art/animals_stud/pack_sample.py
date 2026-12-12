@@ -1,17 +1,25 @@
-"""Pack the imaginary-animal sample (Coral Mantis, Nebula Ram, Garnet Centipede) for the Studio preview place only.
+"""Pack the imaginary-animal sample (Coral Mantis, Nebula Ram, Garnet Centipede; Q2 (a) batch 1: Moon Tardigrade,
+Caramel Camel, Abyss Ammonite) for the Studio preview place only.
 py pack_sample.py
 -> roblox/StudAnimals_Sample/Data/<Name>.luau and Clips/<Name>.luau, written the way pack_roblox.py writes them (Size,
-   Real from real_sizes.csv, Ground keys), plus Catalog.luau for the three. Nothing in roblox/StudAnimals changes: the
+   Real from real_sizes.csv, Ground keys), plus Catalog.luau for them. Nothing in roblox/StudAnimals changes: the
    sample is not on the roster until Max approves it. In Studio the modules go into their own folder and are built
    with the place's own StudAnimals.Variants.build(data, ...)."""
 import os, json, csv
 HERE = os.path.dirname(os.path.abspath(__file__)); DST = os.path.join(HERE, 'roblox', 'StudAnimals_Sample')
-NAMES = ['CoralMantis', 'NebulaRam', 'GarnetCentipede']
+NAMES = ['CoralMantis', 'NebulaRam', 'GarnetCentipede', 'MoonTardigrade', 'CaramelCamel', 'AbyssAmmonite',
+         'CometSwordfish', 'SoapWalrus', 'RoverTortoise', 'OrbitChameleon', 'CinderBoar', 'SunfrillLizard',
+         'FrostFox', 'JingleReindeer', 'GingerbreadBear', 'CandyCaneSerpent']
 GROUND = {'NebulaRam': ['R1', 'R2', 'R3', 'R4']}                    # the asteroid it stands on: no mutation or kit on it
+# a species' own kit settings, laid over the mutation recipe's (Variants.apply): the Golden crown on the mantis's small head
+# was lost against its gold fan and its low red gem read as a tongue (Max's call through the master chat, 2026-12-07)
+KIT = {'CoralMantis': 'crown = { fit = 1.2, gemTop = true, color = { 225, 110, 60 }, gem = { 60, 160, 255 } }'}   # rose gold, a blue gem on the front point
 real = {}
-for r in csv.DictReader(open(os.path.join(HERE, 'real_sizes.csv'), encoding='utf-8-sig')):
-    try: real[r['name'].strip()] = (float(r['metres']), r['measure'].strip().lower(), r['kind'].strip().lower(), r.get('based_on', '').strip())
-    except (ValueError, KeyError): pass
+# real_sizes.csv holds the roster (and the first sample of three); sample_sizes.csv the later samples until Max sees them
+for f in ('real_sizes.csv', 'sample_sizes.csv'):
+    for r in csv.DictReader(open(os.path.join(HERE, f), encoding='utf-8-sig')):
+        try: real[r['name'].strip()] = (float(r['metres']), r['measure'].strip().lower(), r['kind'].strip().lower(), r.get('based_on', '').strip())
+        except (ValueError, KeyError): pass
 for sub in ('Data', 'Clips'): os.makedirs(os.path.join(DST, sub), exist_ok=True)
 rows = []
 for n in NAMES:
@@ -22,6 +30,7 @@ for n in NAMES:
     metres, measure, kind, based = real[n]
     extra += '\tReal = { metres = %g, measure = "%s", kind = "%s" },\n' % (metres, measure, kind)
     if n in GROUND: extra += '\tGround = { %s },\n' % ', '.join('%s = true' % k for k in GROUND[n])
+    if n in KIT: extra += '\tKit = { %s },\n' % KIT[n]
     for kind_ in ('Data', 'Clips'):
         txt = open(os.path.join(o, n + kind_ + '.luau'), encoding='utf8').read().replace('\r\n', '\n')
         if kind_ == 'Data':

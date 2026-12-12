@@ -31,6 +31,9 @@
 --     coins cannot pay a rebirth and do not count on the coins leaderboard.
 --   Prices: Controllers/ProductPrice (Roblox's, never stored). On screen in Studio 2026-12-05: the three sets of rows
 --   with the server's amounts and "not on sale yet". Not run: a price, a Buy press that prompts (no product exists).
+-- S3b (2026-12-10): ShopScreens draws the GUI chat's styled SHOVEL SHOP, SHOP, Upgrades and Snacks and registers them with
+-- SetStyled; Open, OpenCake and the greybox HUD button then open those, and this panel stays as the fallback when one
+-- cannot be built. Request is the one purchase path both use (one request at a time, the refusal toasts).
 -- Status: run in Studio (Phase 2; on screen 2026-11-26: the Training and luck rows, the shovel preview, buying and using a Carrot). Not clicked on screen: the gear rows and the Training-row Buy.
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -53,6 +56,10 @@ local ProductPrice = require(script.Parent.ProductPrice)
 
 local ShopController = {}
 local shopPanel: Panel.Panel? = nil
+
+-- S3b: the styled screens' openers (ShopScreens.Start), nil while a screen does not exist
+type Styled = { gear: (() -> ())?, robux: ((string?) -> ())?, upgrades: (() -> ())?, snacks: (() -> ())? }
+local styled: Styled = {}
 
 local player = Players.LocalPlayer
 local GREEN = Color3.fromRGB(70, 170, 90)
@@ -672,13 +679,20 @@ function ShopController.Start()
 			end)
 		end
 	end)
-	local footer = Panel.heading(panel, nextOrder(), "Shovels and snacks raise your luck: rarer animals more often. Luck never makes anything certain. Exact odds: the Odds button. Deeper layers open only by training at the boulder.")
+	-- the commons rule (Max, 2026-12-08): luck divides only Roll.luckyFrom and rarer
+	local lucky = if GameConfig.Roll.luckyFrom then `{GameConfig.Roll.luckyFrom} and rarer animals` else "rarer animals"
+	local footer = Panel.heading(panel, nextOrder(), `Shovels and snacks raise your luck: {lucky} more often. Luck never makes anything certain. Exact odds: the Odds button. Deeper layers open only by training at the boulder.`)
 	footer.TextSize = 14
 	footer.TextWrapped = true -- several lines: it must never be cut off on a phone
 	footer.Size = UDim2.new(1, -10, 0, 72)
 
 	HudController.AddButton("Shop", Color3.fromRGB(64, 200, 96), function()
-		Panel.toggle(panel)
+		local gear = styled.gear
+		if gear then
+			gear()
+		else
+			Panel.toggle(panel)
+		end
 	end, "shovel")
 
 	for _, name in { "Coins", "ShovelTier", "LanternTier", "CageTier", "BackpackTier", "HabitatTier", "BoulderTier", "BurrowCapacity", "Snack" } do
@@ -706,11 +720,29 @@ function ShopController.Start()
 	refreshCoins()
 end
 
--- Opens the panel (the hub's gear shop and snack stand call this).
-function ShopController.Open()
+-- Opens a shop (the hub's stations and the HUD call this): "gear" the SHOVEL SHOP (default), "robux" the SHOP,
+-- "upgrades" the Upgrade workshop, "snacks" the snack picker. Without the styled screen, the greybox panel (it holds them
+-- all).
+function ShopController.Open(which: string?)
+	local key = which or "gear"
+	local opener = (styled :: any)[key]
+	if opener then
+		opener()
+		return
+	end
 	if shopPanel then
 		Panel.open(shopPanel)
 	end
+end
+
+-- S3b: ShopScreens registers the styled screens it built.
+function ShopController.SetStyled(openers: Styled)
+	styled = openers
+end
+
+-- S3b: the one purchase path (the styled screens use it too): one request at a time; a refusal shows its toast.
+function ShopController.Request(name: string, ...: any): any
+	return request(name, ...)
 end
 
 -- The Rainbow Cake's Roblox price for the dig bar's snack slot (nil: not known yet, or the product has no id yet).
@@ -722,6 +754,11 @@ end
 -- odds as they would be with it and the Odds button come before Roblox's prompt (the paid-random rules). This never
 -- prompts by itself: the row's Buy button does.
 function ShopController.OpenCake()
+	local robux = styled.robux
+	if robux then
+		robux("RainbowCake") -- the SHOP on BOOSTS, scrolled to the cake's card
+		return
+	end
 	local panel = shopPanel
 	if not panel then
 		return

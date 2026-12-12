@@ -27,6 +27,22 @@ Names: every prop of the new kit must be a kit name of the baseline and stand in
 --expect=A,B,C every listed name must be in the new kit; else FAIL (a typo in a NAME must not pass by being skipped).
 An empty kit fails unless --allow-empty.
 
+Added 2026-12-07 for the biome 1 set (PLAN_b01_set.md, criterion 3), each FAIL-safe on a typo:
+  --at-scale-1=A,B  the named new props stand at scale 1 where the config places them at another scale (the swap
+                    would set that scale to 1, the world chat's edit); every gap is then measured at full size against
+                    the baseline's gap at the configured scale. A name here must be in the new kit. Without the flag a
+                    scaled placement of a new prop still FAILs.
+  --ungrouped=A,B   the named props may stand in no group if the config places them elsewhere: quoted outside both
+                    the `kit` and the `groups` tables of ConfigB0N.luau, or quoted in gen/Biome0N.luau's code (Cloud is
+                    placed there); GreatBlossomTree stands for the config's `lead`. A name here must be a baseline kit
+                    name; a listed prop that is placed nowhere else still FAILs. Their fit is the box check only.
+  --where=Name      prints where the config places Name outside the groups (or that it does not) and exits.
+  --overlap-pair=A:B  two props the config builds into each other (Bridge: the Footbridge stands in the Pond, both at
+                    the same spot): their parts may overlap, but only inside the region where the baseline's same pair
+                    already overlaps (27 sample points per cell of the new A that lies in the new B, each tested
+                    against both baseline props by lattice lookup), and only if the baseline pair overlaps at all.
+                    Both must be baseline kit names and one in the new kit. Any other solid overlap still FAILs.
+
   py biome_v2/check_groups.py [--index=5] [--kit=b05v2]
   py biome_v2/check_groups.py --index=1 --kit=b01v2 --expect=BlossomTreeM,Planter,StoneLantern
 """
@@ -36,6 +52,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
+import re
 import numpy as np
 from voxkit import Grid
 import biome_kits as BK
@@ -49,9 +66,39 @@ index = int(next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--in
 newkit = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--kit=')), f'b{index:02d}v2')
 expect = next((a.split('=', 1)[1].split(',') for a in sys.argv[1:] if a.startswith('--expect=')), [])
 allow_empty = '--allow-empty' in sys.argv[1:]
+at_scale_1 = next((a.split('=', 1)[1].split(',') for a in sys.argv[1:] if a.startswith('--at-scale-1=')), [])
+ungrouped = next((a.split('=', 1)[1].split(',') for a in sys.argv[1:] if a.startswith('--ungrouped=')), [])
+where = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--where=')), None)
+overlap_pairs = [tuple(v.split(':')) for a in sys.argv[1:] if a.startswith('--overlap-pair=')
+                 for v in a.split('=', 1)[1].split(',')]
 
 text = open(biomes.config_path(index), encoding='utf8').read()
 groups = BK.lua_value('{' + BK.table_at(text, r'\n\tgroups = \{') + '}')
+
+
+def placed_elsewhere(name):
+    """where the config places `name` outside its `groups` (and outside the `kit` table that defines it), else None"""
+    if name == 'GreatBlossomTree':
+        return f"the biome's `lead` ({biomes.config_file(index)} `lead = {{`)" if re.search(r'\n\tlead = \{', text) else None
+    rest = text
+    for header in (r'\n\tgroups = \{', r'\n\tkit = \{'):
+        body = BK.table_at(rest, header)
+        rest = rest.replace(body, '', 1)
+    found = []
+    for line in rest.split('\n'):
+        if f'"{name}"' in line.split('--', 1)[0]:
+            found.append(f'{biomes.config_file(index)} (outside kit and groups): {line.strip()[:90]}')
+    code_path = os.path.join(os.path.dirname(biomes.config_path(index)), f'Biome{index:02d}.luau')
+    if os.path.exists(code_path):
+        for i, line in enumerate(open(code_path, encoding='utf8').read().split('\n'), 1):
+            if f'"{name}"' in line.split('--', 1)[0]:
+                found.append(f'Biome{index:02d}.luau line {i}: {line.strip()[:90]}')
+    return '; '.join(found) if found else None
+
+
+if where:
+    print(f'{where}: {placed_elsewhere(where) or "not placed outside the groups"}')
+    sys.exit(0)
 base = biomes.baseline(index)[0]
 new = kits.get(newkit)[0]
 _cache = {}
@@ -88,6 +135,7 @@ class Placed:
         self.soft = soft
         self.local, self.along, self.outward, self.scale = pts, along, outward, scale
         self.soft_keys = np.unique(_keys(pts[soft])) if soft.any() else np.zeros(0, np.int64)
+        self.all_keys = np.unique(_keys(pts)) if len(pts) else np.zeros(0, np.int64)
 
     def subset(self, mask):
         o = object.__new__(Placed)
@@ -202,6 +250,29 @@ def soft_overlap_outside(Pn, Qn, Pb, Qb):
     return int(hit.sum()), int((~ok).sum())
 
 
+def _inside_any(P, pts):
+    """whether group-frame points lie inside any cell of the member"""
+    if not len(pts) or not len(P.all_keys):
+        return np.zeros(len(pts), bool)
+    return np.isin(_keys(_to_local(P, pts)), P.all_keys)
+
+
+def overlap_outside(Pn, Qn, Pb, Qb):
+    """--overlap-pair: sample points where the NEW members' cells intersect, and how many lie outside the BASELINE
+    pair's intersection (inside both baseline members)"""
+    loc = Pn.local
+    pts_local = (loc[:, None, :] + SAMPLES[None]).reshape(-1, 3)
+    c, s = np.cos(Pn.yaw), np.sin(Pn.yaw)
+    p = pts_local * Pn.scale
+    pts = np.stack([p[:, 0] * c - p[:, 1] * s - Pn.along, p[:, 0] * s + p[:, 1] * c - Pn.outward, p[:, 2]], -1)
+    hit = _inside_any(Qn, pts)
+    if not hit.any():
+        return 0, 0
+    q = pts[hit]
+    ok = _inside_any(Pb, q) & _inside_any(Qb, q)
+    return int(hit.sum()), int((~ok).sum())
+
+
 def gaps(P, Q):
     """(solid gap, soft-soft gap) between two placed members; soft against solid counts as solid"""
     solid = min(pair_gaps(P.subset(~P.soft), Q), pair_gaps(P.subset(P.soft), Q.subset(~Q.soft)))
@@ -217,7 +288,28 @@ for n in sorted(new):
     if n not in base:
         fails.append(f'{n} is not a kit name in the baseline ({biomes.config_file(index)})')
     elif n not in in_groups:
-        fails.append(f'{n} stands in no {biomes.config_file(index)} group: nothing would check its fit')
+        if n in ungrouped:
+            at = placed_elsewhere(n)
+            if at:
+                notes.append(f'{n} stands in no group; placed by {at} (fit: the box check only)')
+            else:
+                fails.append(f'{n} is listed in --ungrouped but the config places it nowhere outside the groups')
+        else:
+            fails.append(f'{n} stands in no {biomes.config_file(index)} group: nothing would check its fit')
+for n in ungrouped:
+    if n not in base:
+        fails.append(f'--ungrouped name {n} is not a kit name in the baseline')
+    elif n in in_groups:
+        notes.append(f'--ungrouped name {n} stands in a group and is checked there')
+for pair in overlap_pairs:
+    for n in pair:
+        if n not in base:
+            fails.append(f'--overlap-pair name {n} is not a kit name in the baseline')
+    if not any(n in new for n in pair):
+        fails.append(f'--overlap-pair {pair[0]}:{pair[1]} has no prop in kit {newkit}')
+for n in at_scale_1:
+    if n not in new:
+        fails.append(f'--at-scale-1 name {n} is not in kit {newkit}')
 for n in expect:
     if n not in new:
         fails.append(f'expected prop {n} is not in kit {newkit}')
@@ -237,11 +329,16 @@ for gname, members in groups.items():
     for m in members:
         n, along, outward, yaw = m[0], m[1], m[2], m[3]
         scale = m[4] if len(m) > 4 else 1
+        new_scale = scale
         if n in new and scale != 1:
-            fails.append(f'{gname}: new prop {n} at scale {scale} (a new studded prop must stand at scale 1 wherever it is placed)')
+            if n in at_scale_1:
+                new_scale = 1
+                notes.append(f'{gname}: new {n} measured at scale 1 (the config has {scale}: the swap sets it to 1)')
+            else:
+                fails.append(f'{gname}: new prop {n} at scale {scale} (a new studded prop must stand at scale 1 wherever it is placed)')
         P_base.append(Placed(*cells(base, n, 'base'), along, outward, yaw, scale))
         src, t = (new, 'new') if n in new else (base, 'base')
-        P_new.append(Placed(*cells(src, n, t), along, outward, yaw, scale))
+        P_new.append(Placed(*cells(src, n, t), along, outward, yaw, new_scale))
     for i in range(len(members)):
         for j in range(i + 1, len(members)):
             ni, nj = names[i], names[j]
@@ -251,7 +348,18 @@ for gname, members in groups.items():
             n_solid, n_soft = gaps(P_new[i], P_new[j])
             need = min(GAP, max(b_solid, 0.0))
             line = f'{gname}: {ni} - {nj}: solid {tag(n_solid)} (baseline {tag(b_solid)}, needs {need:.2f})'
-            if n_solid < 0:
+            paired = (ni, nj) in overlap_pairs or (nj, ni) in overlap_pairs
+            if paired and n_solid < 0:
+                if b_solid >= 0:
+                    fails.append(f'{gname}: {ni} overlaps {nj}, and the baseline pair does not overlap (--overlap-pair)')
+                else:
+                    n_pts, outside = overlap_outside(P_new[i], P_new[j], P_base[i], P_base[j])
+                    line += (f'; paired overlap (baseline overlaps too): {n_pts} sample points, '
+                             f'{outside} outside the baseline overlap')
+                    if outside:
+                        fails.append(f'{gname}: {ni} - {nj} overlap outside the region where the baseline pair '
+                                     f'overlaps ({outside} of {n_pts} sample points)')
+            elif n_solid < 0:
                 fails.append(f'{gname}: {ni} overlaps {nj} (solid)')
             elif n_solid + 1e-9 < need:
                 fails.append(f'{gname}: {ni} - {nj} only {n_solid:.2f} studs apart (needs {need:.2f})')

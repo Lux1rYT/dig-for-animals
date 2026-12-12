@@ -87,5 +87,5 @@ return {
 	},
 	Fps = 30,
 	Size = Vector3.new(17.71, 6.35, 8.34),
-	Real = { metres = 5.6, measure = "wingspan", kind = "extinct" },
+	Real = { metres = 6.25, measure = "wingspan", kind = "extinct" },
 }

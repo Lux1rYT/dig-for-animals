@@ -144,6 +144,10 @@ LeaderboardService.Init(GameConfig.Leaderboards)
 -- The player's own settings (2026-12-05: FlashingEffects, for the dig cinematic's flash): a profile slice, so before
 -- PlayerData.Start.
 require(Services.SettingsService).Init({ settings = GameConfig.Settings, rates = Guards.rates })
+-- The first-minute guide's saved progress (the guide slice of S3, 2026-12-12): a profile slice, so before
+-- PlayerData.Start.
+local GuideService = require(Services.GuideService)
+GuideService.Init({ guide = GameConfig.Guide, rates = Guards.rates })
 
 -- Round 24's paid items (Max, 2026-12-05). Their config is checked against the Receipts products first; each service
 -- registers its slice, its receipt grants and its prompt checks, so they stay before Receipts.Start.
@@ -177,6 +181,8 @@ if game:GetService("RunService"):IsStudio() then
 	end
 	require(Services.DevTools).Init({
 		payOffline = IncomeService.PayOffline,
+		-- Forgets the guide's saved steps (with Dives = 0 the first steps show again; the guide slice of S3)
+		guideReset = GuideService.Reset,
 		-- After a test sets Dig Power: republish DigPower, OpenLayer and the boulder.
 		refreshPower = function(player: Player)
 			DiveService.PublishPower(player)

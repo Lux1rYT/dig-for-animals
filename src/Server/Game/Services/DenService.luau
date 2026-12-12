@@ -33,10 +33,17 @@
 --     min(1, luck / N), the biome's commonest as the fallback). No luck cap (EggHatch's cap is Roll.ceiling). Mutations
 --     and sizes take no luck. The soft pity on each biome's rarest animal lives in the profile's Pity slice
 --     ({ [biome id] = expected catches missed }); the walk, the odds panel and the previews read the same pity, so the
---     odds shown are the odds rolled. A roll reports its combined chance (animal x mutation x size), the tag it earns
---     (Roll.tags) and the pity it used; DenService.Announce tells every player about a catch rarer than
+--     odds shown are the odds rolled. A roll reports the animal's chance, the tag it earns (Roll.tags) and the pity
+--     it used (real odds, Max 2026-12-07: never multiplied by the mutation's and size's; depth luck x1 at every
+--     biome's top); DenService.Announce tells every player about a catch rarer than
 --     Roll.announceOneIn. The odds panel and the shop previews show each biome at its first level (the top of the
 --     biome); each level deeper is x Roll.perLevel. "ranked" keeps the roll described above.
+--   * The biome picker (2026-12-07, GUI round 32 / G38): Den.GetOdds' layers[i] also carry where a throw into that
+--     biome lands for this player (DiveService registers it with SetLanding: the strike's own DropMath.reach, without
+--     the dig bar's head start): landLuck (the total luck there: shovel, snack, boosts and the depth factor), level (1 ..
+--     Levels.count) and rarestHere (the biome's rarest animal's "1 in N" there), from the same computeFinals as the roll.
+--     Only for the biomes the player can throw into; nil in "ranked" mode. Run in Studio (2026-12-07): at 20K Dig Power
+--     biomes 1-3 land in level III (x4.48, x24.0, x128.7) and Glow Circuit in level I (x235.9, its top x153.9).
 -- Remotes: Den.GetOdds(snackId, preview?), Den.Preview(), Den.PreviewSnack(snackId)
 -- Pushes: Den.RareCatch({ name, userId, species, speciesName, rarity, mutation, size, oneIn, text, tag }) to everyone
 -- D3 (the rarest-first path, the Pity slice, Announce): reviewed, not run.
@@ -86,17 +93,21 @@ export type Config = {
 }
 
 -- event: the sky event the mutation was rolled under (nil: none running)
--- combined: the chance of this catch (animal x its mutation x its size; none and Normal count x1); tag: what it earns
+-- chance: the animal's own chance on this roll (= p; Max, 2026-12-07: the catch card and the announcement show the
+-- animal's 1 in N, the mutation and size as their own tags, never one multiplied number); tag: what it earns by that
 -- (Roll.tags) or nil;
 -- pity: the soft pity's multiplier this roll used on the biome's rarest animal (1: none)
 export type Roll = {
 	species: string, rarity: string, paid: boolean, mutation: string, size: string, p: number, event: { [string]: any }?,
-	combined: number, tag: string?, pity: number,
+	chance: number, tag: string?, pity: number,
 }
 
 local DenService = {}
 
 local cfg: Config? = nil
+-- The biome picker: (player, biome index) -> the depth luck where a throw there lands and its level; nil when the player
+-- cannot throw there. DiveService registers it (SetLanding).
+local landing: ((Player, number) -> (number?, number?))? = nil
 local tables: DenTables.Tables = {}
 local heldTables: DenTables.Tables = {} -- each biome without its rarest tier (Levels.holdRarestToLastLevel)
 local mutationTiers: { Odds.Tier } = {}
@@ -161,15 +172,11 @@ local function rowsFor(layerId: string, lastLevel: boolean?): ({ RollMath.Row },
 	return rollRows[layerId], true
 end
 
--- The luck at the top of a biome on top of every other luck: the biome's own factor, and under D3 the depth luck of
--- its first level. The odds panel and the shop previews use it (a roll gets the landing's own factor from DiveService).
+-- The luck at the top of a biome on top of every other luck: the biome's own factor. Under D3 the depth luck starts
+-- again at x1 at every biome's top (Max, 2026-12-07: real odds), so a biome's top is its own factor alone. The odds
+-- panel and the shop previews use it (a roll gets the landing's own factor from DiveService).
 local function entryLuck(layer: any): number
-	local c = config()
-	local own = if type(layer.luck) == "number" then layer.luck else 1
-	if rarestFirst() and c.levels then
-		return own * RollMath.depthLuck(c.roll.perLevel, ((layerIndex[layer.id] or 1) - 1) * c.levels.count + 1, 0)
-	end
-	return own
+	return if type(layer.luck) == "number" then layer.luck else 1
 end
 
 -- The single source of truth for (player, layer, snack).
@@ -280,7 +287,7 @@ function DenService.Roll(player: Player, layerId: string, snackId: string, biome
 		-- the pity counts the rarest animal's chance without pity; catching it starts the count again
 		local profile = PlayerData.Get(player)
 		if hasRarest and profile and type(profile.Data.Pity) == "table" then
-			profile.Data.Pity[layerId] = if row.id == rarest.id then nil else pityProgress(player, layerId) + RollMath.chance(rarest.oneIn, luck)
+			profile.Data.Pity[layerId] = if row.id == rarest.id then nil else pityProgress(player, layerId) + RollMath.chance(rarest.oneIn, RollMath.luckOf(rarest, luck))
 		end
 	else
 		local finals
@@ -290,9 +297,8 @@ function DenService.Roll(player: Player, layerId: string, snackId: string, biome
 	end
 	local mutation = Odds.Pick(traitFinals(mutations, luck), rng)
 	local size = Odds.Pick(traitFinals(sizeTiers, luck), rng)
-	-- The catch's "1 in N": the animal's chance, x the mutation's and the size's when it has one (no mutation and the
-	-- Normal size count as x1, so a plain catch shows the same number as its Odds row).
-	local combined = p * (if mutation.id ~= NONE then mutation.p else 1) * (if size.id ~= "Normal" then size.p else 1)
+	-- The catch's "1 in N" is the animal's own chance, the same number as its Odds row (Max, 2026-12-07: real odds; the
+	-- mutation and the size show as their own tags, not multiplied in).
 	return {
 		species = species,
 		rarity = rarity,
@@ -301,17 +307,17 @@ function DenService.Roll(player: Player, layerId: string, snackId: string, biome
 		size = size.id,
 		p = p,
 		event = eventInfo(ev),
-		combined = combined,
-		tag = if c.roll and combined > 0 then RollMath.tag(1 / combined, c.roll.tags) else nil,
+		chance = p,
+		tag = if c.roll and p > 0 then RollMath.tag(1 / p, c.roll.tags) else nil,
 		pity = pity,
 	}
 end
 
--- D3: tells every player about a catch rarer than Roll.announceOneIn (its combined 1 in N), `delay` seconds from now
+-- D3: tells every player about a catch rarer than Roll.announceOneIn (the animal's 1 in N), `delay` seconds from now
 -- (the catcher's own show first). Nothing below the threshold, and nothing in "ranked" mode.
 function DenService.Announce(player: Player, roll: Roll, delay: number?)
 	local c = config()
-	if not rarestFirst() or not rareCatchPush or not (roll.combined > 0) or 1 / roll.combined < c.roll.announceOneIn then
+	if not rarestFirst() or not rareCatchPush or not (roll.chance > 0) or 1 / roll.chance < c.roll.announceOneIn then
 		return
 	end
 	local animal = c.animals[roll.species]
@@ -323,8 +329,8 @@ function DenService.Announce(player: Player, roll: Roll, delay: number?)
 		rarity = roll.rarity,
 		mutation = roll.mutation,
 		size = roll.size,
-		oneIn = 1 / roll.combined,
-		text = RollMath.oneIn(roll.combined),
+		oneIn = 1 / roll.chance,
+		text = RollMath.oneIn(roll.chance),
 		tag = roll.tag,
 	}
 	task.delay(math.max(delay or 0, 0), function()
@@ -350,7 +356,7 @@ function DenService.GetDisplayOdds(player: Player, snackId: string, previewName:
 	local snackLuck = snack.luck or 1
 	local layers = {}
 	local byRarest = rarestFirst()
-	for _, layer in c.layers do
+	for index, layer in c.layers do
 		if tables[layer.id] then
 			local entry = entryLuck(layer)
 			local finals = computeFinals(player, layer.id, snackId, entry * boost, nil, boost > 1)
@@ -374,6 +380,17 @@ function DenService.GetDisplayOdds(player: Player, snackId: string, previewName:
 					mult = pityMult(player, layer.id),
 					progress = pityProgress(player, layer.id),
 				}
+				-- the biome picker: where a throw there lands for this player, at the roll's own luck
+				local factor: number?, level: number? = nil, nil
+				if landing then
+					factor, level = landing(player, index)
+				end
+				if factor and level then
+					local here, landLuck = computeFinals(player, layer.id, snackId, factor * boost, level == levels, boost > 1)
+					info.landLuck = landLuck
+					info.level = level
+					info.rarestHere = rarestText(here, layer.id)
+				end
 			end
 			table.insert(layers, info)
 		end
@@ -436,6 +453,11 @@ local function preview(player: Player): Net.Result
 		after = rarestText(after, layer.id),
 		atCap = luckAfter <= luckBefore + 1e-9,
 	})
+end
+
+-- DiveService registers where a throw lands (the biome picker's numbers in Den.GetOdds).
+function DenService.SetLanding(fn: (Player, number) -> (number?, number?))
+	landing = fn
 end
 
 -- A paid boost registers how much a purchase would add right now (1: nothing, e.g. one is already running).

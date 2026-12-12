@@ -72,16 +72,20 @@ GameConfig.Luck = {
 --                  cap. "ranked": the roll before D3 (tier weights shaped by GameConfig.Luck under Luck.cap). Both stay
 --                  until Max has play-tested the new roll; specs cover both.
 --   ceiling        rarestFirst's sanity ceiling on luck (keeps every number finite); ranked uses Luck.cap
---   perLevel       luck by depth: x this a level over the world's levels (x1 at the top of biome 1 level I, about x11
---                  million at the bottom of level 30), blended inside a level by depth so a deeper landing still helps.
+--   perLevel       luck by depth: x this a level inside a biome, blended inside a level by depth so a deeper landing
+--                  still helps. Real odds (Max, 2026-12-07: "I want realistic odds on the animals instead of a billion,
+--                  trillion and etc.", then "Real odds, 10M cap"): it starts again at x1 at every biome's top, so a
+--                  roster 1 in N is the real chance at a biome's top with a plain shovel, and about x5.4 (1.75 ^ 3) at its
+--                  bottom. Before, it climbed over the world's 30 levels (x19 million at the bottom of biome 10).
 --                  In rarestFirst it replaces Drop.luck.perStud and Levels.luckStep.
 --   shovelTop      rarestFirst stretches the shovel ladder so the top shovel is this (x1 stays x1; tiers keep their index)
 --   step           a chance below 1 in `step` is drawn in whole 1-in-step steps, then the rest (RollMath.steps)
 --   pity           soft pity on each biome's rarest animal: past startAt x its expected throws without it (at the luck
 --                  of the throw), its chance gains `step` every stepEvery x expected, up to x`max`. Counted per biome in
 --                  the profile (slice Pity), reset by the catch, shown in the Odds panel and included in "for you now".
---   announceOneIn  a catch rarer than 1 in this (animal x mutation x size) is announced to everyone in the server
---   tags           the catch card's tag by the catch's combined 1 in N (the GUI chat draws it)
+--   announceOneIn  a catch rarer than 1 in this (the animal's own 1 in N) is announced to everyone in the server
+--   tags           the catch card's tag by the animal's 1 in N (the GUI chat draws it). Real odds (2026-12-07): the
+--                  mutation and the size show as their own tags, never multiplied in, so nothing reads past 1 in 10M
 --   oneIn          the stand-in base 1 in N of the animals the game has today, taken from the animals chat's roster table
 --                  (art/animals_stud/roster_odds.csv); each biome's Common animal is its fallback. The whole roster is
 --                  src/Shared/RosterOdds (tools/roster_odds.py); S4 moves the game onto it.
@@ -92,22 +96,30 @@ GameConfig.Roll = {
 	shovelTop = 15,
 	step = 1000000,
 	pity = { enabled = true, startAt = 2, stepEvery = 0.25, step = 0.1, max = 2 },
-	announceOneIn = 1e7,
+	announceOneIn = 1e5,
+	-- real odds (Max, 2026-12-07: "Real odds, 10M cap"): no animal rarer than 1 in this (RollMath.validate; the roster
+	-- generator refuses one too). The stand-in odds below follow the roster's real-odds values.
+	maxOneIn = 1e7,
+	-- the commons rule (Max, 2026-12-08: option C of the sim v3 report, "Epic and rarer"): luck (depth, shovel, snacks,
+	-- Lucky Hour, the Rainbow Cake, the server's boosts) divides only the 1 in N of this tier and rarer. Common, Uncommon
+	-- and Rare keep their base chance at every depth and with every boost, so no normal gear (best x257) makes an animal
+	-- a sure catch (Epic's lowest is 1 in 500) and every biome keeps its commons. Each table row carries `lucky`.
+	luckyFrom = "Epic",
 	tags = {
 		{ oneIn = 1e3, text = "LUCKY!" },
-		{ oneIn = 1e5, text = "SUPER LUCKY!" },
-		{ oneIn = 1e7, text = "INSANE!" },
-		{ oneIn = 1e9, text = "IMPOSSIBLE!" },
+		{ oneIn = 1e4, text = "SUPER LUCKY!" },
+		{ oneIn = 1e5, text = "INSANE!" },
+		{ oneIn = 1e6, text = "IMPOSSIBLE!" },
 	},
 	oneIn = {
 		Bunny = 2, Mole = 4, Hedgehog = 30, GoldenHamster = 800,
 		Meerkat = 2, Fox = 5, Armadillo = 40, HoneyBadger = 800,
 		Bat = 2, Raccoon = 5, Pangolin = 40, CaveBear = 4000,
-		CaveFrog = 2, Axolotl = 5, Platypus = 40, AlbinoCrocodile = 5000000,
+		CaveFrog = 2, Axolotl = 5, Platypus = 40, AlbinoCrocodile = 35000,
 		-- waiting for biomes 5-10 (players own them; no biome rolls them yet)
-		QuartzLizard = 14, GemTortoise = 250, CrystalDeer = 3000, DiamondRhino = 50000,
-		Raptor = 9, Stegosaurus = 800, Triceratops = 50000, TRex = 40000000,
-		LavaSalamander = 2, EmberFox = 5, MagmaBear = 40, Phoenix = 150000000, CoreDragon = 500000000,
+		QuartzLizard = 14, GemTortoise = 250, CrystalDeer = 3000, DiamondRhino = 10000,
+		Raptor = 9, Stegosaurus = 800, Triceratops = 5500, TRex = 35000,
+		LavaSalamander = 2, EmberFox = 5, MagmaBear = 40, Phoenix = 65000, CoreDragon = 120000,
 	},
 }
 -- The luck's one upper bound everywhere (EggHatch's maxLuck, the drop's card, the Odds panel)
@@ -147,17 +159,31 @@ GameConfig.Rarities = {
 ---------------------------------------------------------------------------
 
 GameConfig.Economy = {
-	layerIncome = { 1, 5, 22, 90, 360, 1400, 5500 }, -- one per layer, top first
-	rarityIncome = { Common = 1, Uncommon = 3, Rare = 8, Epic = 25, Legendary = 80, Mythic = 300, Secret = 1200, Divine = 5000, Celestial = 20000 },
+	-- one per biome, top first (x about 3.9 a biome). 7 and 8 confirmed with their rows (Max, 2026-12-09: 5,500 and
+	-- 21,500); 9-10 are PLACEHOLDERS for the roster's animals there.
+	layerIncome = { 1, 5, 22, 90, 360, 1400, 5500, 21500, 84000, 330000 },
+	-- x3 (Max, 2026-12-08, through the master chat: "All income x3"): the commons rule (luck on Epic and rarer only) took
+	-- luck's lift off Uncommon and Rare income, and the typical first rebirth went from 65 to 88 min; x3 keeps the
+	-- ladder's ratios and brings it to about 58 min (sim v3). Was 1, 3, 8, 25, 80, 300, 1200, 5000, 20000.
+	rarityIncome = { Common = 3, Uncommon = 9, Rare = 24, Epic = 75, Legendary = 240, Mythic = 900, Secret = 3600, Divine = 15000, Celestial = 60000 },
 	releaseCoinsPerIncome = 10,
 	-- mutation x size can multiply income by at most this much (D3: 100, was 20; Cosmic x15 and a Titan x25 meet it)
 	traitIncomeCap = 100,
 }
 
 ---------------------------------------------------------------------------
--- Animals: { id, name, layer index, rarity, placeholder colour }. Names are ours.
--- Four per layer, five in the Magma Core: 29 in all (brief section 3).
+-- Animals: the animals chat's roster (art/animals_stud/roster_odds.csv -> Shared/RosterOdds by tools/roster_odds.py),
+-- signed off as drafted (Max through the master chat, 2026-12-07): 115 animals, each with its biome, tier and base
+-- 1 in N; 124 since the animals chat added 9 of its imaginary animals the same day (Max: "U can pick which new animals
+-- go on the roster"; three in built biomes: Garnet Centipede, Caramel Camel, Soap Walrus). An animal's `layer` is its roster biome (its income row). ANIMAL_ROWS below are the 29 stand-ins the game
+-- had before; only their placeholder colours are still used (every other animal takes its rarity's colour).
 ---------------------------------------------------------------------------
+
+local RosterOdds = require(script.Parent:WaitForChild("RosterOdds")) :: { any }
+local ROSTER: { [string]: any } = {}
+for _, row in RosterOdds do
+	ROSTER[row.id] = row
+end
 
 local ANIMAL_ROWS: { { any } } = {
 	-- 1 Grass Roots
@@ -198,17 +224,23 @@ local ANIMAL_ROWS: { { any } } = {
 	{ "CoreDragon", "Core Dragon", 7, "Secret", { 40, 20, 30 } },
 }
 
-GameConfig.Animals = {} :: { [string]: any }
+local STAND_IN_COLOR: { [string]: { number } } = {}
 for _, row in ANIMAL_ROWS do
-	local income = GameConfig.Economy.layerIncome[row[3]] * GameConfig.Economy.rarityIncome[row[4]]
-	GameConfig.Animals[row[1]] = {
-		name = row[2],
-		layer = row[3],
-		rarity = row[4],
-		color = row[5],
+	STAND_IN_COLOR[row[1]] = row[5]
+end
+
+GameConfig.Animals = {} :: { [string]: any }
+for _, row in RosterOdds do
+	local income = GameConfig.Economy.layerIncome[row.biome] * GameConfig.Economy.rarityIncome[row.tier]
+	GameConfig.Animals[row.id] = {
+		name = row.title,
+		layer = row.biome,
+		rarity = row.tier,
+		color = STAND_IN_COLOR[row.id] or GameConfig.Rarities[row.tier].color,
 		income = income,
 		releaseCoins = income * GameConfig.Economy.releaseCoinsPerIncome,
 	}
+	GameConfig.Roll.oneIn[row.id] = row.oneIn -- the roster's base 1 in N (replaces the stand-in table above)
 end
 
 ---------------------------------------------------------------------------
@@ -228,74 +260,125 @@ end
 --               their spacing is the biome's height over this number.
 --   luck        the biome's luck factor (Max, 2026-12-02: "luck by depth", off
 --               by default). It multiplies the dive's luck under Luck.cap.
---   tiers       rarity tiers and the animals in them (weights sum to 100)
--- PLACEHOLDERS (Max, 2026-12-02): biomes 1-4 take the old layers 1-4's Dig
--- Power and animals until the roster is chosen.
+--   tiers       rarity tiers and the animals in them (weights sum to 100): the roster's animals of that biome
+--               (rosterTiers below). D3 rolls each animal's own 1 in N; the weights are what the old "ranked" roll uses,
+--               set to D3's chances at x1 luck so both rolls agree there.
+-- Gates are PLACEHOLDERS (Max, 2026-12-02): biomes 1-4 keep the old layers' Dig Power. Biome 5 (2026-12-07, the master
+-- chat on Max's behalf: "on the curve of biomes 1-4"): level I at 1.67x biome 4's level III (biome 4's own step over
+-- biome 3), then x1.5 a level (biome 4's last step), the numbers economy sim v2 already ran with.
 -- DigMath.validateLayers refuses any biome the starter lantern could not dig
 -- through while skipping every den, so a better lantern, a bigger cage or
 -- more time never lets anyone dig deeper.
 ---------------------------------------------------------------------------
 
-local function tiers(rows: { { any } }): { any }
-	local out = {}
+-- A roster biome's tiers, commonest first: each animal weighted by its chance in D3's rarest-first walk at x1 luck
+-- (rarest first, each caught at 1 in N, the fallback takes what is left), each tier by the sum of its animals.
+local function rosterTiers(biome: number): { any }
+	local rows = {}
+	for _, row in RosterOdds do
+		if row.biome == biome then
+			table.insert(rows, row)
+		end
+	end
+	assert(#rows > 0, `GameConfig: the roster has no animals for biome {biome}`)
+	table.sort(rows, function(a, b)
+		return a.oneIn > b.oneIn -- rarest first, the order D3 walks
+	end)
+	local left = 1
+	local chance: { [string]: number } = {}
 	for _, row in rows do
-		table.insert(out, { rarity = row[1], weight = row[2], animals = { { id = row[3], weight = 1 } } })
+		if not row.fallback then
+			chance[row.id] = left / row.oneIn
+			left -= chance[row.id]
+		end
+	end
+	for _, row in rows do
+		if row.fallback then
+			chance[row.id] = left
+		end
+	end
+	local out = {}
+	for _, rarity in GameConfig.RarityOrder do
+		local animals, sum = {}, 0
+		for _, row in rows do
+			if row.tier == rarity then
+				table.insert(animals, { id = row.id, weight = chance[row.id] * 100 })
+				sum += chance[row.id] * 100
+			end
+		end
+		if #animals > 0 then
+			table.sort(animals, function(a, b)
+				return a.weight > b.weight
+			end)
+			table.insert(out, { rarity = rarity, weight = sum, animals = animals })
+		end
 	end
 	return out
 end
 
 GameConfig.Biomes = {
-	-- 1 Blossom Valley (placeholder animals: the old Grass Roots)
-	{ id = "B01", powerRequired = 0, levelPower = { 0, 60, 150 }, swings = 125, densPerBiome = 12, luck = 1,
-		tiers = tiers({ { "Common", 70, "Bunny" }, { "Uncommon", 22, "Mole" }, { "Rare", 7, "Hedgehog" }, { "Epic", 1, "GoldenHamster" } }) },
-	-- 2 Crystal Falls (placeholder: the old Clay Burrows)
-	{ id = "B02", powerRequired = 350, levelPower = { 350, 800, 1600 }, swings = 125, densPerBiome = 12, luck = 1,
-		tiers = tiers({ { "Common", 70, "Meerkat" }, { "Uncommon", 22, "Fox" }, { "Rare", 7, "Armadillo" }, { "Epic", 1, "HoneyBadger" } }) },
-	-- 3 Wafer Cliffs (placeholder: the old Stone Caves)
-	{ id = "B03", powerRequired = 3000, levelPower = { 3000, 5500, 9000 }, swings = 125, densPerBiome = 12, luck = 1,
-		tiers = tiers({ { "Common", 70, "Bat" }, { "Uncommon", 22, "Raccoon" }, { "Rare", 7, "Pangolin" }, { "Epic", 1, "CaveBear" } }) },
-	-- 4 Glow Circuit (placeholder: the old Hidden Lake)
-	{ id = "B04", powerRequired = 15000, levelPower = { 15000, 24000, 36000 }, swings = 125, densPerBiome = 12, luck = 1,
-		tiers = tiers({ { "Common", 70, "CaveFrog" }, { "Uncommon", 22, "Axolotl" }, { "Rare", 7.5, "Platypus" }, { "Legendary", 0.5, "AlbinoCrocodile" } }) },
-	-- The old layers 5-7 had these tables; their animals stay in GameConfig.Animals (players own them) and wait for
-	-- biomes 5-10 and Max's roster:
-	--   Crystal Caverns 10,000: QuartzLizard, GemTortoise, CrystalDeer, DiamondRhino (70 / 22 / 7.5 / 0.5)
-	--   Dino Valley 30,000: Raptor, Stegosaurus, Triceratops, TRex (70 / 22 / 7.5 / 0.5)
-	--   Magma Core 90,000: LavaSalamander, EmberFox, MagmaBear, Phoenix, CoreDragon (68 / 22 / 8.5 / 1.2 / 0.3)
+	-- 1 Blossom Valley
+	{ id = "B01", powerRequired = 0, levelPower = { 0, 60, 150 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(1) },
+	-- 2 Crystal Falls
+	{ id = "B02", powerRequired = 350, levelPower = { 350, 800, 1600 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(2) },
+	-- 3 Wafer Cliffs
+	{ id = "B03", powerRequired = 3000, levelPower = { 3000, 5500, 9000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(3) },
+	-- 4 Glow Circuit
+	{ id = "B04", powerRequired = 15000, levelPower = { 15000, 24000, 36000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(4) },
+	-- 5 Sudsy Springs (the world chat's biome 5, in the dev place since 2026-12-05)
+	{ id = "B05", powerRequired = 60000, levelPower = { 60000, 90000, 135000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(5) },
+	-- 6 Ember Core (the world chat's biome 6, hand-over art/world/handover/b06; Max, 2026-12-08 through the master chat:
+	-- "Row 6: yes", the gate proposed with the biome picker: level I x1.67 biome 5's level III, then about x1.47 a level)
+	{ id = "B06", powerRequired = 225000, levelPower = { 225000, 330000, 480000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(6) },
+	-- 7 Upside Outback and 8 Star Side (the world chat's biomes 7 and 8, hand-overs art/world/handover/b07 and b08; Max,
+	-- 2026-12-09 through the master chat: "Option B + 2 boulders", "a bit faster for 7-10"): level I x1.5 the last
+	-- biome's level III, then about x1.4 a level. Economy sim (typical, 40 runs x 12 h, p50 from spawn): biome 7 reached
+	-- 1:49 and cleared 2:13, biome 8 reached 2:36 and cleared 3:03; the first life is unchanged (rebirth 1 at 58:31).
+	{ id = "B07", powerRequired = 720000, levelPower = { 720000, 1000000, 1400000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(7) },
+	{ id = "B08", powerRequired = 2100000, levelPower = { 2100000, 2950000, 4100000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(8) },
+	-- 9 Cheddar Moon (the world chat's biome 9, hand-over art/world/handover/b09; Max, 2026-12-11 through the master chat:
+	-- "B, two boulders", "Keep the names", "Hand it over for launch"): the same curve as rows 7-8 (level I x1.5 the last
+	-- biome's level III, then about x1.4 a level) with Moon Rock and Moon Cheese on the boulder ladder.
+	{ id = "B09", powerRequired = 6150000, levelPower = { 6150000, 8600000, 12000000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(9) },
+	-- 10 Void Isles (the world chat's biome 10, hand-over art/world/handover/b10; Max, 2026-12-12 through the master
+	-- chat: "Hand it over for launch"). DRAFT for Max: the same curve as rows 7-9 (level I x1.5 the last biome's level
+	-- III, then about x1.4 a level) with two more boulders on the ladder (their names are drafts too).
+	{ id = "B10", powerRequired = 18000000, levelPower = { 18000000, 25000000, 35000000 }, swings = 125, densPerBiome = 12, luck = 1, tiers = rosterTiers(10) },
 }
 
--- D3: each biome's rarest-first table (GameConfig.Roll), built from the biome's animals and Roll.oneIn: the first
--- tier's animal (Common) is the fallback.
+-- D3: each biome's rarest-first table (GameConfig.Roll), built from the biome's animals and Roll.oneIn; the roster
+-- names each biome's fallback (its one Common).
 GameConfig.Roll.tables = {} :: { [string]: { any } }
+local RARITY_RANK: { [string]: number } = {}
+for i, name in GameConfig.RarityOrder do
+	RARITY_RANK[name] = i
+end
+assert(RARITY_RANK[GameConfig.Roll.luckyFrom], `GameConfig.Roll.luckyFrom must be a rarity ({GameConfig.Roll.luckyFrom})`)
+-- Luck divides this tier's 1 in N (Roll.luckyFrom and rarer); the sim reads it too.
+function GameConfig.Roll.isLucky(tier: string): boolean
+	return (RARITY_RANK[tier] or 0) >= RARITY_RANK[GameConfig.Roll.luckyFrom]
+end
 for _, biome in GameConfig.Biomes do
 	local rows = {}
 	for t, tier in biome.tiers do
 		for _, entry in tier.animals do
-			table.insert(rows, { id = entry.id, tier = tier.rarity, oneIn = GameConfig.Roll.oneIn[entry.id], fallback = t == 1 })
+			local fallback = if ROSTER[entry.id] then ROSTER[entry.id].fallback else t == 1
+			table.insert(rows, {
+				id = entry.id,
+				tier = tier.rarity,
+				oneIn = GameConfig.Roll.oneIn[entry.id],
+				fallback = fallback,
+				lucky = GameConfig.Roll.isLucky(tier.rarity),
+			})
 		end
 	end
 	GameConfig.Roll.tables[biome.id] = rows
 end
 
--- Biomes 5-10: PLACEHOLDERS for economy sim v2 only (D1: "30 levels"). The world has four biomes, so the game never
--- reads these (WorldInfo.rows holds the world's own); src/Dev/EconomySimV2 continues biome 4's band below for each
--- (128 studs, an 8-stud crust). Animals: the old layers 5-7's tables; biomes 8-10 reuse the Magma Core's, earning
--- x`incomeScale` (in the sim only). Gates keep rising: about x1.5 a level, a biome's level I about x1.7 the last one's
--- level III. Replace them with the real rows when the world chat builds biomes 5-10.
-GameConfig.FutureBiomes = {
-	{ id = "B05", name = "Biome 5", levelPower = { 60000, 90000, 135000 }, incomeScale = 1,
-		tiers = tiers({ { "Common", 70, "QuartzLizard" }, { "Uncommon", 22, "GemTortoise" }, { "Rare", 7.5, "CrystalDeer" }, { "Legendary", 0.5, "DiamondRhino" } }) },
-	{ id = "B06", name = "Biome 6", levelPower = { 230000, 345000, 520000 }, incomeScale = 1,
-		tiers = tiers({ { "Common", 70, "Raptor" }, { "Uncommon", 22, "Stegosaurus" }, { "Rare", 7.5, "Triceratops" }, { "Legendary", 0.5, "TRex" } }) },
-	{ id = "B07", name = "Biome 7", levelPower = { 880000, 1320000, 1980000 }, incomeScale = 1,
-		tiers = tiers({ { "Common", 68, "LavaSalamander" }, { "Uncommon", 22, "EmberFox" }, { "Rare", 8.5, "MagmaBear" }, { "Mythic", 1.2, "Phoenix" }, { "Secret", 0.3, "CoreDragon" } }) },
-	{ id = "B08", name = "Biome 8", levelPower = { 3400000, 5100000, 7600000 }, incomeScale = 4,
-		tiers = tiers({ { "Common", 68, "LavaSalamander" }, { "Uncommon", 22, "EmberFox" }, { "Rare", 8.5, "MagmaBear" }, { "Mythic", 1.2, "Phoenix" }, { "Secret", 0.3, "CoreDragon" } }) },
-	{ id = "B09", name = "Biome 9", levelPower = { 13000000, 19500000, 29000000 }, incomeScale = 16,
-		tiers = tiers({ { "Common", 68, "LavaSalamander" }, { "Uncommon", 22, "EmberFox" }, { "Rare", 8.5, "MagmaBear" }, { "Mythic", 1.2, "Phoenix" }, { "Secret", 0.3, "CoreDragon" } }) },
-	{ id = "B10", name = "Biome 10", levelPower = { 50000000, 75000000, 112000000 }, incomeScale = 64,
-		tiers = tiers({ { "Common", 68, "LavaSalamander" }, { "Uncommon", 22, "EmberFox" }, { "Rare", 8.5, "MagmaBear" }, { "Mythic", 1.2, "Phoenix" }, { "Secret", 0.3, "CoreDragon" } }) },
-}
+-- Placeholder biomes for economy sim v2 only (D1: "30 levels"): src/Dev/EconomySimV2 continues the last world biome's
+-- band below it for each entry (128 studs, an 8-stud crust); the game never reads them. Empty since 2026-12-12: the
+-- world has all ten biomes (Void Isles became row 10), so the 30 levels are all the world's own.
+GameConfig.FutureBiomes = {} :: { any }
 
 -- Depth on screen (Max's plan decision 2026-12-02): metres = studs x this, the scale the stud animals are built at
 -- (art/animals_stud VariantConfig.TrueSize: 1 stud = 0.28 m). Display only; every rule works in studs.
@@ -438,6 +521,48 @@ GameConfig.FloorLooks = {
 				color = { 139, 172, 150 },
 				shade = { dark = { 71, 110, 92 }, mid = { 100, 140, 119 }, light = { 153, 194, 167 } },
 				stones = { material = "SmoothPlastic", colors = { { 224, 236, 231 }, { 229, 214, 249 }, { 210, 204, 232 } } },
+			},
+			[6] = { -- Ember Core: ash Basalt (Max, 2026-12-08: "Keep ash Basalt"; the world chat's first suggestion). An ash grey
+				-- a step lighter than the near-black walls (#262020), so the cracks read: on screen about (117, 106, 103),
+				-- floor to crack 3.43:1 (biomes 1-5: 3.26 to 7.20), floor to wall 3.06:1 (2.88 to 6.44); the palette
+				-- note's method (part = on-screen / Basalt's 0.67), the crack the floor's colour x (1 - Drop.cracks.darken)
+				material = "Basalt",
+				color = { 174, 158, 152 },
+				shade = { dark = { 90, 81, 78 }, mid = { 128, 116, 112 }, light = { 224, 203, 194 } },
+				stones = { material = "SmoothPlastic", colors = { { 150, 140, 134 }, { 118, 108, 104 }, { 176, 92, 60 } } },
+			},
+			[7] = { -- Upside Outback: red-earth Sand (Max, 2026-12-09: "Red Sand"; the world chat's suggestion). On screen
+				-- about (158, 78, 52) (part = on-screen / Sand's 0.9); estimated floor to crack 3.31:1, floor to the peach
+				-- cliff 2.89:1. Shades and stones follow Ember Core's ratios (dark x0.52, mid x0.735, light x1.29).
+				material = "Sand",
+				color = { 176, 87, 58 },
+				shade = { dark = { 92, 45, 30 }, mid = { 129, 64, 43 }, light = { 227, 112, 75 } },
+				stones = { material = "SmoothPlastic", colors = { { 206, 132, 92 }, { 150, 84, 58 }, { 232, 196, 152 } } },
+			},
+			[8] = { -- Star Side: lunar blue-grey Slate (Max, 2026-12-09: "lunar Slate"). Lighter than the world chat's dark
+				-- slate-blue, which measured about 1.25:1 against the navy walls (63, 76, 143) and read as Glow Circuit's
+				-- floor. On screen about (140, 146, 170) (Slate's 0.8); estimated floor to crack 5.94:1, floor to wall 2.58:1.
+				material = "Slate",
+				color = { 175, 182, 212 },
+				shade = { dark = { 91, 95, 110 }, mid = { 129, 134, 156 }, light = { 226, 235, 255 } },
+				stones = { material = "SmoothPlastic", colors = { { 190, 196, 220 }, { 126, 134, 166 }, { 90, 210, 200 } } },
+			},
+			-- Biomes 9 and 10 (Max, 2026-12-11: "Dark rock 9 + lavender 10"; the world chat's entries, hand-over b09): the
+			-- floor fills about half of every stop frame, so it steps away from the backdrop, dark under biome 9's bright
+			-- cheese and light under biome 10's dark void. Shades follow Ember Core's ratios (x0.52 / x0.735 / x1.29); the
+			-- stones' third colour is an accent. Biome 9's soil is also the crust over biome 10's top level. Estimated floor
+			-- to crack: biome 9 about 2.4:1 (low: if the cracks do not show, lift toward 124, 120, 134), biome 10 4.3:1.
+			[9] = { -- Cheddar Moon: dark moon rock Slate, a dark floor under the bright cheese
+				material = "Slate",
+				color = { 104, 100, 112 },
+				shade = { dark = { 54, 52, 58 }, mid = { 76, 74, 82 }, light = { 134, 129, 144 } },
+				stones = { material = "SmoothPlastic", colors = { { 124, 120, 134 }, { 80, 77, 88 }, { 226, 186, 72 } } }, -- the last: cheese crumbs
+			},
+			[10] = { -- Void Isles: light lavender Slate, a light floor under the dark void (read once biome 10 has a row)
+				material = "Slate",
+				color = { 158, 144, 200 },
+				shade = { dark = { 82, 75, 104 }, mid = { 116, 106, 147 }, light = { 204, 186, 255 } },
+				stones = { material = "SmoothPlastic", colors = { { 176, 164, 214 }, { 112, 100, 150 }, { 200, 90, 235 } } }, -- the last: the ore's violet
 			},
 		},
 	},
@@ -654,6 +779,19 @@ GameConfig.Drop = {
 		-- target); missing keys use the ones above. Empty: Max wants one dig animation, ShovelDig (2026-12-05)
 		byBiome = {},
 	},
+	-- The floor break (Max, 2026-12-07: "the WHOLE digging floor 'breaks' when the players presses dig and make it sync
+	-- with the digging animation and ... when the shovel 'jumps' up"): from the dig clip's hit the whole resting floor
+	-- (the slab down to biome 1's ceiling) cracks from the blade out, heaves as the shovel leaves the ground and falls away
+	-- from the middle as it lands there; crust 1 is not drawn. This client only: the resting floor and your own floor are
+	-- hidden for you (their collision stays, so everyone stays standing), a plate stays under every character in the pit,
+	-- and the floor heals over healSeconds as the animal ends its ride up. The beats follow the dig moment: the heave at
+	-- cinematic.holdAfterHit (the throw), the top at half of throwSeconds, the fall at throwSeconds. The effect is the VFX
+	-- chat's Controllers/FloorBreak when it is in the game, else DropController's plain stand-in (FloorBreakStandIn).
+	-- Off: the floor stays and crust 1 breaks as before. Needs the dig moment (cinematic.on); reduced motion skips both.
+	floorBreak = {
+		on = true,
+		healSeconds = 0.3,
+	},
 	camera = {
 		above = 10, -- studs above the shovel
 		lateral = 14, -- studs off the axis (north) in an open biome, to see it; 0 inside a crust's shaft
@@ -710,11 +848,55 @@ GameConfig.Drop = {
 -- shakes"): off, no camera shake from the game: the dig cinematic's, the drop's (a crust smashed, the animal's thump
 -- home) and the catch effects' (FxKit.shake).
 ---------------------------------------------------------------------------
+-- S3 (2026-12-07): the Settings screen's other rows (GUI round 28, approved G30) are saved too. Music and Sounds are
+-- volumes 0..1 (`ranges`), Graphics one of `choices.Graphics`; the server refuses anything else.
+--   Music, Sounds     the SoundGroups' volume on the client (Sfx.setVolume), times the bus level in AudioConfig
+--   Graphics          the game's own effects level (Roblox's own graphics level is the player's, in the Roblox menu)
+--   OthersEffects     other players' drops and bursts
+--   QuickReveals      shorter catch animations
+--   ServerMessages    the server-wide announcement of other players' rare catches
 GameConfig.Settings = {
 	defaults = {
 		FlashingEffects = true,
 		CameraShake = true,
+		Music = 0.8,
+		Sounds = 1,
+		Graphics = "High",
+		OthersEffects = true,
+		QuickReveals = false,
+		ServerMessages = true,
+		-- the biome picker's ALWAYS DEEPEST (GUI round 32, Max approved G38 2026-12-07): on, every throw goes to the
+		-- deepest open biome and follows a new one when it opens; a pick of a shallower biome turns it off
+		AlwaysDeepest = true,
 	},
+	ranges = {
+		Music = { 0, 1 },
+		Sounds = { 0, 1 },
+	},
+	choices = {
+		Graphics = { "Low", "Medium", "High" },
+	},
+	-- S3b (2026-12-10), what the rows do (client only). GRAPHICS: High is the game as built; Medium runs particle
+	-- emitters at mediumParticleShare of their rate and turns light shadows off; Low runs them at lowParticleShare and
+	-- also turns off global shadows, bloom and sun rays (Controllers/GraphicsQuality). QUICK REVEALS: a catch below
+	-- `below` (Common to Rare) shows its whole name nameAfter seconds after it pops out, holds it holdSeconds and rides
+	-- home in riseShare of Drop.riseSeconds (DropController; in the 2026-12-10 test a shorter hold and typing alone saved
+	-- 0.1 s of a 9 s throw); `below` and rarer always play in full. OTHERS' EFFECTS off: no chunks from other players'
+	-- boulders, no rebirth pillars over their plots (yours always show).
+	graphics = { mediumParticleShare = 0.75, lowParticleShare = 0.5 },
+	quickReveals = { below = "Epic", nameAfter = 0.3, holdSeconds = 0.6, riseShare = 0.5 },
+}
+
+-- S3, the GUI wiring (2026-12-07). styledHud: the GUI chat's HUD (Gui/Hud, through HudScreen) replaces the greybox
+-- stats, button columns, Dig Power bar and DIG button; false brings the greybox back. Everything else here is a
+-- display number for the wiring, not gameplay.
+GameConfig.Gui = {
+	styledHud = true,
+	-- how often the HUD re-reads the caught-animal count for the INDEX badge after a catch (seconds; Burrow.Index)
+	indexRefreshSeconds = 3,
+	-- touch screens: the HUD hides while a panel is open (the panels fill a phone's screen and the HUD under the dim
+	-- still took taps in the preview)
+	hideHudUnderPanelsOnTouch = true,
 }
 
 ---------------------------------------------------------------------------
@@ -733,10 +915,14 @@ GameConfig.Mutations = {
 	-- same day, "Yes, add all three"): five new rows, PLACEHOLDER chances and incomes for Max to tune. Today's six keep
 	-- theirs; the plain outcome went from 88 to 85.1. Listed by income. Each one's sky event (GameConfig.SkyEvents)
 	-- multiplies its chance while it runs.
-	{ id = "None", name = "", weight = 85.1, income = 1, lucky = false },
+	-- Silver and Ruby (Max, 2026-12-07 through the master chat, "Go with your picks"): their looks are the animals chat's
+	-- (StudAnimals VariantConfig); chances and incomes are PLACEHOLDERS sitting between their neighbours (Silver rarer
+	-- than Golden and paying a little more; Ruby between Diamond and Shadow). The plain outcome gave up 1.9 (85.1 to 83.2).
+	{ id = "None", name = "", weight = 83.2, income = 1, lucky = false },
 	{ id = "Muddy", name = "Muddy", weight = 5, income = 1.5, lucky = false, color = { 110, 80, 50 } },
 	{ id = "Frozen", name = "Frozen", weight = 3, income = 2, lucky = false, color = { 170, 220, 255 } },
 	{ id = "Golden", name = "Golden", weight = 2, income = 3, lucky = false, color = { 255, 200, 40 } },
+	{ id = "Silver", name = "Silver", weight = 1.5, income = 3.2, lucky = false, color = { 200, 206, 220 } },
 	{ id = "Lava", name = "Lava", weight = 1, income = 3.5, lucky = false, color = { 255, 90, 30 } },
 	{ id = "Toxic", name = "Toxic", weight = 1, income = 3.5, lucky = false, color = { 130, 230, 40 } },
 	-- Neon's colour matches its approved stud look (hot pink; the animals chat, 2026-12-02: a mint Neon rendered cyan like
@@ -744,6 +930,7 @@ GameConfig.Mutations = {
 	{ id = "Neon", name = "Neon", weight = 1.2, income = 4, lucky = false, color = { 255, 40, 200 } },
 	{ id = "Electric", name = "Electric", weight = 0.5, income = 5, lucky = false, color = { 255, 230, 60 } },
 	{ id = "Diamond", name = "Diamond", weight = 0.6, income = 6, lucky = false, color = { 190, 240, 255 } },
+	{ id = "Ruby", name = "Ruby", weight = 0.4, income = 6.5, lucky = false, color = { 224, 20, 60 } },
 	{ id = "Shadow", name = "Shadow", weight = 0.3, income = 7, lucky = false, color = { 70, 50, 100 } },
 	{ id = "Rainbow", name = "Rainbow", weight = 0.2, income = 10, lucky = false, color = { 255, 90, 200 } },
 	{ id = "Cosmic", name = "Cosmic", weight = 0.1, income = 15, lucky = false, color = { 150, 90, 255 } },
@@ -930,6 +1117,19 @@ GameConfig.Shovels = {
 	{ id = "WildCrown", name = "Wild Crown", price = 2000000000, luck = 10 }, -- Secret
 }
 
+-- Each shovel's rarity, by tier (the SHOVEL SHOP's card colour and its rarity line; round 16 of the GUI drafts). The same
+-- names as the tags above; display only.
+GameConfig.ShovelRarity = {
+	"Common", "Common", "Common", "Common",
+	"Uncommon", "Uncommon", "Uncommon", "Uncommon",
+	"Rare", "Rare", "Rare", "Rare",
+	"Epic", "Epic", "Epic", "Epic",
+	"Legendary", "Legendary", "Legendary", "Legendary",
+	"Mythic", "Mythic", "Mythic",
+	"Secret",
+}
+assert(#GameConfig.ShovelRarity == #GameConfig.Shovels, "GameConfig.ShovelRarity: one rarity per shovel")
+
 -- D3 (rarestFirst): the ladder stretched so the top shovel is Roll.shovelTop (x10 -> x15), x1 staying x1:
 -- luck ^ (ln shovelTop / ln oldTop), two decimals. Tiers keep their saved index; ranked keeps the x1 to x10 above.
 if GameConfig.Roll.mode == "rarestFirst" then
@@ -1052,6 +1252,21 @@ GameConfig.Smash = {
 		{ id = "Comet", name = "Comet Rock", price = 160000000, perSmash = 160, color = { 170, 220, 255 } },
 		{ id = "Starfall", name = "Starfall", price = 640000000, perSmash = 280, color = { 255, 215, 110 } },
 		{ id = "Nebula", name = "Nebula Rock", price = 2600000000, perSmash = 500, color = { 190, 90, 255 } },
+		-- biomes 7 and 8 (Max, 2026-12-09 through the master chat: "Option B + 2 boulders"): the ladder's own step (price
+		-- x4, Dig Power x1.8, as Comet to Starfall to Nebula). Without them no level step above about 450k (3 minutes of
+		-- Nebula) is ever trained in the economy sim, and every rebirth resets Dig Power.
+		{ id = "Quasar", name = "Quasar Rock", price = 10400000000, perSmash = 900, color = { 80, 230, 220 } },
+		{ id = "Supernova", name = "Supernova", price = 41600000000, perSmash = 1600, color = { 255, 120, 70 } },
+		-- biome 9, Cheddar Moon (Max, 2026-12-11 through the master chat: "B, two boulders", "Keep the names"): the same
+		-- step. With Moon Rock alone level III is never trained and the reopen rule fails (424 s). The ids are the GUI's
+		-- image keys (boulder_MoonRock, boulder_MoonCheese).
+		{ id = "MoonRock", name = "Moon Rock", price = 166400000000, perSmash = 2900, color = { 215, 205, 120 } },
+		{ id = "MoonCheese", name = "Moon Cheese", price = 665600000000, perSmash = 5200, color = { 250, 175, 40 } },
+		-- biome 10, Void Isles (Max, 2026-12-12 through the master chat: "Amethyst + Void Heart"): the same step again, in
+		-- the biome's colours (its accent, the Dusk Fleck ore's #D93CFF, and its wall #4E2E7C). The ids are the GUI's image
+		-- keys (boulder_Amethyst, boulder_VoidHeart).
+		{ id = "Amethyst", name = "Amethyst", price = 2662400000000, perSmash = 9400, color = { 217, 60, 255 } },
+		{ id = "VoidHeart", name = "Void Heart", price = 10649600000000, perSmash = 16900, color = { 78, 46, 124 } },
 	},
 }
 
@@ -1173,7 +1388,7 @@ GameConfig.Stations = {
 		Sell3 = { text = "Sell", object = "Sell Stand", panel = "Sell" },
 		Gear = { text = "Shop", object = "Gear", panel = "Shop" },
 		Pets = { text = "Snacks", object = "Snack Shop", panel = "Snacks" }, -- decision 8: the Pets slot sells snacks
-		Upgrade = { text = "Upgrade", object = "Workshop", panel = "Shop" },
+		Upgrade = { text = "Upgrade", object = "Workshop", panel = "Upgrades" }, -- S3b: the GUI chat's Upgrade workshop
 		Rebirth = { text = "Rebirth", object = "Rebirth", panel = "Rebirth" },
 		Codes = { text = "Codes", object = "Codes", panel = "Soon" },
 		Event = { text = "Event", object = "Events", panel = "Soon" },
@@ -1307,6 +1522,29 @@ GameConfig.Onboarding = {
 }
 
 ---------------------------------------------------------------------------
+-- The first-minute guide (GUI rounds 29 and 30, Max approved the set as G35 on 2026-12-06; the guide slice of S3,
+-- Max: "Yes, start the slice", 2026-12-12). GuideController (client) draws the steps with Gui/Guide; GuideService
+-- (server) saves which steps a player has finished in the profile's "Guide" slice (Max, round 29: "Yes, save
+-- progress") and publishes them as the attribute GuideDone (step ids, comma separated, in this order).
+--   steps       every step id, in the order they come (round 29's table). The slice builds the first three only;
+--               the others are listed so their saved flags have a home when they are wired.
+--   firstThrow  the steps the first throw finishes. The server marks them when the player's first throw is banked
+--               (Dives goes above 0); no client can mark them.
+--   reported    the steps a client may mark with Guide.Done (later steps; nothing sends them yet).
+-- A profile that already has throws when the slice first loads counts every step as done (Max: "Players who already
+-- have throws count as done"). The first throw cannot be skipped or hurried (Max: "Off for first throw"): the strike
+-- tells the client (drop.firstThrow), and the server ends a first throw no sooner than its show has landed.
+---------------------------------------------------------------------------
+
+GameConfig.Guide = {
+	on = true, -- false: no guide at all (the old prompt line stays the only help)
+	steps = { "first_go", "first_dig", "first_throw", "dig_again", "full_sell", "open_animals", "buy_spots", "equip_best", "stand_go", "stand_sell" },
+	firstThrow = { "first_go", "first_dig", "first_throw" },
+	reported = { "dig_again", "full_sell", "open_animals", "buy_spots", "equip_best", "stand_go", "stand_sell" },
+	beaconLift = 6, -- studs above the pit's resting floor where JUMP IN THE PIT!'s arrow points
+}
+
+---------------------------------------------------------------------------
 -- Guards: limits on what clients may send. Not game balance, but numbers all
 -- the same, so they live here. rate = { burst, perSecond } per remote.
 ---------------------------------------------------------------------------
@@ -1346,6 +1584,7 @@ GameConfig.Guards = {
 		RebirthRequest = { burst = 2, perSecond = 0.5 },
 		CoinPacksQuote = { burst = 4, perSecond = 1 }, -- the coin packs' amounts for the shop (round 24)
 		SettingsSet = { burst = 6, perSecond = 2 }, -- a switch on the Settings screen (a player may flip a few in a row)
+		GuideDone = { burst = 3, perSecond = 1 }, -- the guide's later steps, each sent once (GameConfig.Guide.reported)
 	},
 }
 

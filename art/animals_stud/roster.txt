@@ -118,3 +118,13 @@ Pterodactyl
 SaturnSnail
 VoidPup
 ElectricEel
+# Imaginary sample picks (2026-12-07: Max let the animals chat pick 9 of the 12)
+GarnetCentipede
+CaramelCamel
+SoapWalrus
+SunfrillLizard
+OrbitChameleon
+NebulaRam
+MoonTardigrade
+RoverTortoise
+AbyssAmmonite

@@ -280,6 +280,7 @@ function Announce.new(gui: ScreenGui, topRow: GuiObject?): Announce
 		paint(item)
 		slide.Position = UDim2.new()
 		holder.Visible = true
+		Kit.sound("banner") -- launch: the banner's drop-in (the "banner" slot; the game's player picks the take)
 		shown:Fire(true)
 	end
 

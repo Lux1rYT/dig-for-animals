@@ -1,12 +1,10 @@
 -- Dig for Animals: Rare FX lab (run in Play, on the CLIENT datamodel, through the Studio MCP or the command bar
 -- with the client selected). Builds a small local stage 140 studs above the player and plays the rare-find reveals,
--- auras and shovel moments there. Everything is client-side and temporary: nothing is saved, nothing reaches the server.
+-- and auras there (the shovel moments were removed 2026-12-07 with ShovelShowcase: "No shovel VFX"). Everything is client-side and temporary: nothing is saved, nothing reaches the server.
 --   _G.FxLab.reveal(species, mutation, size, x, z)        spawns the animal at (x, z) on the stage and plays its reveal
 --   _G.FxLab.aura(species, mutation, size, level, x, z)   an animal standing there with an aura (level: Great..Impossible)
 --   _G.FxLab.shot(from, at, seconds)                      holds the camera there (then use screen_capture)
 --   _G.FxLab.freeze(on)                                   stops or restarts every FxKit layer and particle: exact frames
---   _G.FxLab.equip(tier, x)                               a shovel on a stand-in: the equip burst, then its gleam
---   _G.FxLab.ShovelShowcase.Card(tier)                    the "NEW SHOVEL!" card
 -- Captures: the Studio window must not be minimized (it then draws only the GUI). Freeze before a capture: the
 -- capture call takes a second or two and the effect would move on.
 -- Status: run in Studio 2026-11-30 (vault: "Dig for Animals - Rare Find VFX").
@@ -24,13 +22,12 @@ end
 local controllers = player:WaitForChild("PlayerScripts"):WaitForChild("Client"):WaitForChild("Controllers")
 local FxKit = require(controllers:WaitForChild("FxKit"))
 local RareFx = require(controllers:WaitForChild("RareFx"))
-local ShovelShowcase = require(controllers:WaitForChild("ShovelShowcase"))
 local AnimalModels = require(controllers:WaitForChild("AnimalModels"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("GameConfig"))
 
 local Lab = {}
 _G.FxLab = Lab
-Lab.FxKit, Lab.RareFx, Lab.ShovelShowcase = FxKit, RareFx, ShovelShowcase
+Lab.FxKit, Lab.RareFx = FxKit, RareFx
 
 local origin = player.Character.HumanoidRootPart.Position + Vector3.new(0, 140, 0)
 Lab.origin = origin
@@ -120,29 +117,6 @@ end
 
 function Lab.freeze(on: boolean)
 	FxKit.setTimeScale(if on then 0 else 1)
-end
-
-function Lab.equip(tier: number, x: number?)
-	local def = GameConfig.Shovels[tier]
-	local folder = ReplicatedStorage:FindFirstChild("Shovels")
-	local template = def and folder and folder:FindFirstChild(def.id)
-	if not template then
-		return nil, nil
-	end
-	local holder = Instance.new("Model")
-	holder.Name = "ShovelStandIn"
-	holder.Parent = stage
-	local model = template:Clone()
-	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.Anchored = true
-		end
-	end
-	local _, size = model:GetBoundingBox()
-	model:PivotTo(CFrame.new(origin + Vector3.new(x or 0, size.Y * 0.5 + 0.6, 0)) * CFrame.Angles(0, math.rad(90), math.rad(-12)))
-	model.Parent = holder
-	ShovelShowcase.Equip(model, tier)
-	return ShovelShowcase.Gleam(model, tier), model
 end
 
 function Lab.clear()

@@ -8,8 +8,14 @@ local DenTables = require(Game.Pure.DenTables)
 local IncomeMath = require(Game.Pure.IncomeMath)
 local DigMath = require(Game.Pure.DigMath)
 local GameConfig = require(Game.GameConfig)
--- The old layers 5-7's animals: owned by players, in no biome until Max's roster (S1, 2026-12-02).
-local WAITING = { "QuartzLizard", "GemTortoise", "CrystalDeer", "DiamondRhino", "Raptor", "Stegosaurus", "Triceratops", "TRex", "LavaSalamander", "EmberFox", "MagmaBear", "Phoenix", "CoreDragon" }
+-- The roster's animals in biomes the world does not have yet (6-10 since 2026-12-07): in GameConfig.Animals, in no
+-- biome's table, their income band their roster biome.
+local WAITING = {}
+for _, row in require(Game.RosterOdds) do
+	if row.biome > #GameConfig.Biomes then
+		table.insert(WAITING, row.id)
+	end
+end
 
 local RULE = GameConfig.Luck
 local UNIFORM = { ranked = false }
@@ -69,13 +75,19 @@ return function()
 				end
 			end
 		end)
-		it("keeps its promise up to x8: the rarest animal is exactly L times as likely, Commons stay above the floor", function()
+		-- With the stand-in tables (Commons 70%) this held exactly up to x8. The roster's tables (2026-12-07) give the
+		-- fallback a smaller share, so the floor comes sooner; the rule's promise is the same either way.
+		it("keeps its promise: the rarest animal is exactly L times as likely until Commons reach the floor, never more", function()
 			for _, tiers in build() do
 				local base = byRank(DenTables.finals(tiers, 1, RULE))
 				for _, luck in { 1.05, 1.6, 2.5, 4, 8 } do
 					local p = byRank(DenTables.finals(tiers, luck, RULE))
-					expect(p[#tiers]).to.be.near(base[#tiers] * luck, 1e-9)
-					expect(p[1] > RULE.lowestFloor).to.equal(true)
+					expect(p[1] >= RULE.lowestFloor - 1e-12).to.equal(true)
+					if p[1] > RULE.lowestFloor + 1e-9 then
+						expect(p[#tiers]).to.be.near(base[#tiers] * luck, 1e-9)
+					else
+						expect(p[#tiers] <= base[#tiers] * luck + 1e-9).to.equal(true)
+					end
 				end
 			end
 		end)

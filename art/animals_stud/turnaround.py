@@ -56,7 +56,10 @@ def true_k(name):
     num = lambda key: eval(re.search(r'\b%s\s*=\s*([0-9./ ]+)' % key, block).group(1))
     SPM, MINS, BLEND = num('studsPerMetre'), num('minStuds'), num('blend')
     s = json.load(open(os.path.join(HERE, 'out', name, 'meta.json')))['size']
-    for r in csv.DictReader(open(os.path.join(HERE, 'real_sizes.csv'), encoding='utf-8-sig')):
+    rows = list(csv.DictReader(open(os.path.join(HERE, 'real_sizes.csv'), encoding='utf-8-sig')))
+    if os.path.exists(os.path.join(HERE, 'sample_sizes.csv')):     # animals in a sample, not yet on the roster
+        rows += list(csv.DictReader(open(os.path.join(HERE, 'sample_sizes.csv'), encoding='utf-8-sig')))
+    for r in rows:
         if r['name'].strip() == name:
             metres, measure = float(r['metres']), r['measure'].strip().lower(); break
     else:

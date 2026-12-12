@@ -81,8 +81,13 @@ function SkyController.EventView(ev: any): any
 end
 
 -- An announcement is showing (OddsScreens): the pill steps aside, as the Hud's does.
+local coveredChanged = Instance.new("BindableEvent")
+SkyController.CoveredChanged = coveredChanged.Event -- S3: the styled HUD covers its depth gauge and pill too
 function SkyController.Covered(on: boolean)
-	covered = on
+	if covered ~= on then
+		covered = on
+		coveredChanged:Fire(on)
+	end
 end
 
 -- The pixel row under the pill in its gui (SkyStandIn puts the Lucky Hour line there); nil: no pill.
@@ -110,9 +115,26 @@ local function pillState(state: any): any
 	return { next = SkyController.EventView(nx), time = mmss(nx.secondsUntil) }
 end
 
+-- S3 (2026-12-07): with the styled HUD on, the Hud's own pill (beside its depth gauge) shows the sky and this module
+-- builds none. The HUD reads the pill's state here: a key that changes when the event (or the next one) changes, and
+-- SkyBanner's State.
+function SkyController.PillState(): (string, any)
+	local state = Sky.state()
+	local key = if state.event then "e" .. state.event.id .. state.event.startsAt else "n" .. state.nextEvent.id .. state.nextEvent.startsAt
+	return key, pillState(state)
+end
+
+function SkyController.IsCovered(): boolean
+	return covered
+end
+
+local function styledHud(): boolean
+	return GameConfig.Gui ~= nil and GameConfig.Gui.styledHud == true
+end
+
 function SkyController.Start()
 	Sky.Start()
-	if not SkyController.Styled() then
+	if not SkyController.Styled() or styledHud() then
 		return
 	end
 	local ok, err = pcall(function()

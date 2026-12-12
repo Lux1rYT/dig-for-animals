@@ -2123,7 +2123,70 @@ def icon_key():
     return svg(sd + cd + bd, sil, art)
 
 
+
+# ------------------------------------------------------------------ launch (2026-12-10): the three game passes Max picked
+# (x2 Coins 399 R$, Fast Dig 199 R$, VIP 249 R$; the vault note "Dig for Animals - Launch Passes and Codes"). The same
+# hand: one thick ink outline round the whole shape, flat two-tone faces lit from the top left, hard white highlights.
+def _label(x, y, text, size, fill="#FFFFFF", rot=0, stroke=18):
+    """Chunky outlined words (Arial Black: on every Windows machine that renders these)."""
+    t = f' transform="rotate({rot} {x} {y})"' if rot else ""
+    return (f'<text x="{x}" y="{y}" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" '
+            f'font-size="{size}" fill="{fill}" stroke="{INK}" stroke-width="{stroke}" paint-order="stroke" '
+            f'stroke-linejoin="round"{t}>{text}</text>')
+
+
+def _coin(cx, cy, R, T=26):
+    face = f'<circle cx="{cx}" cy="{cy}" r="{R}"/>'
+    d, a = cel(face, "#FFC93B", "#ECA42A", "#FFE38A", s=20, l=12)
+    art = (f'<circle cx="{cx}" cy="{cy + T}" r="{R}" fill="#D8901A" stroke="{INK}" stroke-width="{LINE}"/>{a}'
+           f'<circle cx="{cx}" cy="{cy}" r="{R - 26}" fill="none" stroke="#E6A124" stroke-width="11"/>'
+           + faceted_star(cx, cy + 2, R * 0.42, R * 0.19, "#FFE9A0", "#E39A1E")
+           + f'<path d="{poly(star_points(cx, cy + 2, R * 0.42, R * 0.19))}" fill="none" stroke="#B9781A" stroke-width="5" stroke-linejoin="round"/>'
+           + hl(arc(cx, cy, R - 44, 200, 238), 11, 0.95))
+    return d, face + f'<circle cx="{cx}" cy="{cy + T}" r="{R}"/>', art
+
+
+def icon_x2coins():
+    """x2 Coins: two gold coins, one behind the other, and a red x2 tag."""
+    d1, s1, a1 = _coin(320, 178, 128)
+    d2, s2, a2 = _coin(204, 282, 150)
+    tag = '<rect x="250" y="330" width="228" height="140" rx="34" transform="rotate(-8 364 400)"/>'
+    dt, at = cel(tag, "#FF5A48", "#D7322C", "#FF8F75", s=16, l=10, angle=-8)
+    art = a1 + a2 + at + _label(366, 448, "x2", 132, rot=-8, stroke=20)
+    return svg(d1 + d2 + dt, s1 + s2 + tag, art)
+
+
+def icon_fastdig():
+    """Fast Dig: the shovel diving fast, speed streaks behind it and a lightning bolt."""
+    streaks = "".join(
+        f'<path d="M {x0} {y0} L {x0 + 150} {y0 + 126}" stroke="{INK}" stroke-width="{w + 22}" stroke-linecap="round"/>'
+        f'<path d="M {x0} {y0} L {x0 + 150} {y0 + 126}" stroke="#FFFFFF" stroke-width="{w}" stroke-linecap="round"/>'
+        for x0, y0, w in ((58, 156, 26), (94, 72, 20), (46, 256, 18)))
+    bolt = poly([(398, 214), (330, 330), (378, 330), (330, 452), (462, 296), (410, 296), (458, 214)])
+    db, ab = cel(f'<path d="{bolt}"/>', "#FFD23F", "#F0A81E", "#FFF09A", s=14, l=9)
+    art = streaks + shovel_art() + ab + hl("M 404 232 L 372 290", 9, 0.95)
+    return svg(shovel_defs() + db, shovel_sil() + f'<path d="{bolt}"/>', art)
+
+
+def icon_vip():
+    """VIP: a gold crown with three gems over a purple VIP badge."""
+    crown = poly([(118, 250), (100, 104), (190, 178), (256, 76), (322, 178), (412, 104), (394, 250)])
+    band = '<rect x="110" y="236" width="292" height="62" rx="16"/>'
+    dc, ac = cel(f'<path d="{crown}"/>', "#FFC93B", "#E39A1E", "#FFE58A", s=18, l=12)
+    dbd, abd = cel(band, "#F2B02E", "#C98416", "#FFD873", s=12, l=8)
+    badge = '<rect x="70" y="296" width="372" height="160" rx="40"/>'
+    dg, ag = cel(badge, "#A25BF0", "#7A34C8", "#C796FF", s=18, l=12)
+    gems = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}" stroke="{INK}" stroke-width="8"/>'
+                   for x, y, r, c in ((256, 266, 22, "#FF4F6E"), (176, 268, 15, "#3FD3FF"), (336, 268, 15, "#57E07A")))
+    tips = "".join(f'<circle cx="{x}" cy="{y}" r="17" fill="#FFE58A" stroke="{INK}" stroke-width="8"/>' for x, y in ((100, 104), (256, 76), (412, 104)))
+    art = ag + _label(256, 420, "VIP", 132, stroke=20) + ac + abd + gems + tips + hl("M 128 228 L 116 130", 11, 0.9)
+    return svg(dc + dbd + dg, f'<path d="{crown}"/>' + band + badge + "".join(f'<circle cx="{x}" cy="{y}" r="17"/>' for x, y in ((100, 104), (256, 76), (412, 104))), art)
+
+
 ICONS = {
+    "icon_x2coins": icon_x2coins,  # launch: the three game passes
+    "icon_fastdig": icon_fastdig,
+    "icon_vip": icon_vip,
     "icon_upgrade": icon_upgrade,
     "icon_fence": icon_fence,
     "icon_backpack": icon_backpack,
@@ -2173,6 +2236,9 @@ ICONS = {
 
 # the HUD button colour each icon sits on (Hud.luau plates and Theme.Swatch bottoms), for the review sheet
 PLATES = {
+    "icon_x2coins": (244, 128, 30),
+    "icon_fastdig": (36, 138, 240),
+    "icon_vip": (142, 66, 228),
     "icon_upgrade": (66, 47, 37),
     "icon_fence": (66, 47, 37),
     "icon_backpack": (110, 190, 245),

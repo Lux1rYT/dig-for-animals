@@ -2,9 +2,9 @@
 -- Pulls build/sync/bundle.json from the local sync server and creates or
 -- updates the scripts it lists. It never deletes anything.
 --   python tools/make_bundle.py test.project.json
---   python -m http.server 34999 --bind 127.0.0.1   (in build/sync)
+--   python -m http.server 34996 --bind 127.0.0.1   (in build/sync)
 local HttpService = game:GetService("HttpService")
-local bundle = HttpService:JSONDecode(HttpService:GetAsync("http://127.0.0.1:34999/bundle.json", true))
+local bundle = HttpService:JSONDecode(HttpService:GetAsync("http://127.0.0.1:34996/bundle.json", true))
 local created, updated, same = 0, 0, 0
 for _, entry in bundle.entries do
 	local parent: Instance = game:GetService(entry.path[1])

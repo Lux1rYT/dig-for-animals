@@ -8,8 +8,14 @@ local GearMath = require(Game.Pure.GearMath)
 local RebirthMath = require(Game.Pure.RebirthMath)
 local IncomeMath = require(Game.Pure.IncomeMath)
 local DigMath = require(Game.Pure.DigMath)
--- The old layers 5-7's animals: owned by players, in no biome until Max's roster (S1, 2026-12-02).
-local WAITING = { "QuartzLizard", "GemTortoise", "CrystalDeer", "DiamondRhino", "Raptor", "Stegosaurus", "Triceratops", "TRex", "LavaSalamander", "EmberFox", "MagmaBear", "Phoenix", "CoreDragon" }
+-- The roster's animals in biomes the world does not have yet (6-10 since 2026-12-07): in GameConfig.Animals, in no
+-- biome's table, their income band their roster biome.
+local WAITING = {}
+for _, row in require(Game.RosterOdds) do
+	if row.biome > #GameConfig.Biomes then
+		table.insert(WAITING, row.id)
+	end
+end
 
 return function()
 	describe("Gear ladders in GameConfig", function()
@@ -164,7 +170,7 @@ return function()
 		it("are all playable now", function()
 			expect(DigMath.deepestPlayable(GameConfig.Biomes)).to.equal(#GameConfig.Biomes)
 		end)
-		it("list each of the 29 animals once, except the 13 waiting for biomes 5-10", function()
+		it("list each of the roster's animals once, except those waiting for biomes 6-10", function()
 			local seen, count = {}, 0
 			for _, id in WAITING do
 				seen[id] = true
@@ -178,7 +184,7 @@ return function()
 					end
 				end
 			end
-			expect(count + #WAITING).to.equal(29)
+			expect(count + #WAITING).to.equal(#require(Game.RosterOdds))
 		end)
 	end)
 end

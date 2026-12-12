@@ -47,7 +47,7 @@ return function()
 		it("is the biome's height over its swings, with no gear or Dig Power term", function()
 			expect(DigMath.swingMetres(LAYERS[1])).to.be.near(0.2)
 			-- biome 1 also holds the 8 studs between the resting floor and its top: 136 studs; the others 128
-			local expected = { 136 / 125, 128 / 125, 128 / 125, 128 / 125 }
+			local expected = { 136 / 125, 128 / 125, 128 / 125, 128 / 125, 128 / 125, 128 / 125, 128 / 125, 128 / 125, 128 / 125, 128 / 125 }
 			for i, layer in BIOMES do
 				expect(DigMath.swingMetres(layer)).to.be.near(expected[i], 1e-9)
 			end

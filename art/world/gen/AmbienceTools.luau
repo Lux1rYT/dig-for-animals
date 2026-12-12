@@ -44,8 +44,19 @@ function Tools.resolve(name: string): any
 	error("BiomeAmbience has no preset '" .. name .. "'")
 end
 
-function Tools.apply(name: string): string
+-- `season` (optional, e.g. "Winter"): BiomeAmbience.seasons[season] laid over the preset, as the game shows it at the
+-- hub while ReplicatedStorage.WorldAmbience's Season attribute is set (2026-12-12, the Christmas hub).
+function Tools.apply(name: string, season: string?): string
 	local p = Tools.resolve(name)
+	if season then
+		local look = Ambience.seasons and Ambience.seasons[season]
+		assert(look, "BiomeAmbience has no season '" .. season .. "'")
+		for group, values in look do
+			for key, value in values do
+				p[group][key] = value
+			end
+		end
+	end
 	for key, value in p.lighting do
 		(Lighting :: any)[key] = value
 	end
@@ -61,7 +72,7 @@ function Tools.apply(name: string): string
 	for key, value in p.bloom do
 		bl[key] = value
 	end
-	return "ambience: " .. name
+	return "ambience: " .. name .. (if season then " + " .. season else "")
 end
 
 -- Where each preset starts, generated from the world's dimensions so the runtime copy cannot drift from them.

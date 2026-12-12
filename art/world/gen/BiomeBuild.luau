@@ -213,9 +213,14 @@ function Biome.shell(cfg: any, B: any, root: Instance): any
 			-- B.cliffColors[i] (optional, a colour key or Color3) gives terrace i's cliff its own colour (Sudsy Springs' darker
 			-- wall III, 2026-12-05); without it every cliff is the palette's cliff, as before
 			local cliffColor: Color3 = if B.cliffColors ~= nil and B.cliffColors[i] ~= nil then colorOf(B, C, B.cliffColors[i], `cliffColors[{i}]`) else C.cliff
+			-- B.untiledCliffs[i] (optional, 2026-12-08, Upside Outback's cloud wall: no checker on the clouds) leaves terrace
+			-- i's cliff without our tile; without it every cliff is tiled, as before
+			local tiled = not (B.untiledCliffs ~= nil and B.untiledCliffs[i] == true)
 			for _, e in Art.ringFace(shell, cfg, "Cliff" .. i, t.inner, cliffTop, cliffTop - below, Sh.cliffThickness, { color = cliffColor, collide = pitEdge, query = true }, if pitEdge then north(notch, "full") else nil) do
 				e.part:SetAttribute("Element", "cliff" .. i)
-				Art.tileWall(cfg, e.part, "Back", strong, uu, e.from + hh)
+				if tiled then
+					Art.tileWall(cfg, e.part, "Back", strong, uu, e.from + hh)
+				end
 			end
 		end
 		local capInner = if pitEdge then t.inner else t.inner - Sh.capOverhang
@@ -281,7 +286,8 @@ function Biome.shell(cfg: any, B: any, root: Instance): any
 		below = capTop
 	end
 	-- the backdrop: flat colour bands from the last terrace to the ceiling. `bands` is a number (the palette's
-	-- colours, equal heights) or a list of { height, colour key, tile = true }.
+	-- colours, equal heights) or a list of { height, colour key, tile = true, neon = true }. `neon` (2026-12-07, biome 6's
+	-- Ember Line) makes the band a Neon part.
 	local last = L.terraces[#L.terraces]
 	local bd = B.backdrop
 	local list = {}
@@ -297,7 +303,7 @@ function Biome.shell(cfg: any, B: any, root: Instance): any
 	local ub, hb = Art.ringTileU(cfg, bd.ring), Kit.halfSide(cfg, bd.ring)
 	for k, entry in list do
 		assert(C[entry[2]], `biome {B.name}: no colour '{entry[2]}' for backdrop band {k}`)
-		for _, e in Art.ringFace(shell, cfg, "Backdrop" .. k, bd.ring, yb, entry[1], Sh.cliffThickness, { color = C[entry[2]], query = true }) do
+		for _, e in Art.ringFace(shell, cfg, "Backdrop" .. k, bd.ring, yb, entry[1], Sh.cliffThickness, { color = C[entry[2]], material = if entry.neon then Enum.Material.Neon else nil, query = true }) do
 			e.part:SetAttribute("Element", "backdrop")
 			if entry.tile then
 				Art.tileWall(cfg, e.part, "Back", strong, ub, e.from + hb)

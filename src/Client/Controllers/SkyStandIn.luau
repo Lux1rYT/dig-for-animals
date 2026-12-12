@@ -75,7 +75,8 @@ function SkyStandIn.Start()
 		acc = 0
 		local kind = player:GetAttribute("LuckyHourKind")
 		local left = player:GetAttribute("LuckyHourLeft")
-		lucky.Visible = type(kind) == "string" and kind ~= "" and type(left) == "number" and left > 0
+		-- S3: the styled HUD's luck chip shows Lucky Hour ("x2 12:34"), so this line stays off with it
+		lucky.Visible = type(kind) == "string" and kind ~= "" and type(left) == "number" and left > 0 and not (GameConfig.Gui and GameConfig.Gui.styledHud == true)
 		if lucky.Visible then
 			lucky.Text = `LUCKY HOUR x{GameConfig.LuckyHour.multiplier}  {mmss(left :: number)}{if kind == "free" then "  FREE" else ""}`
 		end

@@ -85,5 +85,5 @@ return {
 	},
 	Fps = 30,
 	Size = Vector3.new(5.9, 6.45, 11.4),
-	Real = { metres = 8.5, measure = "length", kind = "extinct" },
+	Real = { metres = 9, measure = "length", kind = "extinct" },
 }

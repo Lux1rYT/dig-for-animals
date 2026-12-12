@@ -70,6 +70,11 @@ function Panel.toggle(panel: Panel)
 	end
 end
 
+-- Every greybox panel made so far (S3: PanelManager tracks them beside the styled panels).
+function Panel.list(): { Panel }
+	return table.clone(all)
+end
+
 -- Opens a panel (closing the others); does nothing if it is already open.
 function Panel.open(panel: Panel)
 	if panel.frame.Visible then

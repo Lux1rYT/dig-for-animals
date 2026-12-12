@@ -196,7 +196,11 @@ local function startOdds(Theme: any, Kit: any, Device: any)
 			source ..= " Paid boosts included."
 		end
 		-- two lines at the narrowest panel (measured 2026-12-05: 142 characters fit in two lines of 728 units)
-		local rule = if D3 then "Luck divides each animal's 1 in N. Nothing is ever certain." else "Luck makes the rarer animals likelier. Nothing is ever certain."
+		-- the commons rule (Max, 2026-12-08): luck divides only Roll.luckyFrom and rarer (shorter than the line it replaced)
+		local from = GameConfig.Roll.luckyFrom
+		local rule = if D3 and from then `Luck boosts only {from} and rarer. Nothing is ever certain.`
+			elseif D3 then "Luck divides each animal's 1 in N. Nothing is ever certain."
+			else "Luck makes the rarer animals likelier. Nothing is ever certain."
 		local luckNote = if not odds.allowed and odds.restrictedNote then `{odds.restrictedNote} {source}` else `{source} {rule}`
 		local P = D3 and D3.pity
 		return {
@@ -459,6 +463,11 @@ local function startAnnounce(Device: any)
 		end)
 	end
 	HudController.SetRareCatch(function(data: any)
+		-- S3: SERVER MESSAGES off (Settings, saved as Setting_ServerMessages) hides other players' rare catches; your own
+		-- catch still shows
+		if player:GetAttribute("Setting_ServerMessages") == false and data.userId ~= player.UserId then
+			return
+		end
 		local tagLevel: number? = nil
 		for i, tag in GameConfig.Roll.tags do
 			if tag.text == data.tag then

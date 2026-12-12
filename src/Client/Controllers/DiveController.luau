@@ -34,6 +34,9 @@
 --   * The dig moment (2026-12-05, Max: "when the players press dig that animation plays then the shovel begins
 --     digging"): DropController.Dig(target) on the bar's press of a throw (or in runDrop when the server's time-out
 --     struck for us) plays the dig clip and DigCinematic; DropController.Play starts the throw at the clip's hit.
+--   * The guide slice of S3 (2026-12-12): SetGuided(on) (GuideController) quiets the prompt line, and the next dig bar
+--     is coached (DigCharge's coach, G35) with no snack bar and no TRAIN marker; Bar() hands the guide the dig bar. Run
+--     in Studio 2026-12-12 (desktop); the TRAIN marker rule is reviewed, not run.
 -- Status: the dive's client rules ran in Studio on the old map (2026-11-26). The S1 rewrite ran in Studio on
 -- 2026-12-02 (play solo, keyboard E and a click on Pull up): the dig bar, rides, a den in the floor and its coax,
 -- reveals, the end after a death. Not run: touch, gamepad, the picker's arrows, Skip, the dig bar's time-out.
@@ -105,6 +108,7 @@ local actionMain: TextLabel -- the button's big word at the boulder (SMASH / STO
 local actionSub: TextLabel -- its small line (HOLD E / AUTO)
 local diveSeconds = GameConfig.Lanterns[1].seconds -- this dive's lantern, from the server
 local chosenTarget: number? = nil -- nil = follow the deepest open biome
+local stickyPick = false -- the biome picker's pick: it stays when a new biome opens (SetTarget)
 local hint: string? = nil -- "train" (go to the boulder) or "dive" (a biome just opened); nil = none
 local flashText: string? = nil -- the picker's "train to N Dig Power" note
 local flashUntil = 0
@@ -130,6 +134,17 @@ local dropEnded: any = nil -- ending A's Dive.Ended, kept until the show is over
 local snacksShown = false -- the dig bar shows the snack bar (a throw, ending A, while the bar charges)
 local buying = false -- the snack bar's BUY was tapped: this throw is dropped and the shop opens
 local snackBusy = false -- a Gear.ArmSnack request is on its way
+-- The guide slice of S3 (2026-12-12): while the first-minute guide runs its first steps (GuideController), the guide's
+-- line replaces the prompt line, the dig bar coaches the throw (DigCharge's coach: "TAP AT THE TOP!", an early tap
+-- forgiven) and no snack bar shows (nothing paid while the guide runs; GUI round 29).
+local guided = false
+
+-- S3 (2026-12-07): the styled HUD's DIG (Gui/Hud through HudScreen) is bound with BindButton and does what the greybox
+-- action button does; OnAction hands it the button's job after every refresh. The greybox button hides then.
+local actionHook: ((any) -> ())? = nil
+local styledButton: GuiObject? = nil
+local pressInput: InputObject? = nil -- the touch or click holding a DIG button
+local worldPress = false -- left mouse, E or gamepad X / R2 held outside the UI
 
 -- UI (created in Start)
 local actionButton: TextButton
@@ -262,7 +277,8 @@ local function refresh()
 		if recharge > H.rechargeFrom and here then -- longer than the normal cooldown: the rope was pulled early
 			text = `Lantern recharging: {math.ceil(recharge)} s`
 		elseif hint == "dive" and rows()[openLayer()] then
-			text = `Dig down to {rows()[openLayer()].name}!`
+			-- a pick of a shallower biome stays when a new one opens (the biome picker): say where the new one is
+			text = if stickyPick and target() < maxTarget() then `{rows()[openLayer()].name} is open! Pick it in DIG TO` else `Dig down to {rows()[openLayer()].name}!`
 		elseif hint == "train" and upcoming then
 			text = `Train at the boulder to open {upcoming.name}`
 		elseif animals < 3 then
@@ -295,9 +311,16 @@ local function refresh()
 	if promptNote and os.clock() < promptNoteUntil then
 		text = promptNote
 	end
+	if guided and not (promptNote and os.clock() < promptNoteUntil) then
+		text = nil -- the guide's own line says it (a refusal still shows)
+	end
 	HudController.SetPrompt(text)
 	actionButton.Text = label
-	actionButton.Visible = state ~= "Dropping"
+	actionButton.Visible = state ~= "Dropping" and styledButton == nil
+	local hook = actionHook
+	if hook then
+		hook({ state = state, label = label, atStation = atStation, smash = smash, near = here, gate = gate, ready = attr("DataReady", false) == true })
+	end
 	actionMain.Visible = atStation
 	actionSub.Visible = atStation
 	actionButton.BackgroundColor3 = if state == "Ring" or state == "Charging" then Color3.fromRGB(80, 190, 110)
@@ -306,7 +329,9 @@ local function refresh()
 		elseif state == "Idle" and not here then Color3.fromRGB(110, 110, 120)
 		else Color3.fromRGB(240, 150, 40)
 	local layer = rows()[target()]
-	targetFrame.Visible = state == "Idle" and not atStation and attr("Dives", 0) > 0 and layer ~= nil
+	-- the DIG TO picker was shelved with ending A (GUI round 21); the styled HUD leaves it out, so a throw goes to the
+	-- deepest open biome
+	targetFrame.Visible = state == "Idle" and not atStation and attr("Dives", 0) > 0 and layer ~= nil and styledButton == nil
 	if layer then
 		targetLabel.Text = if flashText and os.clock() < flashUntil then flashText else `Dig to: {layer.name}`
 		targetFrame.BackgroundColor3 = layerColour(layer) -- the picker wears the colour of the biome it points at
@@ -314,7 +339,7 @@ local function refresh()
 	skipButton.Visible = state == "Diving" and gate > 0
 	surfaceButton.Visible = state == "Diving" or state == "Ring"
 	diveFrame.Visible = state == "Diving" or state == "Ring" or state == "Riding" or state == "Reveal"
-	SmashController.SetHint(state == "Idle" and hint == "train" and smash == "Off")
+	SmashController.SetHint(state == "Idle" and hint == "train" and smash == "Off" and not guided) -- no TRAIN marker in the guide (round 29)
 	HudController.SetDigBarVisible(state == "Idle" and attr("DataReady", false) == true)
 end
 
@@ -568,9 +593,11 @@ local function startDive()
 	end
 	-- D1: snacks are armed at the bar, for one throw (ending A); setSnacks comes before start (DigCharge)
 	buying = false
-	snacksShown = result.data.drop == "A"
+	local coached = guided -- the guide's first throw (GuideController): coach the bar, no snack bar
+	snacksShown = result.data.drop == "A" and not coached
 	bar.setSnacks(if snacksShown then snackBar() else nil)
 	bar.start({
+		coach = if coached then { forgive = true } else nil, -- G35: TAP AT THE TOP!, an early tap is NOT YET!
 		zones = B.zones,
 		swing = B.swing,
 		startDelay = B.startDelay,
@@ -964,6 +991,76 @@ local function frame()
 	end
 end
 
+-- Press and hold on `button` does what DIG does (touch or left mouse). The greybox button is bound in Start; S3's
+-- styled DIG is bound by HudScreen.
+function DiveController.BindButton(button: GuiObject)
+	button.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			pressInput = input
+			setHeld(true, "button")
+		end
+	end)
+end
+
+-- S3: the styled HUD's DIG takes the greybox button's place. `onAction` gets the button's job after every refresh:
+-- { state, label, atStation, smash, near (in the pit), gate, ready }. The hold-to-smash halo moves behind `button`.
+function DiveController.UseStyledButton(button: GuiObject, onAction: (any) -> ())
+	styledButton = button
+	actionHook = onAction
+	DiveController.BindButton(button)
+	if halo then
+		halo.AnchorPoint = Vector2.new(0.5, 0.5)
+		halo.Position = UDim2.fromScale(0.5, 0.5)
+		halo.Size = UDim2.fromScale(1.15, 1.15)
+		halo.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		halo.ZIndex = 0
+		halo.Parent = button.Parent
+	end
+	refresh()
+end
+
+-- The biome picker (S3, 2026-12-07; GUI round 32, Max approved G38): the biome the next throw goes to (1 until the
+-- first throw, as the server does) and the deepest open one.
+function DiveController.Target(): number
+	return target()
+end
+
+function DiveController.Deepest(): number
+	return maxTarget()
+end
+
+-- A pick (the biome picker): `index` stays the target for the session, also when a new biome opens (Dive.Start clamps
+-- it to the open ones; a rebirth clamps it the same way). nil: follow the deepest open biome again (ALWAYS DEEPEST).
+function DiveController.SetTarget(index: number?)
+	chosenTarget = index
+	stickyPick = index ~= nil
+	refresh()
+end
+
+-- The dive's state now ("Idle", "Charging", "Riding", "Dropping", "Diving", ...).
+function DiveController.State(): string
+	return state
+end
+
+-- The player stands in the pit (where DIG starts a throw).
+function DiveController.InPit(): boolean
+	return inPit()
+end
+
+-- The guide slice of S3: GuideController turns this on while the guide's first steps run (the prompt line goes quiet,
+-- the next dig bar is coached and shows no snack bar).
+function DiveController.SetGuided(on: boolean)
+	if guided ~= on then
+		guided = on
+		refresh()
+	end
+end
+
+-- The dig bar (Gui/DigCharge's object: root, elapsed, timeFor, ...), for the guide's hand on the first throw.
+function DiveController.Bar(): any
+	return bar
+end
+
 function DiveController.Start()
 	local gui = Ui.screen("Dive", 2)
 
@@ -1000,14 +1097,6 @@ function DiveController.Start()
 			refreshSnacks()
 		end
 	end)
-
-	-- The local player's power strike landed: flash in the shovel's colour and play the heavy hit (no camera shake:
-	-- the dive camera is the player's own now).
-	ShovelController.OnPower = if not ArtConfig.DigFx.powerStrikes then nil else function(colour: Color3)
-		local K = ArtConfig.Strikes
-		Sfx.play(K.sound)
-		Juice.flash(colour, K.flash)
-	end
 
 	-- The hold-to-start halo sits behind the action button (same place and size).
 	halo = Ui.make("Frame", {
@@ -1066,7 +1155,9 @@ function DiveController.Start()
 	local lastOpen = player:GetAttribute("OpenLayer")
 	player:GetAttributeChangedSignal("OpenLayer"):Connect(function()
 		local open = player:GetAttribute("OpenLayer")
-		chosenTarget = nil -- a new deepest biome (or a rebirth): follow it
+		if not stickyPick then
+			chosenTarget = nil -- a new deepest biome (or a rebirth): follow it
+		end
 		if type(lastOpen) == "number" and type(open) == "number" and open > lastOpen then
 			hint = "dive"
 		end
@@ -1104,30 +1195,24 @@ function DiveController.Start()
 	ringLabel = Ui.label({ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, -1.15), Size = UDim2.fromScale(2.4, 0.36) }, ringFrame)
 
 	-- The button: press and hold (touch or mouse).
-	local buttonInput: InputObject? = nil
-	local worldInput = false
-	actionButton.InputBegan:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-			buttonInput = input
-			setHeld(true, "button")
-		end
-	end)
+	DiveController.BindButton(actionButton)
 	-- Anywhere else: left mouse, E, gamepad X / R2 (never while typing or on other UI).
 	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
 		if not processed and isActionInput(input) then
-			worldInput = true
+			worldPress = true
 			setHeld(true, if input.UserInputType == Enum.UserInputType.MouseButton1 then "mouse" else "key")
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input: InputObject)
-		if buttonInput and (input == buttonInput or input.UserInputType == buttonInput.UserInputType) then
-			buttonInput = nil
-			if not worldInput then
+		local holding = pressInput
+		if holding and (input == holding or input.UserInputType == holding.UserInputType) then
+			pressInput = nil
+			if not worldPress then
 				setHeld(false, "button")
 			end
-		elseif worldInput and isActionInput(input) then
-			worldInput = false
-			if not buttonInput then
+		elseif worldPress and isActionInput(input) then
+			worldPress = false
+			if not pressInput then
 				setHeld(false, "key")
 			end
 		end

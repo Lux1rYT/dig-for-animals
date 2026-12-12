@@ -2,7 +2,7 @@
 -- Session helper for the Studio MCP (edit time only; never gameplay): reloads every generator from the repo through
 -- the local file server and runs one named action, so a call from execute_luau is one line:
 --     return require(game.ServerStorage.WorldGen.Dev).run("hub")
--- Start the server first:  python -I -m http.server 34999 --bind 127.0.0.1 --directory <repo>/art/world/gen
+-- Start the server first:  python -I -m http.server 34997 --bind 127.0.0.1 --directory <repo>/art/world/gen
 -- When the session is over, set HttpService.HttpEnabled back to false (Dev.run("httpOff")) and stop the server.
 -- Status: run in Studio 2026-11-30; cp3count, cp3shot and compile added and run 2026-12-01 (the CP3 captures and
 -- the syntax checks). PropSwap (the prop kit session's hub swap) added to MODULES and run 2026-12-02: loaded, every
@@ -14,10 +14,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Dev = {}
 
-Dev.MODULES = { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "ConfigB05", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette",
-	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "SharedBuild", "BiomeAmbience",
-	"AmbienceTools", "WorldChecks", "FloorEdges", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "Dev" }
-Dev.SERVER = "http://127.0.0.1:34999/"
+Dev.MODULES = { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "ConfigB05", "ConfigB06", "ConfigB07", "ConfigB08", "ConfigB09", "ConfigB10", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette",
+	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "Biome06", "Biome07", "Biome08", "Biome09", "Biome10", "SharedBuild", "BiomeAmbience",
+	"AmbienceTools", "WorldChecks", "FloorEdges", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "XmasDressing", "XmasHub", "Dev" }
+-- 2026-12-07: port 34997 (another chat's file server holds 34999). A `Server` attribute on ServerStorage.WorldGen
+-- overrides it, so a reload keeps the port without editing this file.
+Dev.SERVER = (function(): string
+	local gen = ServerStorage:FindFirstChild("WorldGen")
+	local own = gen and gen:GetAttribute("Server")
+	return if typeof(own) == "string" then own else "http://127.0.0.1:34997/"
+end)()
 
 -- Fresh ModuleScripts for every generator (require() caches a module, so an edited Source alone would not run).
 function Dev.load(): string
@@ -419,6 +425,20 @@ function Dev.actions.streaming(enabled: boolean, minRadius: number?, targetRadiu
 		set("ModelStreamingBehavior", if okEnum then improved else "Improved")
 	end
 	return table.concat(lines, "\n")
+end
+
+-- The hub's Christmas switch (XmasHub.luau, 2026-12-12): xmas(on) runs XmasHub.set(on) and shows the hub's light as
+-- the game will (the Surface preset, with the Winter season while on); xmasInstall() copies the runtime module to
+-- ServerStorage.WorldXmas.XmasHub. The bake (XmasHub.bake) waits for the hub v2 swap and the Christmas kit.
+function Dev.actions.xmas(on: boolean): string
+	local gen = ServerStorage.WorldGen :: any
+	local report = (require(gen.XmasHub) :: any).set(on)
+	local light = (require(gen.AmbienceTools) :: any).apply("Surface", if on then "Winter" else nil)
+	return report .. "; " .. light
+end
+
+function Dev.actions.xmasInstall(): string
+	return (require((ServerStorage.WorldGen :: any).XmasHub) :: any).install()
 end
 
 function Dev.actions.httpOff(): string

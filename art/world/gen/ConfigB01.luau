@@ -616,8 +616,9 @@ return {
 		{ "Garden", 42, 81, 1 }, { "LipGarden", 50, 70, 1 }, { "GroveT2", 75, 98, 2 }, { "GroveT3", 40, 130, 3 }, { "GroveT3", 69, 130, 3 }, -- Pagoda Hill
 		{ "ShrineGroup", 90, 91.5, 1 }, -- the gap at east (the pagoda lantern over it)
 		{ "PondSide", 142, 80, 1 }, { "LipGarden", 118, 70, 1 }, { "GroveT2", 102, 98, 2 }, { "GroveT2", 147, 98, 2 }, { "GroveT3", 110, 130, 3 }, { "GroveT3", 140, 130, 3 }, -- Moon Gate Falls
-		{ "Bridge", 166, 80, 1 }, { "Tea", 174, 113, 2 }, { "LipGarden", 182, 70, 1 }, { "GroveT2", 213, 98, 2 }, { "GroveT3", 166, 130, 3 }, { "GroveT3", 215, 130, 3 }, -- Great Blossom Tree
-		{ "BambooGroup", 210, 92, 1 },
+		{ "Bridge", 166, 80, 1 }, { "Tea", 174, 113, 2 }, { "LipGarden", 181, 70, 1 }, { "GroveT2", 223, 98, 2 }, { "GroveT3", 166, 130, 3 }, { "GroveT3", 215, 130, 3 }, -- Great Blossom Tree
+		{ "BambooGroup", 213, 92, 1 }, -- Max, 2026-12-11 "Move the three": LipGarden 182 -> 181, GroveT2 213 -> 223 and this
+		-- 210 -> 213 clear the props chat's voted Great Blossom Tree by a stud (its numbers, b01v2_checks/inspection)
 		{ "Bridge", 262, 80, 1 }, { "LipGarden", 279, 70, 1 }, { "GroveT2Five", 251, 98, 2 }, { "GroveT3", 247, 130, 3 }, -- Mill Falls
 	},
 	animalSpots = { 30, 130, 225, 330 }, -- four more animal spots on the lower terrace, at these angles ...

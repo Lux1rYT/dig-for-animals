@@ -31,6 +31,7 @@ local World = require(script.Parent.World)
 
 local RebirthController = {}
 local rebirthPanel: Panel.Panel? = nil
+local styledOpen: (() -> ())? = nil -- S3b: the GUI chat's Rebirth screen (ShopScreens), when it was built
 
 local player = Players.LocalPlayer
 local RED = "#ff8a7a"
@@ -168,6 +169,10 @@ function RebirthController.Start()
 
 	-- Anyone's rebirth: a light pillar over their plot, seen by the whole server.
 	Net.On("Rebirth.Fx", function(userId: number, _count: number)
+		-- S3b: OTHERS' EFFECTS off (Settings) shows only your own pillar
+		if userId ~= player.UserId and player:GetAttribute("Setting_OthersEffects") == false then
+			return
+		end
 		for index = 1, World.plotCount() do
 			local owner = World.owner(index)
 			local model = World.plotModel(index)
@@ -178,7 +183,12 @@ function RebirthController.Start()
 	end)
 
 	HudController.AddButton("Rebirth", Color3.fromRGB(176, 96, 246), function()
-		Panel.toggle(panel)
+		local styled = styledOpen
+		if styled then
+			styled()
+		else
+			Panel.toggle(panel)
+		end
 	end, "★")
 	for _, name in { "Coins", "CoinsBought", "Rebirths", "DigPower", "BurrowCount", "OpenLayer" } do
 		player:GetAttributeChangedSignal(name):Connect(function()
@@ -191,9 +201,19 @@ end
 
 -- Opens the panel (the hub's rebirth shrine calls this).
 function RebirthController.Open()
+	local styled = styledOpen
+	if styled then
+		styled()
+		return
+	end
 	if rebirthPanel then
 		Panel.open(rebirthPanel)
 	end
+end
+
+-- S3b: ShopScreens registers the styled Rebirth screen; the HUD, the shrine and Open then open it.
+function RebirthController.SetStyled(open: () -> ())
+	styledOpen = open
 end
 
 return RebirthController

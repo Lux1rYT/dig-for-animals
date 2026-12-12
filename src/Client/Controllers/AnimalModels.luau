@@ -7,6 +7,17 @@
 -- Animals are only ever drawn on clients (vault: no server-side pet models).
 --   make(species, mutation, size)  a ready clone, or nil when there is no model
 --                                  for that animal yet (callers then draw a cube)
+--   build(species, mutation, size, fit?)  S4 (2026-12-10): the stud animal from the animals chat's kit
+--                                  (ReplicatedStorage.StudAnimals, Variants.build, as PlotView builds the plots), its
+--                                  longest side at most `fit` studs (the kit measures the rest pose); attribute
+--                                  FeetLift = studs from its lowest part up to its pivot (the kit's pivot is not always at
+--                                  the lowest point: a Bee's is 0.5 above it), so a caller stands it on a floor with
+--                                  PivotTo(feet + FeetLift); nil when the kit cannot build it (callers fall back to make,
+--                                  then a cube).
+--                                  Aura parts (a tier's ground ring, a Titan's beam, Rainbow's orbiting cubes; the
+--                                  kit's Aura attribute) are left out: the reveal frames and scales the model by its
+--                                  bounding box, and a 100-stud beam would put the animal in the air. The plot keeps them.
+--   extent(model)                  the longest side of a built model, in studs
 -- A clone never collides, is never queried and casts no shadow. Its size comes
 -- from ArtConfig (rarity) and GameConfig.Sizes (Tiny..Huge). A mutation tints
 -- the texture through SurfaceAppearance.Color, so the face stays readable.
@@ -27,6 +38,8 @@ local A = ArtConfig.Animals
 local MUTATIONS = IncomeMath.byId(GameConfig.Mutations)
 local SIZES = IncomeMath.byId(GameConfig.Sizes)
 local folder: Instance? = nil
+local Variants: any = nil -- the stud kit (S4); nil until Start finds it, or when it is missing
+local studData: { [string]: any } = {}
 local rainbow: { [SurfaceAppearance | BasePart]: boolean } = {}
 
 -- The first of ArtConfig.Animals.folders that exists and holds models.
@@ -120,6 +133,49 @@ function AnimalModels.make(species: string, mutation: string?, size: string?): B
 	return clone
 end
 
+local function dataOf(species: string): any
+	if studData[species] == nil then
+		local kit = ReplicatedStorage:FindFirstChild("StudAnimals")
+		local module = kit and kit:FindFirstChild("Data") and (kit :: any).Data:FindFirstChild(species)
+		local ok, data = pcall(function()
+			return if module then require(module) else nil
+		end)
+		studData[species] = if ok and data then data else false
+	end
+	return studData[species] or nil
+end
+
+function AnimalModels.build(species: string, mutation: string?, size: string?, fit: number?): Model?
+	local data = Variants and dataOf(species)
+	if not data then
+		return nil
+	end
+	local ok, model = pcall(Variants.build, data, CFrame.identity, species, { size = size, mutation = mutation, fit = fit })
+	if not ok or not model then
+		warn(`[AnimalModels] the stud kit could not build {species} ({size}, {mutation}): {model}`)
+		return nil
+	end
+	for _, d in (model :: Model):GetDescendants() do
+		if d:IsA("BasePart") then
+			if d:GetAttribute("Aura") ~= nil then
+				d:Destroy()
+			else
+				d.CanCollide = false
+				d.CanQuery = false
+				d.CanTouch = false
+			end
+		end
+	end
+	local box, size = (model :: Model):GetBoundingBox()
+	model:SetAttribute("FeetLift", model:GetPivot().Position.Y - (box.Position.Y - size.Y / 2))
+	return model
+end
+
+function AnimalModels.extent(model: Model): number
+	local size = model:GetExtentsSize()
+	return math.max(size.X, size.Y, size.Z)
+end
+
 -- The rotation that makes a model face along `direction` (flat), standing upright.
 function AnimalModels.facing(direction: Vector3): CFrame
 	local flat = Vector3.new(direction.X, 0, direction.Z)
@@ -131,6 +187,16 @@ end
 
 function AnimalModels.Start()
 	folder = findFolder()
+	task.spawn(function()
+		local kit = ReplicatedStorage:WaitForChild("StudAnimals", 10)
+		local ok, v = pcall(function()
+			return require((kit :: any).Variants)
+		end)
+		Variants = if kit and ok then v else nil
+		if not Variants then
+			warn("[AnimalModels] ReplicatedStorage.StudAnimals is missing or broken: reveals use the old models or cubes")
+		end
+	end)
 	-- Load every animal's mesh and texture up front, so the first reveal of an animal is never an empty frame.
 	task.spawn(function()
 		local f = folder

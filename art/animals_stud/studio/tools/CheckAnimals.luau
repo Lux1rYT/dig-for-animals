@@ -11,7 +11,7 @@ return function()
 	local names = {}
 	for name in catalog do table.insert(names, name) end
 	table.sort(names)
-	local muts = { "None", "Muddy", "Frozen", "Golden", "Neon", "Diamond", "Rainbow", "Lava", "Toxic", "Electric", "Shadow", "Cosmic", "Silver", "Ruby" }
+	local muts = { "None", "Muddy", "Frozen", "Golden", "Neon", "Diamond", "Rainbow", "Lava", "Toxic", "Electric", "Shadow", "Cosmic", "Silver", "Ruby", "Peppermint" }
 	local sizes = { "Tiny", "Big", "Huge", "Massive", "Colossal", "Titan" }
 	local function lows(model)
 		local body, added, worst = math.huge, math.huge, nil

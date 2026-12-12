@@ -1,0 +1,210 @@
+{
+ "name": "DIGCAST TX-1",
+ "concept": "An admin desk built like a warm graphite broadcast transmitter: cream masking-tape labels, amber VFD readouts with ghost 88:88 segments, signal lamps, detent faders and a bank of radio preset keys. A turning key-switch sets the reach. In ALL SERVERS the whole box changes: red frame, scrolling hazard tape, red lamp, and every transmit key and confirm names the live reach ('ALL 42 SERVERS'). Each action is a transmission. Servers acknowledge it one segment at a time, and running effects sit as coloured cartridges in an ON AIR bay with countdowns and STOP keys. Because it copies real hardware rather than web cards, it reads as hand-built.",
+ "palette": [
+  {
+   "role": "Enclosure body (outer box, preset bank strip)",
+   "rgb": "34,30,27"
+  },
+  {
+   "role": "Faceplate (header + content plate), vertical UIGradient (Rotation 90) top to bottom",
+   "rgb": "50,45,39 -> 42,38,33"
+  },
+  {
+   "role": "Recessed well (monitor bay, readout windows, fader grooves, vent slots, result slot)",
+   "rgb": "16,14,12"
+  },
+  {
+   "role": "Bevel highlight (1-2u top-edge strokes, line under each groove)",
+   "rgb": "78,70,61"
+  },
+  {
+   "role": "Bevel shadow / key depth strip",
+   "rgb": "22,19,17"
+  },
+  {
+   "role": "Key cap, UIGradient Rotation 90, top to bottom",
+   "rgb": "66,60,53 -> 48,43,38"
+  },
+  {
+   "role": "Key cap latched/pressed",
+   "rgb": "38,34,30"
+  },
+  {
+   "role": "Fader cap gradient, top to bottom",
+   "rgb": "92,84,74 -> 52,47,41"
+  },
+  {
+   "role": "Silkscreen ink (primary text), about 12:1 on the faceplate",
+   "rgb": "236,226,204"
+  },
+  {
+   "role": "Silkscreen dim (labels, secondary text, unselected detents), about 4.9:1. Never darker than this",
+   "rgb": "164,154,138"
+  },
+  {
+   "role": "Masking tape fill / tape ink",
+   "rgb": "234,223,190 / 40,34,28"
+  },
+  {
+   "role": "Amber VFD (countdowns, values, active preset legend and pip, partial state)",
+   "rgb": "255,178,58"
+  },
+  {
+   "role": "VFD ghost segments (dim 88:88 behind readouts)",
+   "rgb": "64,46,22"
+  },
+  {
+   "role": "ALL / ON AIR red (lamp, frame stroke, hazard stripes, ALL transmit key top)",
+   "rgb": "236,60,42"
+  },
+  {
+   "role": "ALL red deep (lit lamp body, transmit gradient bottom)",
+   "rgb": "104,22,16"
+  },
+  {
+   "role": "ALL red glow (lit lamp stroke, transmit stroke)",
+   "rgb": "255,118,94"
+  },
+  {
+   "role": "THIS SERVER cyan (lamp, frame stroke, solid tape line). Accent only, never a body colour",
+   "rgb": "70,206,222"
+  },
+  {
+   "role": "THIS cyan deep (lit lamp body, THIS transmit gradient bottom); THIS transmit gradient top",
+   "rgb": "18,58,64 / 40,130,142"
+  },
+  {
+   "role": "Tuned single server (SRV) outline and chip",
+   "rgb": "255,178,58"
+  },
+  {
+   "role": "Applied / OK lamp, ack segments, RX lamp lit",
+   "rgb": "126,220,104"
+  },
+  {
+   "role": "Unacked segment / idle segment",
+   "rgb": "60,54,48"
+  },
+  {
+   "role": "Refused: red Dymo fill / text",
+   "rgb": "190,40,30 / 255,244,236"
+  },
+  {
+   "role": "Failed: black Dymo fill / text",
+   "rgb": "12,11,10 / 255,96,76"
+  },
+  {
+   "role": "STOP key fill / stroke",
+   "rgb": "120,26,20 / 255,90,70"
+  },
+  {
+   "role": "TX lamp idle / RX lamp idle",
+   "rgb": "70,28,22 / 30,52,28"
+  },
+  {
+   "role": "Confirm dim layer (BackgroundTransparency 0.45)",
+   "rgb": "0,0,0"
+  },
+  {
+   "role": "Confirm card inner fill",
+   "rgb": "22,19,17"
+  },
+  {
+   "role": "Screw head / slot",
+   "rgb": "128,120,108 / 44,40,36"
+  },
+  {
+   "role": "Key-switch knob gradient / slot bar",
+   "rgb": "200,194,182 -> 118,110,98 / 30,27,24"
+  },
+  {
+   "role": "Effect spines: read the game's MutationColors table at runtime. These are fallbacks only",
+   "rgb": "Luck 255,204,72; Gold Rush 240,170,40; Muddy 140,98,58; Frozen 160,224,255; Golden 255,206,64; Lava 255,96,34; Toxic 150,232,62; Neon 255,84,214; Electric 255,236,96; Diamond 196,244,255; Shadow 128,92,170; Cosmic 156,98,255; Rainbow = 6-stop UIGradient on the spine only"
+  }
+ ],
+ "fonts": [
+  {
+   "role": "Silkscreen: brand, lamp line 1 (THIS/ALL), section labels, TRANSMIT legend, bay headers. At most about 6 characters per 96u (about 16u per character)",
+   "family": "Michroma - Font.new(\"rbxasset://fonts/families/Michroma.json\")",
+   "size": "17-24u (12.7-17.9 px phone; 21-30 px desktop)",
+   "weight": "Regular"
+  },
+  {
+   "role": "Preset key legends, band-switch legends",
+   "family": "Oswald - Font.new(\"rbxasset://fonts/families/Oswald.json\")",
+   "size": "20u (14.9 px phone; 25 px desktop)",
+   "weight": "SemiBold (Bold if SemiBold fails to load)"
+  },
+  {
+   "role": "Masking-tape labels (SERVER LUCK, SKY EVENTS...)",
+   "family": "SpecialElite - Font.new(\"rbxasset://fonts/families/SpecialElite.json\")",
+   "size": "18-20u, never below 18u",
+   "weight": "Regular"
+  },
+  {
+   "role": "Readouts, countdowns, values, log lines, reach line on keys, Dymo chips. Advance about 10.2u per character at 17u; budget widths with that",
+   "family": "RobotoMono - Font.new(\"rbxasset://fonts/families/RobotoMono.json\")",
+   "size": "17u log/chips, 22u detent values, 24u countdowns",
+   "weight": "Bold for values and chips, Medium for log"
+  },
+  {
+   "role": "Body: message text, names, cartridge titles, info line, confirm statement. About 9u per character at 17u",
+   "family": "BuilderSans - Font.new(\"rbxasset://fonts/families/BuilderSans.json\")",
+   "size": "17-28u; confirm statement 28u",
+   "weight": "Medium (body), Bold (titles, statement)"
+  }
+ ],
+ "shell": "SCREENGUI\n- Name \"DigcastTX\". ResetOnSpawn false, IgnoreGuiInset true, ScreenInsets DeviceSafeInsets, DisplayOrder 50, ZIndexBehavior Sibling.\n- The server clones it from ServerStorage into PlayerGui for verified admins only.\n- TextScaled is never used. Labels use fixed sizes and TextTruncate AtEnd. A TextBounds check steps a label down 1u at a time, never below 17u.\n\nUNITS AND SCALE\n- Canvas is 880x492u, centred, with one UIScale on the root.\n- scale = clamp(min((W-8)/880, (H-8)/492), 0.72, 1.25).\n- Phone 667x375: scale 0.746. Panel is 657x367 px at (5,4). px = (5 + 0.746x, 4 + 0.746y), sizes x0.746.\n- Desktop 1920x1080: scale 1.25. Panel is 1100x615 px at (410,232). px = (410 + 1.25x, 232 + 1.25y), sizes x1.25.\n- Floors: text at least 17u (12.7 px); taps at least 60u (44.8 px); gaps between taps at least 11u (8.2 px).\n- If the scale would fall below 0.746 (phones smaller than an iPhone 7), the monitor bay collapses into a 60u 'ON AIR 2' tab that opens as a drawer. The deck keeps its size.\n- Roblox top-left buttons cover x 9..210u, y 4..63u on phone. Only decoration with Active=false sits there.\n\nENCLOSURE (0,0,880,492)\n- Body 34,30,27, UICorner 12u.\n- UIStroke 2u in the scope colour: red 236,60,42 in ALL, cyan 70,206,222 in THIS, amber when tuned to one server.\n- Four screws, 12u circles 128,120,108, at (10,10), (858,10), (10,470), (858,470). Each has a 10x2u slot 44,40,36, rotated 12°, 77°, 140° and 33°.\n\nHEADER (0,0,880,66): faceplate gradient, 1u highlight line at the top edge.\n- Vent grille x14..206, y14..52 (phone px 15..159 x 14..43). Five slots 192x4u, well colour, 8u pitch, 1u highlight under each. Active=false.\n- Brand plate x218..392, y8..58 (phone 168..297). Not tappable.\n  - Line 1 at y12: 'DIGCAST' Michroma 18u cream, then 'TX-1' RobotoMono Bold 18u amber.\n  - Line 2 at y36: 'SRV 7F3A · 23 ON' RobotoMono 17u dim (this server's short JobId and players).\n- SCOPE KEY-SWITCH x392..640, y3..63 (248x60u). Phone px 297..482 x 6..51. Desktop 900..1210 x 236..311.\n  - One TextButton, AutoButtonColor false. Housing 16,14,12, UICorner 10u, stroke 2u 70,63,55.\n  - Left lamp (local 4..88, 6..54), UICorner 6u: line 1 'THIS' Michroma 18u; line 2 '#7F3A' RobotoMono 17u.\n  - Knob (local 96..152, 2..58): 56u circle with the knob gradient and a 2u stroke 40,36,31.\n    - Slot bar 8x34u 30,27,24, UICorner 4u, rotated -40° for THIS and +40° for ALL.\n    - 4u cream index dot on the slot tip.\n  - Right lamp (local 160..244, 6..54): line 1 'ALL' Michroma 18u; line 2 '42 SRV' RobotoMono 17u.\n  - Unlit lamp: fill 36,32,28, text dim.\n  - Lit THIS: fill 18,58,64, stroke 2u cyan, text 200,246,252.\n  - Lit ALL: fill 104,22,16, stroke 3u 255,118,94 at transparency 0.2, text 255,226,214.\n  - When the newest heartbeat is older than 60 s, the count reads '~42'.\n  - Tap toggles. Scope resets to THIS each time the panel opens (SETUP can change this). There is no scope hotkey.\n- TX/RX lamps x650..712, y12..56, not tappable. Two 20u circles at x656 and x688, y14, with 'TX' / 'RX' Michroma 17u under them.\n- SET key x722..782, y3..63 (phone 544..589; desktop 1312..1387). Key cap, 'SET' Michroma 17u. Opens the SETUP drawer.\n- CLOSE key x814..874, y3..63 (phone 612..657; desktop 1427..1502). Key cap with an X made of two 4x28u cream bars rotated ±45°.\n\nSCOPE TAPE (0,66,880,10): 7.5 px tall on phone. Unrotated Frame, ClipsDescendants true, background 22,19,17.\n- ALL: inside it, a strip of 90 square tiles, 10x10u each, background red 236,60,42.\n  - Each tile has a UIGradient, Rotation 45, Transparency NumberSequence {0:0, 0.25:0, 0.2501:1, 0.5:1, 0.5001:0, 0.75:0, 0.7501:1, 1:1}. That gives two stripes per tile, and the stripes join across tiles.\n  - Scroll: tween the strip Position X 0 to -10u, linear, 0.625 s, looped (16u/s).\n  - If a seam shows in Studio, fall back to 4x16u bars rotated 45° inside the same unrotated clip frame.\n- THIS: the strip is hidden and a solid 2u cyan line sits centred, with no motion.\n- Tuned server: a solid 2u amber line plus the text 'TUNED · SRV 9C1E' RobotoMono 17u at the right, on a 22,19,17 patch.\n\nCONTENT PLATE (12,84,856,324): phone px 14..653 x 67..309; desktop 425..1495 x 337..742.\n- Deck pages use a left deck x12..548 (536u = 400 px phone / 670 px desktop).\n- The persistent ON AIR MONITOR BAY sits at x560..868, y84..408 (308x324u = 230x242 px phone / 385x405 desktop). Well 16,14,12, UICorner 8u, stroke 1u 58,52,46.\n- AIR, NETWORK and LOG use the full 856u width.\n\nPRESET BANK (0,416,880,76): body colour, 2u highlight on its top edge.\n- Eight keys 96x60u. Key i (0-7) at x = 17.5 + 107i, y 424..484.\n  - Phone: 72x45 px at x = 18 + 79.8i, y 320..365.\n  - Desktop: 120x75 px at x = 432 + 133.75i, y 762..837.\n- Key anatomy: cap gradient; 4u bottom depth strip 22,19,17; UICorner 8u.\n  - Numeral 1-8, RobotoMono 17u dim, at (8,4).\n  - LED pip 18x5u at (70,10): off 60,40,24, on amber.\n  - Legend Oswald SemiBold 20u cream, centred in y24..52.\n- Active key: latched (cap 3u down, depth strip 1u), fill 38,34,30, amber legend, pip lit.\n- The AIR key has a red 26u badge at local (78,-6) showing the running-effect count, RobotoMono Bold 17u.\n- A page with a running effect gets a pulsing amber pip even when it is not active.\n- Keys: 1 AIR, 2 CAST, 3 SKY, 4 LUCK, 5 EVENTS, 6 PLAYERS, 7 NETWORK, 8 LOG.\n\nCLOSED STATE\n- TX puck 60x60u at the right screen edge, 8 px in, vertically centred (phone px 614..659 x 165..210).\n- Dark key cap with a drawn signal-wave glyph (three clipped rings). A red 12u dot shows when any effect is on air.\n- Desktop hotkey F2 (changeable in SETUP).\n- While the panel is open: TextChatService.ChatWindowConfiguration.Enabled = false, restored on close.\n- Hotkeys 1-8 and F2 are bound with ContextActionService at high priority and return Sink only while the panel is open and UserInputService:GetFocusedTextBox() is nil.",
+ "pages": [
+  {
+   "name": "1 AIR (home, full width)",
+   "controls": "LEFT 420u: ON AIR NOW\n- Scrolling list of cartridges 408x76u: spine, title, scope chip, applied n/m, 24u countdown, +TIME key 60x60 (+15 MIN for luck, +3 MIN for sky), STOP key 60x60.\n- STOP ALL key 408x60u, red outline. Two-tap arm. In ALL scope it also opens the confirm.\n- Empty state: 'Nothing on air. Sky runs on its own clock.'\n\nRIGHT 424u\n- Three VFD wells 132x60u: '42 SRV', '1318 PL', '#7F3A·23'.\n- Sky clock bar 424x30u: Dawn/Day/Dusk/Night segments with an amber needle at the current phase.\n- Readout: 'NOW Night · NEXT SKY Lava Moon 37:12'.\n- QUICK CARTS, 2x3 keys 132x60u: x2 LUCK 15m, GOLD RUSH, NEXT SKY NOW, LUCKY HOUR ALL, HOLD SKY 30m, REPEAT LAST MSG. Each runs the same Preview/confirm path as its full page."
+  },
+  {
+   "name": "2 CAST (messages)",
+   "controls": "- Band switch, 4 keys 125x60u: BANNER (the game's Announce banner), CHAT (system line), COUNTDOWN (banner with a ticking mm:ss, e.g. 'Restart in 5:00'), POLL.\n- Multiline TextBox 536x76u, BuilderSans 20u, ClearTextOnFocus false, 120-character limit. Counter '64/120' RobotoMono 17u at the bottom-right. It sits in the top 40% of the plate so the phone keyboard does not cover it.\n- SAVED key 60x60: tape-label list of stored messages and templates (RESTART IN 5, LUCK IS LIVE, GOLD RUSH SOON, NEW UPDATE). SAVE adds the current text.\n- Style keys INFO (cream) / HYPE (amber) / ALERT (red), 100x60.\n- Duration stepper [-] 8 s [+]: 5 / 8 / 12 / 20 s.\n- SIGN toggle adds '- Max'.\n- Live preview strip 536x28u: a mini copy of the in-game banner.\n- POLL mode: question (80 chars), 2-4 options (24 chars each), 30/60/120 s, live bars totalled across servers with 'reporting 39/42', END POLL.\n- TRANSMIT key 536x68u. Line 2 example: 'BANNER · 8 s · ALL 42 SERVERS'.\n- No confirm for messages: a 3 s abort window instead. The server filters every message."
+  },
+  {
+   "name": "3 SKY (weather)",
+   "controls": "Band switch: EVENTS / CYCLE / SCHEDULE.\n\nEVENTS\n- Tape 'SKY EVENTS'. Readout: 'NOW Starlight 01:42 · NEXT Lava Moon 18:42'. After a pick: 'AURORA: Neon 4x as likely · Night'.\n- 4x3 cartridges 125x60u, gap 11u: Mud Rain, Blizzard, Golden Hour, Lava Moon, Toxic Fog, Aurora, Thunderstorm, Starlight, Eclipse, Rainbow Sky, Meteor Shower, CLEAR SKY (X glyph; returns to the natural clock).\n- Each cartridge:\n  - 6u spine in its mutation colour.\n  - Name BuilderSans Bold 17u, up to 2 lines.\n  - Drawn 12u time glyph at top-right: Day = amber disc; Night = crescent made of two discs; Any = half disc.\n  - Selected: latched with a 2u amber stroke.\n  - Running: red LIVE lamp plus mm:ss.\n- AUTO TIME toggle 125x60: on by default; sets Day or Night to suit the event. When off and the phase does not match, the glyph turns amber and the confirm adds a warning.\n- Duration stepper [-] 3 MIN [+], range 1-15.\n- TRANSMIT 317x68u: 'FORCE' / 'AURORA 3 MIN · ALL 42 SRV'.\n- If an override is running, STOP and +3 MIN replace FORCE for that event.\n- A forced event starts on every server at a shared startAt. After it, the seeded clock resumes.\n\nCYCLE\n- Four phase keys Dawn/Day/Dusk/Night, each with a two-tone horizon swatch.\n- HOLD 5 / 10 / 30 min, SET PHASE, RESUME NATURAL CYCLE.\n\nSCHEDULE\n- The next 6 natural events from the seeded clock (time, event, spine, phase).\n- Each row has SKIP and SWAP keys, 60u tall.\n- Queued admin actions, each with CANCEL."
+  },
+  {
+   "name": "4 LUCK (server luck): the sample screen",
+   "controls": "- Tape 'SERVER LUCK'. Readout 'NOW x1 · OFF' on the left, 'CAP x32' on the right.\n- MULTIPLIER fader, 5 detents: x2 / x3 / x5 / x10 / x?.\n  - x? swaps the row for a thumbwheel: [-] x7 [+] SET, range x1.5-x20 in 0.5 steps. The server clamps it again.\n- DURATION fader, 5 detents: 5m / 15m / 30m / 60m / 2h.\n- Live maths line: 'Shovel x4 · snack x2 · server x3 = x24 · cap x32'. It uses the admin's own current factors.\n- TRANSMIT key 536x68u.\n- If server luck is already running in the chosen scope, the readout warns 'REPLACES x2 by Kayla (14:52 left)' and the confirm repeats it.\n- The running luck cartridge (bay) has +15 MIN and STOP."
+  },
+  {
+   "name": "5 EVENTS",
+   "controls": "Band switch: GOLD RUSH / LUCKY HOUR / SCHEDULE.\n\nGOLD RUSH\n- Scrolling row of layer keys 100x60u: RANDOM plus each layer name from the game's layer config.\n- Duration stepper, default 3 MIN, range 1-15.\n- TRANSMIT: 'GOLD RUSH · L3 CLAY · 3 MIN · ALL 42 SRV'. Uses the game's existing Gold Rush banner.\n\nLUCKY HOUR\n- Gives every online player in scope the existing x2 Lucky Hour.\n- Stacks 1-4 (15 min each).\n- Toggle 'also players who join while it runs'.\n- TRANSMIT.\n\nSCHEDULE\n- Queued transmissions, rows 536x60u: time, action, scope chip, CANCEL.\n- ADD picks a recent log action plus a delay of 5-240 min.\n- Stored in MemoryStore, so it runs even if this server closes."
+  },
+  {
+   "name": "6 PLAYERS",
+   "controls": "Band switch FIND / GIVE / MOD. The chosen player shows as a tape 'TARGET: BunnyBoss2015'.\n\nFIND\n- Search TextBox 400x60u plus SEARCH 125x60. Matches name, display name or UserId.\n- The scope sets the search area. A note reads 'Searching ALL 42 servers' or 'This server only'.\n- Rows 536x60u: 40u initials disc (colour from a UserId hash over 6 muted tones), name BuilderSans Bold 18u, @username dim, server chip 'HERE' or 'SRV 9C1E', JOIN key.\n\nGIVE\n- Readout 'Coins 1,204,550 · Dig Power 312 · Rebirth 4'.\n- Coins / Dig Power / Rebirths rows: field 160x60, ADD 80x60, SET 80x60. SET always confirms and shows old and new values.\n- Gear tier steppers: Shovel, Lantern, Cage, Backpack, Habitat.\n- Animal: species search; rarity keys Common to Celestial; mutation keys None plus 11; size stepper; GIVE.\n\nMOD\n- WARN (text + SEND).\n- MUTE 5 / 15 / 60 min.\n- KICK (reason).\n- BAN 1d / 7d / 30d / PERM with a required reason. Uses Players:BanAsync, universe-wide, 1.2 s hold.\n- UNBAN by ID.\n- While MOD is open the key-switch shows a lock tape 'SCOPE FIXED: UNIVERSE'.\n- KICK and BAN always confirm."
+  },
+  {
+   "name": "7 NETWORK (full width)",
+   "controls": "- VFD row: servers, players, oldest heartbeat age, 'OLD VERSION: 3'.\n- View switch BOARD / TABLE.\n- BOARD: one 60x60u cell per server, gap 11u, 12 per row. Each cell shows the player count, an occupancy fill from the bottom, a YOU ring for this server, an amber corner notch for an old place version, and a dimmed cell with a red dot when stale. After a transmission, cells pop green as acks arrive. Shows '+N' past 120 cells.\n- TABLE rows 856x60u:\n  - health lamp: green under 30 s, amber stale, red missing\n  - short id, HERE tag, players bar, uptime, version\n  - TUNE key: points THIS scope at that server; the lamp reads 'SRV 9C1E' with an amber outline until untuned\n  - JOIN key (TeleportAsync with ServerInstanceId)\n- Actions: PING ALL ('answered 42/42 in 1.3 s'), SOFT RESTART OLD VERSIONS (confirm), SOFT RESTART ALL (confirm, 1.5 s hold, message plus 30/60/120 s countdown)."
+  },
+  {
+   "name": "8 LOG (full width)",
+   "controls": "- Filter band: ALL, LUCK, SKY, CAST, EVENTS, MOD, NET, ISSUES (partial/refused/failed), plus a MINE toggle.\n- Rows 856x60u: time RobotoMono 17u, admin name and role, scope chip (ALL red / THIS cyan / SRV amber / UNIVERSE plum 150,70,130), action sentence, result Dymo chip tilted -2..+2° by request id (42/42 green, 41/42 amber, REFUSED red, FAILED black).\n- A late ack restamps the chip.\n- Tap to expand: raw args, per-server result with latency, missing ids, RESEND MISSING (idempotent), REPEAT (runs Preview again), STOP if still live.\n- Rows from other admins appear live, with a toast tape under the header for 2.5 s.\n- Stores the last 500 entries."
+  },
+  {
+   "name": "SETUP drawer (header SET; slides over the bay, 308u wide)",
+   "controls": "Rows 60u tall:\n- Key sounds ON/OFF.\n- Motion FULL/REDUCED (also follows GuiService.ReducedMotionEnabled).\n- Confirm HOLD 0.8 s / TAP.\n- THIS-scope confirm OFF/ON.\n- Scope on open THIS/LAST.\n- DRY RUN: the server validates and reports 'would apply on 42' but changes nothing. The brand plate shows a 'DRY RUN' tape.\n- Open key F2 / F4 / ;.\n- Panel size 100% / 110% (90% desktop only).\n- LINK TEST (no-op ping).\n- Read-only admin roster with roles."
+  }
+ ],
+ "sampleScreen": "SAMPLE = 4 LUCK page, ALL scope. Build idle view A plus states B, C and D on the same screen. In Studio only (RunService:IsStudio()), key P cycles A > B > C > D > A. Tapping the key-switch shows the THIS variant.\n\nPositions are panel units (x,y,w,h), then phone px | desktop px.\n\nSAMPLE DATA\n- 42 servers, 1,318 players; this server #7F3A with 23 players.\n- Selected: x3, 15 min. Server luck now x1 (off).\n- Running: Aurora sky, ALL, applied 41/42, 02:11 left. Gold Rush L3 Clay, THIS, 01:24 left.\n\nFRAME\n- Red outer stroke. Hazard tape scrolling.\n- Key slot at +40°. ALL lamp lit 'ALL / 42 SRV'. THIS lamp unlit 'THIS / #7F3A'.\n- TX/RX idle. Preset 4 LUCK latched with amber pip (phone x257, y320). AIR badge '2'. SKY and EVENTS pips pulse (they have running effects).\n\nLEFT DECK\n1. Tape (12,84,176,32) | (14,67,131,24) | (425,337,220,40).\n   - 'SERVER LUCK' SpecialElite 20u, ink 40,34,28 on 234,223,190, rotated -1.5°.\n   - Torn ends: three 6u squares in faceplate colour rotated 45° on each short edge.\n2. Readout well (202,84,346,32) | (156,67,258,24) | (662,337,433,40).\n   - 'NOW x1 · OFF' left-aligned, 'CAP x32' right-aligned, 10u padding, RobotoMono Bold 17u amber.\n   - Ghost 'x88 · 888' / 'CAP x88' in 64,46,22 underneath.\n3. 'MULTIPLIER' Michroma 17u dim (12,128,200,20) | (14,100) | (425,392).\n   - Fader row (12,150,536,60) | (14,116,400,45) | (425,420,670,75).\n   - Groove: 512x6u well at local (12,27), 1u highlight under it.\n   - Stops at local x 48 / 155 / 262 / 369 / 476; tick marks 2x8u above and below each.\n   - Unselected labels 'x2 x5 x10 x?' RobotoMono Bold 22u dim, on 64x28u faceplate patches centred on the stops.\n   - Cap 96x52u centred on stop 2 (local 107..203, 4..56), fader gradient, UICorner 6u, 4u depth strip, 'x3' RobotoMono Bold 22u amber.\n   - Five transparent TextButtons, 107x60u each, cover the row. Tap selects; dragging the cap follows the finger and snaps on release.\n4. 'DURATION' label (12,220) | (14,168) | (425,507).\n   - Fader row (12,242,536,60) | (14,185,400,45) | (425,535,670,75). Stops 5m / 15m / 30m / 60m / 2h; cap on 15m.\n5. Maths line (12,310,536,22) | (14,235,400,16) | (425,620,670,28). BuilderSans Medium 17u dim: 'Shovel x4 · snack x2 · server x3 = x24 · cap x32'.\n6. TRANSMIT key (12,340,536,68) | (14,258,400,51) | (425,657,670,85).\n   - Fill gradient 236,60,42 to 104,22,16. Stroke 2u 255,118,94. 2u top highlight. 4u depth strip. UICorner 8u.\n   - Glyph: three clipped rings 10/20/30u, 2u cream stroke, centred at local (36,34).\n   - Line 1 'TRANSMIT' Michroma 24u 255,240,228 at local (80,8,440,28).\n   - Line 2 'x3 LUCK · 15 MIN · ALL 42 SERVERS' RobotoMono 17u 255,214,200 at local (80,40,440,20).\n\nMONITOR BAY (560,84,308,324) | (423,67,230,242) | (1110,337,385,405)\n- Header (572,92,284,24): 12u red dot pulsing, then 'ON AIR' Michroma 17u cream. Right-aligned chip '2' (26u, red fill, RobotoMono Bold 17u).\n- Cart 1 (572,124,284,76) | (432,97,212,57) | (1125,387,355,95).\n  - Body 50,45,39, UICorner 6u. Spine 8u at local x0 in Neon 255,84,214.\n  - Title 'AURORA' BuilderSans Bold 20u at local (16,6,120,24).\n  - Chip 'ALL' (44x22u, red fill, RobotoMono Bold 17u cream) at local (16,40), then '41/42' RobotoMono Bold 17u amber at local (66,41).\n  - Countdown '02:11' RobotoMono Bold 24u amber, right-aligned at local (124,6,84,30), ghost '88:88' behind; colon blinks.\n  - Progress bar 2u at local (16,68), 192u long, amber, at 73%.\n  - STOP key (788,132,60,60) | (593,102,45,45) | (1395,397,75,75): fill 120,26,20, stroke 2u 255,90,70, 14u cream square at local (23,12), 'STOP' RobotoMono Bold 17u at local y34.\n- Cart 2 (572,208,284,76) | (432,159,212,57) | (1125,492,355,95).\n  - Spine 240,170,40. Title 'GOLD RUSH'. Chip 'THIS' (52x22u, 18,58,64 fill, cyan stroke). 'L3 Clay' dim. Countdown '01:24'.\n  - STOP (788,216,60,60) | (593,165,45,45).\n- Log tail (572,296,284,108) | (432,225,212,81) | (1125,602,355,135). One TextButton that opens LOG.\n  - 'LOG' Michroma 17u at local y4. Four lines, RobotoMono Medium 17u, 20u pitch from local y26:\n    - '21:04 ALL AURORA 41/42' ('ALL' red, '41/42' amber)\n    - '20:58 THIS GOLD RUSH OK' ('THIS' cyan, 'OK' green)\n    - '20:40 ALL LUCK REFUSED' ('REFUSED' on a red Dymo chip)\n    - '20:31 ALL CAST FAILED' ('FAILED' on a black chip with 255,96,76 text)\n\nSTATE B: CONFIRM (hold frozen at 60%)\n- Dim black 0.45 over y76..492 only. The header, key-switch and hazard tape stay bright.\n- Card (160,110,560,272) | (124,86,418,203) | (610,370,700,340).\n  - Border: 10u hazard ring made with the tile technique. Inner fill 22,19,17 inset 10u.\n  - Red Dymo tape 'CONFIRM BROADCAST' Michroma 17u 255,244,236 on 190,40,30, rotated +1°, at (186,124,250,30) | (144,97,187,22).\n  - Statement (186,162,508,72) | (144,125,379,54) | (642,435,635,90): BuilderSans Bold 28u cream, up to 2 lines, 'x3 luck for 15 min on ALL 42 servers'.\n  - Facts (186,240,508,66) | (144,183,379,49): RobotoMono 17u, labels dim in a 90u column, values cream:\n    - 'REACH   42 servers · ~1,318 players'\n    - 'ENDS    21:19 server time (in 15:00)'\n    - 'STACKS  with personal luck · cap x32'\n  - CANCEL (186,312,180,60) | (144,237,134,45) | (642,622,225,75): key cap, 'CANCEL' Michroma 17u.\n  - HOLD TO TRANSMIT (380,312,314,60) | (288,237,234,45) | (885,622,393,75): red gradient. Amber fill frame at transparency 0.35 covers 60% from the left. Label 'KEEP HOLDING' Michroma 17u.\n\nSTATE C: SENT (inside the transmit key)\n- Line 1 'TRANSMITTING'. Line 2 'SENT · ACK 17/42' amber.\n- An 80u light bar (white at transparency 0.8) sweeps left to right every 0.6 s.\n- Ack bar at local (318,44): 42 segments 4x10u, 1u gap (210u). 17 green, 25 at 60,54,48.\n- TX lamp blinks at 4 Hz; RX flashes 80 ms per ack.\n\nSTATE D: PARTIAL (transmit slot becomes a well 16,14,12, 536x68u)\n- Amber 16u lamp at (24,354).\n- Cream tape 'APPLIED ON 41 OF 42' RobotoMono Bold 17u ink at (48,346,214,28), rotated -0.5°.\n- Ack bar (48,382,210,10): 41 green, 1 hollow with a 1u red stroke.\n- RESEND TO 1 (270,344,150,60) | (206,261,112,45) and DETAILS (431,344,117,60) | (327,261,87,45): key caps, RobotoMono Bold 17u.\n- A new cart 'x3 LUCK' (spine 255,204,72, chip ALL, '41/42', '15:00') slides into the top of the bay. Cart 2 moves down, and the bay list scrolls.\n- The AIR badge becomes 3, and the log tail gains '21:05 ALL LUCK x3 41/42'.\n\nTHIS VARIANT (tap the key-switch)\n- Cyan stroke and a solid cyan tape line. THIS lamp lit.\n- TRANSMIT gradient 40,130,142 to 18,58,64, stroke 2u cyan, text 230,250,252, line 2 'x3 LUCK · 15 MIN · THIS SERVER #7F3A'.\n- Fires on one tap, then shows a 5 s UNDO key in the slot.\n- Fire keys recolour in a domino wave.",
+ "signature": [
+  "Hand-applied masking-tape labels in SpecialElite. Each is tilted a little differently (-1.5°, +1°, -0.5°) and has torn ends drawn from small rotated squares.",
+  "VFD ghost segments: every amber readout shows a dim 88:88 behind the live digits, with a colon that blinks at 1 Hz. On power-on all ghosts flash full bright for 0.15 s.",
+  "The turning key-switch between two two-line lamps. Turning it to ALL changes the whole box: red stroke, hazard tape, red lamp, a domino recolour across the fire keys, and the live reach printed in every verb.",
+  "Broadcast cartridges with mutation-colour spines for running effects and sky picks. They slide in, count down and eject to the right.",
+  "A 42-segment ack bar plus TX/RX lamps: the server acknowledgements are visible one segment at a time. A missing server stays a hollow red segment.",
+  "Hardware in the dead zone: a vent grille sits under Roblox's top-left buttons, corner screws have different slot angles, and result chips are tilted Dymo stamps."
+ ],
+ "confirmAndStates": "CONFIRM RULES\n- Hold confirm (0.8 s; 1.2 s for BAN; 1.5 s for RESTART ALL) is required for:\n  - ALL scope or a tuned server, plus any gameplay action: luck, sky, cycle, Gold Rush, Lucky Hour, STOP ALL, soft restart\n  - in any scope: KICK, BAN, and currency SET\n- Flow:\n  1. The client sends Preview(req).\n  2. The server replies with a sentence built from live numbers, the fact lines and a single-use token (30 s).\n  3. The cover shows them, and Max holds the button.\n  4. The client sends Execute(token, expect).\n- If the server count changes while the cover is open, the server pushes a new preview. The text updates and the hold re-arms.\n- If the token expires, the cover reads 'Numbers changed, review again' and calls Preview again.\n- THIS-scope gameplay actions fire on one tap, with a 5 s UNDO.\n- Messages in any scope: no confirm. The key becomes 'SENDING IN 3 · TAP TO ABORT' with an amber bar draining over 3 s.\n- STOP on a cart is two-tap: the first tap shows red 'TAP AGAIN' for 3 s. Stopping never needs a hold, except STOP ALL in ALL scope, which opens the cover.\n\nRESULT STATES (in the transmit slot, plus the TX/RX lamps, plus a log row)\n- SENT: 'TRANSMITTING' with the sweep bar. Line 2 'SENT · ACK n/42'. Segments fill as acks arrive. The key is locked until a final state arrives, or 10 s at most.\n- APPLIED: green lamp plus tape 'APPLIED ON 42 OF 42 SERVERS' for 3 s. Then the key resets and the cart slides in.\n- PARTIAL: amber lamp plus tape 'APPLIED ON 41 OF 42', with RESEND TO 1 and DETAILS (missing id 9C1E, last heartbeat 40 s ago). One automatic resend after 5 s. A late ack within 15 s upgrades it to APPLIED and restamps the log.\n- REFUSED: red Dymo 'REFUSED · <reason>', 'Nothing changed.', and a DISMISS key. Reasons: NOT AN ADMIN, NO PERMISSION (MOD), COOLDOWN 8 s, x25 OVER LIMIT (MAX x20), MESSAGE FILTERED, TOKEN EXPIRED, CONFLICT: Kayla changed luck 3 s ago.\n- FAILED: black Dymo with red text, 'FAILED · NO SERVER REPLIED' or 'FAILED · PUBLISH ERROR', plus RETRY. Triggered by 0 acks after 10 s or a publish error. If only the origin server applied, it shows PARTIAL 1 OF 42 instead.\n- LINK LOST: no Push for 15 s. The brand line 2 blinks 'LINK LOST · RETRYING', fire keys grey out (cap 44,40,36, text 110,102,92), and countdowns freeze in grey.\n- DRY RUN: the result reads 'WOULD APPLY ON 42'.\n- Every state shows a word and a lamp, never colour alone.\n\nLIVE EFFECTS\n- Countdown = endsAt - workspace:GetServerTimeNow(), updated at 1 Hz.\n- In the last 60 s the digits turn red and blink at 1 Hz (steady in reduced motion).\n- At 0 the cart ejects, the AIR badge drops, and the log adds 'x3 luck ended'.\n- Carts show applied n/m for their whole life, and who started them.\n\nLOG\n- Every Preview, Execute and refusal writes: time, admin, role, scope, action and args, result.",
+ "motion": "All motion uses TweenService.\n- OPEN (0.22 s, Quint Out): panel rises 24u and fades in. Then power-on: lamps flash left to right 40 ms apart, and VFD ghosts flash full for 0.15 s.\n- CLOSE (0.16 s, Quad In): panel drops 16u and fades. The puck pops in (UIScale 0.8 to 1, 0.14 s, Back Out).\n- KEY PRESS: cap down 3u, depth strip 4u to 1u, 8% darker (0.06 s, Quad Out). Release in 0.10 s, Back Out. Desktop hover lightens 6% (0.08 s).\n- PAGE SWITCH: the old preset pops up (0.10 s) and the new one latches with its pip. Content crossfades with a 12u slide (0.18 s, Quint Out). The bay does not move. Pages are built lazily.\n- KEY-SWITCH:\n  - Slot rotates ±40° (0.22 s, Back Out). Lamps crossfade (0.15 s).\n  - Frame stroke colour changes (0.25 s).\n  - Going ALL: hazard tape wipes in from the left (0.25 s, Quint Out), and the ALL lamp blinks twice (80 ms on, 60 ms off, on).\n  - Fire keys recolour in a domino wave (25 ms stagger, 0.12 s each, 1u bump).\n- FADER: the cap follows the drag 1:1 (RenderStepped only while dragging) and snaps to the nearest detent (0.18 s, Quint Out).\n- CONFIRM: dim fades in (0.15 s). The card scales 0.96 to 1 and fades in (0.16 s, Quint Out). The hold fill is linear over 0.8 s, drains in 0.15 s on early release, and ends with a 60 ms cream flash.\n- CARTS: slide in from the right 40u (0.25 s, Quint Out). Eject right 60u with a fade (0.2 s, Quad In). The list re-flows (0.18 s).\n- ACK SEGMENTS: each pops UIScale 1 to 1.15 to 1 (90 ms) as it turns green.\n- DYMO STAMP: lands from 1.4x and transparency 0.5 (0.12 s, Back Out). A REFUSED key shakes ±4u, 3 cycles in 0.24 s.\n- LIVE INDICATORS:\n  - ON AIR dot: sine pulse, transparency 0 to 0.6, 1.2 s period.\n  - TX blinks at 4 Hz in flight. RX flashes 80 ms per ack.\n  - Hazard tape scrolls at 16u/s. Colon blinks at 1 Hz. Transmit sweep crosses in 0.6 s.\n  - One shared 1 Hz loop drives all countdowns and progress bars.\n- REDUCED MOTION (SETUP or GuiService.ReducedMotionEnabled): no slides, waves, scrolling or blinks; crossfades of 0.1 s only. Colour changes and the hold fill stay.",
+ "serverApi": "REMOTES\n- Created by the server in ReplicatedStorage.AdminTX.\n- RemoteFunction Hello() returns:\n  {isAdmin, me={userId,name,role='OWNER'|'ADMIN'|'MOD',perms}, thisServer='7F3A', serverCount=42, countFresh=true, players=1318,\n   effects={...}, sky={phase='Night', current={id,forced,by,endsAt}|nil, next={{id,startsAt},...}},\n   luck={mult,endsAt,by}|nil, logTail={...4},\n   limits={luck={2,3,5,10}, luckCustom={1.5,20}, maxMinutes=120}, dryRun=false}\n- RemoteFunction Preview(req) returns:\n  - {ok=true, token, summary='x3 luck for 15 min on ALL 42 servers', facts={{'REACH','42 servers · ~1,318 players'},{'ENDS','21:19 server time (in 15:00)'},{'STACKS','with personal luck · cap x32'},{'OVERLAP','replaces x2 by Kayla (14:52 left)'}}, servers=42, needsConfirm=true, holdSeconds=0.8}\n  - or {ok=false, code, text}\n- RemoteEvent Execute({token, expect=42}) for confirmed actions, or Execute(req) for actions that need no confirm.\n- RemoteEvent Stop({effectId}). STOP ALL goes through Preview.\n- RemoteFunction Query, read-only and rate-limited: {kind='players', q, scope} | {kind='player', userId} | {kind='servers'} | {kind='log', cursor, filter}.\n- RemoteEvent Push (server to client):\n  - {type='tx', reqId, phase='sent'|'progress'|'applied'|'partial'|'refused'|'failed', acks, total, missing={'9C1E'}, code, text, dryRun}\n  - {type='preview', token, summary, facts, servers} (re-arm on a count change)\n  - {type='effects', list={{id, kind, label='x3 LUCK', scope='ALL'|'THIS'|'SRV', by, endsAt, color, applied, total}}}\n  - {type='network', servers, players, list}\n  - {type='log', entry={id, t, admin, role, scope, action, args, sentence, result, applied, total}}\n  - {type='beat', t} every 5 s. The client shows LINK LOST after 15 s without a Push.\n\nREQUEST SHAPE\n{action, scope={kind='ALL'}|{kind='THIS'}|{kind='SERVER', id='9C1E'}, args, clientReqId=HttpService:GenerateGUID(false)}\n\nACTIONS\n- Messages: Msg.Banner {text<=120, style='INFO'|'HYPE'|'ALERT', seconds 5|8|12|20, sign}; Msg.Chat {text}; Msg.Countdown {text, seconds}; Poll.Start {q<=80, options 2-4 x<=24, seconds 30|60|120}; Poll.End {id}\n- Sky: Sky.Force {eventId in MudRain|Blizzard|GoldenHour|LavaMoon|ToxicFog|Aurora|Thunderstorm|Starlight|Eclipse|RainbowSky|MeteorShower, minutes 1-15, autoTime}; Sky.Clear; Sky.Extend {effectId, minutes}; Sky.Skip {occurrence}; Sky.Swap {occurrence, eventId}; Cycle.Set {phase='Dawn'|'Day'|'Dusk'|'Night', minutes}; Cycle.Resume\n- Luck: Luck.Set {mult in {2,3,5,10} or 1.5-20 step 0.5, minutes 1-120}; Luck.Extend {effectId, minutes}\n- Events: Event.GoldRush {layer|'random', minutes 1-15}; Event.LuckyHourAll {stacks 1-4, includeJoiners}\n- Schedule: Schedule.Add {delayMin 5-240, action}; Schedule.Cancel {id}\n- Players: Player.Give {userId, field='Coins'|'DigPower'|'Rebirths', op='ADD'|'SET', value}; Player.Gear {userId, gear='Shovel'|'Lantern'|'Cage'|'Backpack'|'Habitat', tier}; Player.GiveAnimal {userId, species, rarity, mutation|nil, size}\n- Moderation: Mod.Warn {userId, text}; Mod.Mute {userId, minutes 5|15|60}; Mod.Kick {userId, reason}; Mod.Ban {userId, days 1|7|30|-1, reason}; Mod.Unban {userId}; Player.Join {userId}\n- Servers: Server.SoftRestart {which='OLD'|'ALL', seconds, message}; Server.Ping\n- Effects: Effect.Stop {effectId}; Effect.StopAll {scope}\n\nSERVER WORK (server-authoritative; the client never decides an outcome)\n1. Check the admin on every call: UserId allowlist in a ServerScriptService module, optional group rank, and role permission per action. A MOD may only use Msg.*, Mod.Warn, Mod.Mute and Mod.Kick.\n2. Rate limits: 1 Execute per 2 s and 20 per minute per admin. Idempotency on clientReqId.\n3. Validate and clamp args. Unknown actions are refused.\n4. Text goes through TextService:FilterStringAsync, then GetNonChatStringForBroadcastAsync, on the origin server. If filtering fails, the result is FAILED and nothing is sent.\n5. Tokens are single-use and expire after 30 s. If state changed since the Preview, refuse with CONFLICT.\n6. Origin applies locally, then MessagingService:PublishAsync('ATX_CMD', {reqId, origin=JobId, action, args, scope, by, startAt=GetServerTimeNow()+2, endsAt}). The payload stays under 1 KB, and one publish is sent per action.\n7. Every server subscribes, checks the scope target, applies, then publishes 'ATX_ACK' {reqId, server, ok, code, ms}.\n8. Origin streams progress (throttled to 4 per second), closes at 8 s with applied/partial/failed, and upgrades late acks up to 15 s.\n9. The server list comes from MemoryStoreSortedMap 'ATX_Servers': key JobId, value {players, max, version, startedAt}, refreshed every 20 s, expiry 60 s.\n10. Timed effects live in MemoryStoreHashMap 'ATX_Effects' {kind, args, scope, by, startAt, endsAt}. Servers poll it every 15 s and on boot, so missed or new servers catch up. STOP deletes the entry and publishes Effect.Stop.\n11. Server luck joins the throw product: shovel x snack x timed boosts x serverLuck, clamped to x32.\n12. A forced sky event overrides the seeded clock until endsAt; then the natural schedule resumes.\n13. Bans use Players:BanAsync / UnbanAsync. JOIN uses TeleportService:TeleportAsync with TeleportOptions.ServerInstanceId.\n14. Player targets in ALL scope are found through MemoryStore 'ATX_Players' (userId to JobId).\n15. Log: MemoryStore holds the recent 50; DataStore 'ATX_Log' holds the last 500 in chunks. Every entry is pushed live to all admins.\n16. DRY RUN: validate and ask servers for a no-op ack. Nothing is applied.",
+ "risks": "ROBLOX TOP-LEFT ZONE\n- x<210u, y<63u on phone holds only the vent grille (Active=false). The first tappable item, the key-switch, starts at 297 px.\n\nTEXT ON SMALL SCREENS\n- 17u is 12.7 px at scale 0.746.\n- Below 0.746 the bay collapses into a drawer instead of shrinking the deck.\n- The 90% size is desktop only. TextScaled is never used. A TextBounds step-down stops at 17u, then the label truncates.\n\nMICHROMA WIDTH\n- About 16u per character. Michroma is used only for labels of 6-12 characters.\n- Long strings use RobotoMono (10.2u per character at 17u) or BuilderSans (about 9u).\n- Log tail lines are capped at 22 characters to fit 260u.\n\nCONTRAST\n- Dim ink raised to 164,154,138 (about 4.9:1). Cream on graphite is about 12:1; amber on the well about 9:1. Ghosts at 64,46,22 never read as digits.\n- Only tapes and stamps rotate, by 2° or less, and only on text of 17u or more.\n\nROTATION AND CLIPPING\n- No clip container is ever rotated.\n- The hazard tape uses square UIGradient tiles in an unrotated clip frame, moved as one strip (about 90 frames).\n\nSCOPE ACCIDENTS\n- Scope resets to THIS on open and has no hotkey.\n- Six signals: key angle, lit lamp, frame stroke, tape pattern, reach in the verb, and the confirm sentence.\n- Red vs cyan stays distinct for colour-blind admins, and the text alone is enough.\n- The confirm sentence comes from the server. The token is single-use. The hold re-arms on a count change. DRY RUN is available for rehearsal.\n\nMESSAGINGSERVICE IS NOT GUARANTEED\n- The ack count shows the truth (41/42). The panel offers resend and auto-retries once.\n- MemoryStore effects heal missed servers within 15 s.\n- Publishes stay within budget: one per action, payloads under 1 KB.\n\nPHONE KEYBOARD AND CHAT\n- Text fields sit in the top 40% of the plate. The chat window is hidden while the panel is open.\n\nHOTKEYS\n- 1-8 would equip Backpack tools. They are sunk through ContextActionService only while the panel is open and no TextBox has focus, and unbound on close.\n\nGLYPHS\n- Every icon (X, stop square, waves, sun, crescent, lock, chevrons, plus/minus) is drawn from frames and UICorner.\n- Text uses only letters, digits, x and the middle dot.\n\nPERFORMANCE (iPhone 7)\n- No CanvasGroups. Pages are built lazily and hidden pages are Visible=false.\n- One 1 Hz countdown loop. RenderStepped runs only during a fader drag. The Board is virtualized past 120 cells.\n\nSECURITY\n- Non-admins never receive the GUI. Every remote re-checks admin, role, rate and args, and refuses with NOT_ADMIN.\n- The log is written on the server; the client cannot edit or hide it."
+}

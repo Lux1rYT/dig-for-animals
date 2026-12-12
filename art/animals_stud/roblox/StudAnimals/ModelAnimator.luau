@@ -5,6 +5,116 @@
 local Animator = {}
 Animator.__index = Animator
 
+-- GROUND LOCK (launch fix, 2026-12-09). The placeholder clips (art/animals_stud/clips.py) pitch bodies, bob roots and
+-- swing limbs without looking at the ground, so about 60 animals pushed feet, tails or wings under it; the size tiers
+-- (longer wings, tails and tentacles at Huge and up) pushed more. On the first build of a species at a size and mutation,
+-- every key of every clip is posed on that very model and its lowest visible part measured (also half-way to each
+-- neighbouring key, because keys are blended); Step then lifts the root by just enough that nothing goes below the
+-- floor: the ground under the model, or its rest pose's own lowest point if it was designed lower. A floating or flying
+-- animal keeps its bob as long as it stays above the ground. Clip scale tables (the Shark's Inflate) are not measured.
+-- Animator.GroundLock = false turns it off (to compare). The table is cached per clips module, size, mutation and scale.
+Animator.GroundLock = true
+local LIFTS = setmetatable({}, { __mode = "k" })
+
+-- the chain of joints (parents first) with their fixed offsets, and every visible part as the joint part it rides on
+-- (through its welds) plus its fixed offset from it, so that posing a part is one multiply
+local function rig(self, model: Model)
+	local joints, onJoint = {}, { [model.PrimaryPart] = true }
+	for _, bone in self.Order do
+		local m = self.Motors[bone]
+		if m then
+			table.insert(joints, { bone, m.Part0, m.Part1, m.C0, m.C1:Inverse() })
+			onJoint[m.Part1] = true
+		end
+	end
+	local parts = {}
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") and p ~= model.PrimaryPart and p.Transparency < 1 and not p:GetAttribute("Aura") then
+			local off, q, depth = CFrame.identity, p, 0
+			while q and not onJoint[q] do
+				local w = q:FindFirstChildOfClass("Weld")
+				depth += 1
+				if not w or not w.Part0 or depth > 8 then
+					q = nil
+				else
+					off = w.C0 * w.C1:Inverse() * off
+					q = w.Part0
+				end
+			end
+			if q then
+				table.insert(parts, { q, off, p.Size / 2 })
+			end
+		end
+	end
+	return joints, parts
+end
+
+-- the lowest visible part (Y in the Root part's space) with the bones turned by pose (bone -> Transform)
+local function lowestPart(root: BasePart, joints, parts, pose)
+	local world = { [root] = CFrame.identity }
+	for _, j in joints do
+		local p0 = world[j[2]]
+		if p0 then
+			world[j[3]] = p0 * j[4] * (pose[j[1]] or CFrame.identity) * j[5]
+		end
+	end
+	local low = math.huge
+	for _, r in parts do
+		local base = world[r[1]]
+		if base then
+			local cf, s = base * r[2], r[3]
+			local y = cf.Y - (math.abs(cf.XVector.Y) * s.X + math.abs(cf.YVector.Y) * s.Y + math.abs(cf.ZVector.Y) * s.Z)
+			if y < low then
+				low = y
+			end
+		end
+	end
+	return low
+end
+
+local function blend(a, b, u)
+	local pose = {}
+	for bone, cf in a do
+		pose[bone] = cf:Lerp(b[bone], u)
+	end
+	return pose
+end
+
+-- lift per key per clip for this model: how far the root must rise so the lowest part stays on the floor
+local function groundLifts(self, model: Model, clips, size: number)
+	local byClips = LIFTS[clips]
+	if not byClips then
+		byClips = {}
+		LIFTS[clips] = byClips
+	end
+	local key = string.format("%s|%s|%.4f", tostring(model:GetAttribute("Size")), tostring(model:GetAttribute("Mutation")), size)
+	if byClips[key] then
+		return byClips[key]
+	end
+	local root = model.PrimaryPart
+	local joints, parts = rig(self, model)
+	local floor = math.min(0, lowestPart(root, joints, parts, {}))
+	local out = {}
+	for name, clip in self.Clips do
+		local keys, low = clip.Keys, {}
+		for i, k in keys do
+			low[i] = lowestPart(root, joints, parts, k[2])
+		end
+		local mid = {} -- half-way between key i and i + 1 (keys are blended, so the low point can fall between them)
+		for i = 1, #keys - 1 do
+			mid[i] = lowestPart(root, joints, parts, blend(keys[i][2], keys[i + 1][2], 0.5))
+		end
+		local lifts = {}
+		for i in keys do
+			local worst = math.min(low[i], mid[i - 1] or math.huge, mid[i] or math.huge)
+			lifts[i] = math.max(0, floor - worst)
+		end
+		out[name] = lifts
+	end
+	byClips[key] = out
+	return out
+end
+
 function Animator.new(model: Model, data, clips)
 	local self = setmetatable({}, Animator)
 	self.Fps = data.Fps or 30
@@ -64,6 +174,12 @@ function Animator.new(model: Model, data, clips)
 	self.Time, self.Speed = 0, 1
 	self.Scale = {} -- current local scale per bone
 	self.Applied = {} -- last accumulated scale written to parts
+	-- ground lock: the lift per key, and "up" in the root joint's Transform space
+	self.Lift, self.Lifts = 0, nil
+	if Animator.GroundLock and self.Motors[self.Order[1]] then
+		self.Lifts = groundLifts(self, model, clips, size)
+		self.Up = self.Motors[self.Order[1]].C0.Rotation:Inverse() * Vector3.yAxis
+	end
 	return self
 end
 
@@ -71,11 +187,11 @@ local function sample(keys, frame)
 	for i = 1, #keys - 1 do
 		local a, b = keys[i], keys[i + 1]
 		if frame <= b[1] then
-			return a, b, math.clamp((frame - a[1]) / (b[1] - a[1]), 0, 1)
+			return a, b, math.clamp((frame - a[1]) / (b[1] - a[1]), 0, 1), i, i + 1
 		end
 	end
 	local last = keys[#keys]
-	return last, last, 0
+	return last, last, 0, #keys, #keys
 end
 
 -- returns the clip duration in seconds
@@ -86,6 +202,7 @@ function Animator:Play(name: string, loop: boolean, fade: number?)
 		snapS[bone] = self.Scale[bone] or Vector3.one
 	end
 	self.From, self.FromS, self.Fade, self.FadeT = snap, snapS, fade or 0.2, 0
+	self.FromLift = self.Lift or 0
 	self.Name, self.Clip, self.Loop, self.Time = name, self.Clips[name], loop, 0
 	return self.Clip.Length / self.Fps
 end
@@ -137,7 +254,7 @@ function Animator:Step(dt: number)
 			frame = clip.Length
 		end
 	end
-	local a, b, u = sample(clip.Keys, frame)
+	local a, b, u, ia, ib = sample(clip.Keys, frame)
 	self.FadeT += dt
 	local f = if self.Fade > 0 then math.min(self.FadeT / self.Fade, 1) else 1
 	local scaled = false
@@ -158,6 +275,19 @@ function Animator:Step(dt: number)
 	end
 	if scaled then
 		self:_applyScale()
+	end
+	-- ground lock: raise the root by the keys' lift, blended like the pose
+	local lifts = self.Lifts and self.Lifts[self.Name]
+	if lifts then
+		local lift =(lifts[ia] or 0) + ((lifts[ib] or 0) - (lifts[ia] or 0)) * u
+		if f < 1 then
+			lift = self.FromLift + (lift - self.FromLift) * f
+		end
+		self.Lift = lift
+		if lift > 0 then
+			local root = self.Motors[self.Order[1]]
+			root.Transform = CFrame.new(self.Up * lift) * root.Transform
+		end
 	end
 end
 

@@ -1,5 +1,6 @@
 # Nebula Ram (imaginary, space, showpiece, Mythic): Traits: 1 four ivory horns with gold rings and glowing aqua tips: the big pair in a full double curl round the ears (the widest part head-on), a smaller pair sweeping up and out from the sides of the brow; 2 a sleek violet coat (a bighorn, not a woolly sheep) with a two-armed spiral galaxy of ivory on each flank that echoes the horns, a white rump and muzzle; 3 navy legs with gold hoof bands, a navy face mask with glowing slit eyes under violet brows, the right foreleg raised to paw the cratered asteroid it stands on (the Mythic base, on the root bone so it bobs with the walk).
-# Sample of three, not on the roster: see the vault note "Dig for Animals - Imaginary Animals (sample of three)".
+# On the roster since 2026-12-07 (Star Side, Mythic, 1 in 25,000,000; Max let the animals chat pick): see the vault note
+# "Dig for Animals - Imaginary Animals (sample of three)".
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from kit import Animal
@@ -41,9 +42,12 @@ for name, y in (('leg.%', -2.0), ('hind.%', 2.0)):
         bn = name.replace('%', s); x = 0.95 * sx
         A.bone(bn, (x, y, 3.5), (x, y, G))
         if bn == 'leg.R':                                                    # raised and bent: knee forward, hoof off the rock
+            # Q2 (b), 2026-12-07: both parts one width with a short overlap and a knee box over the joint (the long
+            # overlaps stuck out as a jagged shape behind the near leg in the side view)
             k, f = (x, y - 0.6, 2.65), (x, y - 0.3, G + 0.95)
-            A.limb((x, y, 3.8), k, 0.8, 0.8, 'N1', bn, extend=0.3)
-            A.limb(k, f, 0.74, 0.74, 'N1', bn, extend=0.3)
+            A.limb((x, y, 3.8), k, 0.78, 0.78, 'N1', bn, extend=0.12)
+            A.limb(k, f, 0.78, 0.78, 'N1', bn, extend=0.12)
+            A.b(k[1] - 0.42, k[1] + 0.36, x - 0.41, x + 0.41, k[2] - 0.38, k[2] + 0.38, 'N1', bn)   # the knee
             hoof(bn, x, f[1] + 0.05, G + 0.45)
         else:
             A.b(y - 0.4, y + 0.4, x - 0.4, x + 0.4, G + 0.55, 3.85, 'N1', bn)
@@ -64,15 +68,19 @@ for a0 in (0, 180):
         for sx in (1, -1):
             A.limb((P[i][0] * sx, P[i][1], P[i][2]), (P[i + 1][0] * sx, P[i + 1][1], P[i + 1][2]), 0.1, 0.26, 'GX', 'body', extend=0.12)
 A.s(Y0 - 0.2, Y0 + 0.2, 1.72, 1.82, Z0 - 0.2, Z0 + 0.2, 'GX')
-A.bone('tail1', (0, 3.05, 5.5), (0, 3.5, 4.9))
-A.b(3.05, 3.35, -0.35, 0.35, 4.7, 5.6, 'N1', 'tail1')                      # short dark tail on the white rump
+A.bone('tail1', (0, 3.0, 5.5), (0, 3.6, 4.85))
+A.limb((0, 2.95, 5.55), (0, 3.6, 4.85), 0.7, 0.55, 'N1', 'tail1', extend=0.1)    # short dark tuft sticking out back and down
+                                                                           # from the white rump (Q2 (b): a flat patch on the rump was
+                                                                           # missing from the side silhouette)
 
 # ---- head: violet skull, navy face mask, white muzzle, glowing slit eyes; the top cap stays plain for the crown ----
 A.bone('head', (0, -3.0, 6.3), (0, -3.0, 7.8))
-A.b(-3.9, -2.55, -0.85, 0.85, 4.6, 7.1, 'V1', 'head')                      # neck, sunk into the chest
+A.b(-3.9, -2.55, -0.85, 0.85, 4.6, 7.1, 'V4', 'head')                      # neck, sunk into the chest, in the darkest tone: head-on
+                                                                           # its front shows under the muzzle as a notch (Q2 (b))
 A.b(-5.2, -3.4, -1.05, 1.05, 6.0, 7.7, 'V1', 'head')                       # skull
 A.b(-5.0, -3.6, -0.8, 0.8, 7.7, 7.95, 'V2', 'head')                        # top cap (the crown lands here)
-A.b(-5.0, -3.6, -0.8, 0.8, 5.8, 6.0, 'V4', 'head')                         # jaw underside
+A.b(-5.0, -3.6, -0.8, 0.8, 5.45, 6.0, 'V4', 'head')                        # jaw underside, deep enough to show under the muzzle
+                                                                           # head-on as a dark notch (Q2 (b): the head merged with the chest)
 A.b(-5.45, -5.15, -1.08, 1.08, 5.95, 7.75, 'N1', 'head')                   # navy face mask
 A.b(-6.3, -5.25, -0.72, 0.72, 5.75, 6.7, 'I1', 'head')                     # white muzzle
 A.b(-6.15, -5.4, -0.5, 0.5, 6.7, 6.85, 'N1', 'head')                     # the mask runs down the nose bridge; the muzzle front stays
@@ -89,9 +97,9 @@ def unit(a, c):
     d = [c[k] - a[k] for k in range(3)]; L = math.sqrt(sum(v * v for v in d)); return [v / L for v in d]
 
 
-def horn(pts, w0, w1, rings):
+def horn(pts, w0, w1, rings, tip=True):
     """a horn through pts (given for the left side, mirrored): segments tapering w0 to w1, gold rings at the given
-    joints, a glowing tip"""
+    joints, a glowing tip (tip=False: none; the big curl's tip ends inside the spiral, where a glow read as a gem)"""
     n = len(pts) - 1
     for sx in (1, -1):
         P = [(p[0] * sx, p[1], p[2]) for p in pts]
@@ -101,8 +109,9 @@ def horn(pts, w0, w1, rings):
         for j in rings:
             d = unit(P[j - 1], P[j + 1]); w = wd(j) + 0.16
             A.limb(tuple(P[j][k] - 0.15 * d[k] for k in range(3)), tuple(P[j][k] + 0.15 * d[k] for k in range(3)), w, w, 'G1', 'head')
-        d = unit(P[n - 1], P[n])
-        A.limb(tuple(P[n][k] - 0.1 * d[k] for k in range(3)), tuple(P[n][k] + 0.4 * d[k] for k in range(3)), w1 * 0.8, w1 * 0.8, 'GL', 'head')
+        if tip:
+            d = unit(P[n - 1], P[n])
+            A.limb(tuple(P[n][k] - 0.1 * d[k] for k in range(3)), tuple(P[n][k] + 0.4 * d[k] for k in range(3)), w1 * 0.8, w1 * 0.8, 'GL', 'head')
 
 
 def spiral(cy, cz, a0, a1, r0, r1, x0, x1, n):
@@ -115,6 +124,6 @@ def spiral(cy, cz, a0, a1, r0, r1, x0, x1, n):
     return out
 
 
-horn(spiral(-3.45, 6.75, 120, -320, 1.15, 0.55, 0.85, 2.4, 11), 0.95, 0.5, (3, 6, 9))      # big pair: a double curl round the ear
+horn(spiral(-3.45, 6.75, 120, -320, 1.15, 0.55, 0.85, 2.4, 11), 0.95, 0.5, (3, 6, 9), tip=False)   # big pair: a double curl round the ear
 horn([(1.0, -4.85, 7.55), (1.4, -4.98, 8.05), (1.95, -4.9, 8.4), (2.45, -4.7, 8.55)], 0.62, 0.4, (1,))   # small pair, up and out from the brow
 globals().update(A.module())

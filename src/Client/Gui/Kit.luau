@@ -420,7 +420,21 @@ end
 
 -- Plays a UI sound slot (Theme.Sounds) once; nothing happens while the slot has no id.
 local soundCache: { [string]: Sound } = {}
+-- Launch (2026-12-09, the UI sound list): the game can route every UI sound through its own player (Sfx.play, with
+-- AudioConfig's ids, bus, takes, pitch jitter and cooldown): Kit.setSoundPlayer(function(name, pitch) ... end), where
+-- name is a Theme.Sounds slot ("click", "open", "close", "banner", ...) and pitch the GUI's own (nil: 1). With no
+-- player set, Theme.Sounds' ids play as before (empty slots stay silent).
+local soundPlayer: ((string, number?) -> ())? = nil
+function Kit.setSoundPlayer(fn: ((string, number?) -> ())?)
+	soundPlayer = fn
+end
+
 function Kit.sound(name: string, pitch: number?)
+	local player = soundPlayer
+	if player then
+		pcall(player, name, pitch)
+		return
+	end
 	local id = (Theme.Sounds :: any)[name]
 	if not id then
 		return

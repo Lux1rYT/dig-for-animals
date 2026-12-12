@@ -288,6 +288,34 @@ function OddsPanel.new(gui: ScreenGui): OddsPanel
 		end
 	end
 
+	-- round 32 wiring (Ember Core opened, 2026-12-08: six chips overflow the strip, even on a computer screen): the picked
+	-- chip is brought into view. CanvasPosition is in screen pixels, so the chip is measured on screen; the panel's open
+	-- tween scales everything from 0.86, and a measure taken then landed short (the game-code chat, in Play: 129 of the
+	-- 157 px needed, the chip clipped by 24 px), so it runs again whenever the strip's drawn size changes (every frame of
+	-- the open tween, a device turn) and settles on the final size. It moves the strip only while the chip is out of view.
+	local function revealPicked()
+		local s = state
+		if not s then
+			return
+		end
+		for _, c in chips:GetChildren() do
+			if c:IsA("GuiButton") and c.LayoutOrder == s.biome then
+				local left = c.AbsolutePosition.X - chips.AbsolutePosition.X + chips.CanvasPosition.X
+				local right = left + c.AbsoluteSize.X
+				local view = chips.AbsoluteWindowSize.X
+				local x = chips.CanvasPosition.X
+				if left < x then
+					x = left - 8
+				elseif right > x + view then
+					x = right - view + 8
+				end
+				local most = math.max(0, chips.AbsoluteCanvasSize.X - view)
+				chips.CanvasPosition = Vector2.new(math.clamp(x, 0, most), 0)
+			end
+		end
+	end
+	chips:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(revealPicked)
+
 	local function render(s: State)
 		state = s
 		clear(chips)
@@ -311,6 +339,8 @@ function OddsPanel.new(gui: ScreenGui): OddsPanel
 				biomePicked:Fire(i)
 			end)
 		end
+		-- round 32 wiring: bring the picked chip into view once the strip has laid out (revealPicked, above)
+		task.defer(revealPicked)
 		luckText.Text = `LUCK {s.luck}`
 		luckNote.Text = s.luckNote
 		clear(list)

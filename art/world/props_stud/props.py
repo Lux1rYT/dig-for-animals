@@ -10,7 +10,7 @@ canopy (`foliage`: CanCollide off, the hub's `Foliage` attribute), which take th
 the prop casts shadows, and which colours may float (rails between posts).
 """
 import numpy as np
-from voxkit import leaf_tones
+from voxkit import leaf_tones, lattice
 
 # name: (r, g, b, kind). kind: plastic (studs where the faces allow), neon (smooth, Material Neon), water (smooth)
 PALETTE = {
@@ -23,6 +23,7 @@ PALETTE = {
     'wood': (172, 122, 78, 'plastic'),
     'woodDark': (128, 84, 52, 'plastic'),
     'woodLight': (206, 160, 110, 'plastic'),
+    'plankA': (204, 160, 108, 'plastic'),          # new (hub v2): the fence post's faces (the hub's own plankA)
     'stone': (226, 214, 190, 'plastic'),
     'stoneDark': (176, 160, 136, 'plastic'),
     'stoneShade': (142, 128, 110, 'plastic'),      # new: the shaded foot of a rock
@@ -78,9 +79,64 @@ def trunk(g, w, h, flare=1):
 
 
 def clumps(g, spec, lumpy=0.08):
-    """leaf clumps, lowest first so a higher clump's dark underside shades the one below"""
+    """leaf clumps, lowest first so a higher clump's dark underside shades the one below (v1; the hub's trees and
+    bushes use crown() since hub v2)"""
     for (x, y, z, rx, ry, rz, seed) in sorted(spec, key=lambda c: c[2]):
         g.blob(x, y, z, rx, ry, rz, leaf_tones(z, rz, LEAF), grain=1.0, lumpy=lumpy, seed=seed)
+
+
+def blocks(a, how):
+    """a cell array (half-stud cells) to whole-stud blocks (2 x 2 x 2 cells); the grid must start on whole studs"""
+    nx, ny, nz = (s // 2 for s in a.shape)
+    b = a[:nx * 2, :ny * 2, :nz * 2].reshape(nx, 2, ny, 2, nz, 2)
+    return b.any((1, 3, 5)) if how == 'any' else b.all((1, 3, 5))
+
+
+def cells(b, shape):
+    """whole-stud blocks back to half-stud cells"""
+    c = np.repeat(np.repeat(np.repeat(b, 2, 0), 2, 1), 2, 2)
+    out = np.zeros(shape, c.dtype)
+    out[:c.shape[0], :c.shape[1], :c.shape[2]] = c
+    return out
+
+
+def crown(g, spec, power=2.2, under=-0.4, layer=2, odd=False):
+    """hub v2 (2026-12-07; Max: the far crowns were busier than the old block ones): leaf lobes as ONE crown, filled
+    with no lumps (v1's single-cell bumps) in layers `layer` studs tall (2: half as many steps as v1's 1-stud ones, as
+    the biome kits' sakura crowns; odd puts the layer faces on odd heights), then coloured at once, by whole-stud
+    blocks: each block belongs to the lobe it lies deepest in; the lobe's top layer is its lit cap (leafB), a block in
+    the lobe's lower part (below `under` of its half-height) that has leaves over it is the shaded underside
+    (leafShade), the rest the main tone (leafA). So every lobe gets one solid cap and one underside, and a higher lobe
+    never paints its underside into a lower lobe's top (v1 painted lobe by lobe: dark single cells on the tops).
+    spec: (cx, cy, cz, rx, ry, rz) per lobe; power above 2 makes a lobe a rounded block"""
+    off = (1 if odd else 0) if layer == 2 else 0
+    leaf = np.zeros(g.key.shape, bool)
+    for (x, y, z, rx, ry, rz) in spec:
+        leaf |= g.blob(x, y, z, rx, ry, rz, LEAF[1], grain=(1, 1, layer), offset=(0, 0, off), power=power)
+    occ = blocks(g.key > 0, 'any')
+    above = np.zeros_like(occ); above[:, :, :-1] = occ[:, :, 1:]
+    lo = g.lo
+    cx = lo[0] + np.arange(occ.shape[0]) + 0.5
+    cy = lo[1] + np.arange(occ.shape[1]) + 0.5
+    cz = lattice(lo[2] + np.arange(occ.shape[2]) + 0.5, layer, off)      # a layer is judged at its middle
+    BX, BY, BZ = np.meshgrid(cx, cy, cz, indexing='ij')
+    best = np.full(occ.shape, np.inf)
+    t = np.zeros(occ.shape)
+    cap = np.zeros(occ.shape, bool)
+    for (x, y, z, rx, ry, rz) in spec:
+        d = np.abs((BX - x) / rx) ** power + np.abs((BY - y) / ry) ** power + np.abs((BZ - z) / rz) ** power
+        own = d < best
+        best = np.where(own, d, best)
+        t = np.where(own, (BZ - z) / rz, t)
+        layers = np.unique(cz[np.abs((cz - z) / rz) < 1])                # the lobe's own layers, in its middle
+        cap = np.where(own, BZ >= layers.max() - 1e-6, cap)
+    tone = np.ones(occ.shape, np.int8)
+    tone[(t < under) & above] = 0
+    tone[cap] = 2
+    tone = cells(tone, g.key.shape)
+    for i, nm in enumerate(LEAF):
+        g.paint(leaf & (tone == i), nm)
+    return leaf
 
 
 def top_z(g, x, y):
@@ -112,40 +168,40 @@ def crate(g, x0, y0, z0, s, body, frame):
 
 # ---------------------------------------------------------------------------------------------------------- trees
 def tree_s(g):
+    """hub v2: one round crown and one low lobe for the lean (v1: four lumpy lobes)"""
     trunk(g, 2, 8, flare=1)
-    clumps(g, [(-3.0, 1.0, 8.0, 3.0, 3.0, 2.2, 2), (3.0, -1.0, 8.5, 3.0, 3.0, 2.2, 3),
-               (0.0, 0.0, 9.8, 4.5, 4.5, 2.8, 1), (0.5, 0.3, 12.3, 3.0, 3.0, 1.9, 4)])
+    crown(g, [(0.0, 0.0, 9.6, 5.6, 5.0, 4.0), (-3.4, 1.2, 8.2, 2.8, 2.6, 2.4), (0.8, 0.4, 12.6, 3.6, 3.4, 2.0)], power=2.0)
 
 
 def tree_m(g):
+    """hub v2: four lobes (v1 had six): two on the branches, the big round middle, a cap"""
     trunk(g, 3, 15, flare=1)
     capsule(g, (0, 0, 10), (-5, 1, 14), 0.8, 'trunkA')
     capsule(g, (0, 0, 11), (5, -1, 15), 0.8, 'trunkA')
-    clumps(g, [(-6.0, 1.0, 14.5, 4.0, 4.0, 3.0, 2), (6.0, -1.0, 15.5, 4.0, 4.0, 3.0, 3),
-               (1.0, 6.0, 16.0, 3.6, 3.6, 2.8, 5), (-1.0, -6.0, 15.5, 3.6, 3.6, 2.8, 6),
-               (0.0, 0.0, 19.0, 6.0, 6.0, 3.8, 1), (0.5, 0.0, 23.2, 3.8, 3.8, 2.4, 4)], lumpy=0.08)
+    crown(g, [(-6.0, 1.0, 15.0, 4.4, 4.4, 3.0), (6.0, -1.0, 15.4, 4.4, 4.4, 3.0),
+              (0.0, 0.0, 19.0, 6.6, 7.6, 4.6), (0.6, 0.3, 23.4, 4.0, 4.0, 2.6)])
 
 
 def tree_l(g):
-    """two tiers of clumps with the trunk showing between them: a different outline from TreeM's one round crown"""
+    """two tiers of clumps with the trunk showing between them: a different outline from TreeM's one round crown.
+    hub v2: three lobes in the lower tier and two in the upper (v1: five and four)"""
     trunk(g, 4, 30, flare=1)
     capsule(g, (0, 0, 13), (-7, 2, 17), 1.0, 'trunkA')
     capsule(g, (0, 0, 14), (7, -2, 17.5), 1.0, 'trunkA')
-    clumps(g, [(-7.0, 1.5, 17.0, 4.6, 4.6, 2.6, 2), (7.0, -1.5, 17.5, 4.6, 4.6, 2.6, 3),
-               (1.5, 7.0, 17.5, 4.2, 4.2, 2.5, 5), (-1.5, -7.0, 17.0, 4.2, 4.2, 2.5, 6),
-               (0.0, 0.0, 18.5, 8.5, 8.5, 3.0, 1)], lumpy=0.06)
-    clumps(g, [(-3.5, 1.5, 26.5, 3.6, 3.6, 2.6, 7), (3.5, -1.5, 27.0, 3.6, 3.6, 2.6, 8),
-               (0.0, 0.0, 28.0, 5.8, 5.8, 3.2, 9), (0.5, 0.0, 31.8, 3.4, 3.4, 2.1, 4)], lumpy=0.06)
+    crown(g, [(-7.6, 1.5, 17.4, 4.4, 4.4, 2.8), (7.6, -1.5, 17.8, 4.4, 4.4, 2.8), (0.0, 0.0, 19.0, 8.8, 8.8, 3.6)])
+    crown(g, [(0.0, 0.0, 27.6, 6.2, 6.0, 4.2), (0.6, 0.2, 31.6, 3.8, 3.6, 2.4)])
 
 
 # ---------------------------------------------------------------------------------------------------------- plants
 def bush(g):
-    clumps(g, [(0.0, 0.0, 2.2, 3.0, 3.0, 2.2, 1), (0.8, 0.4, 3.6, 2.2, 2.2, 1.6, 2)])
+    """hub v2: the same two lobes, one crown, no lumps (1-stud layers: a bush is too small for 2-stud ones)"""
+    crown(g, [(0.0, 0.0, 2.2, 3.0, 3.0, 2.2), (0.8, 0.4, 3.6, 2.2, 2.2, 1.6)], layer=1)
 
 
 def bush_wide(g):
-    clumps(g, [(0.0, 0.0, 2.0, 4.6, 2.8, 2.0, 1), (-1.8, 0.0, 3.3, 2.5, 2.0, 1.5, 2), (2.2, -0.3, 3.0, 2.0, 1.8, 1.3, 3)])
-    for (x, y, c) in ((-3, -1, 'flowerWhite'), (-1, 1, 'flowerYellow'), (1, -2, 'flowerPink'), (3, 0, 'flowerWhite'), (0, -1, 'flowerYellow')):
+    """hub v2: two lobes (v1: three, lumpy) as one crown, four blooms (v1: five, two side by side)"""
+    crown(g, [(0.0, 0.0, 2.0, 4.8, 2.9, 2.0), (-1.2, 0.0, 3.4, 3.0, 2.2, 1.6)], layer=1)
+    for (x, y, c) in ((-3, -1, 'flowerWhite'), (-1, 1, 'flowerYellow'), (1, -2, 'flowerPink'), (3, 0, 'flowerWhite')):
         z = top_z(g, x + 0.5, y + 0.5)
         if z is not None:
             g.box(x, x + 1, y, y + 1, z, z + 1, c)
@@ -165,12 +221,27 @@ def flowers_b(g):
         flower(g, x, y, h, petal, centre)
 
 
+def slab(g, cx, cy, rx, ry, z0, z1, colour, p=2.6):
+    """an upright slab with a rounded-rectangle footprint (power p) on the whole-stud grid, from z0 to z1"""
+    return g.shape(lambda X, Y, Z: (np.abs((X - cx) / rx) ** p + np.abs((Y - cy) / ry) ** p < 1) & (Z > z0) & (Z < z1), colour)
+
+
 def rock(g):
-    def tone(cz, rz):
-        return lambda X, Y, Z: np.array(('rockShade', 'rock', 'rockTop'))[np.digitize((Z - cz) / rz, [-0.4, 0.35])]
-    g.blob(0.0, 0.0, 1.6, 3.0, 2.5, 2.5, tone(1.6, 2.5), lumpy=0.2, seed=1)
-    g.blob(2.9, 1.0, 1.1, 1.8, 1.6, 1.7, tone(1.1, 1.7), lumpy=0.2, seed=2)
-    g.blob(-2.9, -1.2, 0.6, 1.3, 1.2, 1.1, tone(0.6, 1.1), lumpy=0.1, seed=3)
+    """hub v2 (Max: heavier than the block rock): a smaller, lower boulder (8 x 4 x 3 studs; v1: 9 x 5 x 4, three lumpy
+    blobs, each with its own dark foot band) that steps down 3, 2, 1 studs from its crown to a flat stone at its side.
+    Two greys: the side grey (rock) on every side and on the foot (the first stud and the flat stone), the lit grey
+    (rockTop) only as a half-stud skin on each tier's top (the cell under open sky, above the first stud), so it shows
+    on the upward faces and as a half-stud lit edge on the sides; no dark grey (fix 1: v2 had all above the first stud
+    in rockTop, which read near-white). Fix 2: the crown is a plain 4 x 2 block on the same centre (v2's rounded crown
+    had a 2 x 1 bump at its front, and the two dark inner corners beside it read as a pair of eyes from afar), so the
+    crown has no inner corner and a ledge of one or two studs all round"""
+    m = slab(g, -0.5, 0.2, 3.2, 2.2, 0, 2, 'rock', p=2.0)
+    m |= g.box(-3, 1, -1, 1, 2, 3, 'rock')
+    m |= slab(g, 2.9, -0.6, 1.4, 1.3, 0, 1, 'rock', p=2.0)
+    f = g.key > 0
+    up = np.zeros_like(f)
+    up[:, :, :-1] = f[:, :, 1:]
+    g.paint(m & ~up & (g.Z > 1), 'rockTop')
 
 
 # ---------------------------------------------------------------------------------------------------------- town
@@ -224,11 +295,14 @@ def barrel(g):
 
 
 def trough(g):
+    """hub v2 (Max: the water could not be seen from a player's camera; v1 had a 1-stud slot with the water half a stud
+    under the rim): a basin twice as wide (2 studs) inside half-stud walls, filled to the brim, so the water's top lies
+    flush with the rim (side by side on one plane, not overlapping, so it does not flicker) and shows from the drop
+    look down to a near-level look. Same length and height; 3 studs across instead of 2, inside the prop's old box"""
     for x0 in (-3.0, 2.5):
-        g.box(x0, x0 + 0.5, -1, 1, 0, 0.5, 'woodDark')
-    g.box(-3.5, 3.5, -1, 1, 0.5, 2.5, 'wood')
-    g.cut(-3, 3, -0.5, 0.5, 1, 2.5)
-    g.box(-3, 3, -0.5, 0.5, 1, 2, 'water', stud=False)
+        g.box(x0, x0 + 0.5, -1.5, 1.5, 0, 0.5, 'woodDark')
+    g.box(-3.5, 3.5, -1.5, 1.5, 0.5, 2.5, 'wood')
+    g.box(-3, 3, -1, 1, 1, 2.5, 'water', stud=False)
 
 
 def hay(g):
@@ -241,26 +315,40 @@ def hay(g):
 
 
 # ---------------------------------------------------------------------------------------------------------- fences
+# hub v2 (2026-12-07; Max: the kit's fence was heavier than the block one). Every box gen/PropSwap.measure reads is
+# kept (post 2 x 6 x 2, bay 6 long and 1 thick from 1 to 4 studs up, the gate's reach, posts and stubs), and so are
+# the colours that collide; the fence is lighter by its faces' tone and thinner boards inside the same slab. Fix 1
+# (Max, Q1): studs on every face that is whole studs both ways, as in the approved look (half-stud faces stay smooth).
 def fence_post(g):
-    g.box(-1, 1, -1, 1, 0, 5, 'wood')
-    g.box(-1, 1, -1, 1, 5, 6, 'woodLight')
+    """the post's faces in a lighter wood (plankA, the hub's own plank colour), studded (v1: 'wood' with a 'woodLight'
+    cap), on a half-stud foot band of 'wood'. Fix 2: the 2 x 2 studded cap over the whole top (z 5.5 to 6) is the
+    other colliding colour, 'woodLight' (as light as plankA; fix 1's 'wood' cap read as a dark band at the top). Its
+    core runs down the middle of the post to the ground, hidden but for its face on the ground, so the 'woodLight' mesh
+    spans the whole post (2 x 2 x 6) and the post still collides as the same box (the foot's 'wood' box lies inside it)"""
+    g.box(-1, 1, -1, 1, 0, 0.5, 'wood')
+    g.box(-1, 1, -1, 1, 0.5, 5.5, 'plankA')
+    g.box(-0.5, 0.5, -0.5, 0.5, 0, 5.5, 'woodLight')
+    g.box(-1, 1, -1, 1, 5.5, 6, 'woodLight')
 
 
 def fence_rails(g):
-    """one 8-stud bay between two posts (posts centred at x = -4 and 4); rails meet the posts' faces"""
-    for z0 in (1, 3):
-        g.box(-3, 3, -0.5, 0.5, z0, z0 + 1, 'woodDark')
+    """one 8-stud bay between two posts (posts centred at x = -4 and 4); rails meet the posts' faces.
+    hub v2: each rail a board half a stud tall on one edge of the rails' slab (v1: two 1 x 1 rails), studs on its top;
+    the bay still measures 6 long, 1 thick and 1 to 4 studs up, and collides as that slab"""
+    for z0 in (1, 3.5):
+        g.box(-3, 3, -0.5, 0.5, z0, z0 + 0.5, 'woodDark')
 
 
 def fence_gate(g):
     """the plot's gate: two posts and a bar in the plot's colour (12 studs clear between the posts, as the hub's
-    gateWidth) and rail stubs that reach the next bay's rails, which start one stud past the post at x = +-8"""
+    gateWidth) and rail stubs that reach the next bay's rails, which start one stud past the post at x = +-8.
+    hub v2: the stubs are boards like the rails; fix 1: posts and bar studded on every face, as v1"""
     for x0 in (-8, 6):
         g.box(x0, x0 + 2, -1, 1, 0, 8, 'accent')
     g.box(-8, 8, -1, 1, 8, 10, 'accentBar')
     for sx in (-1, 1):
-        for z0 in (1, 3):
-            g.box(min(8 * sx, 9 * sx), max(8 * sx, 9 * sx), -0.5, 0.5, z0, z0 + 1, 'woodDark')
+        for z0 in (1, 3.5):
+            g.box(min(8 * sx, 9 * sx), max(8 * sx, 9 * sx), -0.5, 0.5, z0, z0 + 0.5, 'woodDark')
 
 
 # ---------------------------------------------------------------------------------------------------------- sky

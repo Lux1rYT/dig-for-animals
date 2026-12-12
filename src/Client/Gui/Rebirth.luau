@@ -83,6 +83,7 @@ local ITEMS: { [string]: { icon: string, label: string } } = {
 	Index = { icon = "icon_book", label = "Index" },
 	["Deepest record"] = { icon = "icon_rope", label = "Record" },
 	["Burrow rooms"] = { icon = "icon_fence", label = "Rooms" },
+	Upgrades = { icon = "icon_upgrade", label = "Upgrades" }, -- launch: the workshop's ladders (it fell back to the box)
 }
 
 local function itemOf(text: string): { icon: string, label: string }

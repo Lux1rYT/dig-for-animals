@@ -13,6 +13,8 @@
 --            Earn (adds coins through Currency.Add, so they count as earned: the coins leaderboard),
 --            Seen (forgets the biomes this profile has seen revealed, so a reveal can be played again; S1),
 --            Dives (sets the dive count, so a test profile skips the first-dive rule; S1),
+--            Guide (forgets the first-minute guide's saved steps; with Dives 0 the guide's first steps show again; the
+--            guide slice of S3, 2026-12-12),
 --            FloorLook (a = "V0" | "V1" | "V2" | "V3" | "V4": every client rebuilds its own dig floor in that look; the floor
 --            looks test for Max, GameConfig.FloorLooks; it needs no player),
 --            GroundFill (a = true | false: the ground out to the walls round every client's floor, and the cap under
@@ -28,7 +30,7 @@
 --            start), SkyPhase (D2: a = "Dawn" | "Day" | "Dusk" | "Night": jumps to 2 s after that phase's next start).
 --            These three need no player.
 --            Pity (D3: a = a biome id, b = the expected catches of its rarest animal missed; 2 starts the soft pity),
---            AnnounceAt (D3: a = the combined 1 in N from which a catch is told to every player, this test only),
+--            AnnounceAt (D3: a = the animal's 1 in N from which a catch is told to every player, this test only),
 --            Prompt (round 24: a = a product key from LihFolkConfig.Receipts.products: answers what Shop.PromptProduct
 --            would, short of Roblox's prompt: "Restricted", the product's own prompt check's code, or "ok"; a product
 --            with id 0 is checked all the same, so the order rule and the quotes can be tried before Max creates it),
@@ -78,7 +80,7 @@ local function freePlaces(data: any): number
 	return math.max(0, data.Burrow.Rooms * GameConfig.Burrow.animalsPerRoom + GameConfig.Backpacks[tier].size - owned)
 end
 
-function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> (), luckyPaid: (Player, any, number) -> (), luckyFree: (Player, number) -> (), training: (Player, any, number) -> boolean, coinPack: (Player, any, string) -> (boolean, number) })
+function DevTools.Init(hooks: { guideReset: (Player) -> boolean, payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> (), luckyPaid: (Player, any, number) -> (), luckyFree: (Player, number) -> (), training: (Player, any, number) -> boolean, coinPack: (Player, any, string) -> (boolean, number) })
 	assert(RunService:IsStudio(), "DevTools must never run outside Studio")
 	local fn = Instance.new("BindableFunction")
 	fn.Name = "DevTools"
@@ -163,6 +165,10 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 			end
 			data.Dig.Dives = a
 			player:SetAttribute("Dives", a)
+		elseif action == "Guide" then
+			if not hooks.guideReset(player) then
+				return "no loaded player"
+			end
 		elseif action == "Power" then
 			if type(a) ~= "number" or a ~= a or a < 0 then
 				return "bad power"
@@ -266,7 +272,7 @@ function DevTools.Init(hooks: { payOffline: (Player) -> number, deposit: (Player
 			data.Pity = if type(data.Pity) == "table" then data.Pity else {}
 			data.Pity[a] = if b > 0 then b else nil
 		elseif action == "AnnounceAt" then
-			-- D3: a = the combined 1 in N from which a catch is told to every player, for this Studio test only
+			-- D3: a = the animal's 1 in N from which a catch is told to every player, for this Studio test only
 			-- (GameConfig.Roll.announceOneIn; nil puts the config's own back)
 			announceDefault = announceDefault or GameConfig.Roll.announceOneIn
 			GameConfig.Roll.announceOneIn = if type(a) == "number" and a >= 1 then a else announceDefault

@@ -246,8 +246,9 @@ Theme.Sounds = {
 	perfect = nil :: string?, -- round 15: a PERFECT! strike
 	guideDone = nil :: string?, -- round 30: a guide step is done (the check stamp)
 	guideEnd = nil :: string?, -- round 30: the guide's last line
+	banner = nil :: string?, -- launch: a server announcement drops in (Announce: a rare find, a breakthrough, a sky event)
 }
-Theme.SoundGain = { open = 0.8, close = 0.6, click = 0.7, reveal = 0.8, land = 0.7, dig = 0.8, strike = 0.9, perfect = 0.8, guideDone = 0.7, guideEnd = 0.8 }
+Theme.SoundGain = { open = 0.8, close = 0.6, click = 0.7, reveal = 0.8, land = 0.7, dig = 0.8, strike = 0.9, perfect = 0.8, guideDone = 0.7, guideEnd = 0.8, banner = 0.8 }
 
 -- Round 15: how the dig bar's results look (words and colours), by zone id. The zone edges, what each
 -- result gives and the bar's timing are gameplay numbers (the server judges the press): they live in

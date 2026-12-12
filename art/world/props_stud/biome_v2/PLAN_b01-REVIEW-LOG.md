@@ -80,3 +80,43 @@ Append-only. Plan: `biome_v2/PLAN_b01.md`. Biome 5's record stays in `PLAN-REVIE
   static review, no runs; the research note outside the workspace.
 - Approval bound to PLAN_b01.md sha256 2a306b17c3af6bb2c6cad94ced8744de1cba3cdd687547a86461149f693d6c8c.
 - Approval check: `runner.py check` -> "Approval matches the current plan." Build starts (design round 1: two designers per prop).
+
+## Inspection after the build (criterion 8)
+
+### Inspection 1 (Codex, fresh session, gpt-6-luna, read-only, 117 s; plan sha256 2a306b17..., base dcaeb39)
+- Worktree `scratchpad/wt_b01` (detached at dcaeb39) with the three props_b01 modules, the polish 2 scratch file and
+  `review/` (PROOF.md, PANELS, JUDGE, BRIEF, every verdict, key and sheet). Result:
+  `scratchpad/claudex/b01_i1/claudex-troedk3i/result.json`. Verdict REVISE, one finding.
+- B01-R1 (medium): rule 11 (an anchor colour along 25%+ of the drop-view outline, 0.15+ Oklab L from the deck) was
+  neither checked nor shown; the Planter's docstring said "estimated ... not measured". ACCEPTED, fixed by measuring:
+  new tool `biome_v2/anchor_check.py` renders the drop view (yaw 180, 37.6 degrees, the views.py framing) with each
+  colour key as a flat ID colour, no light, no anti-aliasing, takes the 4-neighbour outline against the background and
+  counts the outline pixels whose key is 0.15+ Oklab L from the deck (capCalm, L 0.801). Run:
+  `blender -b --factory-startup --python biome_v2/anchor_check.py -- <abs out>/b01r1/anchor_run --kits=b01v2,biome1
+  --names=BlossomTreeM,Planter,StoneLantern --biome=1`. Results: BlossomTreeM 43.2% (today 37.5%), Planter 30.7%
+  (today 0.0%: its stoneDark is only 0.116 under the deck, so today's planter fails rule 11), StoneLantern 60.5%
+  (today 44.5%). All three new props ANCHOR OK. The check fails on a real case (today's planter), so it is not a
+  check that cannot fail. Outline pictures in `out/b01r1/anchor_run/anchor/` (green anchor, red not) match the
+  numbers by eye. The Planter's docstring now carries the measured value (comment only; CHECK OK re-run).
+- Not changed: PLAN_b01.md (its approved hash stays); the measurement is an added proof, not a plan change.
+
+### Inspection 2 (Codex, fresh session, gpt-6-luna, read-only, 53 s; same plan hash and base; the last of two)
+- The worktree got the anchor tool, the Planter's measured docstring, the polish 2 docstring, this log, PROOF.md's
+  "Rule 11 measured" section, the outline pictures and the Studio and overview sheets. (A resumed session was refused:
+  the runner wants a fresh session for every inspection.) Result: `scratchpad/claudex/b01_i2/claudex-gjtmk6k4/result.json`.
+  Verdict REVISE, two findings; B01-R1 not raised again.
+- B01-R2 (medium): the StoneLantern's light is open on all four sides (glowNeon 2 x 2 with four stone corner pillars),
+  so its lit opening does not face +Y alone; the plan says "the lit lantern opening face +Y" (rule 2) and rule 17.
+  NOT CHANGED, FOR MAX: the +Y face does show the lit opening in the drop and stop views; the four-sided window is
+  the designer's documented choice (module docstring: "so the pit side (+Y) always shows the lit opening"); it was
+  judged blind three times (panel 6-3-0, polish final 2-1, against today 3-0). Closing the back and sides would be a
+  third fix round on the lantern and needs re-judging, so Max decides.
+- B01-R3 (low): anchor_check.py printed MISSING for a requested name not in the kit and still exited 0. ACCEPTED,
+  fixed: a missing name is ANCHOR FAIL, a run that measures nothing fails, any failure exits 1. Planted tests:
+  `--names=StoneLanten` -> two FAIL lines, exit 1; Planter b01v2 + biome1 -> OK + FAIL, exit 1; the three sample
+  props -> 3 x ANCHOR OK (43.2 / 30.7 / 60.5%, unchanged), exit 0.
+- Inspection rounds used: 2 of 2. No third inspection; the open item goes to Max with the sample.
+
+## Max's decision (2026-12-07, through the master chat)
+- The sample look is approved; the judges' remaining faults stay for now. B01-R2 (the lantern's four-sided light):
+  Max keeps it on all four sides. Closed.

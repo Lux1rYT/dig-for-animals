@@ -28,7 +28,8 @@
 --     (boulders weighted by boulderBias), while it costs under 40% of the next rebirth. Snacks are not counted as buys.
 -- v3 (phase D3, the genre's odds; Max approved 2026-12-05): with GameConfig.Roll.mode = "rarestFirst" the roll is
 -- Pure/RollMath's rarest-first walk with the server's soft pity, at shovel x snack x Lucky Hour x the depth luck
--- (DropMath.luckAt with GameConfig.Roll: x Roll.perLevel a level) and no cap but Roll.ceiling; mutations and sizes
+-- (DropMath.luckAt with GameConfig.Roll: x Roll.perLevel a level inside the biome, x1 at every biome's top since
+-- 2026-12-07) and no cap but Roll.ceiling; mutations and sizes
 -- take no luck. EconomySimV2.tables picks the animals:
 --   "game"    what the game rolls today: GameConfig.Roll.oneIn for the biomes' stand-in animals (the default)
 --   "roster"  the animals chat's 115 animals (Shared/RosterOdds), earning Economy.layerIncome[min(biome, 7)] x
@@ -64,6 +65,9 @@ local EconomySimV2 = {}
 EconomySimV2.tables = "game" -- "game" or "roster" (v3, rarest-first only)
 EconomySimV2.training = 1 -- round 24's training ladder, for its proposal: Dig Power a smash x this (2 .. 64; not in the game)
 EconomySimV2.chaseThrowsPerHour = 100 -- the proposal's dial: a child's throws an hour (a bot's own rate is printed too)
+-- Game-pass proposal dials (2026-12-10, not in the game): plot income x coins; backpack places + packPlaces; the fall and
+-- the ride home fallSpeed times faster (the reveal and the name hold unchanged).
+EconomySimV2.passes = { coins = 1, packPlaces = 0, fallSpeed = 1 }
 
 export type Bot = {
 	name: string,
@@ -162,7 +166,7 @@ for b, row in rows do
 	local list = {}
 	for t, tier in row.tiers do
 		for _, entry in tier.animals do
-			table.insert(list, { id = entry.id, tier = tier.rarity, oneIn = R.oneIn[entry.id], fallback = t == 1 })
+			table.insert(list, { id = entry.id, tier = tier.rarity, oneIn = R.oneIn[entry.id], fallback = t == 1, lucky = R.isLucky(tier.rarity) })
 		end
 	end
 	gameRows[b] = list
@@ -170,7 +174,7 @@ for b, row in rows do
 end
 for _, a in RosterOdds do
 	if rosterRows[a.biome] then
-		table.insert(rosterRows[a.biome], { id = a.id, tier = a.tier, oneIn = a.oneIn, fallback = a.fallback })
+		table.insert(rosterRows[a.biome], { id = a.id, tier = a.tier, oneIn = a.oneIn, fallback = a.fallback, lucky = R.isLucky(a.tier) })
 		local E = C.Economy
 		rosterIncome[a.id] = E.layerIncome[math.min(a.biome, #E.layerIncome)] * E.rarityIncome[a.tier] * (rows[a.biome].incomeScale or 1)
 	end
@@ -234,7 +238,7 @@ local function roll(rng: Random, row: any, luck: number, skyT: number, pityBy: {
 		local list = rollRows(b)
 		local top = rarestOf(b)
 		local picked = RollMath.pick(list, luck, rng, R.step, { [top.id] = RollMath.pity(R.pity, pityBy[b] or 0, 1) })
-		pityBy[b] = if picked.id == top.id then 0 else (pityBy[b] or 0) + RollMath.chance(top.oneIn, luck)
+		pityBy[b] = if picked.id == top.id then 0 else (pityBy[b] or 0) + RollMath.chance(top.oneIn, RollMath.luckOf(top, luck))
 		id, tier, rarest = picked.id, picked.tier, picked.id == top.id
 		base = if EconomySimV2.tables == "roster" and rosterIncome[id] then rosterIncome[id] else C.Animals[id].income * (row.incomeScale or 1)
 		luck = 1
@@ -257,7 +261,7 @@ local function incomeRate(s: any): number
 	for _, a in s.plot do
 		total += a.income
 	end
-	return total * habitat(s) * RebirthMath.multiplier(s.rebirths, C.Rebirth)
+	return total * habitat(s) * RebirthMath.multiplier(s.rebirths, C.Rebirth) * EconomySimV2.passes.coins
 end
 
 local function advance(s: any, seconds: number)
@@ -271,7 +275,7 @@ local function spots(s: any): number
 end
 
 local function packSize(s: any): number
-	return C.Backpacks[s.backpack].size
+	return C.Backpacks[s.backpack].size + EconomySimV2.passes.packPlaces
 end
 
 -- PlotMath's view of the bot's animals (uids are their list positions).
@@ -332,6 +336,13 @@ end
 
 local function noteLevels(s: any)
 	local n = levelsOpen(s.power)
+	-- 2026-12-11: the first time each level opens in ANY life, with that life (rows 9-10: which life first reaches a
+	-- biome, for the reopen rule's FIRST_REACHED)
+	for L = 2, n do
+		if not s.anyLevelAt[L] then
+			s.anyLevelAt[L] = { t = s.t, life = s.rebirths }
+		end
+	end
 	if s.rebirths == 0 then
 		for L = 2, n do
 			s.levelAt[L] = s.levelAt[L] or s.t
@@ -452,7 +463,8 @@ local function throw(s: any, bot: Bot, rng: Random, lastIncome: number, cycle: n
 		s.rarestAt[target] = s.t
 	end
 	local tap = bot.react + bot.bar
-	local shows = (if skipped then D.skipAfter else line.total) + D.revealDelay
+	local F = EconomySimV2.passes.fallSpeed
+	local shows = (if skipped then D.skipAfter else line.total) / F + D.revealDelay
 	advance(s, tap + shows)
 	s.throws += 1
 	if s.rebirths == 0 then
@@ -473,7 +485,7 @@ local function throw(s: any, bot: Bot, rng: Random, lastIncome: number, cycle: n
 			s.toPack += 1
 		end
 	end
-	advance(s, if skipped then AFTER_SKIPPED else AFTER)
+	advance(s, (if skipped then AFTER_SKIPPED else AFTER) - D.riseSeconds * (1 - 1 / F))
 	equipBest(s, bot)
 	if C.LuckyHour.freeEveryThrows > 0 and s.throws % C.LuckyHour.freeEveryThrows == 0 then
 		s.luckyLeft += C.LuckyHour.seconds
@@ -485,7 +497,7 @@ function EconomySimV2.run(bot: Bot, minutes: number, seed: number): (any, { any 
 	local s = {
 		t = 0, coins = C.Currency.Coins.start, power = C.Dig.startPower, shovel = 1, habitat = 1, backpack = 1,
 		rooms = C.Burrow.startRooms, boulder = 1, rebirths = 0, plot = {}, pack = {}, throws = 0, crack = 0,
-		levelAt = { [1] = 0 } :: { [number]: number }, smashT = 0, rebirthAt = {}, sessions = {},
+		levelAt = { [1] = 0 } :: { [number]: number }, anyLevelAt = {} :: { [number]: any }, smashT = 0, rebirthAt = {}, sessions = {},
 		firstAnimal = nil :: number?, firstUncommon = nil :: number?, checkpoints = {}, gateAt = nil :: number?,
 		sells = 0, equips = 0, toPack = 0, throws30 = 0,
 		skyStart = C.Sky.epoch + 1200 * 30 + rng:NextInteger(0, 1199), mutated = 0, boostedHits = 0, lifeThrows = 0,
@@ -717,10 +729,10 @@ function EconomySimV2.chase(name: string, m: any): { string }
 		if seen and seen.n > 0 then
 			luck, how = math.exp(seen.sum / seen.n), `{seen.n // m.runs} throws/run, caught in {seen.caught}/{m.runs}`
 		else
-			luck = C.Shovels[#C.Shovels].luck * RollMath.depthLuck(R.perLevel, (b - 1) * LCOUNT + 2, 0.5)
+			luck = C.Shovels[#C.Shovels].luck * RollMath.depthLuck(R.perLevel, 2, 0.5) -- x1 at every biome's top (2026-12-07)
 			how = "est."
 		end
-		local forYou = 1 / RollMath.chance(top.oneIn, luck)
+		local forYou = 1 / RollMath.chance(top.oneIn, RollMath.luckOf(top, luck))
 		local throws = math.log(2) * forYou
 		table.insert(lines, string.format("%-16s %-18s base 1 in %-7s luck x%-7s for you 1 in %-7s %7.1f h   (own rate %6.1f h)   %s",
 			row.name, top.id, RollMath.format(top.oneIn), RollMath.format(luck), RollMath.format(forYou),

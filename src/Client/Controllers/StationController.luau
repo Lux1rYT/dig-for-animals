@@ -12,6 +12,8 @@
 -- Status: run in Studio 2026-12-05 (S2 play test, play solo): the Sell stand opens at a Sell pad with your animals and
 -- prices, sells after SURE?, refreshes, and closes when you walk away; the Index prompt opens the Index; "coming soon"
 -- shows at Codes. Not run: the Shop, Snacks and Rebirth prompts.
+-- S3b (2026-12-10): Gear opens the styled SHOVEL SHOP, Pets the snack picker, Upgrade the Upgrade workshop, Rebirth the
+-- styled Rebirth (each falls back to the greybox panel when its screen was not built).
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -150,8 +152,12 @@ local function open(prompt: ProximityPrompt)
 	local panel = spec.panel
 	if panel == "Sell" then
 		openSell(if prompt.Parent and prompt.Parent:IsA("BasePart") then prompt.Parent else nil)
-	elseif panel == "Shop" or panel == "Snacks" then
-		ShopController.Open()
+	elseif panel == "Shop" then
+		ShopController.Open("gear") -- S3b: the styled SHOVEL SHOP (the greybox shop when it was not built)
+	elseif panel == "Snacks" then
+		ShopController.Open("snacks")
+	elseif panel == "Upgrades" then
+		ShopController.Open("upgrades")
 	elseif panel == "Index" then
 		OddsScreens.OpenIndex()
 	elseif panel == "Rebirth" then
@@ -163,6 +169,19 @@ end
 
 function StationController.Start()
 	buildSell()
+	-- S3b: the world's ProximityPrompts in the GUI's style (Gui/Prompt, round 10): a navy card with the station's name over
+	-- the action and the key, gamepad button or tap glove for this player's input. Drawn on this client only; a prompt
+	-- the module cannot draw keeps Roblox's own look.
+	if GameConfig.Gui and GameConfig.Gui.styledHud then
+		local ok, err = pcall(function()
+			local Prompt = require(script.Parent.Parent:WaitForChild("Gui"):WaitForChild("Prompt")) :: any
+			Prompt.watch(player:WaitForChild("PlayerGui"))
+			Prompt.adopt(workspace)
+		end)
+		if not ok then
+			warn(`[StationController] the styled prompts could not be set up (Roblox's own stay): {err}`)
+		end
+	end
 	ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt, who: Player)
 		if who == player and prompt.Name == "StationPrompt" then
 			open(prompt)

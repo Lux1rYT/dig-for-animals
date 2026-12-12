@@ -9,7 +9,7 @@
 -- are needed. Each layer has one dominant hue (three shades for variation)
 -- and one accent no other layer uses (vault: World Composition and Set
 -- Dressing; palette discipline from the lihfolk-worldbuilding skill).
--- Status: run in Studio (Phase 3 and the Candy look; 2026-11-26: DigFx off while digging, Hints, Shaft and SmashFx). Boulder looks past Pebble Pile and Chalk Rock not seen.
+-- Status: run in Studio (Phase 3 and the Candy look; 2026-11-26: dig effects off, Hints, Shaft and SmashFx). Boulder looks past Pebble Pile and Chalk Rock not seen.
 -- Values added or changed by the fixes of 2026-11-26 (Shaft recordZ, recordLabelGap, labelOut, labelDistance; Camera; Coax; Held; Odds; Hints markerOffset from the top, markerSize, refusalSeconds, rechargeFrom, diveBannerSeconds; SmashFx floatFrom, labelGap; Animals portraitWarmFrames): run in Studio on desktop the same evening. The phone-tuned ones (Hints markerOffset and markerSize, the Held countdown line, Camera.exitFrom's side) not seen on a phone; Shaft.labelDistance (still 400) not seen from the deck.
 
 local ArtConfig = {}
@@ -148,6 +148,10 @@ ArtConfig.Animals = {
 	-- Normal size. They stand in halls (ArtConfig.Rooms), facing out of the cliff.
 	showpieces = { AlbinoCrocodile = 11, DiamondRhino = 10, TRex = 11, Phoenix = 10, CoreDragon = 13 },
 	showpieceMax = 15, -- with a Big or Huge size roll
+	-- S4 (2026-12-10): the drop's reveal builds the stud animal (AnimalModels.build) at its true size but no longer than
+	-- this many studs, so the stop camera (Drop.camera.landDistance, pushed out to 2.4 x the animal) stays inside the
+	-- pit; the plot shows the true size
+	revealFit = 22,
 	popMax = 6, -- a caught animal pops out of its den no bigger than this (the shaft is 12 studs wide)
 	breathe = 0.12, -- studs a showpiece rises and falls as it stands
 	size = 3.4, -- studs: a Common's longest side is scaled to this (2.7 read as too small in the council review)
@@ -223,9 +227,7 @@ ArtConfig.Shovels = {
 	-- ReplicatedStorage.<folder>. A model already in that folder under the shovel's id is used as it is.
 	package = "StudShovels",
 	folder = "ShovelTemplates",
-	-- The per-tier auras in ShovelFxConfig were made for the old shovels (flames on tiers 19 to 21 and so on) and
-	-- do not fit the new ones. Off until new effects are made (Max, 2026-12-02: "just the models ... vfx later").
-	auras = false,
+	-- No shovel effects (Max, 2026-12-07: "No shovel VFX"); the old auras, hits and strikes were removed.
 	-- Carried upright in front of the body, the arm raised by the character's own stock "tool held" pose.
 	holdPitch = 14, -- how far the blade leans forward
 	holdShift = 0.25, -- studs the hand sits above the model's grip point (toward the top of the handle)
@@ -247,23 +249,8 @@ ArtConfig.Shovels = {
 	-- the blade now goes forward.
 	swingPitch = -30,
 	swingLift = 0.6, -- studs the shovel rises, then drops, in a swing
-	swingEmit = 0.5, -- each effect on the shovel bursts this fraction of its per-second rate on a swing (when it has no EmitCount)
 	floatSpin = 0.9, -- radians per second the floating pieces circle the handle
 	floatBob = 0.08, -- studs they bob up and down
-}
-
--- Effects that a DIG triggers. Max, 2026-11-26: "remove all vfx when digging because that will be annoying", so
--- every one is off. The code and recipes stay (ShovelFx, ShovelStrike, ShovelFxConfig), so any of them can come back
--- by flipping one line. Not affected: the shovel's look in the hand (its idle aura), the swing animation, the dig
--- sound, the layer banner and its sounds, and the catch and reveal celebrations.
-ArtConfig.DigFx = {
-	groundHits = false, -- each shovel's own hit where the blade lands (ShovelFxConfig .hit)
-	powerStrikes = false, -- every Nth swing a big strike with a pillar, flash and camera shake (ArtConfig.Strikes)
-	swingBurst = false, -- the shovel's aura particles burst on each swing
-	swingTrail = false, -- a streak behind the blade while it swings
-	swingShake = false, -- a small camera shake on every swing (0.3 studs for 0.07 s, up to 4 times a second)
-	debris = false, -- dirt chunks thrown up from the shaft floor on each swing
-	layerBreakFx = false, -- screen flash and sparkle on digging into a new layer (its banner and sound stay)
 }
 
 -- The dirt in every shaft (ShaftController) and the line that marks how deep the owner may dig.
@@ -296,6 +283,13 @@ ArtConfig.Camera = {
 	-- side), up and toward the cliff. The character is set down facing the plateau and its boulder (+z), so the view
 	-- looks past its shoulder. Not -x: there the plot sign's name label sat in front of the head on phones.
 	exitFrom = { 12, 5, -8 },
+	-- The farthest the normal camera may zoom out, in studs (Main applies it to the local player; Roblox's default is
+	-- 400). Max, 2026-12-07: at 400 players saw the island's edge and the shaft hanging under it. Measured in the dev
+	-- place on 2026-12-07 (wide phone frame, 2.2:1, every yaw and pitch): at 60 no view from a plot or the hub shows the
+	-- void more than 5 degrees under the horizon (only hazy slivers between the hills); at 65 one plot view shows 6, at 80
+	-- views show 10. At the outer fence, looking steeply down, a corner of the void still shows (16 degrees at 60, 9 at 50):
+	-- that needs a wider plateau or a cloud floor in the world, not a smaller zoom.
+	maxZoom = 60,
 }
 
 -- The coax ring (DiveController): a circle shrinking onto the snack. Inside the timing window it turns green and
@@ -330,7 +324,7 @@ ArtConfig.Odds = {
 	darkRowStroke = { color = { 235, 235, 245 }, thickness = 1 }, -- about 7 % of the 15 px rows (vault: UIStroke on Text)
 }
 
--- Training feedback (not digging, so not covered by DigFx).
+-- Training feedback.
 ArtConfig.TrainFx = {
 	layerOpenSparkle = true, -- one sparkle at your boulder when Dig Power opens a new layer (no flash, no shake)
 	sparkleChips = 16,
@@ -373,9 +367,18 @@ ArtConfig.Boulders = {
 	Comet = { material = "Foil", size = 6.0, light = 12 },
 	Starfall = { material = "Neon", size = 6.2, light = 14 },
 	Nebula = { material = "Neon", size = 6.4, light = 16 },
+	-- biomes 7 and 8's boulders (2026-12-09): the same build as Nebula, at the size cap, a brighter light
+	Quasar = { material = "Neon", size = 6.4, light = 18 },
+	Supernova = { material = "Neon", size = 6.4, light = 20 },
+	-- biome 9's boulders (2026-12-11): the same build again, a brighter light each
+	MoonRock = { material = "Neon", size = 6.4, light = 22 },
+	MoonCheese = { material = "Neon", size = 6.4, light = 24 },
+	-- biome 10's boulders (Max, 2026-12-12: "Amethyst + Void Heart"): the same build again, a brighter light each
+	Amethyst = { material = "Neon", size = 6.4, light = 26 },
+	VoidHeart = { material = "Neon", size = 6.4, light = 28 },
 }
 
--- Boulder Smash feedback (training, not digging, so DigFx does not cover it). Your own smashes: chunks, a shake of
+-- Boulder Smash feedback (training, not shovel effects). Your own smashes: chunks, a shake of
 -- the rock and a quieter sound; other players' smashes: fewer chunks and no sound. No camera shake.
 ArtConfig.SmashFx = {
 	chunks = 2, -- chunks per smash of your own boulder
@@ -404,75 +407,6 @@ ArtConfig.SmashFx = {
 	noteSeconds = 1.5, -- short notes ("Keep holding to start smashing")
 	pendingSeconds = 2, -- how long the button trusts its own start/stop before the server's state arrives
 	upgradeFlash = 0.25,
-}
-
--- The power strike (client only, cosmetic): every Nth dig swing is a big hit in the style of an anime ability.
--- Off while ArtConfig.DigFx.powerStrikes is false (then `every` below has no effect).
--- Each band of shovels has its own recipe; tiers 1-9 get a plain heavy earth hit. Colours are { r, g, b }.
---   main / hot / dark   the element colour, its white-hot core, and a saturated dark for contrast
---   pillar              the column that shoots up the shaft
---   bolts               lightning arcs;  rings  shock rings;  pool  a glowing disc on the floor
---   rocks / chunks      the ring of rocks that erupts, and the bits thrown out (rockGlow = some of them glow)
---   spikes              crystal, bone or star-metal blades that erupt;  shards  dark blades that spin away
---   puffs               toon smoke balls, going from puffFrom to puffTo
---   flames, embers, drops, glitter   particle bursts
-ArtConfig.Strikes = {
-	every = 8, -- every Nth swing is a power swing; 0 = never
-	contact = 0.5, -- the strike lands this far through the swing (0-1)
-	swingBoost = 1.7, -- a power swing lifts and leans this much more than a normal one
-	shake = { seconds = 0.32, studs = 0.8 }, -- camera shake for the player who struck
-	flash = 0.16, -- strength of the screen flash for the player who struck
-	sound = "Smash",
-	life = 2, -- seconds until everything is cleaned up
-	rise = 0.09, -- seconds the pillar takes to shoot up
-	gravity = 70, -- studs per second squared on flying chunks
-	lightRange = 14,
-	lightBrightness = 2.2,
-	popSize = 5, -- studs across of the white-hot ball on the contact frame
-	streaks = 7, -- thin lines that race up round the pillar
-	boltWidth = 0.55,
-	boltSegments = 5,
-	boltSway = 0.17, -- how jagged an arc is, as a fraction of its length
-	boltFrame = 0.05, -- seconds between re-draws of an arc
-	boltFlickers = 4,
-	tierStep = 0.12, -- each shovel in a band strikes this much bigger than the one before
-	rainbowTier = 24,
-	maxFull = 3, -- more strikes than this at once play the lite version
-	liteBeyond = 110, -- studs from the camera: lite version (pillar, rings, arcs, light)
-	cullBeyond = 320, -- studs from the camera: nothing
-	earthScale = { 0.62, 0.035 }, -- tiers 1-9: size = first + tier * second
-	-- The 3D layers of a strike, per band. Smoke, fire, sparks and lightning are drawn by ShovelFx (ShovelFxConfig)
-	-- in each shovel's own colours; main / hot / dark here are only used when a caller passes no palette.
-	earth = {
-		main = { 255, 240, 200 }, hot = { 255, 255, 255 }, dark = { 96, 64, 40 },
-		rings = 1, rocks = 7, chunks = 7,
-	},
-	bands = {
-		[4] = { -- Hidden Lake: a water spout
-			main = { 40, 205, 225 }, hot = { 232, 255, 255 }, dark = { 14, 62, 128 },
-			pillar = { height = 15, radius = 1.15 }, rings = 3, pool = true, rocks = 5, chunks = 4,
-		},
-		[5] = { -- Crystal Caverns: crystals erupt
-			main = { 172, 108, 246 }, hot = { 236, 255, 250 }, dark = { 54, 24, 112 },
-			pillar = { height = 13, radius = 1 }, rings = 2, rocks = 4, chunks = 8, rockColor = { 150, 92, 226 }, rockGlow = true,
-			spikes = 9, spikeColors = { { 172, 108, 246 }, { 240, 150, 255 }, { 120, 76, 214 } }, spikeNeon = true,
-		},
-		[6] = { -- Dino Valley: amber and bone
-			main = { 255, 122, 10 }, hot = { 255, 242, 190 }, dark = { 92, 50, 16 },
-			pillar = { height = 12, radius = 1.1 }, rings = 2, pool = true, rocks = 7, chunks = 8,
-			spikes = 6, spikeColors = { { 238, 230, 208 }, { 214, 202, 172 } }, spikeNeon = false,
-		},
-		[7] = { -- Magma Core: a pillar of fire
-			main = { 255, 106, 16 }, hot = { 255, 238, 170 }, dark = { 74, 16, 8 },
-			pillar = { height = 18, radius = 1.5 }, rings = 3, pool = true,
-			rocks = 9, chunks = 10, rockColor = { 46, 38, 42 }, rockGlow = true, shards = 7,
-		},
-		[8] = { -- Beyond the Core: star light
-			main = { 255, 240, 170 }, hot = { 255, 255, 255 }, dark = { 30, 42, 124 },
-			pillar = { height = 22, radius = 1.3 }, rings = 4, pool = true, rocks = 5, chunks = 6, rockColor = { 34, 46, 110 }, shards = 7,
-			spikes = 6, spikeColors = { { 30, 42, 124 }, { 240, 230, 204 } }, spikeNeon = true,
-		},
-	},
 }
 
 -- LOOKS. "Earthy" is everything above, unchanged (Phase 3, round 2). "Candy" is the bright stud simulator look

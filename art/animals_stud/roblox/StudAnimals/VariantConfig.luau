@@ -68,13 +68,31 @@ return {
 	--             colour (animals with a head; ruffLength in units)
 	--   aura      rings of glowing segments on the ground round the feet: color, rings, segments, width (units),
 	--             speed (turns a second), motes (cubes hovering over each ring), pillar (a column of light this many
-	--             times the animal's height) and pillarFade (its transparency). Only the rarest tiers have one.
+	--             times the animal's height, at most pillarMax studs tall and pillarWidth times its height wide) and
+	--             pillarFade (its transparency). Only the rarest tiers have one.
+	-- Massive, Colossal and Titan: Max's brief of 2026-12-02 named them; built then as look proposals (x3, x4.5, x7);
+	-- made real 2026-12-07 (Max, through the master chat: "Go with your picks", Q3 (a)). Scales are the game's
+	-- (GameConfig.Sizes, D3: 2.4 / 2.8 / 3.3, about 1 in 200 / 2,000 / 20,000): at true size the old x7 made a Titan
+	-- Core Dragon about 450 studs. Each goes one step past Huge in proportions and pieces (rule A2: a tier changes the
+	-- animal, not only its scale) and wears its own aura in the colour the GUI already gives its tag (Theme.SizeColor:
+	-- Massive orange, Colossal red, Titan violet), so the animal and its card agree.
 	Sizes = {
 		Tiny = { scale = 0.6, head = 1.2, features = -0.5 },
 		Normal = { scale = 1 },
 		Big = { scale = 1.4, head = 0.97, features = 0.5, pieces = { tufts = 3, height = 1.2 } },
 		Huge = { scale = 2, head = 0.95, features = 1, pieces = { tufts = 5, height = 1.4, ruff = 7, ruffLength = 1.7 },
 			aura = { color = { 255, 190, 50 }, rings = 1, segments = 10, width = 0.8, speed = 0.12 } },
+		Massive = { scale = 2.4, head = 0.94, features = 1.3, pieces = { tufts = 6, height = 1.5, ruff = 8, ruffLength = 1.9 },
+			-- Neon renders brighter and yellower than its Color: the GUI's orange (255, 150, 60) came out as yellow as
+			-- Huge's gold ring, so the ring is set deeper to read orange in the game
+			aura = { color = { 255, 105, 25 }, rings = 1, segments = 12, width = 0.8, speed = 0.12, motes = 4 } },
+		Colossal = { scale = 2.8, head = 0.93, features = 1.6, pieces = { tufts = 7, height = 1.7, ruff = 9, ruffLength = 2.1 },
+			aura = { color = { 240, 84, 84 }, color2 = { 255, 170, 150 }, rings = 2, segments = 12, width = 0.8, speed = 0.1, motes = 6 } },
+		Titan = { scale = 3.3, head = 0.92, features = 2, pieces = { tufts = 7, height = 1.9, ruff = 10, ruffLength = 2.3 },
+			-- the GUI's violet (178, 112, 255) came out pink-white in Neon and (120, 45, 255) magenta; a bluer violet reads
+			-- as the tag's purple (Studio captures, 2026-12-07)
+			aura = { color = { 85, 35, 255 }, color2 = { 235, 215, 255 }, rings = 3, segments = 14, width = 0.8, speed = 0.08, motes = 8,
+				pillar = 6, pillarMax = 100, pillarWidth = 0.4, pillarFade = 0.9 } },
 	},
 
 	-- What grows faster than the rest of the animal as it gets bigger: a share per bone group, for every animal and
@@ -266,30 +284,50 @@ return {
 				{ kind = "orbit", count = 3, size = 1.5, reach = 1.3, speed = 0.03, height = 1.18, tilt = -8, colors = { { 255, 190, 60 }, { 90, 230, 255 }, { 255, 120, 210 } } },
 				{ kind = "light", color = { 140, 150, 255 }, range = 1.6, brightness = 1.6 },
 			} },
+		-- Silver and Ruby: named in Max's brief of 2026-12-02, built then as look proposals, made real 2026-12-07 (Max,
+		-- through the master chat: "Go with your picks", Q3 (a)). Their chances and incomes are GameConfig's (the
+		-- game-code chat's); until it adds them, the game never rolls them. Max's numbers (2026-12-07, through the
+		-- master chat): Silver 1.5% at x3.2 income (more than Golden), Ruby 0.4% at x6.5.
+		-- Silver: a polished silver statue (body kept studded Plastic, with shine) wearing overlapping metal armour plates
+		-- over its back and flanks, with glints.
+		Silver = { kind = "ramp", from = { 66, 74, 92 }, to = { 212, 218, 230 }, keep = 0, reflectance = 0.16, glow = { 255, 255, 255 },
+			glints = 6, glintSize = 0.3, minChange = 0.16, alts = { { from = { 40, 46, 60 }, to = { 170, 178, 196 } } },
+			addons = { { kind = "plates", count = 3, color = { 214, 220, 232 }, material = "Metal", reflectance = 0.3 } } },
+		-- Ruby: a deep red cut gem (every other part a little nearer white) with red crystals rising from its back, glints
+		-- and a red light; a red-violet gem on an animal that is already red.
+		Ruby = { kind = "ramp", from = { 92, 0, 22 }, to = { 236, 26, 58 }, keep = 0, reflectance = 0.1, facet = 0.12, glow = { 255, 170, 190 },
+			glints = 6, glintSize = 0.4, minChange = 0.18, alts = { { from = { 60, 0, 40 }, to = { 220, 30, 120 } } },
+			addons = {
+				{ kind = "crystals", on = "back", count = 4, length = 4, width = 1.6, spread = 30, shift = 0, from = { 200, 0, 50 }, to = { 255, 150, 170 }, reflectance = 0.2, tip = "Neon" },
+				{ kind = "light", color = { 255, 60, 80 }, range = 1.4, brightness = 0.9 },
+			} },
+		-- Peppermint: the Snowfall sky event's mutation for the Christmas update (Dec 24). The VFX chat's recipe, look
+		-- approved by Max 2026-12-11 ("Looks good"); its chance and income are GameConfig's (the game-code chat wires the
+		-- event Dec 21-23), so until then the game never rolls it. Dark markings candy red, big parts white, small parts
+		-- striped red and white along the body (kind "candy", Variants.apply); four red glowing bands, a red-and-white
+		-- crest, holly-green glowing claws, six red, white and green cubes orbiting above the head and a pink-red light.
+		Peppermint = { kind = "candy", start = 0, bands = 0.5, rise = -0.5, stripes = 8, darker = 0.18, bigShare = 0.3,
+			base = { 250, 246, 244 }, mark = { 214, 18, 40 }, colors = { { 214, 18, 40 }, { 250, 246, 244 } },
+			glow = { 255, 236, 236 },
+			-- an animal the red-and-white recolour would hardly change (it moves its colours less than minChange, the
+			-- measure of Ruby's alts) turns mint instead: green stripes and markings. Only the Candy Cane Serpent on
+			-- 2026-12-11 (0.138; the next, Ghost, 0.193). Max: "Yes, use mint" (2026-12-11). Added parts unchanged.
+			swap = { minChange = 0.17, mark = { 16, 112, 56 }, colors = { { 30, 160, 80 }, { 250, 246, 244 } }, glow = { 236, 255, 240 } },
+			details = { CL = { color = { 30, 170, 80 }, material = "Neon" } },
+			addons = {
+				{ kind = "bands", count = 4, color = { 200, 14, 36 }, thickness = 0.34, width = 1.0, down = 0.85 },
+				{ kind = "crest", count = 7, height = 1.3, width = 0.8, colors = { { 214, 18, 40 }, { 250, 246, 244 } } },
+				{ kind = "orbit", count = 6, size = 0.85, reach = 1.25, speed = 0.15, height = 1.0, tilt = 12,
+					colors = { { 214, 18, 40 }, { 250, 246, 244 }, { 30, 170, 80 } } },
+				{ kind = "light", color = { 255, 120, 130 }, range = 1.3, brightness = 0.7 },
+			} },
 	},
 
-	-- PROPOSALS: looks only. The game never rolls these, because GameConfig has no such ids, odds or income for them.
-	-- They are here so the tiers and mutations of Max's brief of 2026-12-02 can be seen and judged; adding one to the
-	-- game means adding it to GameConfig (odds, income, the income cap) and moving its entry up into the tables above.
+	-- PROPOSALS: looks only, which the game never rolls. Empty since 2026-12-07: Massive, Colossal, Titan, Silver and
+	-- Ruby moved up into the tables above. A new idea for a tier or mutation goes here first, so it can be seen and
+	-- judged before GameConfig gets its odds and income.
 	Proposed = {
-		Sizes = {
-			Massive = { scale = 3, head = 0.94, features = 1.3, pieces = { tufts = 6, height = 1.5, ruff = 8, ruffLength = 1.9 },
-				aura = { color = { 255, 110, 40 }, rings = 1, segments = 12, width = 0.8, speed = 0.12, motes = 4 } },
-			Colossal = { scale = 4.5, head = 0.93, features = 1.6, pieces = { tufts = 7, height = 1.7, ruff = 9, ruffLength = 2.1 },
-				aura = { color = { 170, 90, 255 }, color2 = { 255, 120, 220 }, rings = 2, segments = 12, width = 0.8, speed = 0.1, motes = 6 } },
-			Titan = { scale = 7, head = 0.92, features = 2, pieces = { tufts = 7, height = 1.9, ruff = 10, ruffLength = 2.3 },
-				aura = { color = { 255, 240, 170 }, color2 = { 120, 230, 255 }, rings = 3, segments = 14, width = 0.8, speed = 0.08, motes = 8, pillar = 6, pillarFade = 0.9 } },
-		},
-		Mutations = {
-			Silver = { kind = "ramp", from = { 66, 74, 92 }, to = { 212, 218, 230 }, keep = 0, reflectance = 0.16, glow = { 255, 255, 255 },
-				glints = 6, glintSize = 0.3, minChange = 0.16, alts = { { from = { 40, 46, 60 }, to = { 170, 178, 196 } } },
-				addons = { { kind = "plates", count = 3, color = { 214, 220, 232 }, material = "Metal", reflectance = 0.3 } } },
-			Ruby = { kind = "ramp", from = { 92, 0, 22 }, to = { 236, 26, 58 }, keep = 0, reflectance = 0.1, facet = 0.12, glow = { 255, 170, 190 },
-				glints = 6, glintSize = 0.4, minChange = 0.18, alts = { { from = { 60, 0, 40 }, to = { 220, 30, 120 } } },
-				addons = {
-					{ kind = "crystals", on = "back", count = 4, length = 4, width = 1.6, spread = 30, shift = 0, from = { 200, 0, 50 }, to = { 255, 150, 170 }, reflectance = 0.2, tip = "Neon" },
-					{ kind = "light", color = { 255, 60, 80 }, range = 1.4, brightness = 0.9 },
-				} },
-		},
+		Sizes = {},
+		Mutations = {},
 	},
 }

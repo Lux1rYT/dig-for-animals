@@ -8,8 +8,8 @@
 -- one Model per GameConfig.Shovels id, built on this client from ReplicatedStorage.<ArtConfig.Shovels.package>
 -- (ShovelBuild and one Data module per id) the first time an id is needed, and kept in
 -- ReplicatedStorage.<ArtConfig.Shovels.folder>. When the package or a model is missing the player holds nothing.
--- Dig effects (ground hits, power strikes, swing bursts) only run when switched on in ArtConfig.DigFx; all are off.
--- The old per-tier auras (ShovelFxConfig) only run when ArtConfig.Shovels.auras is on; it is off for the new models.
+-- No shovel effects (Max, 2026-12-07: "No shovel VFX"): the dormant auras, ground hits, power strikes and swing bursts
+-- (ShovelFx, ShovelStrike, ShovelFxConfig, ArtConfig.DigFx and .Strikes) were removed; the shovel only swings.
 -- The arm pose is kept alive (tend) and the shovel fitted to each character's size (fit): 2026-12-02.
 -- Status (2026-12-02, long shovels): run in a dev place with the Part-built shovels: models built on the client
 -- (only the ones needed), the arm pose kept after the character's Animate script stopped it, the fit by sliding on
@@ -20,33 +20,22 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
 
 local GameShared = ReplicatedStorage:WaitForChild("Game")
 local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
 local ArtConfig = require(GameShared:WaitForChild("ArtConfig")) :: any
-local ShovelStrike = require(script.Parent.ShovelStrike)
-local ShovelFx = require(script.Parent.ShovelFx)
-local FxConfig = require(GameShared:WaitForChild("ShovelFxConfig")) :: any
 
 local ShovelController = {}
 
--- Set by DiveController: called when the local player's power strike lands (camera shake, flash, sound). Only
--- used while ArtConfig.DigFx.powerStrikes is on.
-ShovelController.OnPower = nil :: ((Color3) -> ())?
-
 type Held = {
-	model: Model, weld: Weld, base: CFrame, tier: number, swingAt: number, swinging: boolean, emitters: { ParticleEmitter },
-	track: AnimationTrack?, floats: { { weld: Weld, base: CFrame, phase: number } }, axis: CFrame, swings: number,
-	power: boolean, rig: ShovelFx.Rig?,
+	model: Model, weld: Weld, base: CFrame, tier: number, swingAt: number, swinging: boolean,
+	track: AnimationTrack?, floats: { { weld: Weld, base: CFrame, phase: number } }, axis: CFrame,
 	-- for keeping the pose: whose hand it is in, the hand's tool frame, when to look next, and whether the shovel has
 	-- been fitted to this character's size since the arm was last raised
 	character: Model, hand: BasePart, at: CFrame, checkAt: number, fitted: boolean,
 }
 
 local A = ArtConfig.Shovels
-local S = ArtConfig.Strikes
-local D = ArtConfig.DigFx
 local held: { [Player]: Held } = {}
 local equipCount: { [Player]: number } = {} -- the newest equip call for a player wins (building a model can wait)
 local shovelBuild: any = nil
@@ -95,9 +84,6 @@ local function drop(player: Player)
 	if entry then
 		if entry.track then
 			entry.track:Stop(0.1)
-		end
-		if entry.rig then
-			entry.rig:Destroy()
 		end
 		entry.model:Destroy()
 		held[player] = nil
@@ -258,97 +244,22 @@ local function equip(player: Player)
 	model.Name = "Shovel"
 	model.Parent = character
 	local index = if type(tier) == "number" then tier else 1
-	-- This shovel's own look in the hand (aura). The emitters for its ground hits (rig) are only built while dig
-	-- effects are switched on.
-	local emitters: { ParticleEmitter } = if A.auras then ShovelFx.Aura(model, index, D.swingTrail) else {}
-	local rig = if D.groundHits or D.powerStrikes then ShovelFx.Rig(index) else nil
 	held[player] = {
-		model = model, weld = weld, base = base, tier = index, swingAt = 0, swinging = false, emitters = emitters, track = track,
-		floats = floats, axis = grip.CFrame, swings = 0, power = false, rig = rig,
+		model = model, weld = weld, base = base, tier = index, swingAt = 0, swinging = false, track = track,
+		floats = floats, axis = grip.CFrame,
 		character = character, hand = hand, at = at, checkAt = os.clock() + A.poseCheck, fitted = false,
 	}
 end
 
--- Where the blade lands: the floor under the shovel's tip, and how far that is from the camera.
-local function landing(player: Player, entry: Held): (Vector3?, number)
-	local character = player.Character
-	local body = entry.model.PrimaryPart
-	local tip = body and body:FindFirstChild("Tip")
-	local camera = Workspace.CurrentCamera
-	if not character or not tip or not tip:IsA("Attachment") or not camera then
-		return nil, 0
-	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { character, ShovelStrike.Folder(), ShovelFx.Folder() }
-	local from = tip.WorldPosition + Vector3.new(0, 3, 0)
-	local hit = Workspace:Raycast(from, Vector3.new(0, -14, 0), params)
-	local origin = if hit then hit.Position else tip.WorldPosition - Vector3.new(0, 0.5, 0)
-	return origin, (camera.CFrame.Position - origin).Magnitude
-end
-
--- The blade lands: this shovel's own ground hit, and on a power swing its strike on top.
-local function land(player: Player, entry: Held, power: boolean)
-	local origin, distance = landing(player, entry)
-	if not origin then
-		return
-	end
-	local mine = player == Players.LocalPlayer
-	local rig = entry.rig
-	if D.groundHits and rig and (mine or distance <= FxConfig.hitBeyond) then
-		rig:Hit(origin)
-	end
-	if not power or not D.powerStrikes or (not mine and distance > S.cullBeyond) then
-		return
-	end
-	local recipe, scale = ShovelStrike.For(entry.tier)
-	local palette = ShovelFx.Palette(entry.tier)
-	local layer = GameConfig.Biomes[player:GetAttribute("Layer") or 1] -- (power strikes are off; ArtConfig.Layers has no biome looks)
-	local style = layer and ArtConfig.Layers[layer.id]
-	local ground = if style then Color3.fromRGB(style.shades[1][1], style.shades[1][2], style.shades[1][3]) else nil
-	local lite = not mine and distance > S.liteBeyond
-	ShovelStrike.Play(origin, recipe, { scale = scale, ground = ground, palette = palette, rainbow = entry.tier == S.rainbowTier, lite = lite })
-	if not lite and rig then
-		rig:Strike(origin, scale)
-	end
-	if mine and ShovelController.OnPower then
-		ShovelController.OnPower(Color3.fromRGB(palette.main[1], palette.main[2], palette.main[3]))
-	end
-	for _, emitter in entry.emitters do
-		local count = emitter:GetAttribute("EmitCount")
-		emitter:Emit((if type(count) == "number" then count else 4) * 3)
-	end
-end
-
 -- One dig swing: the shovel lifts, its blade swings out in front and comes down again (ArtConfig.Shovels.swingPitch
--- below zero sends the blade forward; above zero pulls it back under the body). With the dig effects switched on (ArtConfig.DigFx) its
--- effects also burst, and every Nth swing is a power swing with a strike. Returns true when this one was a power swing.
-function ShovelController.Swing(player: Player?): boolean
-	local who = player or Players.LocalPlayer
-	local entry = held[who]
+-- below zero sends the blade forward; above zero pulls it back under the body).
+function ShovelController.Swing(player: Player?)
+	local entry = held[player or Players.LocalPlayer]
 	if not entry then
-		return false
+		return
 	end
 	entry.swingAt = os.clock()
 	entry.swinging = true
-	entry.swings += 1
-	local power = D.powerStrikes and S.every > 0 and entry.swings % S.every == 0
-	entry.power = power
-	if D.groundHits or power then
-		task.delay(A.swingSeconds * S.contact, function()
-			if held[who] == entry then
-				land(who, entry, power)
-			end
-		end)
-	end
-	if D.swingBurst then
-		for _, emitter in entry.emitters do
-			-- EmitCount is the attribute VFX plugins write for "emit"; without it a share of the per-second rate bursts.
-			local count = emitter:GetAttribute("EmitCount")
-			emitter:Emit(if type(count) == "number" then count else math.max(1, math.floor(emitter.Rate * A.swingEmit)))
-		end
-	end
-	return entry.power
 end
 
 local function watch(player: Player)
@@ -385,16 +296,6 @@ function ShovelController.Start()
 		drop(player)
 		equipCount[player] = nil
 	end)
-	if RunService:IsStudio() and D.powerStrikes then
-		-- Studio only, for testing: change the LocalPlayer attribute "DebugPowerSwing" to play a power swing now.
-		Players.LocalPlayer:GetAttributeChangedSignal("DebugPowerSwing"):Connect(function()
-			local entry = held[Players.LocalPlayer]
-			if entry then
-				entry.swings = S.every - 1
-				ShovelController.Swing()
-			end
-		end)
-	end
 	RunService.RenderStepped:Connect(function()
 		local now = os.clock()
 		for _, entry in held do
@@ -415,9 +316,8 @@ function ShovelController.Start()
 					entry.swinging = false
 					entry.weld.C0 = entry.base
 				else
-					local boost = if entry.power then S.swingBoost else 1
-					local lean = math.rad(A.swingPitch) * boost * math.sin(math.pi * t)
-					local lift = A.swingLift * boost * math.sin(2 * math.pi * t)
+					local lean = math.rad(A.swingPitch) * math.sin(math.pi * t)
+					local lift = A.swingLift * math.sin(2 * math.pi * t)
 					entry.weld.C0 = entry.base * CFrame.new(0, lift, 0) * CFrame.Angles(-lean, 0, 0)
 				end
 			end

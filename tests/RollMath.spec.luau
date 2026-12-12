@@ -69,14 +69,23 @@ return function()
 			end
 			expect(GameConfig.Shovels[1].luck).to.equal(1)
 		end)
-		it("keeps the Rainbow Cake's whole x100 under the ceiling at the deepest level with the best gear", function()
-			local levels = #GameConfig.Biomes * GameConfig.Levels.count
-			local most = RollMath.depthLuck(R.perLevel, levels, 1) * R.shovelTop * 100 * GameConfig.LuckyHour.multiplier
+		it("keeps the Rainbow Cake's whole x100 under the ceiling at a biome's bottom with the best gear", function()
+			local most = RollMath.depthLuck(R.perLevel, GameConfig.Levels.count, 1) * R.shovelTop * 100 * GameConfig.LuckyHour.multiplier
 			expect(most < R.ceiling).to.equal(true)
+		end)
+		-- the commons rule (Max, 2026-12-08: "Epic and rarer")
+		it("lets luck divide only Epic and rarer: every row below Epic is marked lucky = false", function()
+			expect(R.luckyFrom).to.equal("Epic")
+			for _, biome in GameConfig.Biomes do
+				for _, row in R.tables[biome.id] do
+					local rank = table.find(GameConfig.RarityOrder, row.tier)
+					expect(row.lucky).to.equal(rank >= table.find(GameConfig.RarityOrder, "Epic"))
+				end
+			end
 		end)
 	end)
 
-	describe("RosterOdds (the 115-animal table)", function()
+	describe("RosterOdds (the 124-animal table)", function()
 		it("is ten valid biome tables in the shape the roll reads", function()
 			local tables, count = {}, 0
 			for _, a in RosterOdds do
@@ -85,7 +94,7 @@ return function()
 				table.insert(tables[key], a)
 				count += 1
 			end
-			expect(count).to.equal(115)
+			expect(count).to.equal(124)
 			RollMath.validate(R, tables)
 			local biomes = 0
 			for _, list in tables do
@@ -97,6 +106,31 @@ return function()
 				expect(sum).to.be.near(1, 1e-9)
 			end
 			expect(biomes).to.equal(10)
+		end)
+		-- the commons rule: the best normal gear at a biome's bottom (top shovel x15, depth x5.36, the best coin snack
+		-- x1.6, Lucky Hour x2: about x257) leaves every biome its Common above 10% and every Common and Uncommon
+		-- above 0.1% (sim v3's table C: the lowest Common share is Blossom Valley's 11.8%)
+		it("keeps every biome's commons with the best normal gear (luck on Epic and rarer only)", function()
+			local luck = R.shovelTop * RollMath.depthLuck(R.perLevel, GameConfig.Levels.count, 1) * 1.6 * GameConfig.LuckyHour.multiplier
+			expect(luck > 250).to.equal(true)
+			local tables = {}
+			for _, a in RosterOdds do
+				local key = `B{a.biome}`
+				tables[key] = tables[key] or {}
+				table.insert(tables[key], { id = a.id, tier = a.tier, oneIn = a.oneIn, fallback = a.fallback, lucky = R.isLucky(a.tier) })
+			end
+			for key, list in tables do
+				local common = 0
+				for _, f in RollMath.finals(list, luck) do
+					if f.tier == "Common" then
+						common += f.p
+					end
+					if f.tier == "Common" or f.tier == "Uncommon" then
+						expect(f.p > 0.001).to.equal(true)
+					end
+				end
+				expect(common > 0.1).to.equal(true)
+			end
 		end)
 	end)
 
@@ -139,6 +173,23 @@ return function()
 			local f = byId(RollMath.finals(rows, 1, { D = 2 }))
 			expect(f.D.p).to.be.near(2e-6, 1e-15)
 			expect(f.C.p).to.be.near((1 - 2e-6) * 1e-3, 1e-12)
+		end)
+		it("leaves a row marked lucky = false at its base 1 in N at any luck", function()
+			local marked = {
+				{ id = "A", oneIn = 2, tier = "Common", fallback = true, lucky = false },
+				{ id = "B", oneIn = 10, tier = "Rare", lucky = false },
+				{ id = "C", oneIn = 1000, tier = "Epic", lucky = true },
+			}
+			local f = byId(RollMath.finals(marked, 50))
+			expect(f.C.p).to.be.near(0.05, 1e-12)
+			expect(f.B.p).to.be.near(0.95 * 0.1, 1e-12)
+			expect(f.A.p).to.be.near(0.95 * 0.9, 1e-12)
+			expect(RollMath.luckOf(marked[2], 50)).to.equal(1)
+			expect(RollMath.luckOf(marked[3], 50)).to.equal(50)
+			expect(RollMath.luckOf(rows[2], 50)).to.equal(50) -- no mark: luck as before
+			local everything = byId(RollMath.finals(marked, 1e6))
+			expect(everything.C.p).to.equal(1)
+			expect(everything.B.p).to.equal(0)
 		end)
 	end)
 
@@ -250,7 +301,7 @@ return function()
 			expect(RollMath.oneIn(0.5)).to.equal("1 in 2")
 			expect(RollMath.oneIn(0)).to.equal("never")
 		end)
-		it("tags a catch by its combined 1 in N", function()
+		it("tags a catch by the animal's 1 in N", function()
 			expect(RollMath.tag(10, R.tags)).to.equal(nil)
 			expect(RollMath.tag(R.tags[1].oneIn, R.tags)).to.equal(R.tags[1].text)
 			expect(RollMath.tag(R.tags[#R.tags].oneIn * 5, R.tags)).to.equal(R.tags[#R.tags].text)

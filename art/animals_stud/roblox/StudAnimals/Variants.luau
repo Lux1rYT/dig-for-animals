@@ -180,6 +180,38 @@ local function choose(list, look)
 	return best, bestIndex
 end
 
+-- candy (Peppermint): dark markings -> `mark`, parts at least `bigShare` of the biggest -> `base`, the rest striped
+-- `colors` along the body like a candy cane. `mean` = the body's mean HSV v * (1 - s / 2), as the VFX chat tested it.
+local function candyColour(look, e, mean: number, biggest: number): Color3
+	local size = (e.part :: BasePart).Size
+	local _, s, val = (e.base :: Color3):ToHSV()
+	local c
+	if val * (1 - s * 0.5) < mean - (look.darker or 0.18) then
+		c = look.mark
+	elseif size.X * size.Y * size.Z >= (look.bigShare or 0.3) * biggest then
+		c = look.base
+	else
+		local pos = ((look.start or 0) + look.bands * e.along + look.rise * e.up) % 1
+		c = look.colors[math.floor(pos * look.stripes) % #look.colors + 1]
+	end
+	return rgb(c)
+end
+
+-- the same measure as change(), for the candy kind (its `swap` takes the place of a ramp's alts and minChange)
+local function candyChange(list, look, mean: number, biggest: number): number
+	local sum, weight = 0, 0
+	for _, e in list do
+		if e.role == "body" then
+			local c, b = candyColour(look, e, mean, biggest), e.base :: Color3
+			local size = (e.part :: BasePart).Size
+			local w = (size.X * size.Y * size.Z) ^ (2 / 3)
+			sum += w * math.sqrt(((c.R - b.R) ^ 2 + (c.G - b.G) ^ 2 + (c.B - b.B) ^ 2) / 3)
+			weight += w
+		end
+	end
+	return if weight > 0 then sum / weight else 0
+end
+
 local function refreshAnimated(model: Model)
 	local animated = false
 	for _, p in model:GetChildren() do
@@ -260,9 +292,32 @@ function Variants.apply(model: Model, data, mutation: string?)
 		end
 	end
 	meanL = if weight > 0 then meanL / weight else 0.5
+	-- candy (Peppermint, the Snowfall event's mutation; VFX chat's recipe, Max approved the look 2026-12-11): its own mean
+	-- lightness, HSV v * (1 - s / 2) volume-weighted over the body, as the VFX chat tested it (not `lightness()`)
+	local candyMean = 0.5
+	if look.kind == "candy" then
+		local sum, total = 0, 0
+		for _, e in list do
+			if e.role == "body" then
+				local size = (e.part :: BasePart).Size
+				local v = size.X * size.Y * size.Z
+				local _, s, val = (e.base :: Color3):ToHSV()
+				sum += val * (1 - s * 0.5) * v
+				total += v
+			end
+		end
+		candyMean = if total > 0 then sum / total else 0.5
+	end
 	local alt = 0
 	if look.kind == "dip" or look.kind == "ramp" then
 		look, alt = choose(list, look)
+	elseif look.kind == "candy" and look.swap and candyChange(list, look, candyMean, biggest) < look.swap.minChange then
+		-- an animal that is already red and white (the Candy Cane Serpent) would hardly change: it gets the mint colours
+		-- (Max, 2026-12-11: "Yes, use mint"); the added parts stay as they are
+		local swap = look.swap
+		look = table.clone(look)
+		look.mark, look.colors, look.glow = swap.mark, swap.colors, swap.glow or look.glow
+		alt = 1
 	end
 	for _, e in list do
 		local p, base = e.part :: BasePart, e.base :: Color3
@@ -333,6 +388,10 @@ function Variants.apply(model: Model, data, mutation: string?)
 				p:SetAttribute("Hue", hue)
 				p:SetAttribute("HueSat", sat)
 				p:SetAttribute("HueVal", v)
+			elseif look.kind == "candy" then
+				-- Peppermint: dark markings red (a panda's patches, a fox's socks), big parts white, small parts (ears,
+				-- legs, tails) striped red and white along the body like a candy cane. A still pattern (no Hue attribute).
+				p.Color = candyColour(look, e, candyMean, biggest)
 			end
 		end
 	end
@@ -345,6 +404,15 @@ function Variants.apply(model: Model, data, mutation: string?)
 			if a.follow then -- takes the recipe's own colours, so an alternate recipe changes its added parts too
 				a = table.clone(a)
 				a.color, a.dark = look.color or a.color, look.dark or a.dark
+			end
+			-- a species can tune a kit for its own shape: its Data module's Kit = { crown = { fit = 1.35, ... } } is laid
+			-- over the recipe's settings (the Coral Mantis sample's crown, 2026-12-07). No roster animal has one.
+			local own = data.Kit and data.Kit[a.kind]
+			if own then
+				a = table.clone(a)
+				for k, v in own do
+					a[k] = v
+				end
 			end
 			table.insert(kit, a)
 		end

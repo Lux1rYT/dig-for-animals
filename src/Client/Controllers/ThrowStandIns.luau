@@ -46,11 +46,42 @@ end
 
 local charging = false
 local covered = false
+-- S3 (2026-12-07): the styled HUD has its own MY ANIMALS button (Gui/Hud buttons.Animals), which opens the same panel
+-- through OpenAnimals; this plain button stays hidden then.
+local function styledHud(): boolean
+	return GameConfig.Gui ~= nil and GameConfig.Gui.styledHud == true
+end
+local opener: (() -> ())? = nil
+local better = 0 -- how many animals EQUIP BEST would put out (the server's Burrow.Mine `better`)
+local betterChanged = Instance.new("BindableEvent")
+ThrowStandIns.BetterChanged = betterChanged.Event
 
 local function showAnimalsButton()
 	if animalsButton then
-		animalsButton.Visible = not charging and not covered
+		animalsButton.Visible = not charging and not covered and not styledHud()
 	end
+end
+
+-- Opens MY ANIMALS (the styled HUD's button). False: the panel could not be built.
+function ThrowStandIns.OpenAnimals(): boolean
+	local open = opener
+	if not open then
+		return false
+	end
+	task.spawn(open)
+	return true
+end
+
+-- The MY ANIMALS panel's gui (PanelManager tracks it); nil until Start built it.
+function ThrowStandIns.AnimalsGui(): ScreenGui?
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	local g = playerGui and playerGui:FindFirstChild("MyAnimalsStandIn")
+	return if g and g:IsA("ScreenGui") then g else nil
+end
+
+-- The MY ANIMALS button's red count: animals EQUIP BEST would put out on the plot.
+function ThrowStandIns.Better(): number
+	return better
 end
 
 -- The dig bar charges (DiveController): MY ANIMALS steps aside.
@@ -188,6 +219,11 @@ function ThrowStandIns.Start()
 		if type(state) ~= "table" then
 			return
 		end
+		local count = if type(state.better) == "number" then state.better elseif type(state.better) == "table" then #state.better else 0
+		if count ~= better then
+			better = count
+			betterChanged:Fire(count)
+		end
 		local animals = {}
 		for _, a in state.animals do
 			table.insert(animals, { uid = a.uid, id = a.id, name = a.name, rarity = a.rarity, mutation = mutationOf(a.mutation), rate = a.rate, onPlot = a.onPlot })
@@ -228,13 +264,22 @@ function ThrowStandIns.Start()
 		Text = "MY ANIMALS",
 		BackgroundColor3 = Color3.fromRGB(70, 140, 90),
 	}, screen)
-	open.Activated:Connect(function()
+	local function openPanel()
 		local result = Net.Request("Burrow.Mine")
 		if result.ok then
 			panelGui.Enabled = true
 			show(result.data)
 			panel.layout(Device.Profile(panelGui))
 			panel.open()
+		end
+	end
+	open.Activated:Connect(openPanel)
+	opener = openPanel
+	-- the first count for the styled HUD's MY ANIMALS badge (later ones come with Burrow.MineChanged)
+	task.spawn(function()
+		local result = Net.Request("Burrow.Mine")
+		if result.ok then
+			show(result.data)
 		end
 	end)
 	animalsButton = open

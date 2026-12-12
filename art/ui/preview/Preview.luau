@@ -27,7 +27,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local REPO = "http://127.0.0.1:8765/"
 local TEX = "http://127.0.0.1:8766/"
-local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "SkyBanner", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent", "BackpackFull", "DigReach", "AdminPanel" }
+local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "SkyBanner", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent", "BackpackFull", "DigReach", "BiomePicker", "AdminKit", "AdminAir", "AdminCast", "AdminSky", "AdminLuck", "AdminEvents", "AdminPlayers", "AdminNetwork", "AdminLog", "AdminSetup", "AdminPanel" }
 local TOPBAR = 58 -- px the Roblox top bar takes (read live in the game; a fixed guess here)
 
 local Preview = {}
@@ -178,6 +178,263 @@ local function rankedOdds(tiers: { any }, luck: number): { [string]: number }
 		end
 	end
 	return out
+end
+
+-- round 31 phase B: the admin desk's pages (DIGCAST TX-1). Sky events, mutation colours, Lucky Hour, rarities, gear
+-- ladders and biomes are the game's (GameConfig.SkyEvents, Mutations, LuckyHour, RarityOrder, Shovels 24, Backpacks 6,
+-- Habitats 8, Burrow 2 + 8 rooms; Theme.Biomes); servers, players, messages, admins and the log are made up
+local ADMIN_SKY = {
+	{ "MudRain", "Mud Rain", "Muddy", rgb(110, 80, 50), "Any" },
+	{ "Blizzard", "Blizzard", "Frozen", rgb(170, 220, 255), "Any" },
+	{ "GoldenHour", "Golden Hour", "Golden", rgb(255, 200, 40), "Day" },
+	{ "LavaMoon", "Lava Moon", "Lava", rgb(255, 90, 30), "Night" },
+	{ "ToxicFog", "Toxic Fog", "Toxic", rgb(130, 230, 40), "Any" },
+	{ "Aurora", "Aurora", "Neon", rgb(255, 40, 200), "Night" },
+	{ "Thunderstorm", "Thunderstorm", "Electric", rgb(255, 230, 60), "Any" },
+	{ "Starlight", "Starlight", "Diamond", rgb(190, 240, 255), "Night" },
+	{ "Eclipse", "Eclipse", "Shadow", rgb(70, 50, 100), "Day" },
+	{ "RainbowSky", "Rainbow Sky", "Rainbow", rgb(255, 90, 200), "Day" },
+	{ "MeteorShower", "Meteor Shower", "Cosmic", rgb(150, 90, 255), "Night" },
+}
+
+local function adminPages(Theme: any): { [string]: any }
+	local events = {}
+	local byId = {}
+	for _, e in ADMIN_SKY do
+		local ev = { id = e[1], name = e[2], mutation = e[3], color = e[4], when = e[5], boost = 4 }
+		table.insert(events, ev)
+		byId[ev.id] = ev
+	end
+	local function natural(at: string, startsIn: number, id: string): { [string]: any }
+		local e = byId[id]
+		return { at = at, startsIn = startsIn, id = id, name = e.name, color = e.color, when = e.when, mutation = e.mutation }
+	end
+	local biomes = {}
+	for i = 1, 5 do
+		local b = Theme.Biomes[i]
+		table.insert(biomes, { id = b.id, name = b.name, color = b.chip })
+	end
+	local servers = {}
+	local named = { "7F3A", "9C1E", "4B2C" }
+	for i = 1, 42 do
+		local old = i == 9 or i == 17 or i == 30
+		table.insert(servers, {
+			id = named[i] or string.format("%04X", (i * 40503 + 12345) % 65536),
+			players = if i == 1 then 23 else 24 + (i * 11) % 16,
+			max = 40,
+			here = i == 1,
+			old = old,
+			stale = i == 23,
+			uptime = string.format("%dh%02d", (i * 5) % 9, (i * 17) % 60),
+			version = if old then "v40" else "v41",
+		})
+	end
+	local bunny = { userId = 90210417, name = "BunnyBoss2015", display = "Bunny Boss", server = "7F3A", here = true }
+	return {
+		air = {
+			phase = "Night",
+			phaseAt = 0.84,
+			phases = { { id = "Dawn", seconds = 120 }, { id = "Day", seconds = 720 }, { id = "Dusk", seconds = 120 }, { id = "Night", seconds = 240 } },
+			nextSky = "Lava Moon",
+			nextIn = 312,
+			quick = {
+				{ id = "Luck2", line1 = "x2 LUCK", line2 = "15 MIN" },
+				{ id = "LuckyHour", line1 = "LUCKY HOUR", line2 = "1 STACK" },
+				{ id = "GoldRush", line1 = "GOLD RUSH", line2 = "RANDOM" },
+				{ id = "Aurora", line1 = "AURORA", line2 = "3 MIN" },
+				{ id = "ClearSky", line1 = "CLEAR SKY", line2 = "NATURAL" },
+				{ id = "Restart", line1 = "SAVED MSG", line2 = "RESTART 5" },
+			},
+		},
+		cast = {
+			band = "BANNER",
+			text = "Double luck weekend! The rare ones are out, dig deep.",
+			style = "HYPE",
+			seconds = 8,
+			countdown = 120,
+			sign = true,
+			saved = { "Server restart in 5 minutes", "Lucky Hour is live!", "Gold Rush in Crystal Falls", "Welcome, diggers!" },
+			poll = { q = "Which sky event next?", options = { "Aurora", "Lava Moon", "Rainbow Sky", "Meteor Shower" }, seconds = 60 },
+		},
+		sky = {
+			band = "EVENTS",
+			phase = "Night",
+			phaseLeft = 192,
+			now = { name = "Aurora", left = 131 },
+			next = { name = "Lava Moon", startsIn = 312 },
+			events = events,
+			pick = "Aurora",
+			minutes = 3,
+			auto = true,
+			live = { Aurora = 131 },
+			cyclePick = "Day",
+			hold = 10,
+			schedule = {
+				natural("21:12", 312, "LavaMoon"),
+				natural("21:15", 492, "Starlight"),
+				{ at = "21:16", startsIn = 552, id = "q7", name = "Gold Rush", color = rgb(240, 170, 40), queued = "Crystal Falls · 3 min · ALL" },
+				natural("21:18", 672, "MudRain"),
+			},
+		},
+		events = {
+			band = "GOLD RUSH",
+			biome = "CrystalFalls",
+			minutes = 3,
+			biomes = biomes,
+			lucky = { mult = 2, minutes = 15, stacks = 2, joiners = true }, -- GameConfig.LuckyHour: x2, 900 s
+			recent = { { id = "r105", label = "x3 LUCK 15 MIN" }, { id = "r104", label = "AURORA 3 MIN" }, { id = "r103", label = "GOLD RUSH 3 MIN" } },
+			recentPick = 2,
+			delay = 30,
+			queue = {
+				{ id = "q7", at = "21:16", startsIn = 552, label = "Gold Rush · Crystal Falls", scope = "ALL" },
+				{ id = "q8", at = "22:00", startsIn = 3192, label = "x2 Luck · 30 min", scope = "ALL" },
+				{ id = "q9", at = "22:30", startsIn = 4992, label = "Banner: Lucky Hour is live!", scope = "SRV 9C1E" },
+			},
+		},
+		people = {
+			band = "FIND",
+			give = "STATS",
+			query = "bunny",
+			results = {
+				bunny,
+				{ userId = 51772301, name = "bunnyhopper_x", display = "hop", server = "9C1E", here = false },
+				{ userId = 33018842, name = "BunBunDigs", display = "BunBun", server = "4B2C", here = false },
+			},
+			target = {
+				userId = bunny.userId,
+				name = bunny.name,
+				display = bunny.display,
+				server = bunny.server,
+				here = true,
+				coins = 1204550,
+				digPower = 312,
+				rebirths = 4,
+				gear = { { kind = "Shovel", tier = 9, max = 24 }, { kind = "Backpack", tier = 3, max = 6 }, { kind = "Habitat", tier = 2, max = 8 }, { kind = "Room", label = "Plot Space", tier = 4, max = 9 }, { kind = "Boulder", tier = 5, max = 12 } },
+			},
+			species = "Hedgehog",
+			rarity = "Mythic",
+			mutation = "Neon",
+			rarities = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret", "Divine", "Celestial" },
+			mutations = { "Muddy", "Frozen", "Golden", "Lava", "Toxic", "Neon", "Electric", "Diamond", "Shadow", "Rainbow", "Cosmic" },
+			banDays = 7,
+			text = "Spamming the chat after two warnings",
+		},
+		network = { band = "BOARD", servers = servers, oldest = 14, ping = { answered = 42, total = 42, seconds = 1.3 }, warn = 60 },
+		logAll = {
+			filter = "ALL",
+			rows = {
+				{ id = "r105", t = "21:05", admin = "Max", role = "OWNER", scope = "ALL", kind = "LUCK", what = "Luck x3 for 15 min", result = "41/42", args = "Luck.Set mult=3 minutes=15", detail = "missing 4B2C (no ack in 5 s) · median 210 ms", live = true, mine = true, effect = "luck1" },
+				{ id = "r104", t = "21:04", admin = "Max", role = "OWNER", scope = "ALL", kind = "SKY", what = "Forced Aurora for 3 min", result = "41/42", args = "Sky.Force eventId=Aurora minutes=3", detail = "missing 4B2C · median 190 ms", live = true, mine = true, effect = "sky1" },
+				{ id = "r103", t = "20:58", admin = "Pip", role = "MOD", scope = "THIS", kind = "EVENTS", what = "Gold Rush in Crystal Falls, 3 min", result = "OK" },
+				{ id = "r102", t = "20:52", admin = "Pip", role = "MOD", scope = "UNIVERSE", kind = "MOD", what = "Muted hop for 15 min", result = "OK" },
+				{ id = "r101", t = "20:40", admin = "Max", role = "OWNER", scope = "ALL", kind = "LUCK", what = "Luck x50 for 2 h", result = "REFUSED", args = "Luck.Set mult=50 minutes=120", detail = "refused: over the server luck limit (x20)", mine = true },
+				{ id = "r100", t = "20:31", admin = "Max", role = "OWNER", scope = "ALL", kind = "CAST", what = "Banner: Lucky Hour is live!", result = "FAILED", mine = true },
+				{ id = "r099", t = "20:12", admin = "Max", role = "OWNER", scope = "SRV 9C1E", kind = "NET", what = "Ping", result = "OK", mine = true },
+			},
+		},
+		setup = { sounds = "ON", motion = "FULL", confirm = "HOLD 0.8 s", thisConfirm = "OFF", scopeOnOpen = "THIS", dryRun = "OFF", openKey = "F2", size = "100%", link = { ms = 118 }, roster = { { name = "Max", role = "OWNER" }, { name = "Pip", role = "MOD" } } },
+	}
+end
+
+-- Round 32: the biome picker's sample (BiomePicker), on Max's real odds (2026-12-07): each biome's rarest animal and its
+-- base 1 in N from the final table (src/Shared/RosterOdds); depth luck starts again at x1 at every biome's top, so the
+-- landing luck is the game-code chat's Play reading (no shovel, no snack): x1.50 at level I, x4.48 at level III (level
+-- II between them); rarestHere is base odds / luck; odds in RollMath.oneIn's form (commas under 10,000, then K and M).
+-- Gates from powerRequired (biome 5, Sudsy Springs: 60K, its real row). biomes_all (all ten open, a x48 shovel and
+-- snack luck) is a stress test only: biomes 6-10 are not in the world.
+local function biomePickSamples(Theme: any): { [string]: any }
+	local RARE = {
+		{ "Kitsune", "Kitsune", "Epic", 2000 },
+		{ "DiamondRhino", "Diamond Rhino", "Legendary", 10000 },
+		{ "Unicorn", "Unicorn", "Legendary", 20000 },
+		{ "AlbinoCrocodile", "Albino Crocodile", "Mythic", 35000 },
+		{ "Kraken", "Kraken", "Mythic", 60000 },
+		{ "CoreDragon", "Core Dragon", "Secret", 120000 },
+		{ "Thunderbird", "Thunderbird", "Secret", 200000 },
+		{ "StarWhale", "Star Whale", "Divine", 600000 },
+		{ "DawnDragon", "Dawn Dragon", "Divine", 1500000 },
+		{ "AbyssElder", "Abyss Elder", "Celestial", 4000000 },
+	}
+	local LEVEL_LUCK = { 1.50, 2.59, 4.48 }
+	local GATE = { 0, 350, 3000, 15000, 60000, 230000, 880000, 3400000, 13000000, 50000000 }
+	local function short(n: number): string
+		local units = { "", "K", "M", "B", "T" }
+		local i = 1
+		while n >= 1000 and i < #units do
+			n /= 1000
+			i += 1
+		end
+		local t = if n >= 100 or n == math.floor(n) then string.format("%d", math.floor(n)) else string.format("%.1f", math.floor(n * 10) / 10)
+		return (t:gsub("%.0$", "")) .. units[i]
+	end
+	-- RollMath.format: one decimal under 10, commas under 10,000, then K and M (3 figures)
+	local function odds(n: number): string
+		if n < 10 then
+			local t = string.format("%.1f", n)
+			return "1 in " .. (if t:sub(-2) == ".0" then t:sub(1, -3) else t)
+		elseif n < 10000 then
+			return "1 in " .. withCommas(math.floor(n + 0.5))
+		end
+		local units = { "", "K", "M", "B" }
+		local k = 1
+		while n >= 999.5 and k < #units do
+			n /= 1000
+			k += 1
+		end
+		local t = if n < 10 then string.format("%.2f", n) elseif n < 100 then string.format("%.1f", n) else string.format("%.0f", n)
+		if t:find("%.") then
+			t = (t:gsub("0+$", ""):gsub("%.$", ""))
+		end
+		return "1 in " .. t .. units[k]
+	end
+	-- open: how many biomes are open; built: how many the world has (the rest say COMING SOON); levels: the level a
+	-- throw lands in, by biome (the deepest open one); found: which rarest animals the player has
+	local function make(open: number, built: number, levels: { number }, found: { [number]: boolean }, rush: { [number]: string }?, boost: number?): { any }
+		local out = {}
+		for i, b in Theme.Biomes do
+			local r = RARE[i]
+			local entry: { [string]: any } = { id = b.id, name = b.name, chip = b.chip }
+			if i <= open then
+				local level = levels[i] or 3
+				local luck = LEVEL_LUCK[level] * (boost or 1)
+				entry.state = "open"
+				entry.landLuck = math.floor(luck * 100 + 0.5) / 100
+				entry.level = level
+				entry.rare = { id = r[1], name = r[2], rarity = r[3], found = found[i] == true, base = odds(r[4]) }
+				entry.rarestHere = odds(r[4] / luck)
+			elseif i <= built then
+				entry.state = "locked"
+				entry.gate = "Needs " .. short(GATE[i]) .. " Dig Power"
+				entry.rare = { id = r[1], name = r[2], rarity = r[3], found = false, base = odds(r[4]) }
+			else
+				entry.state = "soon"
+			end
+			entry.rush = rush and rush[i]
+			table.insert(out, entry)
+		end
+		return out
+	end
+	local normal = make(4, 5, { 3, 3, 3, 1 }, { [1] = true, [2] = true })
+	local first = make(1, 5, { 1 }, {})
+	local rush = make(4, 5, { 3, 3, 3, 1 }, { [1] = true, [2] = true }, { [3] = "4:12" })
+	local all = make(10, 10, { 3, 3, 3, 3, 3, 3, 3, 3, 3, 2 }, { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true, [7] = true }, nil, 48)
+	return {
+		panels = {
+			biomes = { biomes = normal, picked = 4, deepest = 4, auto = true },
+			biomes_pick = { biomes = normal, picked = 2, deepest = 4, auto = false },
+			biomes_rush = { biomes = rush, picked = 3, deepest = 4, auto = false },
+			biomes_end = { biomes = normal, picked = 4, deepest = 4, auto = true, scrollTo = 0 },
+			biomes_first = { biomes = first, picked = 1, deepest = 1, auto = true },
+			biomes_all = { biomes = all, picked = 10, deepest = 10, auto = true },
+		},
+		-- the HUD sample's depth gauge is in Crystal Falls (biome 2), so the chip's deepest is Crystal Falls too
+		chips = {
+			hud_digto = { biome = normal[2], deepest = true },
+			hud_digto_pick = { biome = normal[1], deepest = false },
+			hud_digto_rush = { biome = make(2, 5, { 3, 1 }, {}, { [2] = "4:12" })[2], deepest = true },
+			hud_digto_long = { biome = all[7], deepest = false },
+		},
+	}
 end
 
 function Preview.sample(): { [string]: any }
@@ -392,11 +649,11 @@ function Preview.sample(): { [string]: any }
 		{ id = "Coins2", kind = "pack", title = "COINS", text = "", amount = 432000, robux = 79, icon = "icon_coin", swatch = "Yellow" },
 		{ id = "Coins3", kind = "pack", title = "COINS", text = "", amount = 1296000, robux = 199, icon = "icon_coin", swatch = "Yellow" },
 		{ id = "Coins4", kind = "pack", title = "COINS", text = "", amount = 4147200, robux = 499, icon = "icon_coin", swatch = "Yellow" },
-		{ id = "AutoDig", title = "AUTO-DIG", text = "Digs down for you. You still coax the animals.", robux = 199, icon = "shovel_FieldSpade", swatch = "Blue" },
-		{ id = "Coins2x", title = "x2 COINS", text = "Every animal on your plot earns double.", robux = 249, icon = "icon_coin", swatch = "Orange" },
-		{ id = "BigCage", title = "BIGGER CAGE", text = "Carry 2 more animals on every dig.", robux = 149, icon = "icon_cage", swatch = "Purple" },
-		{ id = "BigPlot", title = "BIGGER PLOT", text = "Room for 6 more animals on your plot.", robux = 149, icon = "icon_fence", swatch = "Green" },
-		{ id = "Vip", title = "VIP", text = "A VIP name tag, a VIP chat tag and the VIP shovel.", robux = 299, icon = "icon_upgrade", swatch = "Purple", state = "owned" },
+		-- launch (2026-12-10): the three game passes Max picked (the vault note "Launch Passes and Codes"); prices are
+		-- Roblox's at runtime (GetProductInfoAsync), these are the ones Max set
+		{ id = "Coins2x", title = "x2 COINS", text = "Every animal on your plot earns double.", robux = 399, icon = "icon_x2coins", swatch = "Orange" },
+		{ id = "FastDig", title = "FAST DIG", text = "Your shovel falls and your animal rides home 1.5x faster.", robux = 199, icon = "icon_fastdig", swatch = "Blue" },
+		{ id = "Vip", title = "VIP", text = "A VIP chat tag, a gold name and a VIP plaque on your plot.", robux = 249, icon = "icon_vip", swatch = "Purple", state = "owned" },
 	}
 	-- the same items while the luck boost runs, at the luck cap, and for a player restricted from paid random items
 	local function variant(change: (any) -> ()): { any }
@@ -704,6 +961,7 @@ function Preview.sample(): { [string]: any }
 			{ id = "Room", title = "PLOT SPACE", icon = "icon_fence", color = rgb(255, 204, 90), tier = roomTier, tiers = 1 + #roomPrices, now = `{rooms * 3} animals on your plot`, next = if roomPrices[rooms - 1] then `{(rooms + 1) * 3} animals` else nil, gain = if roomPrices[rooms - 1] then "+3 ANIMALS" else nil, price = roomPrices[rooms - 1], expected = if roomPrices[rooms - 1] then rooms + 1 else nil },
 		}
 	end
+	local adminExtra = adminPages(Theme)
 	return {
 		quests = { tabs = questTabs, tab = "Daily" },
 		upgrades = { coins = coins, ladders = ladders(2, 3, 3) }, -- a Satchel, a Garden, 9 spots
@@ -808,17 +1066,18 @@ function Preview.sample(): { [string]: any }
 		},
 		summaryEmpty = { reason = "Lantern", depth = 12, biome = { name = "Blossom Valley", chip = Theme.Biomes[1].chip }, haul = {} },
 		-- admin desk sample (DIGCAST TX-1, 2026-12-06): made-up servers and players; the luck cap, the sky events and their
-		-- mutation colours are the game's (GameConfig.Luck.cap, SkyEvents, Mutations)
+		-- mutation colours are the game's (the luck cap is GameConfig.Roll.maxLuck: since D3 only the 1e15 sanity ceiling,
+		-- so the desk reads UNCAPPED; SkyEvents, Mutations)
 		admin = {
 			scope = "ALL",
 			servers = 42,
 			players = 1318,
 			here = { id = "7F3A", players = 23 },
 			page = "LUCK",
-			luck = { now = 1, cap = 32, stops = { 2, 3, 5, 10 }, pick = 3, minuteStops = { 5, 15, 30, 60, 120 }, minutes = 15, shovel = 4, snack = 2 },
+			luck = { now = 1, cap = 1e15, stops = { 2, 3, 5, 10 }, pick = 3, minuteStops = { 5, 15, 30, 60, 120 }, minutes = 15, shovel = 4, snack = 2 },
 			effects = {
-				{ id = "sky1", label = "AURORA", scope = "ALL", page = "SKY", color = rgb(255, 40, 200), applied = 41, total = 42, left = 131, length = 180 },
-				{ id = "rush1", label = "GOLD RUSH", scope = "THIS", page = "EVENTS", color = rgb(240, 170, 40), note = "L3 Clay", left = 84, length = 180 },
+				{ id = "sky1", label = "AURORA", scope = "ALL", page = "SKY", color = rgb(255, 40, 200), applied = 41, total = 42, left = 131, length = 180, extend = "+3 MIN" },
+				{ id = "rush1", label = "GOLD RUSH", scope = "THIS", page = "EVENTS", color = rgb(240, 170, 40), note = "Crystal Falls", left = 84, length = 180, extend = "+3 MIN" },
 			},
 			log = {
 				{ t = "21:04", scope = "ALL", what = "AURORA", result = "41/42" },
@@ -826,6 +1085,14 @@ function Preview.sample(): { [string]: any }
 				{ t = "20:40", scope = "ALL", what = "LUCK", result = "REFUSED" },
 				{ t = "20:31", scope = "ALL", what = "CAST", result = "FAILED" },
 			},
+			air = adminExtra.air,
+			cast = adminExtra.cast,
+			sky = adminExtra.sky,
+			events = adminExtra.events,
+			people = adminExtra.people,
+			network = adminExtra.network,
+			logAll = adminExtra.logAll,
+			setup = adminExtra.setup,
 		},
 		codes = { typed = "DIGDAY", status = "CODE REDEEMED! +500 COINS", ok = true, used = { "DIGDAY", "BUNNY100", "SLOPLAB" } },
 		-- round 28: the SHOP's CODES tab (Codes.State, as codes above): typed = "" empties the box (nil keeps what is typed);
@@ -1111,6 +1378,12 @@ function Preview.build(): string
 	local dropGui = screen("DraftDrop", 7, Enum.ScreenInsets.DeviceSafeInsets)
 	local dropLinesGui = screen("DraftDropLines", 6, Enum.ScreenInsets.None)
 	local drop = mods.DropHud.new(dropGui, dropLinesGui)
+	-- round 32: the biome picker (DIG TO): its panel, and the HUD's chip above DIG (a HUD-like gui)
+	local biomePickGui = screen("DraftBiomePick", 37, Enum.ScreenInsets.DeviceSafeInsets)
+	local biomePick = mods.BiomePicker.new(biomePickGui)
+	local biomeChipGui = screen("DraftBiomeChip", 7, Enum.ScreenInsets.CoreUISafeInsets)
+	local biomeChip = mods.BiomePicker.chip(biomeChipGui)
+	data.biomePick = biomePickSamples(mods.Theme)
 	-- round 20, phase 4: the advent calendar
 	local adventGui = screen("DraftAdvent", 35, Enum.ScreenInsets.DeviceSafeInsets)
 	local advent = mods.Advent.new(adventGui)
@@ -1173,6 +1446,8 @@ function Preview.build(): string
 		plotFull = plotFull,
 		myAnimals = myAnimals,
 		backpackFull = backpackFull,
+		biomePick = biomePick, -- round 32
+		biomeChip = biomeChip,
 		mutationChips = mutationChips, -- round 27
 		drop = drop,
 		advent = advent,
@@ -1184,7 +1459,7 @@ function Preview.build(): string
 		reveal = reveal,
 		digCharge = digCharge,
 		biomeBanner = biomeBanner,
-		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, admin = adminGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, backpackFull = backpackFullGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui, mutationChips = mutationChipsGui },
+		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, admin = adminGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, backpackFull = backpackFullGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui, mutationChips = mutationChipsGui, biomePick = biomePickGui, biomeChip = biomeChipGui },
 		kind = "desktop",
 	}
 	Preview.relayout()
@@ -1236,7 +1511,7 @@ function Preview.relayout()
 		if name ~= "ghost" and name ~= "hudTop" and name ~= "digCharge" and name ~= "biomeBanner" then
 			local p = mods.Device.Profile(gui)
 			p.touch = touch
-			local hudLike = name == "hud" or name == "catch" or name == "smash" or name == "toasts" or name == "dive" or name == "guide" or name == "announce" or name == "drop"
+			local hudLike = name == "hud" or name == "catch" or name == "smash" or name == "toasts" or name == "dive" or name == "guide" or name == "announce" or name == "drop" or name == "biomeChip"
 			p.insetTop = if hudLike then TOPBAR else 0
 			if hudLike then
 				-- in the game the HUD's CoreUISafeInsets gui is already TOPBAR shorter; in Edit
@@ -1405,6 +1680,155 @@ local function dropLevel(depth: number): (number, number, number)
 end
 
 local guideReduced = false -- round 30: first_dig_reduced turned Reduced Motion on
+-- round 31: the admin desk's show states. Each picks a page, a reach and a view, and changes the sample where it needs to:
+--   admin (LUCK, ALL), admin_confirm (the hold at 60 %), admin_sent (17 of 42 acks), admin_partial (41 of 42, a new x3
+--   LUCK cartridge), admin_this, admin_undo (THIS, the 5 s UNDO), admin_setup (the drawer, DRY RUN on), and one or more
+--   per page and band
+local function adminState(which: string, base: { [string]: any }): { [string]: any }?
+	if which ~= "admin" and string.sub(which, 1, 6) ~= "admin_" then
+		return nil
+	end
+	local function with(t: { [string]: any }?, o: { [string]: any }): { [string]: any }
+		local c = table.clone(t or {})
+		for k, v in o do
+			c[k] = v
+		end
+		return c
+	end
+	local s = table.clone(base)
+	s.view = "idle"
+	s.scope = "ALL"
+	s.page = "LUCK"
+	s.drawer = false
+	s.tuned = nil
+	s.confirm = { summary = "x3 luck for 15 min on ALL 42 servers", facts = { { "REACH", "42 servers · ~1,318 players" }, { "ENDS", "21:19 server time (in 15:00)" }, { "STACKS", "x each player's own luck · uncapped" } }, hold = 0.6 }
+	s.tx = { acks = 17, total = 42 }
+	s.partial = { applied = 41, total = 42 }
+	if which == "admin" then
+		-- LUCK in ALL
+	elseif which == "admin_confirm" then
+		s.view = "confirm"
+	elseif which == "admin_sent" then
+		s.view = "sent"
+	elseif which == "admin_partial" then
+		s.view = "partial"
+		local effects = { { id = "luck1", label = "x3 LUCK", scope = "ALL", page = "LUCK", color = Color3.fromRGB(255, 204, 72), applied = 41, total = 42, left = 900, length = 900 } }
+		for _, e in s.effects do
+			table.insert(effects, e)
+		end
+		s.effects = effects
+		s.luck = with(s.luck, { now = 3, left = 900 })
+		local log = { { t = "21:05", scope = "ALL", what = "LUCK x3", result = "41/42" } }
+		for i = 1, 3 do
+			table.insert(log, s.log[i])
+		end
+		s.log = log
+	elseif which == "admin_this" then
+		s.scope = "THIS"
+	elseif which == "admin_undo" then
+		s.scope = "THIS"
+		s.view = "undo"
+		s.window = { left = 3.4, length = 5 }
+	elseif which == "admin_setup" then
+		s.drawer = true
+		s.dryRun = true
+		s.setup = with(s.setup, { dryRun = "ON" })
+	elseif which == "admin_air" then
+		s.page = "AIR"
+	elseif which == "admin_air_empty" then
+		s.page = "AIR"
+		s.scope = "THIS"
+		s.effects = {}
+	elseif which == "admin_cast" then
+		s.page = "CAST"
+	elseif which == "admin_cast_saved" then
+		s.page = "CAST"
+		s.cast = with(s.cast, { savedOpen = true })
+	elseif which == "admin_cast_abort" then
+		s.page = "CAST"
+		s.view = "abort"
+		s.window = { left = 2.2, length = 3 }
+	elseif which == "admin_cast_poll" then
+		s.page = "CAST"
+		s.scope = "THIS"
+		s.cast = with(s.cast, { band = "POLL" })
+	elseif which == "admin_cast_live" then
+		s.page = "CAST"
+		s.cast = with(s.cast, { band = "POLL", poll = with(s.cast.poll, { live = { id = "p1", votes = { 18, 31, 9, 12 }, reporting = 40, total = 42, left = 34 } }) })
+	elseif which == "admin_sky" then
+		s.page = "SKY"
+	elseif which == "admin_sky_off" then
+		-- THIS, AUTO TIME off, a day event picked at night: the day marks turn red and the line warns
+		s.page = "SKY"
+		s.scope = "THIS"
+		local sky = with(s.sky, { pick = "GoldenHour", auto = false, live = {} })
+		sky.now = nil
+		s.sky = sky
+	elseif which == "admin_sky_cycle" then
+		s.page = "SKY"
+		s.sky = with(s.sky, { band = "CYCLE" })
+	elseif which == "admin_sky_schedule" then
+		s.page = "SKY"
+		s.sky = with(s.sky, { band = "SCHEDULE" })
+	elseif which == "admin_events" then
+		s.page = "EVENTS"
+	elseif which == "admin_events_lucky" then
+		s.page = "EVENTS"
+		s.events = with(s.events, { band = "LUCKY HOUR" })
+	elseif which == "admin_events_schedule" then
+		s.page = "EVENTS"
+		s.events = with(s.events, { band = "SCHEDULE" })
+	elseif which == "admin_players" then
+		s.page = "PLAYERS"
+	elseif which == "admin_players_this" then
+		-- THIS: the search stays on this server; nobody picked yet
+		s.page = "PLAYERS"
+		s.scope = "THIS"
+		local p = with(s.people, { results = { s.people.results[1] } })
+		p.target = nil
+		s.people = p
+	elseif which == "admin_players_give" then
+		s.page = "PLAYERS"
+		s.people = with(s.people, { band = "GIVE", give = "STATS" })
+	elseif which == "admin_players_gear" then
+		s.page = "PLAYERS"
+		s.people = with(s.people, { band = "GIVE", give = "GEAR" })
+	elseif which == "admin_players_animal" then
+		s.page = "PLAYERS"
+		s.people = with(s.people, { band = "GIVE", give = "ANIMAL" })
+	elseif which == "admin_players_mod" then
+		s.page = "PLAYERS"
+		s.people = with(s.people, { band = "MOD" })
+	elseif which == "admin_network" then
+		s.page = "NETWORK"
+	elseif which == "admin_network_sent" then
+		-- after a transmission: 17 of 42 acks in, their cells green
+		s.page = "NETWORK"
+		local list = {}
+		for i, sv in s.network.servers do
+			table.insert(list, with(sv, { acked = i <= 17 }))
+		end
+		s.network = with(s.network, { servers = list })
+	elseif which == "admin_network_table" then
+		-- TABLE, tuned to SRV 9C1E: the lamp reads SRV 9C1E with an amber outline
+		s.page = "NETWORK"
+		s.scope = "THIS"
+		s.tuned = "9C1E"
+		s.network = with(s.network, { band = "TABLE" })
+	elseif which == "admin_log" then
+		s.page = "LOG"
+	elseif which == "admin_log_open" then
+		s.page = "LOG"
+		s.logAll = with(s.logAll, { open = "r105" })
+	elseif which == "admin_log_issues" then
+		s.page = "LOG"
+		s.logAll = with(s.logAll, { filter = "ISSUES" })
+	else
+		return nil
+	end
+	return s
+end
+
 function Preview.show(which: string): string
 	local d = G.GuiDraft
 	-- round 30, phase B: the guide's new states draw as the step they follow, then add their own part further down:
@@ -1440,14 +1864,16 @@ function Preview.show(which: string): string
 	-- sky badge on the mutation chip, with NEW!, the odds bar and its luck tag), drop_sky_catch_dark (a Shadow catch
 	-- under Eclipse: a long rarity and name beside the badge, a long income stepped down to clear it, TO BACKPACK)
 	local DROP_ODDS: { [string]: any } = {
-		drop_odds = { luck = 7.59, card = { name = "Hedgehog", rarity = "Rare", new = false, luck = 7.59, income = "+12/s", goes = "plot", oneIn = "1 in 30" } },
-		drop_odds_lucky = { luck = 86.4, card = { name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 86.4, income = "+90/s", goes = "plot", oneIn = "1 in 1,250", tag = "LUCKY!", tagLevel = 1 } },
-		drop_odds_super = { luck = 412.5, card = { name = "Pangolin", rarity = "Epic", mutation = { name = "Diamond", color = Color3.fromRGB(150, 230, 255) }, new = false, luck = 412.5, income = "+1.2K/s", goes = "plot", oneIn = "1 in 152K", tag = "SUPER LUCKY!", tagLevel = 2 } },
-		drop_odds_insane = { luck = 18240, card = { name = "Huge Cave Bear", rarity = "Legendary", mutation = { name = "Shadow", color = Color3.fromRGB(110, 90, 160) }, new = true, luck = 18240, income = "+48.6K/s", goes = "pack", oneIn = "1 in 48.2M", tag = "INSANE!", tagLevel = 3 } },
-		drop_odds_impossible = { luck = 1518400, card = { name = "Titan Albino Crocodile", rarity = "Secret", mutation = { name = "Rainbow", color = Color3.fromRGB(255, 90, 200) }, new = true, luck = 1518400, income = "+7.35M/s", goes = "pack", oneIn = "1 in 104T", tag = "IMPOSSIBLE!", tagLevel = 4 } },
+		-- Max's real odds (2026-12-07): the animal's own 1 in N (the final table), tags at 1K / 10K / 100K / 1M, depth luck
+		-- x1 to x5.36 in every biome; the animals of biomes 6-10 are future samples for the INSANE and IMPOSSIBLE looks
+		drop_odds = { luck = 4.48, card = { name = "Hedgehog", rarity = "Rare", new = false, luck = 4.48, income = "+12/s", goes = "plot", oneIn = "1 in 30" } },
+		drop_odds_lucky = { luck = 8.96, card = { name = "Tiger", rarity = "Epic", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 8.96, income = "+90/s", goes = "plot", oneIn = "1 in 1,200", tag = "LUCKY!", tagLevel = 1 } },
+		drop_odds_super = { luck = 21.5, card = { name = "Diamond Rhino", rarity = "Legendary", mutation = { name = "Diamond", color = Color3.fromRGB(150, 230, 255) }, new = false, luck = 21.5, income = "+1.2K/s", goes = "plot", oneIn = "1 in 10K", tag = "SUPER LUCKY!", tagLevel = 2 } },
+		drop_odds_insane = { luck = 43, card = { name = "Huge Core Dragon", rarity = "Secret", mutation = { name = "Shadow", color = Color3.fromRGB(110, 90, 160) }, new = true, luck = 43, income = "+48.6K/s", goes = "pack", oneIn = "1 in 120K", tag = "INSANE!", tagLevel = 3 } },
+		drop_odds_impossible = { luck = 86, card = { name = "Titan Dawn Dragon", rarity = "Divine", mutation = { name = "Rainbow", color = Color3.fromRGB(255, 90, 200) }, new = true, luck = 86, income = "+7.35M/s", goes = "pack", oneIn = "1 in 1.5M", tag = "IMPOSSIBLE!", tagLevel = 4 } },
 		-- the two tiers above Secret
-		drop_odds_divine = { luck = 96400, card = { name = "Phoenix", rarity = "Divine", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 96400, income = "+2.1M/s", goes = "plot", oneIn = "1 in 7.5B", tag = "IMPOSSIBLE!", tagLevel = 4 } },
-		drop_odds_celestial = { luck = 4250000, card = { name = "Colossal Core Dragon", rarity = "Celestial", mutation = { name = "Cosmic", color = Color3.fromRGB(150, 90, 255) }, new = true, luck = 4250000, income = "+18.4M/s", goes = "pack", oneIn = "1 in 2.5Qa", tag = "IMPOSSIBLE!", tagLevel = 4 } },
+		drop_odds_divine = { luck = 64, card = { name = "Star Whale", rarity = "Divine", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 64, income = "+2.1M/s", goes = "plot", oneIn = "1 in 600K", tag = "INSANE!", tagLevel = 3 } },
+		drop_odds_celestial = { luck = 120, card = { name = "Colossal Abyss Elder", rarity = "Celestial", mutation = { name = "Cosmic", color = Color3.fromRGB(150, 90, 255) }, new = true, luck = 120, income = "+18.4M/s", goes = "pack", oneIn = "1 in 4M", tag = "IMPOSSIBLE!", tagLevel = 4 } },
 	}
 	-- round 27: the sky event each drop_sky state runs under (Reading.event; colours from GameConfig.Mutations)
 	local SKY_GOLDEN = { id = "GoldenHour", name = "Golden Hour", mutation = "Golden", color = Color3.fromRGB(255, 200, 40), boost = 4 }
@@ -1506,11 +1932,11 @@ function Preview.show(which: string): string
 				hud.card({ name = "Core Dragon", rarity = "Secret", mutation = { name = "Rainbow", color = Color3.fromRGB(255, 90, 200) }, new = true, luck = 1518.4, income = "+98.5K/s", goes = "plot" })
 			elseif which == "drop_sky_catch" then
 				-- round 27: a Golden catch rolled under Golden Hour (the strike reply's drop.event): the sky badge on the chip
-				hud.card({ name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 7.59, income = "+90/s", goes = "plot", oneIn = "1 in 1,250", tag = "LUCKY!", tagLevel = 1, event = { id = "GoldenHour", name = "Golden Hour", mutation = "Golden" } })
+				hud.card({ name = "Tiger", rarity = "Epic", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 4.48, income = "+90/s", goes = "plot", oneIn = "1 in 1,200", tag = "LUCKY!", tagLevel = 1, event = { id = "GoldenHour", name = "Golden Hour", mutation = "Golden" } })
 			elseif which == "drop_sky_catch_dark" then
 				-- round 27: a Shadow catch under Eclipse: a long rarity and name beside the badge, the income (7,200 x 7 x the
 				-- Grass Patch's 1.1) stepped down to 20 to clear it, to the backpack
-				hud.card({ name = "Albino Crocodile", rarity = "Legendary", mutation = { name = "Shadow", color = Color3.fromRGB(70, 50, 100) }, new = false, luck = 7.59, income = "+55.44K/s", goes = "pack", oneIn = "1 in 96.2K", event = { id = "Eclipse", name = "Eclipse", mutation = "Shadow" } })
+				hud.card({ name = "Albino Crocodile", rarity = "Mythic", mutation = { name = "Shadow", color = Color3.fromRGB(70, 50, 100) }, new = false, luck = 4.48, income = "+55.44K/s", goes = "pack", oneIn = "1 in 35K", tag = "SUPER LUCKY!", tagLevel = 2, event = { id = "Eclipse", name = "Eclipse", mutation = "Shadow" } })
 			else
 				hud.card({ name = "Axolotl", rarity = "Uncommon", mutation = { name = "Golden", color = Color3.fromRGB(255, 200, 40) }, new = true, luck = 7.59, income = "+90/s", goes = if which == "drop_catch_pack" then "pack" else "plot" })
 			end
@@ -1634,39 +2060,21 @@ function Preview.show(which: string): string
 	for name, event in SKY_STARTS do
 		skyStates[name] = { event = event, time = "3:00", left = 1 }
 	end
-	local onHud = pitState or revealState or which == "hud" or which == "catch" or which == "catch_rare" or which == "toasts" or smashStates[which] == true or digStates[which] == true or (firstStates[which] == true and not guidePanels[which]) or loadingState or announceStates[which] == true or which == "hud_boost" or which == "hud_menu_open" or skyStates[which] ~= nil
+	-- round 32: the biome picker: hud_digto* (the HUD with the DIG TO chip above DIG), biomes* (the DIG TO panel)
+	local pickChips = d.data.biomePick.chips
+	local pickPanels = d.data.biomePick.panels
+	local onHud = pitState or revealState or which == "hud" or pickChips[which] ~= nil or which == "catch" or which == "catch_rare" or which == "toasts" or smashStates[which] == true or digStates[which] == true or (firstStates[which] == true and not guidePanels[which]) or loadingState or announceStates[which] == true or which == "hud_boost" or which == "hud_menu_open" or skyStates[which] ~= nil
 	local panel = not onHud
 	-- round 4: at the boulder the HUD switches to smash mode
 	local atBoulder = smashStates[which] == true
 	d.guis.smash.Enabled = atBoulder
 	d.guis.codes.Enabled = which == "codes"
-	-- the admin desk sample: idle in ALL, the confirm (the hold at 60 %), sent (17 of 42 acks), partial (41 of 42, a new
-	-- x3 LUCK cartridge), idle in THIS
-	local ADMIN_VIEWS = { admin = "idle", admin_confirm = "confirm", admin_sent = "sent", admin_partial = "partial", admin_this = "idle" }
-	d.guis.admin.Enabled = ADMIN_VIEWS[which] ~= nil
-	if ADMIN_VIEWS[which] then
-		local s = table.clone(d.data.admin)
-		s.view = ADMIN_VIEWS[which]
-		s.scope = if which == "admin_this" then "THIS" else "ALL"
-		s.confirm = { summary = "x3 luck for 15 min on ALL 42 servers", facts = { { "REACH", "42 servers · ~1,318 players" }, { "ENDS", "21:19 server time (in 15:00)" }, { "STACKS", "with personal luck · cap x32" } }, hold = 0.6 }
-		s.tx = { acks = 17, total = 42 }
-		s.partial = { applied = 41, total = 42 }
-		if which == "admin_partial" then
-			local effects = { { id = "luck1", label = "x3 LUCK", scope = "ALL", page = "LUCK", color = Color3.fromRGB(255, 204, 72), applied = 41, total = 42, left = 900, length = 900 } }
-			for _, e in s.effects do
-				table.insert(effects, e)
-			end
-			s.effects = effects
-			s.luck = table.clone(s.luck)
-			s.luck.now, s.luck.left = 3, 900
-			local log = { { t = "21:05", scope = "ALL", what = "LUCK x3", result = "41/42" } }
-			for i = 1, 3 do
-				table.insert(log, s.log[i])
-			end
-			s.log = log
-		end
+	-- the admin desk (round 31): adminState names every state
+	local adminShow = adminState(which, d.data.admin)
+	d.guis.admin.Enabled = adminShow ~= nil
+	if adminShow then
 		d.admin.open()
-		d.admin.set(s)
+		d.admin.set(adminShow)
 	end
 	d.hud.setMode(if atBoulder then "smash" elseif digging then "dive" else "hub", true)
 	-- round 20: the dig bar states put DIG in its compact place (setStrike); every other state has the big DIG
@@ -1716,13 +2124,14 @@ function Preview.show(which: string): string
 		d.quests.set(s)
 	end
 	local Theme = d.mods.Theme
-	-- round 25 (D3): Den.RareCatch, a catch rarer than 1 in 10M, with its whole odds and its luck tag
+	-- round 25 (D3): Den.RareCatch, a rare catch with its luck tag; since Max's real odds (2026-12-07) the odds are the
+	-- animal's own 1 in N from the final table (nothing past 1 in 10M), tags at 1K / 10K / 100K / 1M
 	local item = if which == "announce_epic" then { kind = "find", player = "Mia_digs", animal = { id = "GoldenHamster", name = "Golden Hamster", rarity = "Epic" }, oneIn = "1 in 800" } -- round 26: "found an"
-		elseif which == "announce_rare" then { kind = "find", player = "xX_DiggerKing_Xx", animal = { id = "AlbinoCrocodile", name = "Titan Rainbow Albino Crocodile", rarity = "Secret" }, oneIn = "1 in 104T", tag = "IMPOSSIBLE!", tagLevel = 4 }
-		elseif which == "announce_divine" then { kind = "find", player = "BunnyBoss2015", animal = { id = "Phoenix", name = "Golden Phoenix", rarity = "Divine" }, oneIn = "1 in 7.5B", tag = "IMPOSSIBLE!", tagLevel = 4 }
-		elseif which == "announce_insane" then { kind = "find", player = "Pip", animal = { id = "CaveBear", name = "Huge Shadow Cave Bear", rarity = "Legendary" }, oneIn = "1 in 48.2M", tag = "INSANE!", tagLevel = 3 }
-		elseif which == "announce_find" then { kind = "find", player = "BunnyBoss2015", animal = { id = "Phoenix", name = "Phoenix", rarity = "Mythic" }, oneIn = "1 in 24K" }
-		elseif which == "announce_secret" then { kind = "find", player = "xX_DiggerKing_Xx", animal = { id = "CoreDragon", name = "Core Dragon", rarity = "Secret" }, oneIn = "1 in 250K" }
+		elseif which == "announce_rare" then { kind = "find", player = "xX_DiggerKing_Xx", animal = { id = "AlbinoCrocodile", name = "Titan Rainbow Albino Crocodile", rarity = "Mythic" }, oneIn = "1 in 35K", tag = "SUPER LUCKY!", tagLevel = 2 }
+		elseif which == "announce_divine" then { kind = "find", player = "BunnyBoss2015", animal = { id = "DawnDragon", name = "Golden Dawn Dragon", rarity = "Divine" }, oneIn = "1 in 1.5M", tag = "IMPOSSIBLE!", tagLevel = 4 }
+		elseif which == "announce_insane" then { kind = "find", player = "Pip", animal = { id = "Thunderbird", name = "Huge Shadow Thunderbird", rarity = "Secret" }, oneIn = "1 in 200K", tag = "INSANE!", tagLevel = 3 }
+		elseif which == "announce_find" then { kind = "find", player = "BunnyBoss2015", animal = { id = "Phoenix", name = "Phoenix", rarity = "Secret" }, oneIn = "1 in 65K" }
+		elseif which == "announce_secret" then { kind = "find", player = "xX_DiggerKing_Xx", animal = { id = "CoreDragon", name = "Core Dragon", rarity = "Secret" }, oneIn = "1 in 120K" }
 		elseif which == "announce_break" then { kind = "breakthrough", player = "Pip", biome = { name = Theme.Biomes[4].name, chip = Theme.Biomes[4].chip }, depth = "1,240 m" }
 		elseif which == "announce_rush" then { kind = "rush", biome = { name = Theme.Biomes[2].name, chip = Theme.Biomes[2].chip }, lasts = "3 min" }
 		elseif SKY_STARTS[which] then { kind = "sky", event = SKY_STARTS[which], lasts = "3 min" } -- round 27
@@ -1741,7 +2150,9 @@ function Preview.show(which: string): string
 			d.digCharge.hide()
 		end
 		d.guis.digCharge.Enabled = DIG_HEIGHTS[which] ~= nil
-		d.hud.setDigNear(if which == "pit_away" then false elseif pitState then true else nil)
+		-- round 32: the DIG TO chip shows with the big DIG; mouse screens show DIG only at the pit, so there the chip
+		-- states stand at the pit
+		d.hud.setDigNear(if which == "pit_away" then false elseif pitState or (pickChips[which] ~= nil and not touch) then true else nil)
 		Preview.advance(Motion, Motion.now() + 0.5)
 		local h = DIG_HEIGHTS[which]
 		if h then
@@ -1889,6 +2300,16 @@ function Preview.show(which: string): string
 	-- round 20, phase 2: MY ANIMALS
 	local animalStates = { buy_spots = "guideAnimals", my_animals = "myAnimals", my_animals_full = "myAnimalsFull", my_animals_empty = "myAnimalsEmpty", my_animals_long = "myAnimalsLong" }
 	d.guis.myAnimals.Enabled = animalStates[which] ~= nil
+	-- round 32: the biome picker
+	d.guis.biomeChip.Enabled = pickChips[which] ~= nil
+	if pickChips[which] then
+		d.biomeChip.show(true)
+		d.biomeChip.set(pickChips[which])
+	end
+	d.guis.biomePick.Enabled = pickPanels[which] ~= nil
+	if pickPanels[which] then
+		d.biomePick.set(pickPanels[which])
+	end
 	-- round 22: BACKPACK FULL
 	local fullStates = { full_sell = "guideFull", backpack_full = "backpackFull", backpack_full_long = "backpackFullLong", backpack_full_max = "backpackFullMax", backpack_full_titan = "backpackFullTitan" }
 	d.guis.backpackFull.Enabled = fullStates[which] ~= nil
@@ -2204,8 +2625,8 @@ function Preview.show(which: string): string
 		s.biomes = table.clone(s.biomes)
 		local b1 = table.clone(s.biomes[1])
 		b1.animals = table.clone(b1.animals)
-		table.insert(b1.animals, { id = "Phoenix", name = "Phoenix", rarity = "Divine", found = true, caught = 1, base = "1 in 150M", income = "+2.1M/s", best = "Golden", note = "A sample for the look.", mutations = {} })
-		table.insert(b1.animals, { id = "CoreDragon", name = "Core Dragon", rarity = "Celestial", found = false, base = "1 in 500M" })
+		table.insert(b1.animals, { id = "StarWhale", name = "Star Whale", rarity = "Divine", found = true, caught = 1, base = "1 in 600K", income = "+2.1M/s", best = "Golden", note = "A sample for the look.", mutations = {} })
+		table.insert(b1.animals, { id = "AbyssElder", name = "Abyss Elder", rarity = "Celestial", found = false, base = "1 in 4M" })
 		s.biomes[1] = b1
 		s.biome = 1
 		s.selected = "Fox"
@@ -2217,7 +2638,7 @@ function Preview.show(which: string): string
 		local k = if which == "journal_11" then 1 else 3
 		local bk = table.clone(s.biomes[k])
 		bk.animals = table.clone(bk.animals)
-		for _, x in { { "CaveFrog", "Cave Frog", "Rare", true, "1 in 60" }, { "Axolotl", "Axolotl", "Rare", true, "1 in 120" }, { "QuartzLizard", "Quartz Lizard", "Epic", false, "1 in 2,400" }, { "GemTortoise", "Gem Tortoise", "Legendary", false, "1 in 45K" }, { "CrystalDeer", "Crystal Deer", "Mythic", true, "1 in 1.2M" }, { "DiamondRhino", "Diamond Rhino", "Secret", false, "1 in 30M" }, { "AlbinoCrocodile", "Albino Crocodile", "Divine", false, "1 in 150M" } } do
+		for _, x in { { "Bee", "Bee", "Uncommon", true, "1 in 6" }, { "OrigamiChick", "Origami Chick", "Uncommon", true, "1 in 10" }, { "Hummingbird", "Hummingbird", "Rare", false, "1 in 50" }, { "PetalKoi", "Petal Koi", "Rare", true, "1 in 90" }, { "Shiba", "Shiba", "Rare", false, "1 in 200" }, { "Panda", "Panda", "Epic", true, "1 in 500" }, { "Kitsune", "Kitsune", "Epic", false, "1 in 2,000" } } do
 			if #bk.animals < 11 then
 				local found = k == 1 and x[4]
 				table.insert(bk.animals, { id = x[1], name = x[2], rarity = x[3], found = found, caught = if found then 1 else nil, base = x[5], income = "+1/s", best = "-", note = "A sample to fill the biome.", mutations = {} })

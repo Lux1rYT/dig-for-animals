@@ -24,7 +24,7 @@
 
 local Ambience = {}
 
-Ambience.order = { "Surface", "BlossomValley", "CrystalFalls", "WaferCliffs", "GlowCircuit", "SudsySprings" } -- top to bottom; biome i is order[i + 1]
+Ambience.order = { "Surface", "BlossomValley", "CrystalFalls", "WaferCliffs", "GlowCircuit", "SudsySprings", "EmberCore", "UpsideOutback", "StarSide", "CheddarMoon", "VoidIsles" } -- top to bottom; biome i is order[i + 1]
 
 Ambience.presets = {
 	Surface = { -- retuned 2026-12-05 (day-only light at the hub). Before 2026-12-05: the vault's "Bright cartoon"
@@ -156,6 +156,157 @@ Ambience.presets = {
 		atmosphere = { Density = 0.18, Offset = 0.05, Color = Color3.fromRGB(226, 246, 238), Decay = Color3.fromRGB(160, 214, 196), Glare = 0, Haze = 0.5 },
 		grade = { Brightness = 0, Contrast = 0.12, Saturation = 0.15, TintColor = Color3.fromRGB(248, 255, 252) },
 		bloom = { Intensity = 0.5, Size = 24, Threshold = 1.5 }, -- only tops over 1.5 bloom: the foam's, and the Neon parts
+	},
+	EmberCore = { -- added 2026-12-07 (b06 spec v003 section 18): the underground rule in a foundry. Vertical faces see only
+		-- the warm grey ambient, so the black wall, the ash-rock wall and the backdrop keep their own values (the ladder of
+		-- spec 5.4); the top light is low (0.3) and ashy; an orange ColorShift_Bottom warms every underside (the ceiling,
+		-- the crucible's belly, the bridge, the stalactites) with no shadows. Bloom at 1: the Neon parts bloom, no plain top
+		-- reaches 1 by the light model. The grade (Contrast 0.05, Saturation 0.08) is a starting point under the family's
+		-- 0.12 to 0.16 (critique v002 13): tune it at the first capture against Sudsy Springs above it. Not tuned in Studio.
+		lighting = {
+			ClockTime = 12,
+			GeographicLatitude = 23.5,
+			Brightness = 0.3,
+			Ambient = Color3.fromRGB(222, 188, 168), -- fix round 1 (2026-12-07): warmer, was (234, 224, 218) (the council: muddy, ashen)
+			OutdoorAmbient = Color3.fromRGB(222, 188, 168),
+			ColorShift_Top = Color3.fromRGB(170, 140, 120),
+			ColorShift_Bottom = Color3.fromRGB(255, 140, 60),
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
+			ExposureCompensation = 0,
+			GlobalShadows = false,
+		},
+		-- fix round 1 (2026-12-07): thinner haze (Density 0.22 and Haze 0.2 washed the crucible and the far wall into brown) and the
+		-- family's grade (was Contrast 0.05, Saturation 0.08, the flattest of the six), a touch warmer; bloom a little stronger
+		atmosphere = { Density = 0.14, Offset = 0, Color = Color3.fromRGB(150, 70, 44), Decay = Color3.fromRGB(90, 40, 28), Glare = 0, Haze = 0.1 },
+		grade = { Brightness = 0, Contrast = 0.15, Saturation = 0.22, TintColor = Color3.fromRGB(255, 244, 236) },
+		bloom = { Intensity = 0.8, Size = 24, Threshold = 1 }, -- the Neon blooms; the Ember Line and the lava are plain colour
+	},
+	UpsideOutback = { -- added 2026-12-08 (b07 spec v002 section 18): the bible's "Sun below", under the underground rule.
+		-- Vertical faces see only the warm neutral ambient, so the white cloud wall and the sky bands keep their own values;
+		-- cloud tops get a cooler, softer top light; a warm ColorShift_Bottom lights every face that points down (the land
+		-- overhead, the hung pieces' undersides), so the land reads sunlit from below. A thin pale-blue haze (lesson 5);
+		-- the grade inside the family; bloom at 1.5 (Sudsy Springs' line): the Neon blooms, the cloud tops (about 1.58 by the
+		-- light model) only softly. Not tuned in Studio: start with the Neon swatch row (spec v002 23.7).
+		lighting = {
+			ClockTime = 12,
+			GeographicLatitude = 23.5,
+			Brightness = 1.0,
+			Ambient = Color3.fromRGB(222, 214, 204),
+			OutdoorAmbient = Color3.fromRGB(222, 214, 204),
+			ColorShift_Top = Color3.fromRGB(180, 200, 224),
+			ColorShift_Bottom = Color3.fromRGB(255, 200, 140),
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
+			ExposureCompensation = 0,
+			GlobalShadows = false,
+		},
+		atmosphere = { Density = 0.12, Offset = 0.05, Color = Color3.fromRGB(214, 232, 248), Decay = Color3.fromRGB(164, 200, 236), Glare = 0, Haze = 0.08 },
+		grade = { Brightness = 0, Contrast = 0.14, Saturation = 0.2, TintColor = Color3.fromRGB(255, 252, 246) },
+		bloom = { Intensity = 0.5, Size = 24, Threshold = 1.5 },
+	},
+	StarSide = { -- added 2026-12-08 (b08 spec v002 section 18): the vault's "Readable night" under the underground rule. Its
+		-- own Ambient (60, 70, 110) would crush every vertical face (they see only Ambient), so it is lifted as Glow Circuit's
+		-- was: the hull renders about 0.77, the rock 0.36, space 0.13 to 0.21 by the light model. Cool starlight on tops; a
+		-- faint aqua ColorShift_Bottom lifts the clouds' undersides ("an aqua glow at their edge") and leaves the navy
+		-- ceiling at 0.28. Clear air (the bible), the grade inside the family (lesson 5), bloom at 1: the Neon (stars, aqua
+		-- lights) blooms, the hull's lit top does not. Not tuned in Studio: start with the swatch row (spec v002 23.6).
+		lighting = {
+			ClockTime = 12,
+			GeographicLatitude = 23.5,
+			Brightness = 0.5,
+			Ambient = Color3.fromRGB(178, 186, 226),
+			OutdoorAmbient = Color3.fromRGB(178, 186, 226),
+			ColorShift_Top = Color3.fromRGB(170, 190, 255),
+			ColorShift_Bottom = Color3.fromRGB(40, 90, 100),
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
+			ExposureCompensation = 0,
+			GlobalShadows = false,
+		},
+		atmosphere = { Density = 0.06, Offset = 0, Color = Color3.fromRGB(40, 52, 110), Decay = Color3.fromRGB(16, 20, 52), Glare = 0, Haze = 0 },
+		grade = { Brightness = 0, Contrast = 0.15, Saturation = 0.2, TintColor = Color3.fromRGB(236, 242, 255) },
+		bloom = { Intensity = 0.9, Size = 24, Threshold = 1 },
+	},
+	CheddarMoon = { -- added 2026-12-11 (b09 spec v002 section 18): the bible's "Moon day", made from Bright cartoon under the
+		-- underground rule. Vertical faces see only Ambient, high and a little cool: the wall rendered about 0.78 (0.63 after
+		-- fix 1's darker colours), the cream
+		-- wedge 0.86, the painted deep blue 0.38 by the light model. A cool white top light (the small sun overhead, through
+		-- the crust); a warm ColorShift_Bottom keeps the crust's underside golden (0.75), not grey. Clear air so the blue
+		-- stays deep (lesson 5); the grade inside the family; bloom at 1.4: the Neon (lantern panes, windows, stars)
+		-- blooms, the wedge's lit top (about 1.3 linear) does not. Not tuned in Studio: start with the swatch row (spec v002
+		-- 23.6). Fix round 1 (2026-12-11, b09_fix1_changes_v001.md): Contrast 0.15 to 0.28, with the darker wall, so the
+		-- wedge and the lit houses lift and the holes and the blue deepen; the air stays as it was (clear, the blue deep).
+		-- Fix round 2 (b09_fix2_changes_v001.md): no change here. Contrast 0.28 also lifted the yellows (the fix 1 wall
+		-- rendered 0.72 to 0.74, not 0.63); ConfigB09's colours are refitted at 0.28, so changing it would undo them.
+		lighting = {
+			ClockTime = 12,
+			GeographicLatitude = 23.5,
+			Brightness = 0.7,
+			Ambient = Color3.fromRGB(220, 216, 226),
+			OutdoorAmbient = Color3.fromRGB(220, 216, 226),
+			ColorShift_Top = Color3.fromRGB(236, 242, 255),
+			ColorShift_Bottom = Color3.fromRGB(110, 92, 64),
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
+			ExposureCompensation = 0,
+			GlobalShadows = false,
+		},
+		atmosphere = { Density = 0.08, Offset = 0, Color = Color3.fromRGB(196, 210, 245), Decay = Color3.fromRGB(118, 136, 206), Glare = 0, Haze = 0.05 },
+		grade = { Brightness = 0, Contrast = 0.28, Saturation = 0.2, TintColor = Color3.fromRGB(255, 252, 244) },
+		bloom = { Intensity = 0.6, Size = 24, Threshold = 1.4 },
+	},
+	VoidIsles = { -- added 2026-12-11 (b10 spec v002 section 18): the bible's deep violet void, made from Crystal cave under
+		-- the underground rule. Vertical faces see only Ambient, mid and violet: the pale moonstone renders about 0.75, the
+		-- rim 0.55, the sky bands 0.14 to 0.38 by the light model. A cool top light (moonlight); a violet ColorShift_Bottom
+		-- for the undersides. Clear air so the void stays deep (lesson 5); the grade inside the family; bloom at 1.3: the
+		-- Neon (stars, panes, pools) blooms, the stone's lit top does not. Not tuned in Studio: start with the swatch row
+		-- (spec v002 23.6). Fix round 2 (2026-12-11, b10_fix2_changes_v001.md; backup
+		-- art/world/versions/BiomeAmbience_pre_b10f2_2026-12-11.luau): the grade's Saturation 0.2 to 0.12 and its
+		-- TintColor (240, 232, 255) to (246, 240, 255), a less violet grade so the lavender floor, the navy sky and the
+		-- new warm (beacon red, lamp gold) and cool (cyan star) accents read apart; Ambient and the light kept (the
+		-- values above hold).
+		lighting = {
+			ClockTime = 12,
+			GeographicLatitude = 23.5,
+			Brightness = 0.5,
+			Ambient = Color3.fromRGB(190, 178, 230),
+			OutdoorAmbient = Color3.fromRGB(190, 178, 230),
+			ColorShift_Top = Color3.fromRGB(200, 186, 255),
+			ColorShift_Bottom = Color3.fromRGB(130, 70, 170),
+			EnvironmentDiffuseScale = 0,
+			EnvironmentSpecularScale = 0,
+			ExposureCompensation = 0,
+			GlobalShadows = false,
+		},
+		atmosphere = { Density = 0.1, Offset = 0, Color = Color3.fromRGB(150, 120, 210), Decay = Color3.fromRGB(70, 40, 120), Glare = 0, Haze = 0.05 },
+		grade = { Brightness = 0, Contrast = 0.15, Saturation = 0.12, TintColor = Color3.fromRGB(246, 240, 255) },
+		bloom = { Intensity = 0.8, Size = 24, Threshold = 1.3 },
+	},
+}
+
+-- Seasons: looks laid over the Surface preset at the hub only (the biomes keep their own light), as SkyLight's event
+-- looks are; a key left out keeps the Surface value. The season in force is the `Season` attribute of
+-- ReplicatedStorage.WorldAmbience (nil: none), which XmasHub.set sets. The game's AmbienceController reads it (game
+-- code's port; the world chat's hand-over asks for it), and a running sky event's look mixes over the season's.
+-- Winter (Christmas update, live 2026-12-24; world chat 2026-12-12): Max's whole-bowl snow is near white, so the
+-- day light comes down and cools (exposure -0.2, a lower warm sun), a soft cool haze sets the hills back, and bloom
+-- starts lower so the Christmas set's Neon bulbs and star glow. The Snowfall event's look (SkyLight.events.Snowfall)
+-- goes over it during the event. Status: tuned by eye in the world place over the snowed hub (2026-12-12, desktop).
+Ambience.seasons = {
+	Winter = {
+		lighting = {
+			ClockTime = 14.6,
+			Brightness = 2.4,
+			Ambient = Color3.fromRGB(136, 144, 168),
+			OutdoorAmbient = Color3.fromRGB(162, 172, 198),
+			ColorShift_Top = Color3.fromRGB(255, 228, 198),
+			ExposureCompensation = -0.2,
+			ShadowSoftness = 0.3,
+		},
+		atmosphere = { Density = 0.3, Offset = 0.15, Color = Color3.fromRGB(206, 220, 240), Decay = Color3.fromRGB(140, 160, 205), Glare = 0.15, Haze = 0.6 },
+		grade = { Contrast = 0.14, Saturation = 0.18, TintColor = Color3.fromRGB(246, 249, 255) },
+		bloom = { Intensity = 0.55, Size = 26, Threshold = 1.2 },
 	},
 }
 

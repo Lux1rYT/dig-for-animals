@@ -42,6 +42,7 @@ export type Upgrades = {
 	close: () -> (),
 	closeButton: TextButton,
 	pressed: BindableEvent, -- Fire(ladderId, expected) when an affordable BUY is tapped: Gear.Upgrade(ladderId, expected)
+	setCoins: (coins: number) -> (), -- launch: the wallet's coins only
 }
 
 local WIDTH, HEIGHT = 800, 430
@@ -154,9 +155,16 @@ function Upgrades.new(gui: ScreenGui): Upgrades
 		Kit.fitPanel(panel, p, gui, WIDTH, HEIGHT)
 	end
 
+	-- launch (2026-12-10, the game-code chat's S3b): the wallet's coins only, when only they change (the rows' BUY or
+	-- can't-afford state follows at the next set())
+	local function setCoins(coins: number)
+		coinsText.Text = Hud.Number(coins)
+	end
+
 	return {
 		root = panel.root,
 		set = set,
+		setCoins = setCoins,
 		layout = layout,
 		open = function()
 			Kit.open(panel.root, panel.pop)

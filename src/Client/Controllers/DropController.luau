@@ -35,6 +35,9 @@
 --     your floor down there (DiveController), then the camera is yours.
 --   * Skippable after Drop.skipAfter (tap, click, Space, Return, E, a gamepad face button or SKIP): straight to the
 --     stop; a tap also hurries the animal's ride home. Reduced motion: a cut to the stop, no throw, no fall, no shake.
+--     The player's first throw (the server's drop.firstThrow) plays in full: no SKIP, no hurry, no QUICK REVEALS (Max,
+--     GUI round 29: "Off for first throw"; the guide slice of S3, 2026-12-12; run in Studio 2026-12-12 on desktop:
+--     no SKIP shown, skip keys ignored).
 --   * Captures: the player attribute DropFreeze (seconds into the show) pins its clock, and FxKit's, until cleared.
 --   * Measures, printed once per drop ("[Drop] ..."): the seconds of each beat, tap to animal, frame costs, the parts
 --     this show added at most, and (ReplicatedStorage attribute DropMeasure) each biome's streamed parts at entry.
@@ -68,6 +71,12 @@
 -- all), then the cinematic hands back the windup's view and the throw starts. The flash follows the FlashingEffects
 -- setting (SettingsService); reduced motion skips it; GameConfig.Drop.cinematic. In Studio, until ShovelDig is uploaded,
 -- the KeyframeSequence in ServerStorage plays as a stand-in.
+-- The floor break (Max, 2026-12-07: "the WHOLE digging floor 'breaks' when the players presses dig"; GameConfig.Drop
+-- .floorBreak): at the dig clip's hit the resting floor and your own floor are hidden for you (their collision stays)
+-- and FloorBreak (the VFX chat's, else FloorBreakStandIn) cracks, heaves and drops a copy of the whole floor on the
+-- throw's beats; crust 1 is not drawn; the floor heals as the animal ends its ride up. Run in Studio 2026-12-07 (desktop,
+-- play solo, the stand-in: a dig into Blossom Valley and one skipped mid-fall; no errors, the floor whole after). Not
+-- run: a phone, two players, a server reply later than the clip's hand-off, the switch off.
 
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
@@ -82,6 +91,7 @@ local Shared = ReplicatedStorage:WaitForChild("LihFolk")
 local GameShared = ReplicatedStorage:WaitForChild("Game")
 local Odds = require(Shared:WaitForChild("Odds")) :: any
 local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
+local ArtConfig = require(GameShared:WaitForChild("ArtConfig")) :: any
 local DropMath = require(GameShared:WaitForChild("Pure"):WaitForChild("DropMath"))
 local LevelMath = require(GameShared:WaitForChild("Pure"):WaitForChild("LevelMath"))
 local RollMath = require(GameShared:WaitForChild("Pure"):WaitForChild("RollMath"))
@@ -98,6 +108,7 @@ local AnimalReveal = require(script.Parent.AnimalReveal)
 local HudController = require(script.Parent.HudController)
 local SkyController = require(script.Parent.SkyController)
 local DigCinematic = require(script.Parent.DigCinematic) :: any
+local FloorController = require(script.Parent.FloorController)
 local Gui = script.Parent.Parent:WaitForChild("Gui")
 
 local DropController = {}
@@ -118,12 +129,17 @@ local FOLLOW_IN = 0.45 -- seconds the camera takes from the throw's view to abov
 local LAND_FLOOR = 1.5 -- studs: the lowest the stop camera goes over the ground (GameConfig.Drop.camera.landTilt)
 local WINDUP_STEP = "ShovelDropWindup"
 local WINDUP_HIDDEN = { "Hud", "Smash" } -- at the bar (the Dive gui stays: its button presses the bar on phones)
-local SHOW_HIDDEN = { "Hud", "Dive", "Smash", "ThrowStandIns", "MyAnimalsStandIn" } -- during the show
+-- S3: the styled HUD (HudScreen: HudStyled, its top row and the toasts) hides with the greybox during the show; at the
+-- bar it stays, compact (its DIG presses the bar on phones)
+local SHOW_HIDDEN = { "Hud", "Dive", "Smash", "ThrowStandIns", "MyAnimalsStandIn", "HudStyled", "HudStyledTopRow", "Toasts" } -- during the show
 
 local player = Players.LocalPlayer
 local busy = false
 local stopCinematic: (run: any) -> () -- the dig moment (below)
 local prepareDig: (run: any, biome: number?) -> ()
+local prepareFloorBreak: (run: any) -> () -- the floor break (below)
+local startFloorBreak: (run: any) -> ()
+local endFloorBreak: (run: any, heal: number?) -> ()
 local banner: any = nil
 local hud: any = nil
 local styled: any = nil -- the GUI chat's DropHud (GameConfig.Drop.hud "styled"); nil: the greybox readouts
@@ -131,6 +147,17 @@ local styledGui: ScreenGui? = nil
 local Device: any = nil
 local MPS = GameConfig.Depth.metresPerStud
 local stage: any = nil -- the wind-up at the bar, adopted by Play
+
+-- S4: stands the caught animal with its lowest part at `feet`, turned by `rotation` (about the vertical only): a stud
+-- Model by its pivot, raised by its FeetLift (AnimalModels.build), the old part or a cube by its centre.
+local function standAt(target: Instance, feet: Vector3, rotation: CFrame)
+	if target:IsA("Model") then
+		local lift = target:GetAttribute("FeetLift")
+		target:PivotTo(CFrame.new(feet + Vector3.new(0, if type(lift) == "number" then lift * target:GetScale() else 0, 0)) * rotation)
+	elseif target:IsA("BasePart") then
+		target.CFrame = CFrame.new(feet + Vector3.new(0, target.Size.Y / 2, 0)) * rotation
+	end
+end
 
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
@@ -916,6 +943,20 @@ function DropController.Dig(biome: number?): boolean
 		flash = player:GetAttribute("Setting_FlashingEffects") ~= false,
 		shake = player:GetAttribute("Setting_CameraShake") ~= false, -- Max: "Yes, both shakes"
 	})
+	-- the floor break starts at the clip's hit (its time on the track, or on the clock with no track)
+	if D.floorBreak and D.floorBreak.on then
+		local breakAt = os.clock() + hitAt / speed
+		run.breakWatch = RunService.Heartbeat:Connect(function()
+			local due = if track and track.IsPlaying and track.Length > 0 then track.TimePosition >= hitAt else os.clock() >= breakAt
+			if due then
+				if run.breakWatch then
+					run.breakWatch:Disconnect()
+					run.breakWatch = nil
+				end
+				startFloorBreak(run)
+			end
+		end)
+	end
 	return true
 end
 
@@ -949,6 +990,7 @@ function DropController.Windup(on: boolean, biome: number?)
 		local s = stage
 		if s then
 			stopCinematic(s) -- before the camera goes back: the cinematic puts back the windup's view first
+			endFloorBreak(s) -- the throw was dropped: the floor is back at once
 			stage = nil
 			RunService:UnbindFromRenderStep(WINDUP_STEP)
 			restoreHeld(s)
@@ -984,6 +1026,7 @@ function DropController.Windup(on: boolean, biome: number?)
 	buildShovel(run)
 	if D.cinematic and D.cinematic.on and not GuiService.ReducedMotionEnabled then
 		prepareDig(run, biome) -- the dig clip loads while the bar charges
+		prepareFloorBreak(run) -- and the floor break's copy of the floor is built, hidden
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = CAM.fieldOfView
@@ -1021,6 +1064,200 @@ local function restFloorParts(): { BasePart }
 	return out
 end
 
+-- The floor break's effect: the VFX chat's Controllers/FloorBreak when it is in the game, else the plain stand-in.
+local floorBreakModule: any = nil
+local function floorBreakEffect(): any
+	if floorBreakModule == nil then
+		local source = script.Parent:FindFirstChild("FloorBreak") or script.Parent:FindFirstChild("FloorBreakStandIn")
+		local ok, loaded = pcall(function()
+			return require(source :: ModuleScript)
+		end)
+		floorBreakModule = if ok and loaded then loaded else false
+		if not ok then
+			warn(`[Drop] the floor break did not load: {loaded}`)
+		end
+	end
+	return if floorBreakModule then floorBreakModule else nil
+end
+
+-- The floor break (GameConfig.Drop.floorBreak). The effect's tables: spec (where) and opts (when and how), built in the
+-- wind-up (Prepare draws the floor's copy hidden there, so the hit has no hitch); the blade's point, the feet and the
+-- floor under it are set in them in place before Start, as the effect reads them then (floorY when its plates fall).
+local function aimFloorBreak(run: any)
+	local spec, opts = run.breakSpec, run.breakOpts
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not spec or not root or not root:IsA("BasePart") then
+		return
+	end
+	local restY = spec.centre.Y
+	-- the blade's point: the held shovel's lowest part, on the floor (else a step in front of you)
+	local origin = root.Position + root.CFrame.LookVector * 3
+	local held = character and character:FindFirstChild("Shovel")
+	if held then
+		local lowest = math.huge
+		for _, d in held:GetDescendants() do
+			if d:IsA("BasePart") and d.Position.Y < lowest then
+				lowest = d.Position.Y
+				origin = d.Position
+			end
+		end
+	end
+	spec.origin = Vector3.new(origin.X, restY, origin.Z)
+	-- a plate stays under every character in the pit, the digger's first
+	local feet = { Vector3.new(root.Position.X, restY, root.Position.Z) }
+	for _, other in Players:GetPlayers() do
+		local r = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+		if r and r:IsA("BasePart") then
+			local flat = Vector3.new(r.Position.X - spec.centre.X, 0, r.Position.Z - spec.centre.Z)
+			if flat.Magnitude < run.pit.apothem and math.abs(r.Position.Y - restY) < 12 then
+				table.insert(feet, Vector3.new(r.Position.X, restY, r.Position.Z))
+			end
+		end
+	end
+	spec.feet = feet
+	-- the first floor under it: the stop's own when the shovel stops in biome 1 (once the strike's reply is in), else
+	-- biome 1's floor
+	local row = run.rows[1]
+	if row then
+		opts.floorY = World.y(if run.dropDepth then math.min(run.dropDepth, row.to) else row.to)
+	end
+end
+
+-- In the wind-up (and at the hit if the wind-up did not): the effect builds the floor's copy, hidden.
+function prepareFloorBreak(run: any)
+	local FB = D.floorBreak
+	local effect = floorBreakEffect()
+	if run.breakHandle or run.floorBroken or not FB or not FB.on or not effect or GuiService.ReducedMotionEnabled then
+		return
+	end
+	local pit = run.pit
+	local restY = World.restY()
+	local K = D.cinematic
+	local jumpAt = K.holdAfterHit / K.speed
+	local gameWorld = Workspace:FindFirstChild("GameWorld")
+	local ignore: { Instance } = { run.folder }
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	run.breakSpec = {
+		origin = Vector3.new(pit.centre.X, restY, pit.centre.Z),
+		centre = Vector3.new(pit.centre.X, restY, pit.centre.Z),
+		radius = pit.apothem / math.cos(math.pi / pit.sides), -- to the 24-sided wall's corners
+		apothem = pit.apothem,
+		sides = pit.sides,
+		feet = {},
+	}
+	run.breakOpts = {
+		jumpAt = jumpAt, -- the throw
+		apexAt = jumpAt + D.throwSeconds / 2,
+		collapseAt = jumpAt + D.throwSeconds, -- the shovel lands in the middle
+		floor = gameWorld and gameWorld:FindFirstChild("RestFloor"),
+		bits = DEB.byBiome[1],
+		ignore = ignore,
+		shake = false, -- the show shakes at the collapse (crust 1's break), with its burst and LayerBreak sound
+	}
+	aimFloorBreak(run)
+	if not effect.Prepare then
+		return -- a module with Play only: it starts at the hit
+	end
+	local ok, handle = pcall(effect.Prepare, run.breakSpec, run.breakOpts)
+	if ok and handle then
+		run.breakHandle = handle
+	else
+		warn(`[Drop] the floor break did not prepare: {handle}`)
+	end
+end
+
+-- At the dig clip's hit: the resting floor and your own floor are hidden for you (their collision stays: nobody falls,
+-- and other players see nothing) and the effect starts; crust 1 is then not drawn (run.floorBroken).
+function startFloorBreak(run: any)
+	local effect = floorBreakEffect()
+	if run.breakStarted or run.floorBroken or not effect then
+		return
+	end
+	if not run.breakSpec then
+		prepareFloorBreak(run)
+		if not run.breakSpec then
+			return
+		end
+	end
+	aimFloorBreak(run)
+	local ok, err = pcall(function()
+		if run.breakHandle then
+			run.breakHandle.Start()
+		else
+			run.breakHandle = effect.Play(run.breakSpec, run.breakOpts)
+		end
+	end)
+	if not ok or not run.breakHandle then
+		warn(`[Drop] the floor break did not start: {err}`)
+		return
+	end
+	local hidden: { BasePart } = restFloorParts()
+	for _, model in FloorController.OwnFloor() do
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				table.insert(hidden, d)
+			end
+		end
+	end
+	for _, p in hidden do
+		p.LocalTransparencyModifier = 1
+	end
+	run.breakHidden = hidden
+	run.breakStarted = true
+	run.floorBroken = true
+	Sfx.play("FloorCrack") -- S4: the floor's first crack at the dig clip's hit
+end
+
+-- Ends the floor break: with `heal` seconds the floor comes back over that time and the real floors show again when the
+-- effect says it is whole (Heal's done); without, at once (a dropped throw, the show's end).
+function endFloorBreak(run: any, heal: number?)
+	if run.breakWatch then
+		run.breakWatch:Disconnect()
+		run.breakWatch = nil
+	end
+	local handle = run.breakHandle
+	if not handle then
+		return
+	end
+	run.breakHandle = nil
+	local hidden = run.breakHidden or {}
+	run.breakHidden = nil
+	local finished = false
+	local function finish()
+		if finished then
+			return
+		end
+		finished = true
+		for _, p in hidden do
+			p.LocalTransparencyModifier = 0
+		end
+	end
+	if heal and heal > 0 and run.breakStarted then
+		local ok, err = pcall(handle.Heal, heal, finish)
+		if ok then
+			task.delay(heal + 1, function()
+				if not finished then
+					warn("[Drop] the floor break's heal did not finish: the floor is put back")
+					pcall(handle.Stop)
+					finish()
+				end
+			end)
+			return
+		end
+		warn(`[Drop] the floor break did not heal: {err}`)
+	end
+	local ok, err = pcall(handle.Stop) -- a dot, like AnimalReveal's handle
+	if not ok then
+		warn(`[Drop] the floor break did not stop: {err}`)
+	end
+	finish()
+end
+
 -- World parts in a biome's band (for the streaming measure; only with DropMeasure on: it walks the whole world).
 local function bandParts(row: any): number
 	local world = Workspace:FindFirstChild("World")
@@ -1046,12 +1283,20 @@ end
 function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	local o = opts or {}
 	local drop = data.drop
+	local firstThrow = type(drop) == "table" and drop.firstThrow == true -- no SKIP, hurry or QUICK REVEALS (round 29)
 	if busy or not drop or not hud then
 		DropController.Windup(false)
 		return false
 	end
 	busy = true
 	if stage then
+		stage.dropDepth = drop.depth -- for the floor break (how far its plates may fall)
+		if stage.breakOpts then
+			local row = stage.rows[1]
+			if row then
+				stage.breakOpts.floorY = World.y(math.min(drop.depth, row.to))
+			end
+		end
 		awaitCinematic(stage) -- the dig cinematic hands back the windup's view, then the throw starts from it
 	end
 	local camera = Workspace.CurrentCamera
@@ -1091,11 +1336,22 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 			stats.beats[name] = os.clock()
 		end
 	end
+	if not reduced then
+		Sfx.play("Throw") -- S4: the shovel leaves the hand (reduced motion cuts to the stop: no throw)
+	end
 	local measure = ReplicatedStorage:GetAttribute("DropMeasure") == true
 
-	-- set-up: crusts, the landing floor; the resting floor hidden (its collision stays) under crust 1
+	-- set-up: crusts, the landing floor; the resting floor hidden (its collision stays) under crust 1. With the floor
+	-- break the floor (crust 1) is its effect's, so crust 1 is not drawn; a break still waiting for its hit starts now.
+	if run.breakWatch then
+		run.breakWatch:Disconnect()
+		run.breakWatch = nil
+		startFloorBreak(run)
+	end
 	for _, crust in DropMath.crusts(rows, depth) do
-		table.insert(run.crusts, buildCrust(run, crust))
+		if not (crust.index == 1 and run.floorBroken) then
+			table.insert(run.crusts, buildCrust(run, crust))
+		end
 	end
 	buildLanding(run, depth, o.look)
 	local restHidden = restFloorParts()
@@ -1180,6 +1436,9 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		skipTo(line.total)
 	end
 	local function onSkip()
+		if firstThrow then
+			return -- the first throw plays in full (Max: "Off for first throw")
+		end
 		local t = clock()
 		if phase == "show" and t >= D.skipAfter and t < line.total then
 			skipTo(line.total)
@@ -1228,8 +1487,12 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	local landY = World.y(depth)
 	local feet = Vector3.new(axisX, landY, axisZ - 3.2) -- A: the animal comes out on the camera's side of the shovel
 	local animalReach = 4
+	-- S4: the stud animal, built now (not at the stop, where a build costs frames) and measured for the stop camera;
+	-- the old voxel part, then a cube, when the kit cannot build it
+	local studModel: Model? = nil
 	if drop.animal then
-		animalReach = math.max(AnimalModels.sizeOf(drop.animal.species, drop.animal.size), 2)
+		studModel = AnimalModels.build(drop.animal.species, drop.animal.mutation, drop.animal.size, ArtConfig.Animals.revealFit)
+		animalReach = math.max(if studModel then AnimalModels.extent(studModel) else AnimalModels.sizeOf(drop.animal.species, drop.animal.size), 2)
 	end
 	local landPose: CFrame
 	if run.ending == "A" then
@@ -1393,13 +1656,24 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 					shakeUntil, shakeSeed = e.t + 0.25, e.index
 					Sfx.play("LayerBreak")
 				end
+			elseif e.index == 1 and run.floorBroken and not silent then
+				-- the floor break: the floor falls away as the shovel lands (its effect); the burst, shake and sound stay
+				burst(run, e.t, axis(World.restY() + 0.3), 8, 301, { 8, 20 }, { 10, 24 }, 0.7, 1)
+				shakeUntil, shakeSeed = e.t + 0.25, e.index
+				-- S4: the collapse, four layers played together (the VFX chat's sound sandwich)
+				Sfx.play("FloorBreakImpact")
+				Sfx.play("FloorBreakCrunch")
+				Sfx.play("FloorBreakDebris")
+				Sfx.play("FloorBreakBoom")
 			end
 		elseif e.kind == "biome" then
 			local c = crustOf[e.index]
 			stats.beats[`biome{e.index}`] = stats.beats[`biome{e.index}`] or os.clock()
-			if c and not silent then
+			-- crust 1's bottom with the floor break (it is not drawn): biome 1's ceiling
+			local bottomY = if c then c.yBottom elseif e.index == 1 and run.floorBroken and rows[1] then World.y(rows[1].revealAt) else nil
+			if bottomY and not silent then
 				local v = speedAt(e.t + 0.05)
-				burst(run, e.t, axis(c.yBottom - 0.5), DEB.burst, 400 + e.index, { 4, 14 }, { -v * 0.95, -v * 0.55 }, DEB.life, e.index)
+				burst(run, e.t, axis(bottomY - 0.5), DEB.burst, 400 + e.index, { 4, 14 }, { -v * 0.95, -v * 0.55 }, DEB.life, e.index)
 				showBanner(e.index, e.depth)
 				Sfx.play("LayerRumble")
 			end
@@ -1416,6 +1690,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				burst(run, e.t, axis(landY + 0.4), 16, 500, { 6, 16 }, { 12, 30 }, 0.9, run.landIndex)
 				shakeUntil, shakeSeed = e.t + 0.3, 9
 				Sfx.play("Dig")
+				Sfx.play("Land") -- S4: the shovel digs in
 			end
 		elseif e.kind == "spurt" and not silent then
 			burst(run, e.t, axis(landY + 0.4), 6, 600 + math.floor(e.t * 10), { 3, 9 }, { 10, 20 }, 0.7, run.landIndex)
@@ -1505,7 +1780,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		camera.CFrame = cf
 
 		readouts(shovelDepth, shovelDepth, if t >= line.fallAt then run.shovel.model:GetPivot().Position else nil)
-		local skipOn = phase == "show" and t >= D.skipAfter and t < line.total
+		local skipOn = phase == "show" and t >= D.skipAfter and t < line.total and not firstThrow
 		if styled then
 			styled.setSkip(skipOn)
 		else
@@ -1514,25 +1789,31 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	end
 
 	-- ending A after the stop: the reveal, the name, the ride home
-	local animalPart: BasePart? = nil
+	local animalPart: Instance? = nil -- the stud Model (S4), or the old part or a cube
 	local handle: any = nil
 	local typingFrom = math.huge
 	local fullName = ""
 	local holdUntil = math.huge
+	local quick = false -- S3b: QUICK REVEALS on and the catch is below Settings.quickReveals.below
+	local riseTime = D.riseSeconds -- the ride home; shorter for a quick reveal
 	local riseFrom, homeFrom = 0, 0
 	local topY = World.restY() + 7
 	local homeAt: Vector3 = axis(World.restY())
 	local homePose: CFrame = run.saved.cframe
 	local function startReveal(t: number)
 		local a = drop.animal
-		local model: BasePart? = AnimalModels.make(a.species, a.mutation, a.size)
+		local model: Instance? = studModel
+		studModel = nil -- handed over: the reveal owns it now
+		if not model then
+			model = AnimalModels.make(a.species, a.mutation, a.size)
+		end
 		if not model then
 			local def = GameConfig.Rarities[a.rarity]
 			model = part(run, run.folder, "Animal", Vector3.new(2.5, 2.5, 3), CFrame.new(feet), if def then rgb(def.color) else Color3.new(1, 1, 1))
 		end
-		local target = model :: BasePart
+		local target = model :: Instance
 		local toward = Vector3.new(0, 0, -1) -- the camera is north of the animal
-		target.CFrame = CFrame.new(feet + UP * (target.Size.Y / 2)) * AnimalModels.facing(toward)
+		standAt(target, feet, AnimalModels.facing(toward))
 		target.Parent = Workspace -- not in the show's folder: it stays beside you after the show
 		animalPart = target
 		handle = AnimalReveal.Play(target, a, feet, { toward = toward })
@@ -1542,11 +1823,18 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		typingFrom = t + math.min((handle and handle.seconds or 1) * 0.6, 1.2)
 		local def = GameConfig.Rarities[a.rarity]
 		local rankOf = table.find(GameConfig.RarityOrder, a.rarity) or 1
+		local Q = GameConfig.Settings.quickReveals
+		quick = Q ~= nil and not firstThrow and player:GetAttribute("Setting_QuickReveals") == true
+			and rankOf < (table.find(GameConfig.RarityOrder, Q.below) or math.huge)
+		if quick then
+			typingFrom = math.min(typingFrom, t + Q.nameAfter) -- the name at once, while the animal pops out
+			riseTime = D.riseSeconds * Q.riseShare
+		end
 		local fromRank = GameConfig.Luck.revealFromRank or 0
 		local chance = if type(a.p) == "number" and fromRank > 0 and rankOf >= fromRank then `   {Odds.OneIn(a.p)}` else ""
-		-- D3: every catch has its "1 in N" (animal x mutation x size) and, from GameConfig.Roll.tags, a tag
-		local d3 = GameConfig.Roll.mode == "rarestFirst" and type(a.combined) == "number"
-		local oneIn = if d3 then RollMath.oneIn(a.combined) else nil
+		-- D3: every catch has the animal's "1 in N" and, from GameConfig.Roll.tags, a tag (the mutation shows apart)
+		local d3 = GameConfig.Roll.mode == "rarestFirst" and type(a.chance) == "number"
+		local oneIn = if d3 then RollMath.oneIn(a.chance) else nil
 		if oneIn then
 			chance = `   {oneIn}{if a.tag then "  " .. a.tag else ""}`
 		end
@@ -1594,7 +1882,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 		local a = animalPart
 		if a and a.Parent then
 			local flat = Vector3.new(facing.X, 0, facing.Z)
-			a.CFrame = CFrame.new(at + UP * (a.Size.Y / 2)) * CFrame.Angles(0, spin, 0) * AnimalModels.facing(if flat.Magnitude > 0.01 then flat else Vector3.new(0, 0, -1))
+			standAt(a, at, CFrame.Angles(0, spin, 0) * AnimalModels.facing(if flat.Magnitude > 0.01 then flat else Vector3.new(0, 0, -1)))
 		end
 	end
 
@@ -1642,7 +1930,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 			end
 			if animalPart and t >= typingFrom then
 				local letters = math.clamp(math.floor((t - typingFrom) / 0.06), 0, #fullName)
-				if hurry then
+				if hurry or quick then
 					letters = #fullName
 				end
 				if styled then
@@ -1653,7 +1941,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				if letters >= #fullName then
 					phase = "hold"
 					beat("named")
-					holdUntil = t + (if hurry then 0.3 else D.nameHoldSeconds)
+					holdUntil = t + (if hurry then 0.3 elseif quick then GameConfig.Settings.quickReveals.holdSeconds else D.nameHoldSeconds)
 					hurry = false
 					mark("hold", t)
 				end
@@ -1683,7 +1971,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 			startHome()
 		end
 		if phase == "rise" then
-			local u = math.clamp((t - riseFrom) / math.max(if reduced then 0.01 else D.riseSeconds, 0.01), 0, 1)
+			local u = math.clamp((t - riseFrom) / math.max(if reduced then 0.01 else riseTime, 0.01), 0, 1)
 			local y = landY + (topY - landY) * smooth(u)
 			local d = World.restY() - y
 			local at = axis(y)
@@ -1691,6 +1979,11 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 			local cf = fallPose(math.max(d, 0))
 			camera.CFrame = if u < 0.15 then blend(landPose, cf, axis(landY), smooth(u / 0.15)) else cf
 			readouts(math.max(d, 0), depth, at)
+			-- the floor heals under the animal as it ends its ride up
+			local FB = D.floorBreak
+			if run.breakHandle and run.breakStarted and FB and t >= riseFrom + riseTime - FB.healSeconds then
+				endFloorBreak(run, if reduced then 0 else FB.healSeconds)
+			end
 			if u >= 1 then
 				phase = "home"
 				homeFrom = t
@@ -1707,7 +2000,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				-- the thump: a dirt burst at its feet and a little shake
 				beat("home")
 				burst(run, t, homeAt + UP * 0.3, 12, 800, { 6, 14 }, { 8, 18 }, 0.7, 1)
-				Sfx.play("Dig")
+				Sfx.play("HomeThump") -- S4 (was Dig)
 				local settle = os.clock()
 				while os.clock() - settle < 0.35 do
 					local k = if shakeOff then 0 else 1 - (os.clock() - settle) / 0.35
@@ -1737,12 +2030,16 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	if banner then
 		pcall(banner.hide)
 	end
+	endFloorBreak(run) -- not healed (ending B, an error): the floor is back at once
 	for _, p in restHidden do
 		p.LocalTransparencyModifier = 0
 	end
 	restoreHeld(run)
 	restoreGuis(run.guiSaved)
 	run.folder:Destroy()
+	if studModel then
+		studModel:Destroy() -- built for a reveal that never came (an error, ending B)
+	end
 	-- A: the animal stands beside you a moment, then goes to your plot
 	local animal = animalPart
 	if animal then
@@ -1751,11 +2048,19 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				while player:GetAttribute("DropFreeze") ~= nil and animal.Parent do
 					task.wait(0.2) -- a capture holds it beside you until the freeze is cleared
 				end
-				local size = animal.Size
 				local began = os.clock()
-				while animal.Parent and os.clock() - began < 0.3 do
-					animal.Size = size * (1 - (os.clock() - began) / 0.3 * 0.9)
-					RunService.Heartbeat:Wait()
+				if animal:IsA("Model") then
+					local scale0 = animal:GetScale()
+					while animal.Parent and os.clock() - began < 0.3 do
+						animal:ScaleTo(scale0 * (1 - (os.clock() - began) / 0.3 * 0.9)) -- about its pivot, the feet
+						RunService.Heartbeat:Wait()
+					end
+				elseif animal:IsA("BasePart") then
+					local size = animal.Size
+					while animal.Parent and os.clock() - began < 0.3 do
+						animal.Size = size * (1 - (os.clock() - began) / 0.3 * 0.9)
+						RunService.Heartbeat:Wait()
+					end
 				end
 				animal:Destroy()
 			end)
