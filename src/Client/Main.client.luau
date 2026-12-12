@@ -43,6 +43,7 @@ local ShopScreens = require(Controllers:WaitForChild("ShopScreens"))
 local GraphicsQuality = require(Controllers:WaitForChild("GraphicsQuality"))
 local HudScreen = require(Controllers:WaitForChild("HudScreen"))
 local GuideController = require(Controllers:WaitForChild("GuideController"))
+local ChatTags = require(Controllers:WaitForChild("ChatTags")) -- S5: the VIP pass's chat tag
 
 -- The world is the world chat's (Workspace.World); the server reads it and publishes the pit and its biomes
 -- (ReplicatedStorage.WorldInfo). Wait for that once here (S1, 2026-12-02).
@@ -96,3 +97,4 @@ GraphicsQuality.Start() -- S3b: the Settings' GRAPHICS row (Low / Medium / High)
 ShopScreens.Start() -- S3b: the styled SHOVEL SHOP, SHOP, Upgrades, Snacks and Rebirth in place of the greybox panels
 HudScreen.Start() -- S3a: the styled HUD, toasts and Settings in place of the greybox (last: it wires the panels above)
 GuideController.Start() -- the guide slice of S3 (2026-12-12): the first-minute guide's first steps, on the styled HUD
+ChatTags.Start()

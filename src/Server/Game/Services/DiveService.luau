@@ -92,6 +92,7 @@ local ShaftService = require(script.Parent.ShaftService)
 local GearService = require(script.Parent.GearService)
 local LuckyHourService = require(script.Parent.LuckyHourService)
 local Funnel = require(script.Parent.Funnel)
+local PassService = require(script.Parent.PassService) -- S5: the Fast Dig pass times the shovel drop
 local ActivityService = require(script.Parent.ActivityService)
 
 local T = Net.T
@@ -547,10 +548,12 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 	local c = config()
 	local layer = c.layers[dive.target]
 	local depth = DropMath.reach(c.drop, c.layers, dive.target, dive.open, profile.Data.Dig.Power, headStart, c.dive.denMargin, c.levels.count)
-	local line = DropMath.timeline(c.drop, c.layers, depth)
+	local speed = PassService.DropSpeed(player) -- the Fast Dig pass (S5); 1 without it
+	local line = DropMath.timeline(c.drop, c.layers, depth, speed)
 	local snack = GearService.TakeArmedSnack(player) -- only when armed at the bar (D1), one per throw
 	local factor = DropMath.luckAt(c.drop, c.layers, depth, c.levels, c.roll)
 	local roll = DenService.Roll(player, layer.id, snack, factor, LevelMath.at(layer, depth, c.levels.count) == c.levels.count)
+	Funnel.mark(player, "first_catch") -- the first-session funnel's step 3 (S5)
 	local now = os.clock()
 	dive.charging = false
 	dive.snack = snack
@@ -591,6 +594,7 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone: 
 			-- the player's first throw: no SKIP, no hurry, no QUICK REVEALS (Max, GUI round 29: "Off for first throw");
 			-- dropDone holds the end until the show has landed
 			firstThrow = dive.firstDive,
+			speed = speed, -- the Fast Dig pass: the client plays the fall and the ride home at this speed
 			animal = {
 				species = roll.species, rarity = roll.rarity, mutation = roll.mutation, size = roll.size, p = roll.p,
 				-- D3: the animal's own chance (its 1 in N), the tag it earns and the pity it used
@@ -718,6 +722,7 @@ function DiveService.Strike(player: Player, reported: number?, timedOut: boolean
 		zone, headStart = DigBarMath.judge(c.digBar, reported, os.clock() - dive.repliedAt)
 	end
 	local layer = c.layers[dive.target]
+	Funnel.mark(player, "first_throw") -- the first-session funnel's step 2 (S5)
 	if dive.dropEnding == "A" then
 		-- The Rainbow Cake's full bar (Max, 2026-12-02): armed, the press counts as the best zone whatever its timing (or
 		-- none). DropMath.reach still stops at the deepest level already opened: Dig Power's gates stay the grind.
@@ -734,10 +739,11 @@ function DiveService.Strike(player: Player, reported: number?, timedOut: boolean
 	if dive.dropEnding == "B" then
 		-- The shaft: the thrown shovel's landing is where the dig starts; its show takes the ride's place.
 		startDepth = DropMath.reach(c.drop, c.layers, dive.target, dive.open, profile.Data.Dig.Power, headStart, c.dive.denMargin, c.levels.count)
-		local line = DropMath.timeline(c.drop, c.layers, startDepth)
+		local speed = PassService.DropSpeed(player) -- the Fast Dig pass (S5)
+		local line = DropMath.timeline(c.drop, c.layers, startDepth, speed)
 		ride = line.total
 		dive.drop = { ending = "B", depth = startDepth, struckAt = os.clock(), landAt = os.clock() + line.total }
-		drop = { ending = "B", depth = startDepth, record = noteRecord(player, profile, startDepth, dive.target) }
+		drop = { ending = "B", depth = startDepth, speed = speed, record = noteRecord(player, profile, startDepth, dive.target) }
 		streamDrop(player, startDepth)
 	else
 		-- The head start never passes the target biome's floor (nor the dens' margin above it).

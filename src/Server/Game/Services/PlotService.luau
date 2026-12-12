@@ -23,6 +23,7 @@ local Signal = require(ReplicatedStorage:WaitForChild("LihFolk"):WaitForChild("S
 local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("GameConfig")) :: any
 local WorldMap = require(script.Parent.WorldMap)
 local Funnel = require(script.Parent.Funnel)
+local PassService = require(script.Parent.PassService) -- S5: the VIP pass's plot sign
 
 local FREE_TEXT = "Unclaimed" -- the world's own text on a free plot's sign
 
@@ -65,10 +66,14 @@ local function place(player: Player, character: Model)
 	Funnel.start(player)
 end
 
-local function setSign(index: number, text: string)
+local signColour: { [number]: Color3 } = {} -- each sign's own text colour, as built
+local function setSign(index: number, text: string, vip: boolean?)
 	local label = plots[index].sign
 	if label then
-		label.Text = text
+		signColour[index] = signColour[index] or label.TextColor3
+		local c = GameConfig.Passes.Vip.color
+		label.Text = if vip then `VIP {text}` else text
+		label.TextColor3 = if vip then Color3.fromRGB(c[1], c[2], c[3]) else signColour[index]
 	end
 end
 
@@ -125,7 +130,7 @@ local function onPlayerAdded(player: Player)
 			ownerOf[index] = player
 			indexOf[player] = index
 			plot.model:SetAttribute("OwnerUserId", player.UserId)
-			setSign(index, player.DisplayName)
+			setSign(index, player.DisplayName, PassService.Owns(player, "Vip"))
 			player:SetAttribute("Plot", index)
 			PlotService.Assigned:Fire(player, index)
 			break
@@ -191,6 +196,13 @@ function PlotService.Init()
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
 	end
+	-- S5: the VIP pass is known a moment after joining (or bought later): VIP on the sign then
+	PassService.OnVipChanged(function(player: Player, owns: boolean)
+		local index = indexOf[player]
+		if index and ownerOf[index] == player then
+			setSign(index, player.DisplayName, owns)
+		end
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(0.5)

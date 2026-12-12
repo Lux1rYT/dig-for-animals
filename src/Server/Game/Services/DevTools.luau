@@ -15,6 +15,8 @@
 --            Dives (sets the dive count, so a test profile skips the first-dive rule; S1),
 --            Guide (forgets the first-minute guide's saved steps; with Dives 0 the guide's first steps show again; the
 --            guide slice of S3, 2026-12-12),
+--            Pass (a = "DoubleCoins" | "FastDig" | "Vip", b = true | false: acts as if the player owned that game pass, for
+--            this server only; the passes have no ids in Studio; S5, 2026-12-12),
 --            FloorLook (a = "V0" | "V1" | "V2" | "V3" | "V4": every client rebuilds its own dig floor in that look; the floor
 --            looks test for Max, GameConfig.FloorLooks; it needs no player),
 --            GroundFill (a = true | false: the ground out to the walls round every client's floor, and the cap under
@@ -80,7 +82,7 @@ local function freePlaces(data: any): number
 	return math.max(0, data.Burrow.Rooms * GameConfig.Burrow.animalsPerRoom + GameConfig.Backpacks[tier].size - owned)
 end
 
-function DevTools.Init(hooks: { guideReset: (Player) -> boolean, payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> (), luckyPaid: (Player, any, number) -> (), luckyFree: (Player, number) -> (), training: (Player, any, number) -> boolean, coinPack: (Player, any, string) -> (boolean, number) })
+function DevTools.Init(hooks: { passSet: (Player, string, boolean) -> boolean, guideReset: (Player) -> boolean, payOffline: (Player) -> number, deposit: (Player, { any }) -> number, refreshPower: (Player) -> (), refreshBurrow: (Player) -> (), luckyPaid: (Player, any, number) -> (), luckyFree: (Player, number) -> (), training: (Player, any, number) -> boolean, coinPack: (Player, any, string) -> (boolean, number) })
 	assert(RunService:IsStudio(), "DevTools must never run outside Studio")
 	local fn = Instance.new("BindableFunction")
 	fn.Name = "DevTools"
@@ -168,6 +170,10 @@ function DevTools.Init(hooks: { guideReset: (Player) -> boolean, payOffline: (Pl
 		elseif action == "Guide" then
 			if not hooks.guideReset(player) then
 				return "no loaded player"
+			end
+		elseif action == "Pass" then
+			if not hooks.passSet(player, a, b == true) then
+				return "bad pass"
 			end
 		elseif action == "Power" then
 			if type(a) ~= "number" or a ~= a or a < 0 then

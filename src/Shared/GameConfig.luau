@@ -28,9 +28,15 @@ local GameConfig = {}
 -- Data and library
 ---------------------------------------------------------------------------
 
+-- S5 (2026-12-12; Max, 2026-12-10: "Fresh v2 store"): the new world saves into a new DataStore and nobody's old save
+-- is read or converted; every player starts fresh. The v1 store stays untouched (nothing deletes it). Schema 2 is the
+-- new world's save: the slices the services register today (Dig, Burrow, Gear, Guide, Funnel, Settings, Rebirth, the
+-- paid boosts and the library's); there is no step from 1 to 2 because nothing in this store was ever schema 1. The first change after
+-- launch adds migrations[3] (LihFolkConfig.PlayerData) and bumps this to 3. The leaderboard stores keep their names
+-- (GameConfig.Leaderboards; renaming them is Max's call).
 GameConfig.Data = {
-	storeName = "DigForAnimals_PlayerData_v1", -- never rename after launch
-	schemaVersion = 1,
+	storeName = "DigForAnimals_PlayerData_v2", -- never rename after launch (the switch, 2026-12-20, is its launch)
+	schemaVersion = 2,
 }
 
 GameConfig.Currency = {
@@ -494,7 +500,7 @@ GameConfig.FloorLooks = {
 				material = "SmoothPlastic", -- the stand-in's, only while the variant is missing
 				color = { 200, 146, 92 },
 				shade = { dark = { 104, 72, 50 }, mid = { 146, 104, 70 }, light = { 196, 148, 100 } },
-				overlay = { image = "rbxassetid://127401899957214", studsPerTile = 4, transparency = 0 }, -- the stand-in
+				overlay = { image = "rbxassetid://117411626774989", studsPerTile = 4, transparency = 0 }, -- the stand-in: tile_overlay_v002 (soft), re-uploaded under SlopLab 2026-12-12
 				-- art/world/textures/wafer_floor/WAFER_FLOOR_SETUP.md; Max uploaded the maps under SlopLab (2026-12-05) as
 				-- Decals 115380749110482 (colour), 135149422986916 (normal), 133566439072328 (roughness); mapped by what
 				-- each loads. These are the images behind them.
@@ -766,10 +772,11 @@ GameConfig.Drop = {
 	-- motion skips the whole moment, as it skips the throw and the fall.
 	cinematic = {
 		on = true,
-		-- the dig clip: ShovelDig, uploaded by Max under SlopLab (2026-12-05; 1.97 s, markers TakeOff 0.30, Dig 0.80).
-		-- Empty: in Studio the KeyframeSequence ServerStorage[standIn] plays (registered for the test only; a live server
-		-- cannot), elsewhere the camera alone
-		clip = "rbxassetid://121844411527623",
+		-- the dig clip: ShovelDig, uploaded by Max under SlopLab (2026-12-05; 1.97 s, markers TakeOff 0.30, Dig 0.80) as
+		-- 121844411527623, re-published by Max under SlopLab 2026-12-12 as 137517922640458 (Animation, checked by the master
+		-- chat); the newer id is used. Empty: in Studio the KeyframeSequence ServerStorage[standIn] plays (registered for the
+		-- test only; a live server cannot), elsewhere the camera alone
+		clip = "rbxassetid://137517922640458",
 		standIn = "ShovelDig",
 		hitAt = 0.8, -- clip seconds: the blade goes into the ground (ShovelDig's "Dig" marker); the drop starts after it
 		holdAfterHit = 0.15, -- clip seconds after the hit before the throw takes over (the impact and its flash read)
@@ -1500,11 +1507,52 @@ GameConfig.ProductIds = {
 	Coins48h = 0,
 }
 
+-- The three launch game passes (S5; Max, 2026-12-10: x2 Coins 399 R$, Fast Dig 199 R$, VIP 249 R$). Max creates them on
+-- the experience and sends the ids; 0 = NOT ON SALE (the card says so and the server refuses the prompt). Ownership:
+-- LihFolk Shop (LihFolkConfig.passes); the effects: Services/PassService. None changes odds.
+GameConfig.PassIds = {
+	DoubleCoins = 0,
+	FastDig = 0,
+	Vip = 0,
+}
+
+GameConfig.Passes = {
+	order = { "DoubleCoins", "FastDig", "Vip" }, -- the PASSES cards, left to right
+	-- x2 Coins: plot income (online and offline) x this; coin packs are priced without it. Hidden in game and refused on
+	-- the server for accounts that may not buy paid random items (Max: "Hide in-game for them").
+	DoubleCoins = { incomeMultiplier = 2, title = "x2 Coins", icon = "icon_x2coins", text = "Your animals earn twice the coins, forever." },
+	-- Fast Dig: the shovel's fall and the ride home take 1/speed of their time; the reveal plays in full.
+	FastDig = { speed = 1.5, title = "Fast Dig", icon = "icon_fastdig", text = "Your shovel falls and your animal rides home 1.5x faster." },
+	-- VIP: a gold name over your head, a [VIP] chat tag and VIP on your plot sign. Looks only.
+	Vip = { color = { 255, 200, 40 }, nameOffset = 3, title = "VIP", icon = "icon_vip", text = "A gold name, a VIP chat tag and a VIP plot sign." },
+}
+
 ---------------------------------------------------------------------------
 -- Onboarding: the dens of a brand-new profile's first dive. A den with a
 -- species is a scripted grant, not a roll (decision Q11: den 3 is an Uncommon
 -- Mole). `easy` = that coax cannot be missed.
 ---------------------------------------------------------------------------
+
+-- S5: the first-session funnel (Max, 2026-12-11, "Yes, send it"). One Onboarding funnel on Creator Dashboard >
+-- Analytics > Funnels, sent with AnalyticsService:LogOnboardingFunnelStepEvent from the server, and only from a
+-- published place (Studio prints "[Onboarding] step n" instead). Logging step n marks every earlier step done, so the
+-- steps go out strictly in this order, once per player (the "Funnel" save slice keeps the last step sent and the steps
+-- seen; a step that happens early waits for the earlier ones; Pure/FunnelMath). Each step is reached by any of its
+-- `events`, the server's Funnel marks (Services/Funnel): "spawn" is the first placement on the plot.
+-- Never reorder or rename a shipped step (the dashboard keys on the number); add new steps at the end.
+GameConfig.Funnel = {
+	on = true,
+	name = "Onboarding",
+	steps = {
+		{ name = "Joined", events = { "spawn" } },
+		{ name = "First throw", events = { "first_throw" } },
+		{ name = "First animal caught", events = { "first_catch", "first_animal" } }, -- ending A's roll, or a coax
+		{ name = "First animal home", events = { "first_haul_banked" } },
+		{ name = "First upgrade bought", events = { "first_upgrade" } }, -- a shovel, backpack, plot space or boulder
+		{ name = "Biome 2 reached", events = { "biome2_revealed" } },
+		{ name = "First rebirth", events = { "first_rebirth" } },
+	},
+}
 
 GameConfig.Onboarding = {
 	-- Depths in studs below the resting floor (S1: the old 3, 7 and 11 m of a 25 m layer, scaled to biome 1's 136
@@ -1614,13 +1662,16 @@ GameConfig.ActiveTime = {
 -- units and icons are display text (Max's call; the councils asked for short
 -- titles). `dark` is the board's trim colour: on the parchment, 4.7:1 or
 -- more. The server reads ids and storeNames; the client reads the rest.
+-- S5 (Max, 2026-12-12: "Yes, start fresh"): the boards move to _v2 at the
+-- switch, so they start empty like the v2 saves. The _v1 stores are left
+-- untouched, never read again.
 ---------------------------------------------------------------------------
 
 GameConfig.Leaderboards = {
 	boards = {
-		{ id = "CoinsEarned", key = "Money", storeName = "DFA_CoinsEarned_v1", title = "COINS", unit = "COINS EARNED", icon = "coin", format = "number", dark = { 152, 34, 45 }, unitColor = { 255, 255, 255 } },
-		{ id = "AnimalsDug", key = "Diggers", storeName = "DFA_AnimalsDug_v1", title = "TOP DIGGERS", unit = "ANIMALS DUG UP", icon = "shovel", format = "number", dark = { 59, 47, 37 }, unitColor = { 242, 190, 40 } },
-		{ id = "ActiveMinutes", key = "Playtime", storeName = "DFA_ActiveMinutes_v1", title = "PLAYTIME", unit = "ACTIVE TIME", icon = "hourglass", format = "minutes", dark = { 13, 112, 104 }, unitColor = { 255, 255, 255 } },
+		{ id = "CoinsEarned", key = "Money", storeName = "DFA_CoinsEarned_v2", title = "COINS", unit = "COINS EARNED", icon = "coin", format = "number", dark = { 152, 34, 45 }, unitColor = { 255, 255, 255 } },
+		{ id = "AnimalsDug", key = "Diggers", storeName = "DFA_AnimalsDug_v2", title = "TOP DIGGERS", unit = "ANIMALS DUG UP", icon = "shovel", format = "number", dark = { 59, 47, 37 }, unitColor = { 242, 190, 40 } },
+		{ id = "ActiveMinutes", key = "Playtime", storeName = "DFA_ActiveMinutes_v2", title = "PLAYTIME", unit = "ACTIVE TIME", icon = "hourglass", format = "minutes", dark = { 13, 112, 104 }, unitColor = { 255, 255, 255 } },
 	},
 	topN = 50, -- rows read per board (one page, at most 100): the boards show rowsShown, the "your place" line uses all
 	writeSeconds = 120, -- each player's values are written at most this often (at least 60), plus once on leaving

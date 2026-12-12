@@ -66,7 +66,13 @@ end
 
 Config.Shop = {
 	items = shopItems,
-	passes = {}, -- Phase 5
+	-- S5: the launch passes (ids in GameConfig.PassIds). x2 Coins is a paid modifier on the path to luck (coins buy
+	-- shovels and snacks), so the Shop refuses its prompt to accounts that may not buy paid random items.
+	passes = {
+		DoubleCoins = { id = GameConfig.PassIds.DoubleCoins, paidModifier = true },
+		FastDig = { id = GameConfig.PassIds.FastDig },
+		Vip = { id = GameConfig.PassIds.Vip },
+	},
 }
 
 -- Developer Products (the one ProcessReceipt: LihFolk Receipts). The ids live in GameConfig.ProductIds (0 until Max

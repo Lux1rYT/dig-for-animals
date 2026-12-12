@@ -19,6 +19,7 @@ local PlayerData = require(Lib.PlayerData)
 local Currency = require(Lib.Currency)
 local IncomeMath = require(game:GetService("ReplicatedStorage"):WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("IncomeMath"))
 local BurrowService = require(script.Parent.BurrowService)
+local PassService = require(script.Parent.PassService) -- S5: the x2 Coins pass
 
 local COINS = "Coins"
 local MAX_STEP_SECONDS = 5 -- a long hitch never pays out more than this at once
@@ -44,7 +45,7 @@ function IncomeService.PayOffline(player: Player): number
 	if type(lastSeen) ~= "number" or lastSeen <= 0 or lastSeen > now then
 		return 0 -- a new profile, or a clock that went backwards
 	end
-	local rate = BurrowService.RateOfProfile(profile) * Currency.GetMultiplier(player, COINS)
+	local rate = BurrowService.RateOfProfile(profile) * Currency.GetMultiplier(player, COINS) * PassService.IncomeMultiplier(player)
 	local coins = IncomeMath.offline(rate, now - lastSeen, cfg)
 	if coins >= 1 and Currency.Add(player, COINS, coins, "offline") then
 		player:SetAttribute("OfflineCoins", coins)
@@ -57,7 +58,7 @@ end
 local function tick(dt: number)
 	for _, player in Players:GetPlayers() do
 		if PlayerData.Get(player) then
-			local multiplier = Currency.GetMultiplier(player, COINS)
+			local multiplier = Currency.GetMultiplier(player, COINS) * PassService.IncomeMultiplier(player)
 			local perSecond = BurrowService.IncomeRate(player) * multiplier
 			if player:GetAttribute("IncomePerSecond") ~= perSecond then
 				player:SetAttribute("IncomePerSecond", perSecond)

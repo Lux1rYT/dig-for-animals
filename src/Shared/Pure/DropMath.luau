@@ -102,8 +102,11 @@ function DropMath.crusts(rows: { any }, depth: number): { Crust }
 	return out
 end
 
-function DropMath.timeline(D: any, rows: { any }, depth: number): Timeline
+-- speed (S5, the Fast Dig pass): the fall through the crusts and biomes takes 1/speed of its time; the throw before it
+-- and the landing after it keep theirs. Server and client must pass the same speed (the server sends it as drop.speed).
+function DropMath.timeline(D: any, rows: { any }, depth: number, speed: number?): Timeline
 	local F = D.fall
+	local k = 1 / math.max(speed or 1, 1)
 	local crusts = DropMath.crusts(rows, depth)
 	local land = rowAt(rows, depth)
 	local events: { Event } = { { t = D.throwSeconds, kind = "fall", depth = 0 } }
@@ -127,20 +130,20 @@ function DropMath.timeline(D: any, rows: { any }, depth: number): Timeline
 	end
 	for i, crust in crusts do
 		table.insert(events, { t = D.throwSeconds + t, kind = "crust", depth = crust.top, index = crust.index })
-		run(crust.top, crust.bottom, F.crustSeconds, linear)
+		run(crust.top, crust.bottom, F.crustSeconds * k, linear)
 		table.insert(events, { t = D.throwSeconds + t, kind = "biome", depth = crust.bottom, index = crust.index })
 		local row = rows[crust.index]
 		if crust.index == land then
 			-- the frontier: the time goes here, while the luck number climbs
 			local share = math.clamp((depth - row.revealAt) / math.max(row.to - row.revealAt, 1), 0, 1)
-			run(crust.bottom, depth, math.max(F.frontierMin, F.frontierSeconds * share), slowing)
+			run(crust.bottom, depth, math.max(F.frontierMin, F.frontierSeconds * share) * k, slowing)
 		else
 			local pass = F.passSeconds[math.min(crust.index, #F.passSeconds)]
 			if crust.index == land - 1 then
 				pass *= F.approachScale
 			end
 			local nextCrust = crusts[i + 1]
-			run(crust.bottom, if nextCrust then nextCrust.top else row.to, pass, linear)
+			run(crust.bottom, if nextCrust then nextCrust.top else row.to, pass * k, linear)
 		end
 	end
 	local landAt = D.throwSeconds + t

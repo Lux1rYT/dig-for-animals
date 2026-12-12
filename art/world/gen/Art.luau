@@ -268,12 +268,23 @@ function Art.buildKit(cfg: any, name: string, defs: { [string]: { any } }, color
 end
 
 -- A clone of a kit model, its bottom centre on `cf`, scaled.
+-- A model scaled down can leave a part under the budget's 2 studs (LihFolkWorld.budgetReport: such a part should not
+-- cast a shadow); that part's shadow is turned off here, as the prop kits' setup does for a part that small at scale 1.
+-- (2026-12-12: the hub kit v2's small tree has a trunk just over 2 studs; the hub places it at 0.9 or so.)
+Art.SMALL_SHADOW = 2
 function Art.place(kit: Instance, name: string, cf: CFrame, parent: Instance, scale: number?): Model
 	local template = kit:FindFirstChild(name)
 	assert(template and template:IsA("Model"), `no kit model '{name}' in {kit:GetFullName()}`)
 	local m = template:Clone()
 	if scale and math.abs(scale - 1) > 1e-3 then
 		m:ScaleTo(scale)
+		if scale < 1 then
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") and d.CastShadow and math.max(d.Size.X, d.Size.Y, d.Size.Z) < Art.SMALL_SHADOW then
+					d.CastShadow = false
+				end
+			end
+		end
 	end
 	m:PivotTo(cf)
 	m.Parent = parent

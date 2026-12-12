@@ -108,7 +108,8 @@ end
 function HudController.Income(species: string, mutation: string?, size: string?): number
 	local animal = GameConfig.Animals[species]
 	local base = if animal then IncomeMath.income(animal, { M = mutation, S = size }, MUTATIONS, SIZES, GameConfig.Economy.traitIncomeCap) else 0
-	return base * attr("CoinMultiplier", 1)
+	local pass = if attr("Pass_DoubleCoins", false) == true then GameConfig.Passes.DoubleCoins.incomeMultiplier else 1 -- S5
+	return base * attr("CoinMultiplier", 1) * pass
 end
 
 -- One short line at the bottom of the screen, or nothing.

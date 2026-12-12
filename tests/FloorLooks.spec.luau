@@ -193,7 +193,7 @@ return function()
 
 	describe("FloorLooks.dress", function()
 		local pink = Color3.fromRGB(200, 100, 160)
-		local overlay = { image = "rbxassetid://112640579730049", studsPerTile = 4, transparency = 0 }
+		local overlay = { image = "rbxassetid://133616514301746", studsPerTile = 4, transparency = 0 } -- tile_overlay_strong_v002 (SlopLab, 2026-12-12)
 		local function plain(o)
 			local soil = FloorLooks.soil(99, pink)
 			soil.overlay = o

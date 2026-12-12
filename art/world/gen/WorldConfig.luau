@@ -395,12 +395,12 @@ Config.Greybox = {
 -- Status: run in Studio 2026-11-30 (see art/world/CP2_REPORT.md for what was measured).
 -- =====================================================================================================================
 
--- Our tile, uploaded on 2026-11-30 through Studio (Max allowed it) to the account that Studio is signed in to.
--- The game is owned by Max's group SlopLab (2026-12-01): soft and strong must be uploaded again under the group and
--- their new ids put here before the published game can show them.
+-- Our tile. First uploaded on 2026-11-30 to Max's own account (soft 127401899957214, strong 112640579730049); the game
+-- is owned by Max's group SlopLab, so Max uploaded both again under the group on 2026-12-12 (ids resolved by game
+-- code: both load, creator SlopLab). handover/launch/tile_swap.luau moves built Textures from the old ids to these.
 Config.Tile = {
-	soft = "rbxassetid://127401899957214", -- art/world/textures/tile_overlay_v002.png: 15% squares, for bright walls
-	strong = "rbxassetid://112640579730049", -- tile_overlay_strong_v002.png: 26% squares, for mid and dark walls
+	soft = "rbxassetid://117411626774989", -- art/world/textures/tile_overlay_v002.png: 15% squares, for bright walls
+	strong = "rbxassetid://133616514301746", -- tile_overlay_strong_v002.png: 26% squares, for mid and dark walls
 	greySoft = "rbxassetid://99323065963619", -- tile_grey_v002.png (the custom-material test only)
 	greyStrong = "rbxassetid://124090025717687", -- tile_grey_strong_v002.png (the custom-material test only)
 	square = 4, -- studs per checker square; one image holds 2 x 2 squares

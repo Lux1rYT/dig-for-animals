@@ -55,7 +55,9 @@ Currency.Init(Config.Currency)
 Inventory.Init(Config.Inventory)
 Receipts.Init(Config.Receipts)
 EggHatch.Init(Config.Eggs) -- luck authority only; zero eggs
-Shop.Init(Config.Shop) -- snacks for coins
+Shop.Init(Config.Shop) -- snacks for coins, and the game passes' ownership (S5)
+-- S5: what the three passes do (x2 Coins, Fast Dig, VIP); before PlotService, whose sign shows VIP
+require(Services.PassService).Init(GameConfig.Passes)
 
 -- 2b. Game services (same shape: Init asserts config, registers slice and remotes)
 -- The world first: it is read, not built (Workspace.World, the world chat's), and its bands become the biome rows.
@@ -148,6 +150,10 @@ require(Services.SettingsService).Init({ settings = GameConfig.Settings, rates =
 -- PlayerData.Start.
 local GuideService = require(Services.GuideService)
 GuideService.Init({ guide = GameConfig.Guide, rates = Guards.rates })
+-- S5 (2026-12-12): the first-session funnel (Creator Dashboard > Analytics > Funnels; prints in Studio)
+require(Services.FunnelService).Init(GameConfig.Funnel)
+-- S5: the launch codes (DIGIN, MERRYDIG, 1KLIKES held); the list is server-only (ServerStorage.LihFolkSecrets)
+require(Services.CodeService).Init((require(game:GetService("ServerStorage"):WaitForChild("LihFolkSecrets")) :: any).Codes)
 
 -- Round 24's paid items (Max, 2026-12-05). Their config is checked against the Receipts products first; each service
 -- registers its slice, its receipt grants and its prompt checks, so they stay before Receipts.Start.
@@ -183,6 +189,8 @@ if game:GetService("RunService"):IsStudio() then
 		payOffline = IncomeService.PayOffline,
 		-- Forgets the guide's saved steps (with Dives = 0 the first steps show again; the guide slice of S3)
 		guideReset = GuideService.Reset,
+		-- S5: acts as if the player owned a game pass (the passes have no ids in Studio)
+		passSet = (require(Services.PassService) :: any).StudioSet,
 		-- After a test sets Dig Power: republish DigPower, OpenLayer and the boulder.
 		refreshPower = function(player: Player)
 			DiveService.PublishPower(player)

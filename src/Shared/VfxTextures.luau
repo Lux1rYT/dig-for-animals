@@ -56,12 +56,12 @@ local VfxTextures = {
 -- 0 is skipped, and the reveal keeps its old rings until burst, glow, shock, lines and scrap are all in (pool is
 -- optional: the Divine/Celestial light pool).
 local OUR_RINGS: { [string]: { file: string, image: number, grid: string? } } = {
-	ringBurst = { file = "ring_burst.png", image = 0 },
-	ringGlow = { file = "ring_glow.png", image = 0 },
-	ringShock = { file = "ring_shock.png", image = 0 },
-	ringLines = { file = "ring_lines.png", image = 0 },
-	domeScrap = { file = "dome_scrap.png", image = 0, grid = "2x2" },
-	groundPool = { file = "ground_pool.png", image = 0 },
+	ringBurst = { file = "ring_burst.png", image = 99035855249241 },
+	ringGlow = { file = "ring_glow.png", image = 135999819482840 },
+	ringShock = { file = "ring_shock.png", image = 103987539983822 },
+	ringLines = { file = "ring_lines.png", image = 113523086813358 },
+	domeScrap = { file = "dome_scrap.png", image = 118434562129288, grid = "2x2" },
+	groundPool = { file = "ground_pool.png", image = 95235573447438 },
 }
 for name, ring in OUR_RINGS do
 	if ring.image > 0 then

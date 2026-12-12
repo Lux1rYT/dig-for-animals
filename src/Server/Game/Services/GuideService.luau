@@ -12,7 +12,8 @@
 --     first-throw steps (GameConfig.Guide.firstThrow) are done. Only the server marks them.
 -- Remote: Guide.Done(step)   step: one of GameConfig.Guide.reported (the later steps; nothing sends them yet).
 --                            Idempotent; changes nothing but that step's flag; no reward rides on it.
--- Status: reviewed, not run.
+-- Status: run in Studio 2026-12-12 (a fresh profile; the first throw saved first_go,first_dig,first_throw; DevTools
+-- Dives and Guide resets). Not run: Guide.Done (nothing sends it yet), a rejoin with a saved profile (staging).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

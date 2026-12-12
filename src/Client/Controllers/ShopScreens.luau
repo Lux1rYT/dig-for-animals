@@ -298,6 +298,26 @@ end
 local previews: { [string]: any } = {} -- LuckyHour.Preview, Den.PreviewSnack (the cake), CoinPacks.Quote
 local fetching: { [string]: boolean } = {}
 local codesStatus: { status: string?, ok: boolean?, typed: string? } = {}
+-- S5: CodeService's replies, as the CODES tab's status line says them
+local CODE_MESSAGES: { [string]: string } = {
+	NotFound = "That is not a code. Check the spelling!",
+	Expired = "That code has run out.",
+	AlreadyRedeemed = "You already used that code.",
+	Locked = "Too many tries. Wait a few minutes.",
+	BagFull = "Your snack bag is full. Use some snacks first.",
+	NotReady = "Still loading. Try again in a moment.",
+	TooFast = "Slow down a little, then try again.",
+}
+local function usedCodes(): { string }
+	local raw = player:GetAttribute("CodesUsed")
+	local list = {}
+	if type(raw) == "string" and raw ~= "" then
+		for code in string.gmatch(raw, "[^,]+") do
+			table.insert(list, code)
+		end
+	end
+	return list
+end
 
 local function productKeys(): { string }
 	local keys = { GameConfig.LuckyHour.productKey, GameConfig.RainbowCake.productKey }
@@ -309,6 +329,9 @@ local function productKeys(): { string }
 	end
 	for _, pack in GameConfig.CoinPacks.packs do
 		table.insert(keys, pack.id)
+	end
+	for _, key in GameConfig.Passes.order do
+		table.insert(keys, key)
 	end
 	return keys
 end
@@ -417,6 +440,21 @@ local function robuxState(Kit: any): any
 		end
 	end
 
+	-- S5: the three passes (GameConfig.Passes). x2 Coins is hidden on a restricted account (Max: "Hide in-game for
+	-- them"), unless it is already owned (bought on the game's page: it works, so it shows as owned).
+	for _, key in GameConfig.Passes.order do
+		local def = GameConfig.Passes[key]
+		local owned = attr(`Pass_{key}`, false) == true
+		if key ~= "DoubleCoins" or allowed or owned then
+			local price = ProductPrice.get(key)
+			table.insert(boosts, {
+				id = key, kind = "pass", title = string.upper(def.title), text = def.text,
+				robux = price, icon = def.icon, swatch = "Purple",
+				state = if owned then "owned" elseif price then "buy" else "soon",
+			})
+		end
+	end
+
 	local freeIn = attr("LuckyHourFreeIn", L.freeEveryThrows)
 	return {
 		tab = "BOOSTS",
@@ -428,7 +466,7 @@ local function robuxState(Kit: any): any
 		boosts = boosts,
 		luckyFrom = GameConfig.Roll.luckyFrom,
 		boostsNote = if L.enabled then `Free Lucky Hour: {L.seconds // 60} minutes every {L.freeEveryThrows} throws. Next in {freeIn}.` else nil,
-		codes = { status = codesStatus.status, ok = codesStatus.ok, used = {}, typed = codesStatus.typed },
+		codes = { status = codesStatus.status, ok = codesStatus.ok, used = usedCodes(), typed = codesStatus.typed },
 	}
 end
 
@@ -625,8 +663,15 @@ local function startShops(Shop: any, Kit: any)
 		if kind == "gift" then
 			toast("GIFTS: COMING SOON!")
 		elseif kind == "redeem" then
-			-- no codes exist yet (the brief's later phase): the box says so and keeps what was typed
-			codesStatus = { status = "No codes yet. Watch the game's page for the first ones!", ok = false }
+			-- S5: CodeService checks and grants; the box keeps what was typed only when it failed
+			local result = Net.Request("Codes.Redeem", id)
+			if result.ok then
+				codesStatus = { status = `{result.data.code}: you got {result.data.reward}!`, ok = true, typed = "" }
+				Sfx.play("Bought")
+			else
+				codesStatus = { status = CODE_MESSAGES[result.code] or Feedback.Text(result.code), ok = false }
+				Sfx.play("Refused")
+			end
 			render(robux, true)
 		elseif kind == "odds" then
 			returnTo = robux
@@ -650,6 +695,14 @@ local function startShops(Shop: any, Kit: any)
 				local T = GameConfig.Training
 				local index = PaidMath.nextStep(T.steps, PaidMath.owned(T.steps, attr("TrainingMultiplier", 1)))
 				prompt(if index then T.productKeys[index] else nil)
+			elseif GameConfig.Passes[id] and table.find(GameConfig.Passes.order, id) then
+				-- S5: a game pass (the server refuses it if it is not on sale, owned, or x2 Coins on a restricted account)
+				if not ProductPrice.onSale(id) then
+					toast("That is not on sale yet.")
+					Sfx.play("Refused")
+				else
+					request("Shop.PromptPass", id)
+				end
 			else
 				for _, pack in GameConfig.CoinPacks.packs do
 					if pack.id == id then

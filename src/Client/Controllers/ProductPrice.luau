@@ -8,7 +8,8 @@
 --   ProductPrice.fetch(key)      asks Roblox if needed (YIELDS); returns the price or nil
 --   ProductPrice.load(keys, done)  fetches several in the background, then calls done() once
 --   ProductPrice.onSale(key)     true when the product has an id (it may still have no price yet)
--- Status: reviewed, not run (no product has an id yet, so every price is nil).
+-- S5: a game pass's key (LihFolkConfig.Shop.passes: DoubleCoins, FastDig, Vip) works the same way (InfoType.GamePass).
+-- Status: reviewed, not run (no product or pass has an id yet, so every price is nil).
 
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,9 +22,13 @@ local prices: { [string]: number } = {}
 local RETRY_SECONDS = 30
 local askedAt: { [string]: number } = {}
 
-local function idOf(key: string): number
+local function idOf(key: string): (number, Enum.InfoType)
 	local product = LihFolkConfig.Receipts.products[key]
-	return if product and type(product.id) == "number" then product.id else 0
+	if product then
+		return if type(product.id) == "number" then product.id else 0, Enum.InfoType.Product
+	end
+	local pass = LihFolkConfig.Shop.passes[key]
+	return if pass and type(pass.id) == "number" then pass.id else 0, Enum.InfoType.GamePass
 end
 
 function ProductPrice.onSale(key: string): boolean
@@ -39,7 +44,7 @@ function ProductPrice.fetch(key: string): number?
 	if known then
 		return known
 	end
-	local id = idOf(key)
+	local id, infoType = idOf(key)
 	if id <= 0 then
 		return nil
 	end
@@ -49,11 +54,11 @@ function ProductPrice.fetch(key: string): number?
 	end
 	askedAt[key] = now
 	local ok, info = pcall(function()
-		return (MarketplaceService :: any):GetProductInfoAsync(id, Enum.InfoType.Product)
+		return (MarketplaceService :: any):GetProductInfoAsync(id, infoType)
 	end)
 	if not ok then
 		ok, info = pcall(function()
-			return MarketplaceService:GetProductInfo(id, Enum.InfoType.Product)
+			return MarketplaceService:GetProductInfo(id, infoType)
 		end)
 	end
 	if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then

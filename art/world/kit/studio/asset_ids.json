@@ -4,34 +4,34 @@
  "models": {
   "SellHubStand": [
    {
-    "meshId": "rbxassetid://121031602398787",
+    "meshId": "rbxassetid://110028704751456",
     "name": "SellHubStand_Counter",
-    "textureId": "rbxassetid://83880758709306"
+    "textureId": "rbxassetid://90737879116920"
    },
    {
-    "meshId": "rbxassetid://124626526149267",
+    "meshId": "rbxassetid://121196793946651",
     "name": "SellHubStand_Frame",
-    "textureId": "rbxassetid://96085233156891"
+    "textureId": "rbxassetid://120559868082233"
    },
    {
-    "meshId": "rbxassetid://98692801064906",
+    "meshId": "rbxassetid://71933668531330",
     "name": "SellHubStand_GlowYellow",
     "textureId": ""
    },
    {
-    "meshId": "rbxassetid://96239867060654",
+    "meshId": "rbxassetid://99227256265884",
     "name": "SellHubStand_Outline",
     "textureId": ""
    },
    {
-    "meshId": "rbxassetid://100201773659322",
+    "meshId": "rbxassetid://75335311170489",
     "name": "SellHubStand_Props",
-    "textureId": "rbxassetid://117574799721252"
+    "textureId": "rbxassetid://82896409332864"
    },
    {
-    "meshId": "rbxassetid://121951261332042",
+    "meshId": "rbxassetid://103718527367167",
     "name": "SellHubStand_Roof",
-    "textureId": "rbxassetid://140033399472133"
+    "textureId": "rbxassetid://74751392120721"
    }
   ],
   "RebirthLandmark": [
@@ -113,71 +113,71 @@
   ],
   "UpgradeHubStand": [
    {
-    "meshId": "rbxassetid://78864217972322",
+    "meshId": "rbxassetid://122113806971454",
     "name": "UpgradeHubStand_Counter",
-    "textureId": "rbxassetid://136460186624677"
+    "textureId": "rbxassetid://100403598872377"
    },
    {
-    "meshId": "rbxassetid://113311513411312",
+    "meshId": "rbxassetid://85139611529577",
     "name": "UpgradeHubStand_Frame",
-    "textureId": "rbxassetid://92378416459082"
+    "textureId": "rbxassetid://89221718735985"
    },
    {
-    "meshId": "rbxassetid://136340406841778",
+    "meshId": "rbxassetid://72479760641659",
     "name": "UpgradeHubStand_GlowOrange",
     "textureId": ""
    },
    {
-    "meshId": "rbxassetid://84527753523151",
+    "meshId": "rbxassetid://87089493215443",
     "name": "UpgradeHubStand_GlowYellow",
     "textureId": ""
    },
    {
-    "meshId": "rbxassetid://95004028787147",
+    "meshId": "rbxassetid://105553115233315",
     "name": "UpgradeHubStand_Outline",
     "textureId": ""
    },
    {
-    "meshId": "rbxassetid://127435804408959",
+    "meshId": "rbxassetid://104185633602966",
     "name": "UpgradeHubStand_Props",
-    "textureId": "rbxassetid://77238468691481"
+    "textureId": "rbxassetid://138049824474973"
    },
    {
-    "meshId": "rbxassetid://73135555965725",
+    "meshId": "rbxassetid://136784675402885",
     "name": "UpgradeHubStand_Roof",
-    "textureId": "rbxassetid://120540030014913"
+    "textureId": "rbxassetid://85039833510965"
    }
   ],
   "LeaderboardStand": [
    {
-    "meshId": "rbxassetid://130857833436963",
+    "meshId": "rbxassetid://89341106314573",
     "name": "LeaderboardStand_Cup",
-    "textureId": "rbxassetid://140669852714414"
+    "textureId": "rbxassetid://71137113375324"
    },
    {
-    "meshId": "rbxassetid://116342000179405",
+    "meshId": "rbxassetid://73375392562222",
     "name": "LeaderboardStand_Frame",
-    "textureId": "rbxassetid://85443579367741"
+    "textureId": "rbxassetid://115123462479535"
    },
    {
-    "meshId": "rbxassetid://109376690563740",
+    "meshId": "rbxassetid://75347850554065",
     "name": "LeaderboardStand_GlowSand",
     "textureId": ""
    },
    {
-    "meshId": "rbxassetid://135585093328082",
+    "meshId": "rbxassetid://76539476947577",
     "name": "LeaderboardStand_Outline",
     "textureId": ""
    },
    {
-    "meshId": "rbxassetid://80741385572995",
+    "meshId": "rbxassetid://116048498581147",
     "name": "LeaderboardStand_Props",
-    "textureId": "rbxassetid://85613444867477"
+    "textureId": "rbxassetid://94331140850722"
    },
    {
-    "meshId": "rbxassetid://136469179063354",
+    "meshId": "rbxassetid://122158835228144",
     "name": "LeaderboardStand_Roof",
-    "textureId": "rbxassetid://113044015526195"
+    "textureId": "rbxassetid://137837122312199"
    }
   ]
  },
@@ -480,5 +480,109 @@
    ]
   }
  },
- "leaderboard_note": "LeaderboardStand: the 30-degree GLB of 2026-12-02 (22.6 studs wide), imported by Max under SlopLab into the stand test place (StandSwapTest_2026-12-01.rbxl); its Frame and Cup meshes and textures checked as the group's with MarketplaceService:GetProductInfo. An earlier 66.5-degree import (also the group's) is archived in that place as ServerStorage.StandKit.Imported.Previous.LeaderboardStand_1 and not listed here."
+ "leaderboard_note": "LeaderboardStand: the 30-degree GLB of 2026-12-02 (22.6 studs wide), imported by Max under SlopLab into the stand test place (StandSwapTest_2026-12-01.rbxl); its Frame and Cup meshes and textures checked as the group's with MarketplaceService:GetProductInfo. An earlier 66.5-degree import (also the group's) is archived in that place as ServerStorage.StandKit.Imported.Previous.LeaderboardStand_1 and not listed here.",
+ "previous_2026-12-02": {
+  "UpgradeHubStand": [
+   {
+    "meshId": "rbxassetid://78864217972322",
+    "name": "UpgradeHubStand_Counter",
+    "textureId": "rbxassetid://136460186624677"
+   },
+   {
+    "meshId": "rbxassetid://113311513411312",
+    "name": "UpgradeHubStand_Frame",
+    "textureId": "rbxassetid://92378416459082"
+   },
+   {
+    "meshId": "rbxassetid://136340406841778",
+    "name": "UpgradeHubStand_GlowOrange",
+    "textureId": ""
+   },
+   {
+    "meshId": "rbxassetid://84527753523151",
+    "name": "UpgradeHubStand_GlowYellow",
+    "textureId": ""
+   },
+   {
+    "meshId": "rbxassetid://95004028787147",
+    "name": "UpgradeHubStand_Outline",
+    "textureId": ""
+   },
+   {
+    "meshId": "rbxassetid://127435804408959",
+    "name": "UpgradeHubStand_Props",
+    "textureId": "rbxassetid://77238468691481"
+   },
+   {
+    "meshId": "rbxassetid://73135555965725",
+    "name": "UpgradeHubStand_Roof",
+    "textureId": "rbxassetid://120540030014913"
+   }
+  ],
+  "SellHubStand": [
+   {
+    "meshId": "rbxassetid://121031602398787",
+    "name": "SellHubStand_Counter",
+    "textureId": "rbxassetid://83880758709306"
+   },
+   {
+    "meshId": "rbxassetid://124626526149267",
+    "name": "SellHubStand_Frame",
+    "textureId": "rbxassetid://96085233156891"
+   },
+   {
+    "meshId": "rbxassetid://98692801064906",
+    "name": "SellHubStand_GlowYellow",
+    "textureId": ""
+   },
+   {
+    "meshId": "rbxassetid://96239867060654",
+    "name": "SellHubStand_Outline",
+    "textureId": ""
+   },
+   {
+    "meshId": "rbxassetid://100201773659322",
+    "name": "SellHubStand_Props",
+    "textureId": "rbxassetid://117574799721252"
+   },
+   {
+    "meshId": "rbxassetid://121951261332042",
+    "name": "SellHubStand_Roof",
+    "textureId": "rbxassetid://140033399472133"
+   }
+  ],
+  "LeaderboardStand": [
+   {
+    "meshId": "rbxassetid://130857833436963",
+    "name": "LeaderboardStand_Cup",
+    "textureId": "rbxassetid://140669852714414"
+   },
+   {
+    "meshId": "rbxassetid://116342000179405",
+    "name": "LeaderboardStand_Frame",
+    "textureId": "rbxassetid://85443579367741"
+   },
+   {
+    "meshId": "rbxassetid://109376690563740",
+    "name": "LeaderboardStand_GlowSand",
+    "textureId": ""
+   },
+   {
+    "meshId": "rbxassetid://135585093328082",
+    "name": "LeaderboardStand_Outline",
+    "textureId": ""
+   },
+   {
+    "meshId": "rbxassetid://80741385572995",
+    "name": "LeaderboardStand_Props",
+    "textureId": "rbxassetid://85613444867477"
+   },
+   {
+    "meshId": "rbxassetid://136469179063354",
+    "name": "LeaderboardStand_Roof",
+    "textureId": "rbxassetid://113044015526195"
+   }
+  ]
+ },
+ "note_2026_12_12": "UpgradeHubStand, SellHubStand and LeaderboardStand: the flicker-fixed GLBs (2026-12-02 02:46 / 02:57), imported again by Max under SlopLab on 2026-12-12 (PropKit_Preview.rbxl); all ids checked as the group's. Marks left out, as before. The earlier ids are under previous_2026-12-02. RebirthLandmark unchanged."
 }

@@ -1155,7 +1155,11 @@ function prepareFloorBreak(run: any)
 		apexAt = jumpAt + D.throwSeconds / 2,
 		collapseAt = jumpAt + D.throwSeconds, -- the shovel lands in the middle
 		floor = gameWorld and gameWorld:FindFirstChild("RestFloor"),
-		bits = DEB.byBiome[1],
+		-- the biome dug into (v4 biome looks: Ember Core lava, Crystal Falls crystals, Wafer Cliffs grid; the rest R1 in
+		-- that biome's soil), and its debris
+		bits = DEB.byBiome[run.digBiome or 1] or DEB.byBiome[1],
+		biome = run.digBiome,
+		biomeLook = if run.digBiome then FloorLooks.soil(run.digBiome, biomeColour(run, run.digBiome)) else nil,
 		ignore = ignore,
 		shake = false, -- the show shakes at the collapse (crust 1's break), with its burst and LayerBreak sound
 	}
@@ -1315,7 +1319,9 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	local pit = run.pit
 	local depth: number = drop.depth
 	local record: number = drop.record or 0
-	local line = DropMath.timeline(D, rows, depth)
+	-- the Fast Dig pass (S5): the server sends the speed it timed the show with; the ride home is that much quicker too
+	local speed = if type(drop.speed) == "number" then math.clamp(drop.speed, 1, 3) else 1
+	local line = DropMath.timeline(D, rows, depth, speed)
 	run.ending = drop.ending
 	run.landIndex = 1
 	for i, row in rows do
@@ -1795,7 +1801,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	local fullName = ""
 	local holdUntil = math.huge
 	local quick = false -- S3b: QUICK REVEALS on and the catch is below Settings.quickReveals.below
-	local riseTime = D.riseSeconds -- the ride home; shorter for a quick reveal
+	local riseTime = D.riseSeconds / speed -- the ride home; shorter for a quick reveal and with Fast Dig
 	local riseFrom, homeFrom = 0, 0
 	local topY = World.restY() + 7
 	local homeAt: Vector3 = axis(World.restY())
@@ -1828,7 +1834,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 			and rankOf < (table.find(GameConfig.RarityOrder, Q.below) or math.huge)
 		if quick then
 			typingFrom = math.min(typingFrom, t + Q.nameAfter) -- the name at once, while the animal pops out
-			riseTime = D.riseSeconds * Q.riseShare
+			riseTime = D.riseSeconds * Q.riseShare / speed
 		end
 		local fromRank = GameConfig.Luck.revealFromRank or 0
 		local chance = if type(a.p) == "number" and fromRank > 0 and rankOf >= fromRank then `   {Odds.OneIn(a.p)}` else ""
@@ -1990,7 +1996,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 				mark("home", t)
 			end
 		elseif phase == "home" then
-			local u = math.clamp((t - homeFrom) / math.max(if reduced then 0.01 else D.homeSeconds, 0.01), 0, 1)
+			local u = math.clamp((t - homeFrom) / math.max(if reduced then 0.01 else D.homeSeconds / speed, 0.01), 0, 1)
 			local from = axis(topY) - UP * 1.5
 			local at = from:Lerp(homeAt, u) + UP * (6 * 4 * u * (1 - u))
 			posAnimal(at, homePose.Position - at, (1 - u) * math.pi * 2)
