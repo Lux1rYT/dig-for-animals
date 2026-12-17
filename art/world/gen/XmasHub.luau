@@ -7,18 +7,19 @@
 --              out of the world. It needs the hub v2 props in the world (the caps are cut to them) and
 --              ServerStorage.PropKit.Xmas (Max's import, then PropKitSetup). XmasHub.install() puts a copy of this
 --              module at ServerStorage.WorldXmas.XmasHub, where the game's server code can require it.
---   runtime    XmasHub.set(true) turns the bowl white (the ground parts below, picked by name: a test on "green" also
---              catches the markers on the lawns), moves the baked set into workspace.World, and sets the Season
+--   runtime    XmasHub.set(true) hides the plots' bunting, turns the bowl white (the ground parts below, picked by
+--              name: a test on "green" also catches the markers on the lawns), moves the baked set into workspace.World,
+--              and sets the Season
 --              attribute of ReplicatedStorage.WorldAmbience to "Winter" (BiomeAmbience.seasons.Winter, laid over the
---              Surface preset by the game's AmbienceController). XmasHub.set(false) undoes all three. Server only,
+--              Surface preset by the game's AmbienceController). XmasHub.set(false) undoes all of it. Server only,
 --              idempotent, and nothing calls it by itself: the game's Christmas window does (game code), and the
 --              launch build leaves it off. Without a baked set it still does the snow and the light.
 --
 -- The ground's own colour is kept on each part (attribute XmasFrom) while the snow is on, so set(false) puts back
--- exactly what was there. The hub itself is never rebuilt or changed otherwise.
--- Status: run in the world place 2026-12-12: set on/off (262 ground parts; off restores the hub's signature
--- exactly), install, and bake with stand-in boxes (449 caps, 156 lights, 4 placed). The real bake waits for the hub
--- v2 swap and the Christmas kit. Plan and status: art/world/handover/xmas/PLAN.md.
+-- exactly what was there. The plots' bunting is hidden the same way (attribute XmasShown keeps its Transparency): it
+-- hangs where the FenceLights lie, and its pennants stuck out through the bulbs. The hub itself is never rebuilt or
+-- changed otherwise.
+-- Plan, status and what was run: art/world/handover/xmas/PLAN.md.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -52,6 +53,12 @@ XmasHub.SNOW = {
 		},
 		color = C(222, 233, 244),
 	},
+}
+
+-- The hub's own parts that are out of sight while Christmas is on: the bunting along each plot's front fence.
+XmasHub.HIDE = {
+	{ parent = "^Plot%d+$", name = "^Pennant$" },
+	{ parent = "^Plot%d+$", name = "^BuntingLine$" },
 }
 
 -- The props chat's spots (2026-12-09 preview): the tree on the lawn between plots 3 and 4, by the pit, and three gift
@@ -123,6 +130,34 @@ function XmasHub.snow(on: boolean): number
 	return n
 end
 
+-- The parts of XmasHub.HIDE out of sight (true) or back as they were (false); returns how many parts changed.
+function XmasHub.hide(on: boolean): number
+	local n = 0
+	for _, d in world():WaitForChild("Surface"):GetDescendants() do
+		if d:IsA("BasePart") then
+			local shown = d:GetAttribute("XmasShown")
+			if not on then
+				if typeof(shown) == "number" then
+					d.Transparency = shown
+					d:SetAttribute("XmasShown", nil)
+					n += 1
+				end
+			elseif typeof(shown) ~= "number" then
+				local parentName = if d.Parent then d.Parent.Name else ""
+				for _, rule in XmasHub.HIDE do
+					if string.match(d.Name, rule.name) and string.match(parentName, rule.parent) then
+						d:SetAttribute("XmasShown", d.Transparency)
+						d.Transparency = 1
+						n += 1
+						break
+					end
+				end
+			end
+		end
+	end
+	return n
+end
+
 function XmasHub.isOn(): boolean
 	return world():GetAttribute("Christmas") == true
 end
@@ -131,6 +166,7 @@ end
 function XmasHub.set(on: boolean): string
 	local w = world()
 	local parts = XmasHub.snow(on)
+	local hidden = XmasHub.hide(on)
 	local parked = store():FindFirstChild(XmasHub.DRESSING)
 	local placed = w:FindFirstChild(XmasHub.DRESSING)
 	if on and parked and not placed then
@@ -153,7 +189,8 @@ function XmasHub.set(on: boolean): string
 		dressing = "parked"
 	end
 	local season = if amb then tostring(amb:GetAttribute("Season")) else "(no WorldAmbience)"
-	return string.format("christmas %s: %d ground parts, dressing %s, season %s", if on then "on" else "off", parts, dressing, season)
+	return string.format("christmas %s: %d ground parts, %d bunting parts, dressing %s, season %s", if on then "on" else "off",
+		parts, hidden, dressing, season)
 end
 
 -- Edit time: lays the Christmas set onto the hub into ServerStorage.WorldXmas.Dressing (replacing an earlier bake).

@@ -1,5 +1,10 @@
 # The snowy hub for Dec 24: plan and status (world chat, 2026-12-12)
 
+**Update 2026-12-17: the real Christmas kit is on hub v2 in the world place, checked and saved (switch off). What game
+code needs is in `HANDOVER.md` beside this file; frames in `screens/xmas_hub_v002/`.** All three items under "Waiting
+on" are done. The sections below are the 2026-12-12 stand-in pass, kept as the record. New since then: the switch also
+hides the plots' bunting, whose pennants stuck out through 40 of the 156 fence lights.
+
 Max, 2026-12-11 (through the master chat), on the props chat's sample: "Approve + whole bowl white". The world chat does
 the ground snow, the winter light, the placements, the switch and the colour keys. The props chat delivered the set
 (`props_stud/out/xmas/HANDOVER_world.md`). Everything here stays **off the launch build**: the switch goes on with the
@@ -52,7 +57,7 @@ Sheet: `screens/xmas_hub_v001/XMAS_hub_snow_light_v001.jpg` (the world place, de
   in Dev, and `_load` lists the two new modules.
 - **Back-ups:** `versions/*_pre_xmas_2026-12-12.luau` (BiomeAmbience, AmbienceTools, Dev, _load).
 
-## Waiting on
+## Waiting on (all done 2026-12-17)
 
 1. **Max's import session** (`props_stud/IMPORT_hubv2_b01v2.md`, rows 1 and 3: the hub kit v2 and the Christmas kit,
    about five minutes, planned Dec 12-13). The caps are cut to the hub v2 props, so nothing can be baked for real until

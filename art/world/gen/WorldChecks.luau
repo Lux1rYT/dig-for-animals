@@ -116,6 +116,19 @@ function WorldChecks.units(root: Instance): { Model }
 	return list
 end
 
+-- A prop of a biome's Blender kit is one mesh per colour, so its parts' boxes reach far past the prop and meet where
+-- nothing does. Where such a prop stands under `root` (attribute PropSolids), a pair found by its boxes is looked at
+-- again block by block (BiomeProps.clash); everywhere else this returns nil and nothing changes.
+local function exactTest(root: Instance): ((Instance, Instance, number) -> boolean)?
+	for _, d in root:GetDescendants() do
+		if d:GetAttribute("PropSolids") ~= nil then
+			local module = need(script.Parent :: Instance, "BiomeProps")
+			return (require :: any)(module).clash
+		end
+	end
+	return nil
+end
+
 -- Every prop model of `root` against every other one, decor included. Returns the pairs that sink into each other
 -- by more than the tolerance, as text.
 function WorldChecks.propOverlaps(root: Instance): { string }
@@ -125,6 +138,7 @@ function WorldChecks.propOverlaps(root: Instance): { string }
 	for _, u in units do
 		unitOf[u] = u
 	end
+	local exact = exactTest(root)
 	local restore = {}
 	for _, d in root:GetDescendants() do
 		if d:IsA("BasePart") and not d.CanQuery then
@@ -158,7 +172,9 @@ function WorldChecks.propOverlaps(root: Instance): { string }
 									local key = if a < b then a .. " x " .. b else b .. " x " .. a
 									if not seen[key] then
 										seen[key] = true
-										table.insert(hits, key)
+										if exact == nil or exact(u, other :: Instance, P.overlapTolerance) then
+											table.insert(hits, key)
+										end
 									end
 								end
 							end
@@ -382,6 +398,12 @@ function WorldChecks.run(cfg: any): ({ string }, boolean)
 		table.insert(lines, string.format("%s %s audit (ground tags above masked): %s%s", fail(audit == "0"), name, audit, short(first, 400)))
 		table.insert(lines, string.format("%s %s props against each other, decor included: %d%s", fail(#hits == 0), name, #hits, short(hits, 900, "Workspace%.World%.Biomes%." .. name .. "%.")))
 		table.insert(lines, string.format("%s %s markers: %s", fail(okMarks), name, marks))
+		-- the biome's Blender prop kit (no line while its config's props.use is off)
+		local B = cfg[string.format("B%02d", b:GetAttribute("Biome") or 0)]
+		if B and B.props and B.props.use then
+			local nProp, propLines = (require :: any)(need(script.Parent :: Instance, "BiomeProps")).check(b, cfg, B)
+			table.insert(lines, fail(nProp == 0) .. " " .. name .. " prop kit: " .. table.concat(propLines, "; "))
+		end
 	end
 	return lines, pass
 end

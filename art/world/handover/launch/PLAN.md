@@ -141,12 +141,15 @@ lines, edges L1-L3 for B01-B10 and the signatures. It runs:
 ## 2c. Only after Dec 16 (or off the launch build)
 
 - Dec 18-19 build, or the Christmas update:
-  - Blossom Valley v2 (biome 1's 21 props and the Great Blossom Tree). It waits on import row 2, the props chat's
-    generator patch with tests, and an edge scan at the final stops. It is not needed for launch.
+  - Blossom Valley v2 (biome 1's 21 props and the Great Blossom Tree). **Ready in the world
+    place 2026-12-17** behind `ConfigB01.props.use` (checked, saved, switch off). The hand-over is
+    `handover/b01v2/HANDOVER.md`. Max approved it for the Dec 24 update (2026-12-17); not in the Dec 20 launch build.
+    The dev-place write waits for game code's go, about Dec 21.
 - Dec 18-19 build: the hub, if Max's imports miss Dec 14.
 - Not on the launch list (the master, 2026-12-12): Skybox 101. Not prepared unless Max asks.
-- Christmas update (off launch): the snowy hub. It waits on import row 3 and the hub v2 swap; the hand-over is due
-  about Dec 20-21 (`handover/xmas/PLAN.md`).
+- Christmas update (off launch): the snowy hub. **Ready in the world place 2026-12-17** (the real kit on hub v2,
+  checked, saved, switch off). The hand-over is `handover/xmas/HANDOVER.md`; the dev-place write waits for game code's
+  go, after the launch build is out.
 - After launch (Max's polish list): B07 level I, B08 nose cone and rims, B09 level I band and holes, B10 composition,
   re-dressing biomes 1-4, props for biomes 2-10, the void seen from the outer fence (Max has not decided), and the
   bible's Sudsy and Ember entries.

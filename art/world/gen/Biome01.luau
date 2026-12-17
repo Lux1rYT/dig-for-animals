@@ -36,6 +36,17 @@ local Biome = require(script.Parent.BiomeBuild)
 
 local B1 = {}
 
+-- The Blender prop kit's swap (ConfigB01.props, gen/BiomeProps.luau), or nil while it is off. Required here and not at
+-- the top of the file: the module is only needed, and only has to be loaded, while the swap is on.
+local function swapOf(B: any): any
+	if not (B.props and B.props.use) then
+		return nil
+	end
+	local module = (script.Parent :: Instance):FindFirstChild("BiomeProps")
+	assert(module and module:IsA("ModuleScript"), "ConfigB01.props.use is on, but there is no BiomeProps module beside Biome01: load art/world/gen/BiomeProps.luau (Dev.MODULES)")
+	return (require :: any)(module)
+end
+
 local emitter = Biome.emitter
 
 -- ---------------------------------------------------------------------------------------------------------- helpers
@@ -957,6 +968,10 @@ end
 -- Returns the biome's folder and its marker folder (for World._Markers), not parented.
 function B1.build(cfg: any): (Folder, Folder)
 	local B = cfg.B01
+	local swap = swapOf(B)
+	if swap then
+		B = swap.config(B)
+	end
 	local root = Kit.folder(nil, B.folder)
 	root:SetAttribute("Biome", B.index)
 	root:SetAttribute("BiomeName", B.name)
@@ -964,14 +979,18 @@ function B1.build(cfg: any): (Folder, Folder)
 	local ctx = Biome.shell(cfg, B, root)
 	deepWall(B, ctx)
 	Biome.landing(cfg, B, root, ctx)
-	local kit = Art.buildKit(cfg, B.key, B.kit, ctx.colors, B.name)
+	local kit = if swap then swap.kit(cfg, B, ctx.colors) else Art.buildKit(cfg, B.key, B.kit, ctx.colors, B.name)
 	local heroes = Kit.folder(root, "Heroes")
 	local props = Kit.folder(root, "Props")
 	local flow = Kit.folder(root, "Flow")
 	local float = Kit.folder(root, "Floating")
 	local markers = Kit.folder(root, "Markers")
 	ctx.lights = Kit.folder(root, "Lights")
-	lead(cfg, B, ctx, heroes)
+	if swap then
+		swap.lead(cfg, B, ctx, heroes)
+	else
+		lead(cfg, B, ctx, heroes)
+	end
 	pagoda(cfg, B, ctx, heroes)
 	gate(cfg, B, ctx, heroes)
 	mill(cfg, B, ctx, heroes)

@@ -15,7 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Dev = {}
 
 Dev.MODULES = { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "ConfigB05", "ConfigB06", "ConfigB07", "ConfigB08", "ConfigB09", "ConfigB10", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette",
-	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "Biome06", "Biome07", "Biome08", "Biome09", "Biome10", "SharedBuild", "BiomeAmbience",
+	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "BiomePropsCells", "BiomeProps", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "Biome06", "Biome07", "Biome08", "Biome09", "Biome10", "SharedBuild", "BiomeAmbience",
 	"AmbienceTools", "WorldChecks", "FloorEdges", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "XmasDressing", "XmasHub", "Dev" }
 -- 2026-12-07: port 34997 (another chat's file server holds 34999). A `Server` attribute on ServerStorage.WorldGen
 -- overrides it, so a reload keeps the port without editing this file.
@@ -123,6 +123,34 @@ function Dev.actions.biome(index: number): string
 	Art.deploy(target(biomes, built.Name), built)
 	Art.deploy(target(marks, markers.Name), markers)
 	return string.format("biome %d rebuilt in %.2f s: %s", index, os.clock() - t0, summary)
+end
+
+-- A biome's Blender prop kit (BiomeProps, config props). biomeKit(i) is the import test: run it right after the
+-- templates are made, whatever props.use says. biomeProps(i, true) checks the built biome and plants faults.
+function Dev.actions.biomeKit(index: number): string
+	local gen = ServerStorage.WorldGen :: any
+	local B = (require(gen.WorldConfig) :: any)[string.format("B%02d", index)]
+	assert(B and B.props, `biome {index} has no props in its config`)
+	local faults = (require(gen.BiomeProps) :: any).contracts(B)
+	return if #faults == 0 then "PASS the templates fit the generator" else "FAIL " .. table.concat(faults, "\n")
+end
+
+function Dev.actions.biomeProps(index: number, selfTest: boolean?): string
+	local gen = ServerStorage.WorldGen :: any
+	local Config = require(gen.WorldConfig) :: any
+	local BiomeProps = require(gen.BiomeProps) :: any
+	local B = Config[string.format("B%02d", index)]
+	assert(B and B.props and B.props.use, `biome {index}: props.use is off`)
+	local root = (world():FindFirstChild("Biomes") :: Instance):FindFirstChild(B.folder)
+	assert(root, `World.Biomes has no {B.folder}`)
+	local n, lines = BiomeProps.check(root, Config, B)
+	table.insert(lines, 1, if n == 0 then "PASS" else "FAIL")
+	if selfTest then
+		for _, l in BiomeProps.selfTest(root, Config, B) do
+			table.insert(lines, l)
+		end
+	end
+	return table.concat(lines, "\n")
 end
 
 function Dev.actions.shared(): string

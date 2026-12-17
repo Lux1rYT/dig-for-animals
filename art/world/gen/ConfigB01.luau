@@ -275,6 +275,30 @@ return {
 	-- 470 studs2 of them round the Heart). The lobes, branches, limbs, cores and trunk stand on whole-stud planes, the
 	-- Heart on half-stud planes between them; a branch or limb ends inside a clump or a stud clear of a face, and each
 	-- core stands at least 1.5 studs out of the Heart into a gap between the tiers. The offline check tests every pair.
+	-- The Blender prop kit v2 in place of the block-built `kit` and `lead` (art/world/props_stud/b01swap; the sets Max
+	-- chose by 2026-12-09). Off: the biome builds part for part as before, and gen/BiomeProps.luau is not even loaded.
+	-- On: every model named in `kit` is a clone of the template of that name in `store` (PropKitSetup.fromAssets, ids in
+	-- props_stud/studio/asset_ids.json, v2), and the lead is the template `lead.template` at lead.angle and lead.out.
+	props = {
+		use = false,
+		store = { "ServerStorage", "PropKit", "BlossomValleyV2" }, -- a service, then folders: where the set-up props are kept
+		kit = { "BlossomTreeS", "BlossomTreeM", "BlossomTreeL", "BlossomTreeXL", "BlossomLanternTree", "CliffShrine", "BambooClump", "Planter", "StoneLantern", "GiantLantern", "Footbridge", "Pond", "BambooFence", "TeaTable", "BannerPole", "BoulderStack", "SteppingStones", "FlowerPatch", "Cloud", "MoonLantern" },
+		scaleOne = { "BambooFence", "BoulderStack", "FlowerPatch", "SteppingStones" }, -- placed at their modelled size: the groups' 0.7 to 0.9 were for the block-built ones, and a scaled model is off the stud grid
+		parts = { GiantLantern = { Light = "GiantLantern_glowNeon" } }, -- the names the generator looks for, and the template's parts they are
+		hanging = { "MoonLantern" }, -- every part of these counts as "hanging" for the sight tests
+		meets = { { "Footbridge", "Pond" } }, -- these two stand in each other on purpose
+		moves = { LipGarden = { SteppingStones = { -6.5, 2 }, StoneLantern = { 6, -1.5 } } }, -- the stone lantern (was 6, 1) is clear of the lead's root at lead.out below: the nearest spot that is clear at all four LipGardens, to ring 66.1. The stones: group, prop (it must stand once in the group), its new { along, outward }; was -7, 2. At scale 1 the stones sank 0.35 into the Bridge group's lantern at 166 (since LipGarden stands at 181) and 0.25 into the Garden group's tree at 42. The only place near by that is clear at all four LipGardens: at -6 they meet the Garden group's lantern
+		tolerance = 0.2, -- studs two of the kit's props may sink into each other before BiomeProps.check names them
+		lead = {
+			template = "GreatBlossomTree",
+			out = 83, -- instead of the block-built lead's 86: there a low lantern of this tree hung 0.33 studs over terrace 2's lip and seemed to stand on it; here it hangs in front of the ledge (to ring 95.7; the lip is at 96)
+			overLedge = 4, -- no block of the lead may be nearer than this above a higher terrace's floor, where it reaches in over it (BiomeProps.check)
+			elements = { trunkA = "leadTrunk", trunkB = "leadTrunk", leadUnder = "lead", leadBody = "lead", leadLight = "lead", toriiGold = "leadTrunk", gold = "leadTrunk", paper = "hanging", roof = "hanging", glowNeon = "hanging" }, -- colour key -> Element for the sight tests
+			compass = { "leadBody", "leadLight" }, direction = "S", -- the crown is the S compass piece; it is part of these two meshes, so they carry the Direction and stay "lead"
+		},
+		lights = { "LeadLight", "GiantLanternLight" }, -- these shine in the open: BiomeProps.check stops on one inside a prop
+		test = { probe = "StoneLantern", inTrunk = Vector3.new(0, 20, 0), inAir = Vector3.new(20, 20, 0), thin = "SteppingStones" }, -- BiomeProps.selfTest: a probe in the lead's trunk, and one in the air inside its meshes' boxes; a prop thinner than the world checks look at
+	},
 	lead = {
 		angle = 190, out = 86, terrace = 1,
 		trunk = Vector3.new(10, 8, 10), -- one trunk segment; segments alternate two browns from the terrace up to trunkTop
