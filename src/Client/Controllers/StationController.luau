@@ -120,7 +120,7 @@ local function buildSell()
 		local Device = require(Gui:WaitForChild("Device")) :: any
 		local Sell = require(Gui:WaitForChild("Sell")) :: any
 		local gui = Ui.screen("SellStand", 10)
-		gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+		Ui.panelInsets(gui, Device)
 		local panel = Sell.new(gui)
 		panel.root.Visible = false
 		gui.Enabled = false

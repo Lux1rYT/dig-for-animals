@@ -112,6 +112,13 @@ function HudController.Income(species: string, mutation: string?, size: string?)
 	return base * attr("CoinMultiplier", 1) * pass
 end
 
+-- Where the luck without a snack comes from, for the odds panels: your shovel, and a running Lucky Hour when the server's
+-- number is more than the shovel's own (those are the only luck sources: Main and LuckyHourService's AddLuckSource).
+function HudController.LuckFrom(baseLuck: number): string
+	local shovel = GameConfig.Shovels[math.clamp(attr("ShovelTier", 1), 1, #GameConfig.Shovels)]
+	return if baseLuck > shovel.luck * 1.001 then "shovel and Lucky Hour" else "shovel"
+end
+
 -- One short line at the bottom of the screen, or nothing.
 -- Opens the Odds panel; `previewName` ("LuckyHour") shows the odds as a purchase would make them, `snackId` a snack's
 -- own odds (the Rainbow Cake's).
@@ -401,8 +408,8 @@ local function renderOdds()
 	local D3 = odds.roll -- set while the rarest-first roll is on (GameConfig.Roll.mode): no luck cap
 	local tail = if D3 then "" elseif odds.capped then `  (capped at x{L.cap})` else `  (most possible x{L.cap})`
 	local breakdown = if odds.snackLuck > 1
-		then `Luck x{Ui.luck(odds.luck)} = shovel x{Ui.luck(odds.baseLuck)} x {odds.snackName} x{Ui.luck(odds.snackLuck)}`
-		else `Luck x{Ui.luck(odds.luck)} from your shovel`
+		then `Luck x{Ui.luck(odds.luck)} = {HudController.LuckFrom(odds.baseLuck)} x{Ui.luck(odds.baseLuck)} x {odds.snackName} x{Ui.luck(odds.snackLuck)}`
+		else `Luck x{Ui.luck(odds.luck)} from your {HudController.LuckFrom(odds.baseLuck)}`
 	row(breakdown .. tail, Color3.fromRGB(150, 235, 150), true)
 	-- Short rows: each one is a single line, so long sentences are split rather than cut off on a phone.
 	if D3 then

@@ -95,7 +95,7 @@ function BiomePickScreen.Start(deps: Deps): { bottomTaken: () -> number }
 
 	------------------------------------------------------------------ the panel
 	local gui = Ui.screen("BiomePickerStyled", 10)
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	Ui.panelInsets(gui, Device)
 	local picker = BiomePicker.new(gui)
 	picker.root.Visible = false
 	gui.Enabled = false

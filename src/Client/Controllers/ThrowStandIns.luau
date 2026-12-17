@@ -185,7 +185,7 @@ function ThrowStandIns.Start()
 	panelGui.Name = "MyAnimalsStandIn"
 	panelGui.ResetOnSpawn = false
 	panelGui.DisplayOrder = 9
-	panelGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	Ui.panelInsets(panelGui, Device)
 	panelGui.Parent = player:WaitForChild("PlayerGui")
 	local made, panel = pcall(MyAnimals.new, panelGui)
 	if not made then

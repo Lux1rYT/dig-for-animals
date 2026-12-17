@@ -179,7 +179,7 @@ end
 
 local function makeScreen(name: string, order: number, module: any, ...: any): (ScreenGui, any)
 	local gui = Ui.screen(name, order)
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	Ui.panelInsets(gui, Device)
 	local panel = module.new(gui, ...)
 	panel.root.Visible = false
 	gui.Enabled = false

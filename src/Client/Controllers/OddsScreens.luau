@@ -110,7 +110,7 @@ end
 -- panel is open (the kit may also close it from its own X).
 local function panelGui(name: string, order: number, module: any, Device: any): (ScreenGui, any)
 	local gui = Ui.screen(name, order)
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	Ui.panelInsets(gui, Device)
 	local panel = module.new(gui)
 	panel.root.Visible = false
 	gui.Enabled = false
@@ -190,7 +190,7 @@ local function startOdds(Theme: any, Kit: any, Device: any)
 		elseif odds.snackLuck > 1 then
 			source = `With {odds.snackName}: luck {luck} = {Kit.luckText(odds.baseLuck)} x the snack's {Kit.luckText(odds.snackLuck)}.`
 		else
-			source = `{if odds.snack == NO_SNACK then "No snack" else odds.snackName}: luck {luck} from your shovel.`
+			source = `{if odds.snack == NO_SNACK then "No snack" else odds.snackName}: luck {luck} from your {HudController.LuckFrom(odds.baseLuck)}.`
 		end
 		if odds.paidLuckActive and odds.preview == nil then
 			source ..= " Paid boosts included."

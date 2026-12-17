@@ -29,6 +29,15 @@ function Ui.screen(name: string, order: number): ScreenGui
 	return gui
 end
 
+-- The insets of a panel's gui. A phone gives the panel the whole safe screen, as it was designed (under Roblox's top bar it
+-- drew at 0.62 instead of 0.75 on a Galaxy A16, with tap targets under 44 px); Kit.fitPanel keeps the title and the
+-- buttons clear of Roblox's own. Bigger screens keep the panel under the top bar. Device is the GUI chat's Gui/Device.
+function Ui.panelInsets(gui: ScreenGui, Device: any)
+	Device.Watch(function()
+		gui.ScreenInsets = if Device.Profile().kind == "phone" then Enum.ScreenInsets.DeviceSafeInsets else Enum.ScreenInsets.CoreUISafeInsets
+	end)
+end
+
 -- Creates an instance, applies props, parents it last.
 function Ui.make(className: string, props: { [string]: any }, parent: Instance?): any
 	local instance = Instance.new(className) :: any

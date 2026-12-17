@@ -11,7 +11,7 @@
 -- not replicate and do not run) and the two world previews in StarterPlayerScripts, which are disabled.
 -- Max publishes the file to the private staging experience under SlopLab and sets that experience's MaxPlayers to 6.
 
-local BUILD = "staging-2026-12-12a" -- change for each new staging file
+local BUILD = "staging-2026-12-17b" -- change for each new staging file
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")

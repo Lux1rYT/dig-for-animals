@@ -120,7 +120,7 @@ end
 local function startSettings(Settings: any, Device: any)
 	local defaults = GameConfig.Settings.defaults
 	local gui = Ui.screen("SettingsStyled", 10)
-	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	Ui.panelInsets(gui, Device)
 	local panel = Settings.new(gui)
 	panel.root.Visible = false
 	gui.Enabled = false

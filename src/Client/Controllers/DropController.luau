@@ -131,7 +131,9 @@ local WINDUP_STEP = "ShovelDropWindup"
 local WINDUP_HIDDEN = { "Hud", "Smash" } -- at the bar (the Dive gui stays: its button presses the bar on phones)
 -- S3: the styled HUD (HudScreen: HudStyled, its top row and the toasts) hides with the greybox during the show; at the
 -- bar it stays, compact (its DIG presses the bar on phones)
-local SHOW_HIDDEN = { "Hud", "Dive", "Smash", "ThrowStandIns", "MyAnimalsStandIn", "HudStyled", "HudStyledTopRow", "Toasts" } -- during the show
+-- HudStyledTopRow is not in the list: it follows HudStyled's Enabled (HudScreen). Listed, it was already off when
+-- hideGuis saved its state, so after some throws phones lost the gear, the gift, the depth gauge and the sky pill.
+local SHOW_HIDDEN = { "Hud", "Dive", "Smash", "ThrowStandIns", "MyAnimalsStandIn", "HudStyled", "Toasts" } -- during the show
 
 local player = Players.LocalPlayer
 local busy = false
