@@ -63,8 +63,9 @@ function Codes.body(parent: GuiObject, width: number, options: BodyOptions?): Bo
 	local redeem = Instance.new("BindableEvent")
 
 	-- the box and the button, at the top
-	-- the box and the button are 64 units tall: 47.8 px on the smallest phone
-	local strip = Kit.frame({ Name = "Strip", Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 0, 82), BackgroundColor3 = Theme.Color.Paper, ZIndex = 5, Parent = parent })
+	-- 2026-12-17: 72 units tall (64 before): the game draws the SHOP at 0.62 on a Galaxy A16, where 64 was 39 px and 72
+	-- is 44. The strip is 8 taller, so the status line, YOUR CODES and the chips sit 8 lower; the footer stays
+	local strip = Kit.frame({ Name = "Strip", Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 0, 90), BackgroundColor3 = Theme.Color.Paper, ZIndex = 5, Parent = parent })
 	Kit.corner(strip, 14)
 	Kit.stroke(strip, 2.5)
 	local grain = Kit.tile("paper", 128, { ImageTransparency = 0.3, ZIndex = 5, Parent = strip })
@@ -90,7 +91,7 @@ function Codes.body(parent: GuiObject, width: number, options: BodyOptions?): Bo
 	Kit.corner(box, 10)
 	Kit.stroke(box, 3)
 	Kit.padding(box, 14, 0, 14, 0)
-	local go = Kit.button({ Name = "Redeem", Swatch = "Green", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(172, 64), Text = "REDEEM", TextSize = 26, Corner = 12, Lip = 6, ZIndex = 7, Parent = strip })
+	local go = Kit.button({ Name = "Redeem", Swatch = "Green", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), Size = UDim2.fromOffset(172, 72), Text = "REDEEM", TextSize = 26, Corner = 12, Lip = 6, ZIndex = 7, Parent = strip })
 	go.button.Activated:Connect(function()
 		local code = string.upper((box.Text:gsub("^%s+", ""):gsub("%s+$", "")))
 		if code ~= "" then
@@ -99,7 +100,7 @@ function Codes.body(parent: GuiObject, width: number, options: BodyOptions?): Bo
 	end)
 
 	-- the status line
-	local status = Kit.frame({ Name = "Status", Position = UDim2.fromOffset(12, 104), Size = UDim2.new(1, -24, 0, 40), ZIndex = 5, Parent = parent })
+	local status = Kit.frame({ Name = "Status", Position = UDim2.fromOffset(12, 112), Size = UDim2.new(1, -24, 0, 40), ZIndex = 5, Parent = parent })
 	local statusRow = Kit.frame({ Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = status })
 	local statusList = Kit.list(statusRow, true, 8, "center")
 	statusList.VerticalAlignment = Enum.VerticalAlignment.Center
@@ -111,17 +112,17 @@ function Codes.body(parent: GuiObject, width: number, options: BodyOptions?): Bo
 	local statusRoom = width - 24 - 34 - 8
 
 	-- codes you have used
-	Kit.text({ Name = "UsedTitle", Text = "YOUR CODES", Position = UDim2.fromOffset(16, 152), Size = UDim2.new(1, -32, 0, 24), TextSize = 19, Font = "Display", Color = Theme.Color.Section, Stroke = 2, X = "left", ZIndex = 5, Parent = parent })
+	Kit.text({ Name = "UsedTitle", Text = "YOUR CODES", Position = UDim2.fromOffset(16, 160), Size = UDim2.new(1, -32, 0, 24), TextSize = 19, Font = "Display", Color = Theme.Color.Section, Stroke = 2, X = "left", ZIndex = 5, Parent = parent })
 	-- round 28: a scroller (a frame 88 units tall in round 4): past two rows of chips it scrolls. It stands 3 units out
 	-- round the chips' old place and is padded 3, so the chips sit where they did and their ink edges are not cut
-	local used = Kit.scroll({ Name = "Used", Position = UDim2.fromOffset(11, 177), Size = UDim2.new(1, -22, 0, 94), ZIndex = 5, Parent = parent })
+	local used = Kit.scroll({ Name = "Used", Position = UDim2.fromOffset(11, 185), Size = UDim2.new(1, -22, 0, 94), ZIndex = 5, Parent = parent })
 	Kit.padding(used, 3)
 	Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(176, 40), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = used })
 	local emptyText = if options then options.empty else nil
 	local emptyLine: TextLabel? = nil
 	if emptyText then
 		-- round 28: where the first chip will be, while there is none
-		local line = Kit.text({ Name = "Empty", Text = emptyText, Position = UDim2.fromOffset(16, 180), Size = UDim2.new(1, -32, 0, 40), TextSize = 18, Font = "Body", Color = HINT, Stroke = 0, X = "left", ZIndex = 5, Parent = parent })
+		local line = Kit.text({ Name = "Empty", Text = emptyText, Position = UDim2.fromOffset(16, 188), Size = UDim2.new(1, -32, 0, 40), TextSize = 18, Font = "Body", Color = HINT, Stroke = 0, X = "left", ZIndex = 5, Parent = parent })
 		line.Visible = false
 		emptyLine = line
 	end

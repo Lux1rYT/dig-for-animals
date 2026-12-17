@@ -752,6 +752,20 @@ function Kit.closeButton(parent: Instance, size: number, position: UDim2, z: num
 	return b
 end
 
+-- 2026-12-17: keeps a close button's tap area at Theme.Size.minTap pixels (44) when its panel is drawn small (the game's
+-- shop on a Galaxy A16: 0.62, so the 62-unit X was 38 px). The X looks the same; the extra area is above it and to its
+-- right, where no other button stands. The anchor moves with it, so the button's Position is still the X's centre.
+function Kit.closeHit(close: Button, scale: number)
+	local look = close.button:GetAttribute("Look") or close.button.Size.X.Offset
+	close.button:SetAttribute("Look", look)
+	local hit = math.max(look, math.ceil(Theme.Size.minTap / math.max(scale, 0.01)))
+	local half = look / 2
+	close.button.Size = UDim2.fromOffset(hit, hit)
+	close.button.AnchorPoint = Vector2.new(half / hit, (hit - half) / hit)
+	close.visual.Size = UDim2.fromOffset(look, look)
+	close.visual.Position = UDim2.fromOffset(half, hit - half)
+end
+
 ---------------------------------------------------------------------------
 -- Wooden signs (round 13)
 ---------------------------------------------------------------------------
@@ -1557,6 +1571,7 @@ function Kit.fitPanel(panel: Panel, p: any, gui: ScreenGui, width: number?, heig
 		scale = math.max(math.min(area.Y * 0.84 / h, area.X * 0.94 / w, cap), p.panel)
 	end
 	panel.fit.Scale = scale
+	Kit.closeHit(panel.close, scale)
 	local topGap = (area.Y - h * scale) / 2
 	local leftGap = (area.X - w * scale) / 2
 	local compact = topGap < 90 and leftGap < 175

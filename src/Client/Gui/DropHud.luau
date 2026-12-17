@@ -21,7 +21,8 @@
 --            passes them, the shovel riding it, a gold notch at your record, each layer's name beside it
 --   lines    a second ScreenGui with no insets (viewport points map 1:1): the depth on a line through the shovel
 --            ("44.9 m"), and a gold line at your record ("BEST 135.1 m") until the shovel passes it; then NEW RECORD!
---            stamps in over the middle of the screen
+--            stamps in over the middle of the screen. 2026-12-17: an animal that lands at about the record depth put the
+--            line behind its card and the BEST tag under NEW!; the line then goes until the card does (bestUnderCard)
 --   SKIP     the controller shows it after GameConfig.Drop.skipAfter: left of Roblox's jump button on touch screens
 --            (the drop leaves the touch controls up), the bottom right corner otherwise; `skipped` fires
 --   card     ending A: the animal's card rises at the bottom: its name fills in (the controller's clock:
@@ -103,6 +104,7 @@ local LADDER_W, TUBE_W = 200, 32
 local NAME_W = LADDER_W - TUBE_W - 24 -- a layer's name beside the tube
 local SKIP_W, SKIP_H = 150, 64
 local CATCH_W, CATCH_H = 480, 132
+local CARD_OVER = 40 -- 2026-12-17: how far the stickers reach over the card's edge (NEW! tilted and rocking, TO BACKPACK)
 -- round 25 (D3): the catch's odds bar under the facts; a card with odds is ODDS_ADD taller
 local ODDS_BAR, ODDS_ADD = 40, 44
 local KNOB = 52 -- the shovel riding the tube (it overhangs the tube's ends by half)
@@ -391,6 +393,9 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	local recordIntent = 0 -- a newer stamp ends an older one's run (it would hide the new one when its time is up)
 	local catchIntent = 0
 	local recordTop = 0 -- the highest its top may go: under the title
+	-- 2026-12-17: the gold line met the animal's card: it stays off until the card goes (the ladder's gold notch still
+	-- shows the record), so a line at the card's edge does not blink while the camera sways
+	local bestCovered = false
 	local shown = { biome = 0, level = 0, levels = 0, luck = "", tier = "-", name = "" }
 	local lastPulse = -1
 	local cardName = ""
@@ -550,6 +555,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		shown = { biome = 0, level = 0, levels = 0, luck = "", tier = "-", name = "" }
 		shownSky = ""
 		fresh = true
+		bestCovered = false
 		-- round 27: the last drop's sky tag comes down with its pop (the first update() puts it up again while an event
 		-- runs, and lays the tags and the ladder out for what it shows)
 		skyTag.Visible = false
@@ -584,6 +590,24 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 			end
 			return a >= 1
 		end, gui)
+	end
+
+	-- 2026-12-17: whether the BEST tag on a line at viewport y would touch the animal's card or a sticker on its top edge.
+	-- The card is centred on the bottom of this gui and grows upwards (layout); the lines gui is the whole viewport
+	local function bestUnderCard(y: number): boolean
+		if not catch.Visible then
+			return false
+		end
+		local offset = lines.AbsolutePosition - gui.AbsolutePosition
+		local k = catchFit.Scale
+		local halfW = (catch.Size.X.Offset / 2 + CARD_OVER) * k
+		local bottom = catch.Position.Y.Offset
+		local top = bottom - (catch.Size.Y.Offset + CARD_OVER) * k
+		local tagX = bestTag.Position.X.Offset + offset.X
+		local tagY = y + offset.Y
+		local tagHalf = (bestTag.Size.Y.Offset / 2 + 3) * u
+		local middle = catch.Position.X.Offset
+		return tagX + bestTag.Size.X.Offset * u > middle - halfW and tagX < middle + halfW and tagY + tagHalf > top and tagY - tagHalf < bottom
 	end
 
 	local function update(r: Reading)
@@ -727,13 +751,14 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		else
 			depthLine.Visible = false
 		end
-		recordLine.Visible = r.recordY ~= nil and recordDepth ~= nil
 		if r.recordY then
 			recordLine.Position = UDim2.fromOffset(0, r.recordY)
 			-- on touch screens a line low on the screen puts its tag right of the move stick's corner
 			local low = r.recordY > lines.AbsoluteSize.Y * 0.5
 			bestTag.Position = UDim2.new(0, if touchUi and low then 170 else 14, 0.5, 0)
+			bestCovered = bestCovered or bestUnderCard(r.recordY)
 		end
+		recordLine.Visible = r.recordY ~= nil and recordDepth ~= nil and not bestCovered
 	end
 
 	-- NEW RECORD! keeps off the shovel's depth tag (the shovel can be anywhere on the screen): above it when there is
@@ -808,6 +833,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	end
 
 	local function card(c: Card?)
+		bestCovered = false
 		if not c then
 			catch.Visible = false
 			return
@@ -991,6 +1017,10 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 		end
 		skip.Visible = false
 		catch.Visible = true
+		if recordLine.Visible and bestUnderCard(recordLine.Position.Y.Offset) then
+			bestCovered = true
+			recordLine.Visible = false
+		end
 		if Motion.reduced() then
 			catchPop.Scale = 1
 			catchPopFrame.Position = UDim2.fromScale(0.5, 0.5)
