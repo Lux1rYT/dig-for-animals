@@ -14,8 +14,8 @@
 --            (a tier, never an animal: the odds shown must be the real ones); it pops when a new biome begins.
 --            Round 27: while a sky event runs, a dark tag hangs under it: the event's picture and its mutation with
 --            the boost ("GOLDEN x4"). The event moves the mutation odds, not the luck, so the tag names the
---            mutation and the luck number stays as it is. With Lucky Hour at once, the two tags hang one under the
---            other (Lucky Hour's nearest the card) and the ladder steps down by the second tag. The tags keep out
+--            mutation and the luck number stays as it is. With Lucky Boost at once, the two tags hang one under the
+--            other (Lucky Boost's nearest the card) and the ladder steps down by the second tag. The tags keep out
 --            of the ladder's column (the shovel rides up beside them at the rim): a wide one hangs left of the middle
 --   ladder   the right edge: a glass tube of the open biomes' earth layers that light up down to the shovel as it
 --            passes them, the shovel riding it, a gold notch at your record, each layer's name beside it
@@ -62,8 +62,8 @@ export type Reading = {
 	tier: string?, -- the rarest tier this biome can give ("Epic")
 	focus: Vector2?, -- the shovel's viewport point (nil: no depth line)
 	recordY: number?, -- the record depth's viewport y (nil: off screen, behind, or passed)
-	boost: string?, -- round 23: a running luck boost's tag under the luck card ("LUCKY HOUR x2"); the luck includes it
-	event: SkyEvent?, -- round 27: the sky event running (a tag under the luck card, under Lucky Hour's: "GOLDEN x4"); the
+	boost: string?, -- round 23: a running luck boost's tag under the luck card ("LUCKY BOOST x2"); the luck includes it
+	event: SkyEvent?, -- round 27: the sky event running (a tag under the luck card, under Lucky Boost's: "GOLDEN x4"); the
 	-- luck does not include it (it moves the mutation odds); nil: none runs
 }
 export type Card = {
@@ -108,7 +108,7 @@ local CARD_OVER = 40 -- 2026-12-17: how far the stickers reach over the card's e
 -- round 25 (D3): the catch's odds bar under the facts; a card with odds is ODDS_ADD taller
 local ODDS_BAR, ODDS_ADD = 40, 44
 local KNOB = 52 -- the shovel riding the tube (it overhangs the tube's ends by half)
--- round 27: the tags under the luck card (round 23's Lucky Hour tag, a sky event's): TAG_H tall, the first TAG_TOP under
+-- round 27: the tags under the luck card (round 23's Lucky Boost tag, a sky event's): TAG_H tall, the first TAG_TOP under
 -- the card, the next TAG_GAP under that one (their ink edges 3 units apart). The ladder is laid out for one tag, as
 -- round 23 measured it; a second moves it down
 local TAG_H, TAG_TOP, TAG_GAP = 30, 2, 8
@@ -228,15 +228,15 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	Kit.stroke(ribbon, 2.5)
 	local ribbonGradient = Kit.gradient(ribbon, WHITE, WHITE)
 	local tierText = Kit.text({ Name = "Text", Text = "", Position = UDim2.fromOffset(0, 3), TextSize = 20, Font = "Display", Stroke = 2.5, ZIndex = 5, Parent = ribbon })
-	-- round 23: Lucky Hour's tag hangs under the card while it runs (gold, dark text; Body, so "x2" keeps its small x)
+	-- round 23: Lucky Boost's tag hangs under the card while it runs (gold, dark text; Body, so "x2" keeps its small x)
 	local boostTag = Kit.frame({ Name = "Boost", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, TAG_TOP), Size = UDim2.fromOffset(160, TAG_H), BackgroundColor3 = WHITE, Visible = false, ZIndex = 6, Parent = luckPopFrame })
 	Kit.round(boostTag)
 	Kit.stroke(boostTag, 2.5)
 	Kit.gradient(boostTag, Theme.Swatch.Yellow.top, Theme.Swatch.Yellow.bottom)
 	local boostText = Kit.text({ Name = "Text", Text = "", TextSize = 18, Font = "Body", Color = Color3.fromRGB(120, 50, 20), Stroke = 0, ZIndex = 7, Parent = boostTag })
-	-- round 27: a sky event's tag hangs under the card while one runs (under Lucky Hour's when both run): the event's
+	-- round 27: a sky event's tag hangs under the card while one runs (under Lucky Boost's when both run): the event's
 	-- picture on the round left end, the mutation in its colour (Display; Kit.mutationText, the rainbow as a gradient) and
-	-- the boost (Body, so "x4" keeps its small x) on a dark tunnel-brown pill with an ink edge (the yellow is Lucky Hour's)
+	-- the boost (Body, so "x4" keeps its small x) on a dark tunnel-brown pill with an ink edge (the yellow is Lucky Boost's)
 	local skyTag = Kit.frame({ Name = "Sky", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, TAG_TOP), Size = UDim2.fromOffset(150, TAG_H), BackgroundColor3 = WHITE, Visible = false, ZIndex = 6, Parent = luckPopFrame })
 	Kit.round(skyTag)
 	Kit.stroke(skyTag, 2.5)
@@ -516,7 +516,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 	end
 
 	-- round 27: the ladder under the luck card's tags. layout() places it for one tag at most, as round 23 measured it
-	-- (the tube clears the yellow tag by 6 to 9 px); a second tag (Lucky Hour and a sky event at once) moves its top down
+	-- (the tube clears the yellow tag by 6 to 9 px); a second tag (Lucky Boost and a sky event at once) moves its top down
 	-- by that tag and its gap, so the tube clears the lower tag the same way, and the ladder ends where it did. During
 	-- the entrance only the height and the top move (the slide owns x)
 	local function placeLadder(atHome: boolean)
@@ -671,7 +671,7 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 			boostText.Text = boostLabel
 			boostTag.Size = UDim2.fromOffset(math.ceil(Kit.textWidth(boostLabel, 18, "Body")) + 28, TAG_H)
 		end
-		-- round 27: a running sky event's tag, under Lucky Hour's when both run; it pops (0.3 s Back Out from 1.14, as the
+		-- round 27: a running sky event's tag, under Lucky Boost's when both run; it pops (0.3 s Back Out from 1.14, as the
 		-- HUD's sky pill) when the event starts during the drop
 		local ev = r.event
 		local skyKey = if ev then `{ev.id}|{ev.mutation}|{ev.boost or 4}` else ""
@@ -697,8 +697,8 @@ function DropHud.new(gui: ScreenGui, lines: ScreenGui): DropHud
 			end
 		end
 		-- round 27: both tags hang on one axis under the card: its middle, unless the widest tag would reach into the
-		-- ladder's column (TAG_CLEAR); then the axis moves left just enough (Lucky Hour's 169-unit tag then overhangs the
-		-- card's left edge by 8)
+		-- ladder's column (TAG_CLEAR); then the axis moves left just enough (Lucky Boost's 182-unit tag then overhangs the
+		-- card's left edge by 20)
 		local widest = math.max(if boostTag.Visible then boostTag.Size.X.Offset else 0, if skyTag.Visible then skyTag.Size.X.Offset else 0)
 		local axis = math.ceil(math.max(LUCK_W / 2, TAG_CLEAR + widest / 2))
 		boostTag.Position = UDim2.new(1, -axis, 1, TAG_TOP)

@@ -219,6 +219,9 @@ function DigCinematic.play(character: Model, opts)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "DigCinematic"
 	gui.IgnoreGuiInset = true
+	-- 2026-12-19 (Max, iPhone 16 Pro: the black bars stopped short of the left and right edges): no insets, so the bars
+	-- and the flash cover the whole screen, the Dynamic Island's strip too (they hold no words and nothing to tap)
+	gui.ScreenInsets = Enum.ScreenInsets.None
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 1000
 	local function bar(y)

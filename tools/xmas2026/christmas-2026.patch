@@ -1,0 +1,1563 @@
+diff --git a/src/Client/Controllers/AmbienceController.luau b/src/Client/Controllers/AmbienceController.luau
+index efc6a5c..5d12ea8 100644
+--- a/src/Client/Controllers/AmbienceController.luau
++++ b/src/Client/Controllers/AmbienceController.luau
+@@ -137,8 +137,13 @@ function AmbienceController.Run()
+ 	-- look always fades back to where it started.
+ 	local surfaceName = Zones.zones[1].name
+ 	local base: Preset = resolved[surfaceName]
++	-- Christmas 2026: the season looks' keys too, so switching a season off puts back what the preset leaves out
++	local looks = table.clone(events)
++	for name, look in (Ambience.seasons or {}) :: { [string]: any } do
++		looks[`season:{name}`] = look
++	end
+ 	if base then
+-		for _, look in events do
++		for _, look in looks do
+ 			for _, group in GROUPS do
+ 				for key in look[group] or {} do
+ 					if base[group][key] == nil then
+@@ -154,6 +159,29 @@ function AmbienceController.Run()
+ 		end
+ 	end
+ 
++	-- Seasons (BiomeAmbience.seasons, the Christmas update; the world chat's hand-over art/world/handover/xmas, run there
++	-- 2026-12-17): a look laid over the Surface preset while the world's Season attribute names it (XmasHub.set on the
++	-- server sets it). A running sky event's look mixes over it, as it does over the plain preset. The change is at once,
++	-- with no fade.
++	local seasonFolder = folder :: Instance
++	local plainBase: Preset = base
++	local function seasonBase(): Preset
++		local name = seasonFolder:GetAttribute("Season")
++		local look = type(name) == "string" and Ambience.seasons and Ambience.seasons[name]
++		if not (plainBase and look) then
++			return plainBase
++		end
++		local out: Preset = {}
++		for _, group in GROUPS do
++			out[group] = table.clone(plainBase[group])
++			for key, value in look[group] or {} do
++				out[group][key] = value
++			end
++		end
++		return out
++	end
++	base = seasonBase()
++
+ 	-- The surface's look now: the Surface preset, with the running event's look mixed over it by its fade.
+ 	local function surfaceLook(): (Preset, string, any, number)
+ 		local ev = Sky.eventAt()
+@@ -222,6 +250,10 @@ function AmbienceController.Run()
+ 	end
+ 
+ 	local lastIndex, lastT, lastLook = 0, -1, ""
++	seasonFolder:GetAttributeChangedSignal("Season"):Connect(function()
++		base = seasonBase()
++		lastT = -1 -- written again at the next read
++	end)
+ 	local elapsed = UPDATE_SECONDS
+ 	-- Lightning (an event look's `flash`): the next strike's time, and the strike now running (os.clock seconds).
+ 	local rng = Random.new()
+diff --git a/src/Client/Controllers/BurrowController.luau b/src/Client/Controllers/BurrowController.luau
+index 2746a28..79c2929 100644
+--- a/src/Client/Controllers/BurrowController.luau
++++ b/src/Client/Controllers/BurrowController.luau
+@@ -87,7 +87,7 @@ showNextHeld = function()
+ 		return
+ 	end
+ 	local name = HudController.DisplayName(current.species, current.mutation, current.size)
+-	local income = HudController.Income(current.species, current.mutation, current.size)
++	local income = HudController.Income(current.species, current.mutation, current.size, current.biome)
+ 	heldTitle.Text = `Plot full! Keep the {name}  (+{Ui.number(income)}/s)?`
+ 	local function choice(text: string, color: Color3, uid: string?)
+ 		local button = Ui.button({ Size = UDim2.new(1, 0, 0, HELD.rowHeight), Text = text, TextScaled = false, TextSize = HELD.textSize, BackgroundColor3 = color, ZIndex = 13 }, heldList)
+@@ -119,7 +119,7 @@ showNextHeld = function()
+ 	choice(`Let the {name} go  (+{Ui.number(letGo)} coins)`, Color3.fromRGB(170, 70, 70), nil)
+ 	for _, item in ownList do
+ 		if GameConfig.Animals[item.a] then
+-			choice(`Swap out {HudController.DisplayName(item.a, item.m, item.s)}  (+{Ui.number(HudController.Income(item.a, item.m, item.s))}/s)`, Color3.fromRGB(60, 120, 90), item.uid)
++			choice(`Swap out {HudController.DisplayName(item.a, item.m, item.s)}  (+{Ui.number(HudController.Income(item.a, item.m, item.s, item.b))}/s)`, Color3.fromRGB(60, 120, 90), item.uid)
+ 		end
+ 	end
+ 	heldList.CanvasPosition = Vector2.zero -- the "Let go" row first
+diff --git a/src/Client/Controllers/HudController.luau b/src/Client/Controllers/HudController.luau
+index 8ff2a8f..d2cc362 100644
+--- a/src/Client/Controllers/HudController.luau
++++ b/src/Client/Controllers/HudController.luau
+@@ -104,10 +104,11 @@ function HudController.DisplayName(species: string, mutation: string?, size: str
+ 	return table.concat(parts, " ")
+ end
+ 
+--- Coins per second this animal earns for this player (rebirth multiplier included).
+-function HudController.Income(species: string, mutation: string?, size: string?): number
++-- Coins per second this animal earns for this player (rebirth multiplier included). `biome`: an event animal's caught
++-- biome (Christmas 2026; the server's traits.B), nil for every other animal.
++function HudController.Income(species: string, mutation: string?, size: string?, biome: number?): number
+ 	local animal = GameConfig.Animals[species]
+-	local base = if animal then IncomeMath.income(animal, { M = mutation, S = size }, MUTATIONS, SIZES, GameConfig.Economy.traitIncomeCap) else 0
++	local base = if animal then IncomeMath.income(animal, { M = mutation, S = size, B = biome }, MUTATIONS, SIZES, GameConfig.Economy.traitIncomeCap) else 0
+ 	local pass = if attr("Pass_DoubleCoins", false) == true then GameConfig.Passes.DoubleCoins.incomeMultiplier else 1 -- S5
+ 	return base * attr("CoinMultiplier", 1) * pass
+ end
+@@ -286,7 +287,7 @@ function HudController.Reveal(animal: { [string]: any }, note: string?)
+ 		-- D3: every catch shows the animal's "1 in N" and the tag it earned
+ 		chance = `    {RollMath.oneIn(animal.chance)}{if animal.tag then "  " .. animal.tag else ""}`
+ 	end
+-	rarityLabel.Text = `{animal.rarity}    +{Ui.number(HudController.Income(animal.species, animal.mutation, animal.size))}/s{chance}`
++	rarityLabel.Text = `{animal.rarity}    +{Ui.number(HudController.Income(animal.species, animal.mutation, animal.size, animal.biome))}/s{chance}`
+ 	rarityLabel.TextColor3 = Color3.new(1, 1, 1) -- the card itself carries the rarity colour
+ 	noteLabel.Text = note or ""
+ 	-- A spinning 3D portrait beside the card, when this animal has a model.
+diff --git a/src/Client/Controllers/OddsScreens.luau b/src/Client/Controllers/OddsScreens.luau
+index f280dfa..a258c8a 100644
+--- a/src/Client/Controllers/OddsScreens.luau
++++ b/src/Client/Controllers/OddsScreens.luau
+@@ -156,7 +156,16 @@ local function startOdds(Theme: any, Kit: any, Device: any)
+ 		local layer = odds.layers[biome]
+ 		local rows = {}
+ 		for _, row in layer.rows do
+-			table.insert(rows, { id = row.id, name = row.name, rarity = row.tier, found = caught(row.id) > 0, percent = row.text, oneIn = row.oneIn, base = row.base })
++			-- Christmas 2026: a season's event animals carry event = true (OddsPanel groups and marks them)
++			table.insert(rows, { id = row.id, name = row.name, rarity = row.tier, found = caught(row.id) > 0, percent = row.text, oneIn = row.oneIn, base = row.base, event = row.event })
++		end
++		-- Christmas 2026 (GUI chat): the season of the event rows, for their sign and colours (Theme.Season)
++		local season: string? = nil
++		for _, row in layer.rows do
++			local def = if row.event then GameConfig.Animals[row.id] else nil
++			if def and type(def.event) == "string" then
++				season = def.event
++			end
+ 		end
+ 		-- round 27 (G31): the sky event running now (the reply's mutation rows already include its boost; the panel only
+ 		-- marks the boosted row and adds the event's row with its time)
+@@ -209,6 +218,7 @@ local function startOdds(Theme: any, Kit: any, Device: any)
+ 			luck = luck,
+ 			luckNote = luckNote,
+ 			rows = rows,
++			season = season,
+ 			mutations = mutations,
+ 			sizes = sizes,
+ 			footer = `{if D3 then "These chances are at the top of the biome. The rarest animal is tried first. " else ""}Your very first dig has two set animals. {odds.disclaimer}`,
+@@ -336,6 +346,9 @@ local function startIndex(Theme: any, _Kit: any, Device: any)
+ 			local theme = Theme.Biomes[w]
+ 			local animals = {}
+ 			for _, r in layer.rows do
++				if r.event then
++					continue -- Christmas 2026: the event animals are in every biome's odds; the GUI chat's Christmas section is to list them
++				end
+ 				local n = caught(r.id)
+ 				total += 1
+ 				if n > 0 then
+@@ -366,11 +379,66 @@ local function startIndex(Theme: any, _Kit: any, Device: any)
+ 		local mutations = {}
+ 		for _, entry in odds.mutations do
+ 			local def = MUTATIONS[entry.id]
+-			if entry.id ~= "None" and def and def.color then
++			-- an event-only mutation (Peppermint) is in the reply only while its sky event runs: the Index lists the
++			-- same mutations at every moment (Christmas 2026)
++			if entry.id ~= "None" and def and def.color and not def.eventOnly then
+ 				table.insert(mutations, { id = entry.id, color = Ui.rgb(def.color), oneIn = entry.oneIn })
+ 			end
+ 		end
+-		return { biomes = biomes, biome = openBiome(odds.layers), selected = "", detail = false, found = found, total = total, mutations = mutations }
++		-- Christmas 2026 (GUI chat): the season's block (Journal State.season). Shown while the season is open (the
++		-- Season_Christmas2026 attribute) or once the player has caught one of its animals; its animals count in
++		-- found/total only while it is shown. Commonest first, like the biomes.
++		local season: any = nil
++		do
++			local id = "Christmas2026"
++			local live = ReplicatedStorage:GetAttribute("Season_" .. id) == true
++			local reply: { [string]: any } = {}
++			for _, layer in odds.layers do
++				for _, r in layer.rows do
++					if r.event and not reply[r.id] then
++						reply[r.id] = r
++					end
++				end
++			end
++			local rows = {}
++			for _, ev in GameConfig.EventAnimals do
++				if ev.season == id then
++					table.insert(rows, ev)
++				end
++			end
++			table.sort(rows, function(a, b)
++				return a.oneIn < b.oneIn
++			end)
++			local animals, got = {}, 0
++			local deepest = attr("OpenLayer", 1)
++			for _, ev in rows do
++				local n = caught(ev.id)
++				if n > 0 then
++					got += 1
++				end
++				local r = reply[ev.id]
++				table.insert(animals, {
++					id = ev.id,
++					name = ev.title,
++					rarity = ev.tier,
++					found = n > 0,
++					caught = n,
++					oneIn = if r then r.oneIn else nil,
++					base = if r then r.base else `1 in {Ui.number(ev.oneIn)}`,
++					-- an event animal earns by the biome it was caught in: shown for the player's deepest open biome
++					income = `+{Ui.number(HudController.Income(ev.id, "None", "Normal", deepest))}/s`,
++					mutations = owned[ev.id],
++				})
++			end
++			if live or got > 0 then
++				local t = os.date("*t", GameConfig.Seasons[id].to - 1) :: any -- its last day, in the player's own time
++				local months = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
++				season = { id = id, name = "Christmas 2026", live = live, ends = `Until {months[t.month]} {t.day}`, animals = animals }
++				found += got
++				total += #animals
++			end
++		end
++		return { biomes = biomes, biome = openBiome(odds.layers), selected = "", detail = false, found = found, total = total, mutations = mutations, season = season }
+ 	end
+ 
+ 	local function open()
+@@ -402,6 +470,14 @@ local function startIndex(Theme: any, _Kit: any, Device: any)
+ 			task.spawn(open)
+ 		end
+ 	end
++	-- Christmas 2026: a season opening or closing while the Index is open builds it again (its block, its counts)
++	for id in GameConfig.Seasons do
++		ReplicatedStorage:GetAttributeChangedSignal(`Season_{id}`):Connect(function()
++			if gui.Enabled and panel.root.Visible then
++				task.spawn(open)
++			end
++		end)
++	end
+ 	-- in the HUD's second column: a fourth button in the first ran off the bottom of a short screen
+ 	HudController.AddButton("Index", Color3.fromRGB(214, 138, 60), function()
+ 		if gui.Enabled and panel.root.Visible then
+diff --git a/src/Client/Controllers/PlotView.luau b/src/Client/Controllers/PlotView.luau
+index 897f514..ededc5f 100644
+--- a/src/Client/Controllers/PlotView.luau
++++ b/src/Client/Controllers/PlotView.luau
+@@ -51,6 +51,7 @@ type Entry = {
+ 	a: string,
+ 	m: string,
+ 	s: string,
++	b: number?, -- Christmas 2026: an event animal's caught biome (its income)
+ 	t: number,
+ 	model: Model?,
+ 	failed: boolean?,
+@@ -261,7 +262,7 @@ local function best(plot: PlotState): Entry?
+ 	for _, e in plot.entries do
+ 		local def = GameConfig.Animals[e.a]
+ 		local rank = rarityRank[def and def.rarity or ""] or 0
+-		local income = HudController.Income(e.a, e.m, e.s)
++		local income = HudController.Income(e.a, e.m, e.s, e.b)
+ 		local better = rank > pickRank
+ 			or (rank == pickRank and income > pickIncome)
+ 			or (rank == pickRank and income == pickIncome and pick ~= nil and (e.t < pick.t or (e.t == pick.t and e.uid < pick.uid)))
+@@ -420,6 +421,7 @@ local function apply(index: number, userId: number, rooms: number, list: { any }
+ 					a = row.a,
+ 					m = if type(row.m) == "string" then row.m else "None",
+ 					s = if type(row.s) == "string" then row.s else "Normal",
++					b = if type(row.b) == "number" then row.b else nil,
+ 					t = if type(row.t) == "number" then row.t else 0,
+ 					w = 3,
+ 					d = 3,
+diff --git a/src/Client/Controllers/RareFx.luau b/src/Client/Controllers/RareFx.luau
+index a765db7..22f2eeb 100644
+--- a/src/Client/Controllers/RareFx.luau
++++ b/src/Client/Controllers/RareFx.luau
+@@ -32,6 +32,7 @@ local Shared = ReplicatedStorage:WaitForChild("LihFolk")
+ local GameShared = ReplicatedStorage:WaitForChild("Game")
+ local Odds = require(Shared:WaitForChild("Odds")) :: any
+ local GameConfig = require(GameShared:WaitForChild("GameConfig")) :: any
++local SkyEvents = require(GameShared:WaitForChild("Pure"):WaitForChild("SkyEvents")) :: any
+ local C = require(GameShared:WaitForChild("RareFxConfig")) :: any
+ local FxKit = require(script.Parent:WaitForChild("FxKit"))
+ local FxVoxel = require(script.Parent:WaitForChild("FxVoxel"))
+@@ -90,7 +91,15 @@ function RareFx.OneIn(animal: { [string]: any }): number
+ 	local useLuck = not C.TierFromBaseOdds and type(animal.p) == "number" and animal.p > 0
+ 	local n = if useLuck then 1 / animal.p else baseSpeciesOneIn(animal.species)
+ 	if type(animal.mutation) == "string" and animal.mutation ~= "None" and animal.mutation ~= "" then
+-		n *= traitOneIn(GameConfig.Mutations, animal.mutation)
++		-- Christmas 2026: an event-only mutation (Peppermint) counts in its own event's table; the rest in the table
++		-- without it (the table they rolled in)
++		local mutation = animal.mutation
++		local eventOnly = false
++		for _, row in GameConfig.Mutations do
++			eventOnly = eventOnly or (row.id == mutation and row.eventOnly == true)
++		end
++		local rows = if eventOnly then SkyEvents.boosted(GameConfig.Mutations, mutation, GameConfig.SkyEvents.boost) else SkyEvents.plain(GameConfig.Mutations)
++		n *= traitOneIn(rows, mutation)
+ 	end
+ 	if type(animal.size) == "string" and C.TraitSizes[animal.size] then
+ 		n *= traitOneIn(GameConfig.Sizes, animal.size)
+diff --git a/src/Client/Controllers/SkyController.luau b/src/Client/Controllers/SkyController.luau
+index bb845ec..95becdb 100644
+--- a/src/Client/Controllers/SkyController.luau
++++ b/src/Client/Controllers/SkyController.luau
+@@ -20,6 +20,9 @@
+ -- Status: run in Studio 2026-12-05 (desktop, play solo): the pill shows the next event (wide shape), Golden Hour forced
+ -- shows its running state with the draining bar, it steps aside under the banner and while you dig, and comes back.
+ -- Not run: a phone or tablet (the narrow shape), the urgent last 30 seconds. No picture shows until Max uploads.
++-- Christmas 2026: the Snowfall event's snow (SnowfallFx, the VFX chat's; look approved by Max 2026-12-11) starts with the
++-- event and thins out with its light, SkyLight.fadeSeconds before it ends; checked once a second, so a late joiner gets
++-- it within a second. Reviewed, not run.
+ 
+ local Players = game:GetService("Players")
+ local ReplicatedStorage = game:GetService("ReplicatedStorage")
+@@ -132,8 +135,41 @@ local function styledHud(): boolean
+ 	return GameConfig.Gui ~= nil and GameConfig.Gui.styledHud == true
+ end
+ 
++-- The Snowfall event's snow: on while the event runs, off its light's fade before the end (the VFX chat's loop).
++local function watchSnowfall()
++	local found = false
++	for _, ev in GameConfig.SkyEvents.events do
++		found = found or ev.id == "Snowfall"
++	end
++	if not found then
++		return -- no Snowfall event in this build
++	end
++	local ok, SnowfallFx = pcall(require, script.Parent:WaitForChild("SnowfallFx", 10))
++	if not ok or not SnowfallFx then
++		warn(`[SkyController] SnowfallFx is missing: no snow for the Snowfall event ({SnowfallFx})`)
++		return
++	end
++	-- the light's fade (Shared/SkyLight, loaded the way AmbienceController loads it: a broken look file costs no snow)
++	local lightOk, SkyLight = pcall(require, GameShared:WaitForChild("SkyLight", 5) :: any)
++	local FADE = if lightOk and type(SkyLight) == "table" and type(SkyLight.fadeSeconds) == "number" then SkyLight.fadeSeconds else 5
++	task.spawn(function()
++		while true do
++			local ev = Sky.eventAt()
++			local now = Sky.now()
++			local snowing = ev ~= nil and ev.id == "Snowfall" and now < ev.endsAt - FADE
++			if snowing and not SnowfallFx.running() then
++				SnowfallFx.start(if ev and now - ev.startsAt < 1 then FADE else 1)
++			elseif not snowing and SnowfallFx.running() then
++				SnowfallFx.stop(FADE)
++			end
++			task.wait(1)
++		end
++	end)
++end
++
+ function SkyController.Start()
+ 	Sky.Start()
++	watchSnowfall()
+ 	if not SkyController.Styled() or styledHud() then
+ 		return
+ 	end
+diff --git a/src/Config/LihFolkSecrets.luau b/src/Config/LihFolkSecrets.luau
+index 1991443..1ec149d 100644
+--- a/src/Config/LihFolkSecrets.luau
++++ b/src/Config/LihFolkSecrets.luau
+@@ -22,10 +22,11 @@ Secrets.Codes = {
+ 				{ kind = "item", item = "Carrot", count = 5 },
+ 			},
+ 		},
+-		-- Dec 24 to Jan 7: from 2026-12-24 00:00 UTC to the end of 2027-01-07 UTC
++		-- Dec 24 to Jan 7: from the Christmas window's opening (Max, 2026-12-18: Dec 24 00:00 Swedish time, 2026-12-23
++		-- 23:00 UTC; GameConfig.Seasons) to the end of 2027-01-07 UTC
+ 		MERRYDIG = {
+ 			enabled = true,
+-			startsAt = 1798070400,
++			startsAt = GameConfig.Seasons.Christmas2026.from,
+ 			expiresAt = 1799366400,
+ 			text = "a free Rainbow Cake and 3 Berries",
+ 			rewards = {
+diff --git a/src/Dev/EconomySim.luau b/src/Dev/EconomySim.luau
+index 816f2e2..b6acd08 100644
+--- a/src/Dev/EconomySim.luau
++++ b/src/Dev/EconomySim.luau
+@@ -40,6 +40,7 @@ local Odds = require(ReplicatedStorage:WaitForChild("LihFolk"):WaitForChild("Odd
+ local DigMath = require(Game.Pure.DigMath)
+ local DenTables = require(Game.Pure.DenTables)
+ local IncomeMath = require(Game.Pure.IncomeMath)
++local SkyEvents = require(Game.Pure.SkyEvents)
+ local GearMath = require(Game.Pure.GearMath)
+ local RebirthMath = require(Game.Pure.RebirthMath)
+ local SmashMath = require(Game.Pure.SmashMath)
+@@ -75,7 +76,7 @@ local layers = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Worl
+ local deepest = DigMath.deepestPlayable(layers)
+ local SMASH = C.Smash
+ local tables = DenTables.build(layers, C.Rarities, C.RarityOrder, C.Animals)
+-local mutationTiers = DenTables.traits("Mutations", C.Mutations)
++local mutationTiers = DenTables.traits("Mutations", SkyEvents.plain(C.Mutations)) -- no event-only rows (Christmas 2026)
+ local sizeTiers = DenTables.traits("Sizes", C.Sizes)
+ local mutationsById = IncomeMath.byId(C.Mutations)
+ local sizesById = IncomeMath.byId(C.Sizes)
+diff --git a/src/Dev/EconomySimV2.luau b/src/Dev/EconomySimV2.luau
+index eae30a8..c26a39d 100644
+--- a/src/Dev/EconomySimV2.luau
++++ b/src/Dev/EconomySimV2.luau
+@@ -143,7 +143,7 @@ do
+ 		tables[row.id] = DenTables.build({ { id = row.id, tiers = row.tiers } }, C.Rarities, C.RarityOrder, loose)[row.id]
+ 	end
+ end
+-local mutationTiers = DenTables.traits("Mutations", C.Mutations)
++local mutationTiers = DenTables.traits("Mutations", SkyEvents.plain(C.Mutations)) -- no event-only rows (Christmas 2026)
+ local eventTiers: { [string]: { Odds.Tier } } = {}
+ for _, ev in C.SkyEvents.events do
+ 	eventTiers[ev.id] = DenTables.traits(ev.id, SkyEvents.boosted(C.Mutations, ev.mutation, C.SkyEvents.boost))
+diff --git a/src/Server/Game/Services/BurrowService.luau b/src/Server/Game/Services/BurrowService.luau
+index cf3a08b..7a9e590 100644
+--- a/src/Server/Game/Services/BurrowService.luau
++++ b/src/Server/Game/Services/BurrowService.luau
+@@ -79,12 +79,12 @@ export type Config = {
+ 	rates: any, -- GameConfig.Guards.rates
+ }
+ 
+-export type Traits = { M: string, S: string }
++export type Traits = { M: string, S: string, B: number? } -- B: an event animal's caught biome (Christmas 2026)
+ export type Animal = { species: string, rarity: string, paid: boolean, traits: Traits }
+ -- A held entry also carries expiresAt (server time, Workspace:GetServerTimeNow(); the client counts down to it) and
+ -- letGoCoins (what letting it go pays, the same number payHeld pays).
+ -- toPack: it went into the backpack (no plot spot was free).
+-export type Banked = { species: string, rarity: string, mutation: string, size: string, uid: string?, heldId: string?, expiresAt: number?, letGoCoins: number?, isNew: boolean, toPack: boolean? }
++export type Banked = { species: string, rarity: string, mutation: string, size: string, biome: number?, uid: string?, heldId: string?, expiresAt: number?, letGoCoins: number?, isNew: boolean, toPack: boolean? }
+ 
+ type Held = { species: string, paid: boolean, traits: Traits }
+ 
+@@ -114,6 +114,11 @@ end
+ local function cleanTraits(traits: Traits?): Traits
+ 	local m = if traits and mutationsById[traits.M] then traits.M else PLAIN.M
+ 	local s = if traits and sizesById[traits.S] then traits.S else PLAIN.S
++	-- Christmas 2026: an event animal's caught biome (a whole number 1..99; IncomeMath reads it only for event animals)
++	local b = traits and traits.B
++	if type(b) == "number" and b == math.floor(b) and b >= 1 and b <= 99 then
++		return { M = m, S = s, B = b }
++	end
+ 	return { M = m, S = s }
+ end
+ 
+@@ -202,7 +207,7 @@ local function listFor(profile: any): { any }
+ 	for uid, unique in profile.Data.Inventory.Uniques do
+ 		if animals[unique.Item] and not pack[uid] then
+ 			local t = traits[uid]
+-			table.insert(out, { uid = uid, a = unique.Item, m = if t then t.M else PLAIN.M, s = if t then t.S else PLAIN.S, t = unique.Created })
++			table.insert(out, { uid = uid, a = unique.Item, m = if t then t.M else PLAIN.M, s = if t then t.S else PLAIN.S, b = if t then t.B else nil, t = unique.Created })
+ 		end
+ 	end
+ 	table.sort(out, function(a, b)
+@@ -438,7 +443,7 @@ function BurrowService.Deposit(player: Player, haul: { Animal }): { Banked }
+ 		local traits = cleanTraits(animal.traits)
+ 		local isNew = burrow.Index[animal.species] == nil
+ 		local uid, where = add(player, profile, animal)
+-		local entry: Banked = { species = animal.species, rarity = animal.rarity, mutation = traits.M, size = traits.S, uid = uid, heldId = nil, isNew = isNew, toPack = where == "pack" }
++		local entry: Banked = { species = animal.species, rarity = animal.rarity, mutation = traits.M, size = traits.S, biome = traits.B, uid = uid, heldId = nil, isNew = isNew, toPack = where == "pack" }
+ 		if not uid then
+ 			local heldId = HttpService:GenerateGUID(false)
+ 			local mine = held[player]
+diff --git a/src/Server/Game/Services/CoaxService.luau b/src/Server/Game/Services/CoaxService.luau
+index fbaa61b..ac5b338 100644
+--- a/src/Server/Game/Services/CoaxService.luau
++++ b/src/Server/Game/Services/CoaxService.luau
+@@ -131,7 +131,7 @@ local function tap(player: Player, index: number, tapMs: number): Net.Result
+ 	return Net.ok({
+ 		success = true,
+ 		-- p: the chance this animal had when it was rolled (nil for a scripted grant), for "1 in N" on the reveal card.
+-		animal = { species = den.species, rarity = den.rarity, mutation = den.mutation, size = den.size, p = den.p },
++		animal = { species = den.species, rarity = den.rarity, mutation = den.mutation, size = den.size, p = den.p, biome = den.biome },
+ 		carried = #dive.carried,
+ 		capacity = dive.capacity,
+ 	})
+diff --git a/src/Server/Game/Services/DenService.luau b/src/Server/Game/Services/DenService.luau
+index 0ea7c1d..3cdbeac 100644
+--- a/src/Server/Game/Services/DenService.luau
++++ b/src/Server/Game/Services/DenService.luau
+@@ -100,6 +100,7 @@ export type Config = {
+ export type Roll = {
+ 	species: string, rarity: string, paid: boolean, mutation: string, size: string, p: number, event: { [string]: any }?,
+ 	chance: number, tag: string?, pity: number,
++	seasonal: boolean?, -- Christmas 2026: caught on a season's event list (the catch keeps its biome as traits.B)
+ }
+ 
+ local DenService = {}
+@@ -179,6 +180,28 @@ local function entryLuck(layer: any): number
+ 	return if type(layer.luck) == "number" then layer.luck else 1
+ end
+ 
++-- Christmas 2026: the event animals walked before the biome's own roll at this moment (GameConfig.Roll.events of every
++-- season open now, by the sky's clock, so the Studio DevTools' SkyOffset can test the window); nil outside every window.
++local function eventRowsNow(): { RollMath.Row }?
++	local c = config()
++	local events = c.roll and c.roll.events
++	if not events or not c.skyEvents or not c.skyEvents.seasons then
++		return nil
++	end
++	local now = Sky.now()
++	local out: { RollMath.Row }? = nil
++	for season, rows in events :: { [string]: { RollMath.Row } } do
++		if SkyEvents.seasonOpen(c.skyEvents, season, now) then
++			local list = out or {}
++			out = list
++			for _, row in rows do
++				table.insert(list, row)
++			end
++		end
++	end
++	return out
++end
++
+ -- The single source of truth for (player, layer, snack).
+ local function computeFinals(player: Player, layerId: string, snackId: string, extra: number?, lastLevel: boolean?, extraPaid: boolean?): ({ Odds.Final }, number, boolean)
+ 	local luck, paidLuck = luckFor(player, snackId, extra, extraPaid)
+@@ -186,7 +209,7 @@ local function computeFinals(player: Player, layerId: string, snackId: string, e
+ 	if rarestFirst() then
+ 		local rows, hasRarest = rowsFor(layerId, lastLevel)
+ 		local pity = if hasRarest then { [rarestRow[layerId].id] = pityMult(player, layerId) } else nil
+-		return RollMath.finals(rows, luck, pity) :: any, luck, paidLuck
++		return RollMath.eventFinals(eventRowsNow(), rows, luck, pity, c.roll.eventLuckCap) :: any, luck, paidLuck
+ 	end
+ 	-- off by default: the same animals on every level
+ 	local held = c.levels and c.levels.holdRarestToLastLevel == true and lastLevel == false and heldTables[layerId]
+@@ -277,16 +300,21 @@ function DenService.Roll(player: Player, layerId: string, snackId: string, biome
+ 	local c = config()
+ 	local mutations, ev = mutationsNow()
+ 	local species, rarity, p, luck, paidLuck, pity
++	local seasonal = false
+ 	if rarestFirst() then
+ 		luck, paidLuck = luckFor(player, snackId, biomeLuck)
+ 		local rows, hasRarest = rowsFor(layerId, lastLevel)
+ 		local rarest = rarestRow[layerId]
+ 		pity = if hasRarest then pityMult(player, layerId) else 1
+-		local row, chance = RollMath.pick(rows, luck, rng, c.roll.step, if hasRarest then { [rarest.id] = pity } else nil)
++		-- Christmas 2026: a season's event animals first (RollMath.eventPick; the same walk as eventFinals, so the odds
++		-- shown are the odds rolled)
++		local row, chance
++		row, chance, seasonal = RollMath.eventPick(eventRowsNow(), rows, luck, rng, c.roll.step, if hasRarest then { [rarest.id] = pity } else nil, c.roll.eventLuckCap)
+ 		species, rarity, p = row.id, row.tier or c.animals[row.id].rarity, chance
+-		-- the pity counts the rarest animal's chance without pity; catching it starts the count again
++		-- the pity counts the rarest animal's chance without pity; catching it starts the count again. A catch on the
++		-- event list never reached the biome's walk, so it leaves the count as it is.
+ 		local profile = PlayerData.Get(player)
+-		if hasRarest and profile and type(profile.Data.Pity) == "table" then
++		if hasRarest and not seasonal and profile and type(profile.Data.Pity) == "table" then
+ 			profile.Data.Pity[layerId] = if row.id == rarest.id then nil else pityProgress(player, layerId) + RollMath.chance(rarest.oneIn, RollMath.luckOf(rarest, luck))
+ 		end
+ 	else
+@@ -310,6 +338,7 @@ function DenService.Roll(player: Player, layerId: string, snackId: string, biome
+ 		chance = p,
+ 		tag = if c.roll and p > 0 then RollMath.tag(1 / p, c.roll.tags) else nil,
+ 		pity = pity,
++		seasonal = if seasonal then true else nil,
+ 	}
+ end
+ 
+@@ -363,6 +392,7 @@ function DenService.GetDisplayOdds(player: Player, snackId: string, previewName:
+ 			local rows = Odds.Shown(finals)
+ 			for i, row in rows :: { any } do
+ 				row.name = c.animals[row.id].name
++				row.event = (finals[i] :: any).event -- Christmas 2026: true on a season's event animal (walked first)
+ 				if byRarest then
+ 					-- D3: the animal's base odds (x1 luck, before anything rarer is caught) and its chance for this player
+ 					row.base = `1 in {RollMath.format((finals[i] :: any).oneIn)}`
+@@ -540,7 +570,8 @@ function DenService.Init(newConfig: Config)
+ 	end
+ 	heldTables = DenTables.build(withoutRarest, newConfig.rarities, newConfig.rarityOrder, newConfig.animals)
+ 	assert(next(tables) ~= nil, "DenService: at least one layer needs tiers")
+-	mutationTiers = DenTables.traits("Mutations", newConfig.mutations)
++	-- Christmas 2026: an event-only mutation (Peppermint) is left out here; it rolls only in its own event's table
++	mutationTiers = DenTables.traits("Mutations", SkyEvents.plain(newConfig.mutations))
+ 	SkyEvents.validate(newConfig.sky, newConfig.skyEvents, newConfig.mutations)
+ 	for _, ev in newConfig.skyEvents.events do
+ 		eventTiers[ev.id] = DenTables.traits(`Mutations ({ev.name})`, SkyEvents.boosted(newConfig.mutations, ev.mutation, newConfig.skyEvents.boost))
+@@ -554,6 +585,17 @@ function DenService.Init(newConfig: Config)
+ 		-- D3: the rarest-first tables, checked in both modes so the switch can never be flipped onto a bad table
+ 		local R = newConfig.roll
+ 		RollMath.validate(R, R.tables)
++		-- Christmas 2026: each season's event animals, walked before the biome's roll while the season is open
++		for season, rows in R.events or {} do
++			local seasons = newConfig.skyEvents and newConfig.skyEvents.seasons
++			assert(seasons and seasons[season], `DenService: Roll.events names season {season}, which SkyEvents.seasons lacks`)
++			for _, row in rows do
++				assert(newConfig.animals[row.id], `DenService: event animal {row.id} is not in GameConfig.Animals`)
++				assert(type(row.oneIn) == "number" and row.oneIn >= 1 and (R.maxOneIn == nil or row.oneIn <= R.maxOneIn), `DenService: event animal {row.id} needs oneIn from 1 to Roll.maxOneIn`)
++				assert(not row.fallback, `DenService: event animal {row.id} cannot be a fallback (the biome's walk runs after the list)`)
++			end
++		end
++		assert(R.eventLuckCap == nil or (type(R.eventLuckCap) == "number" and R.eventLuckCap >= 1), "DenService: Roll.eventLuckCap must be >= 1 (or nil: no cap)")
+ 		for id in tables do
+ 			local rows = R.tables[id]
+ 			assert(rows, `DenService: biome {id} has no GameConfig.Roll table`)
+diff --git a/src/Server/Game/Services/DiveService.luau b/src/Server/Game/Services/DiveService.luau
+index 261b1ab..bee0792 100644
+--- a/src/Server/Game/Services/DiveService.luau
++++ b/src/Server/Game/Services/DiveService.luau
+@@ -129,6 +129,7 @@ export type Den = {
+ 	p: number?, -- the rolled chance of this animal (nil for a scripted grant)
+ 	chance: number?, -- D3: the animal's own chance on its roll (its 1 in N), for the server-wide announce
+ 	tag: string?, -- D3: what the catch earns (GameConfig.Roll.tags)
++	biome: number?, -- Christmas 2026: an event animal's den keeps its biome (it earns that biome's income)
+ }
+ 
+ export type Coax = { index: number, startedAt: number, class: string, easy: boolean }
+@@ -287,6 +288,7 @@ local function addDens(player: Player, dive: Dive, layerIndex: number, from: num
+ 				species = roll.species, rarity = roll.rarity,
+ 				paid = roll.paid, mutation = roll.mutation, size = roll.size, easy = false, state = "Waiting",
+ 				p = roll.p, chance = roll.chance, tag = roll.tag,
++				biome = if roll.seasonal then layerIndex else nil,
+ 			}
+ 		end
+ 		table.insert(dive.dens, den)
+@@ -501,7 +503,7 @@ function DiveService.Carry(player: Player, dive: Dive, den: Den): boolean
+ 		species = den.species,
+ 		rarity = den.rarity,
+ 		paid = den.paid,
+-		traits = { M = den.mutation, S = den.size },
++		traits = { M = den.mutation, S = den.size, B = den.biome },
+ 	})
+ 	player:SetAttribute("Carried", #dive.carried)
+ 	if den.chance then
+@@ -566,7 +568,8 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone:
+ 		species = roll.species,
+ 		rarity = roll.rarity,
+ 		paid = roll.paid,
+-		traits = { M = roll.mutation, S = roll.size },
++		-- Christmas 2026: an event animal keeps the biome it was caught in (it earns that biome's income)
++		traits = { M = roll.mutation, S = roll.size, B = if roll.seasonal then dive.target else nil },
+ 	})
+ 	-- Depth stays 0: the player stays at the rim, so nobody draws a floor for them down the pit.
+ 	player:SetAttribute("Charging", false)
+@@ -584,7 +587,7 @@ local function strikeShovelDrop(player: Player, dive: Dive, profile: any, zone:
+ 	-- The card (D1): NEW! when the species is not in the player's Index yet (it is added when the dive ends, before the
+ 	-- next throw can start), what it earns a second on the plot (with the Habitat), and where it goes (a free spot, else
+ 	-- the backpack; the start made sure one of them has room).
+-	local traits = { M = roll.mutation, S = roll.size }
++	local traits = { M = roll.mutation, S = roll.size, B = if roll.seasonal then dive.target else nil }
+ 	return Net.ok({
+ 		diveId = dive.id, zone = zone.id, headStart = headStart, target = dive.target, snack = snack, startDepth = depth,
+ 		dens = {}, open = dive.open, capacity = dive.capacity, seconds = 0,
+diff --git a/src/Server/Game/Services/SeasonService.luau b/src/Server/Game/Services/SeasonService.luau
+new file mode 100644
+index 0000000..3718d2a
+--- /dev/null
++++ b/src/Server/Game/Services/SeasonService.luau
+@@ -0,0 +1,108 @@
++--!strict
++-- Dig for Animals: SeasonService (server)
++-- Install: ServerScriptService/Game/Services/SeasonService (ModuleScript)
++--
++-- Christmas 2026 (wired after the launch switch, for the Dec 24 update): opens and closes a season's world look at its
++-- window's edges (GameConfig.Seasons, by the sky's clock: Shared/Sky.now, so the Studio DevTools' SkyOffset can test it).
++-- The world chat's switch does the look (art/world/handover/xmas/HANDOVER.md, step 3):
++-- require(ServerStorage.WorldXmas.XmasHub).set(true / false) colours the hub's ground white, hides the fence bunting,
++-- moves the `_Christmas` dressing (caps, lights, tree, gifts, roof snow) into Workspace.World and sets the attribute
++-- Season = "Winter" on ReplicatedStorage.WorldAmbience (AmbienceController lays BiomeAmbience.seasons.Winter over the
++-- Surface light). Calling it twice changes nothing; it returns a one-line report.
++-- Also sets the ReplicatedStorage attribute `Season_<id>` (true while open) for the client (the Index's event section).
++-- The event animals and the Snowfall event read the window themselves (DenService, SkyEvents); nothing here touches
++-- the roll.
++--   SeasonService.Init({ seasons = GameConfig.Seasons, hubs = { [seasonId] = { folder, module } } })
++--   SeasonService.Start()          checks every `everySeconds` (5): a server that starts inside a window switches at once
++--   SeasonService.IsOpen(id)       the season's state as this service last set it
++-- A missing hub (the world pieces not in the place) is reported once and skipped: the roll and the snow still run.
++-- Status: reviewed, not run.
++
++local ReplicatedStorage = game:GetService("ReplicatedStorage")
++local ServerStorage = game:GetService("ServerStorage")
++
++local Sky = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Sky"))
++
++local SeasonService = {}
++
++type Hub = { folder: string, module: string }
++type Config = { seasons: { [string]: { from: number, to: number } }, hubs: { [string]: Hub }?, everySeconds: number? }
++
++local cfg: Config? = nil
++local state: { [string]: boolean } = {}
++local warned: { [string]: boolean } = {}
++
++function SeasonService.Init(config: Config)
++	assert(type(config.seasons) == "table", "SeasonService: needs GameConfig.Seasons")
++	for id, s in config.seasons do
++		assert(type(s.from) == "number" and type(s.to) == "number" and s.from < s.to, `SeasonService: season {id} needs from < to (Unix seconds)`)
++	end
++	for id, hub in config.hubs or {} do
++		assert(config.seasons[id], `SeasonService: hub for unknown season {id}`)
++		assert(type(hub.folder) == "string" and type(hub.module) == "string", `SeasonService: hub {id} needs folder and module names`)
++	end
++	cfg = config
++end
++
++local function switchHub(id: string, on: boolean)
++	local hub = cfg and cfg.hubs and cfg.hubs[id]
++	if not hub then
++		return
++	end
++	local folder = ServerStorage:FindFirstChild(hub.folder)
++	local module = folder and folder:FindFirstChild(hub.module)
++	if not (module and module:IsA("ModuleScript")) then
++		if not warned[id] then
++			warned[id] = true
++			warn(`[SeasonService] ServerStorage.{hub.folder}.{hub.module} is missing: season {id} has no world look`)
++		end
++		return
++	end
++	local ok, result = pcall(function()
++		return (require(module) :: any).set(on)
++	end)
++	if ok then
++		print(`[SeasonService] {id}: {result}`)
++	else
++		warn(`[SeasonService] {id}: the world switch failed: {result}`)
++	end
++end
++
++local function check()
++	local c = cfg :: Config
++	local now = Sky.now()
++	for id, s in c.seasons do
++		local open = now >= s.from and now < s.to
++		local before = state[id]
++		if before ~= open then
++			state[id] = open
++			ReplicatedStorage:SetAttribute(`Season_{id}`, open)
++			-- a server that starts outside the window leaves the world as the place was saved (the world chat saves it
++			-- with the switch off); it switches when the window opens, and back when it closes
++			if open or before == true then
++				switchHub(id, open)
++			end
++		end
++	end
++end
++
++function SeasonService.Start()
++	assert(cfg, "SeasonService.Init has not run")
++	check()
++	local every = (cfg :: Config).everySeconds or 5
++	task.spawn(function()
++		while true do
++			task.wait(every)
++			local ok, err = pcall(check)
++			if not ok then
++				warn(`[SeasonService] check failed: {err}`)
++			end
++		end
++	end)
++end
++
++function SeasonService.IsOpen(id: string): boolean
++	return state[id] == true
++end
++
++return SeasonService
+diff --git a/src/Server/Main.server.luau b/src/Server/Main.server.luau
+index 270d14b..8dceeae 100644
+--- a/src/Server/Main.server.luau
++++ b/src/Server/Main.server.luau
+@@ -154,6 +154,9 @@ GuideService.Init({ guide = GameConfig.Guide, rates = Guards.rates })
+ require(Services.FunnelService).Init(GameConfig.Funnel)
+ -- S5: the launch codes (DIGIN, MERRYDIG, 1KLIKES held); the list is server-only (ServerStorage.LihFolkSecrets)
+ require(Services.CodeService).Init((require(game:GetService("ServerStorage"):WaitForChild("LihFolkSecrets")) :: any).Codes)
++-- Christmas 2026: the snowy hub on and off at the season's window edges (the world chat's XmasHub switch)
++local SeasonService = require(Services.SeasonService)
++SeasonService.Init({ seasons = GameConfig.Seasons, hubs = GameConfig.SeasonHubs })
+ 
+ -- Round 24's paid items (Max, 2026-12-05). Their config is checked against the Receipts products first; each service
+ -- registers its slice, its receipt grants and its prompt checks, so they stay before Receipts.Start.
+@@ -237,3 +240,4 @@ Receipts.Start()
+ 
+ -- 5. Load players last
+ PlayerData.Start()
++SeasonService.Start()
+diff --git a/src/Shared/GameConfig.luau b/src/Shared/GameConfig.luau
+index 374f6e0..f5dab48 100644
+--- a/src/Shared/GameConfig.luau
++++ b/src/Shared/GameConfig.luau
+@@ -381,6 +381,72 @@ for _, biome in GameConfig.Biomes do
+ 	GameConfig.Roll.tables[biome.id] = rows
+ end
+ 
++---------------------------------------------------------------------------
++-- Christmas 2026 (Max's picks of 2026-12-09; the values below approved by Max 2026-12-18 through the master chat, and
++-- shipped with the Dec 20 switch, "lets try to publish it earlier than 23 december"). Everything here is shut outside
++-- its season's window, so the build goes live days before the window opens.
++--   Seasons.<id>   { from, to }: Unix seconds (UTC), `from` inclusive, `to` exclusive, read against the server time
++--                  (Workspace:GetServerTimeNow()), so every server and client agrees.
++--   EventAnimals   the event's own animals (art/animals_stud/events.csv; the animals chat, Max approved 2026-12-09).
++--                  While the season is open, every find in any biome first walks this list, rarest first, each caught
++--                  with chance min(1, luck / N) (RollMath.eventPick); the first success wins, else the biome's own roll
++--                  runs as before. `lucky` follows Roll.luckyFrom: the Gingerbread Bear (Epic) and the Candy Cane Serpent
++--                  (Legendary) take the throw's luck; the Frost Fox and the Jingle Reindeer roll at x1 (Max, 2026-12-09:
++--                  "Luck on Bear + Serpent"). No pity on this list; the biome's pity counts on as before.
++--   Roll.eventLuckCap  the most luck the event list takes (Max, 2026-12-18: 10; the Bear at best 1 in 100, the
++--                  Serpent 1 in 1,000). Without a cap, luck of 1,000 makes the Bear certain and 10,000 the Serpent (a
++--                  Rainbow Cake throw reaches about 16,000), and then no biome animal can come at all.
++--   Income         an event animal has no biome: it earns the biome it was caught in x its tier (the catch keeps that
++--                  biome as traits.B; IncomeMath.income), so a Frost Fox from Void Isles earns like a Void Isles
++--                  Uncommon. Game code's call on the animals chat's proposal.
++-- After the window the four never drop again; owned ones stay and keep earning.
++---------------------------------------------------------------------------
++GameConfig.Seasons = {
++	-- Max, 2026-12-18: Dec 24 00:00 Swedish time (2026-12-23 23:00 UTC) to Jan 7 at the same hour (2027-01-06 23:00
++	-- UTC), two weeks. The MERRYDIG code opens at `from` too (LihFolkSecrets reads it).
++	Christmas2026 = { from = 1798066800, to = 1799276400 },
++} :: { [string]: { from: number, to: number } }
++-- The world look each season switches at its window's edges (SeasonService): ServerStorage.<folder>.<module>.set(on),
++-- the world chat's switch (art/world/handover/xmas/HANDOVER.md).
++GameConfig.SeasonHubs = {
++	Christmas2026 = { folder = "WorldXmas", module = "XmasHub" },
++} :: { [string]: { folder: string, module: string } }
++-- Whether season `id` is open at server time `t` (unknown season: false).
++function GameConfig.SeasonOpen(id: string, t: number): boolean
++	local s = GameConfig.Seasons[id]
++	return s ~= nil and t >= s.from and t < s.to
++end
++
++GameConfig.EventAnimals = {
++	{ id = "CandyCaneSerpent", title = "Candy Cane Serpent", season = "Christmas2026", tier = "Legendary", oneIn = 10000, color = { 214, 18, 40 } },
++	{ id = "GingerbreadBear", title = "Gingerbread Bear", season = "Christmas2026", tier = "Epic", oneIn = 1000, color = { 176, 110, 60 } },
++	{ id = "JingleReindeer", title = "Jingle Reindeer", season = "Christmas2026", tier = "Rare", oneIn = 150, color = { 140, 90, 60 } },
++	{ id = "FrostFox", title = "Frost Fox", season = "Christmas2026", tier = "Uncommon", oneIn = 20, color = { 235, 240, 250 } },
++}
++GameConfig.Roll.events = {} :: { [string]: { any } } -- season id -> its RollMath rows (no fallback row: RollMath.eventPick)
++GameConfig.Roll.eventLuckCap = 10
++for _, row in GameConfig.EventAnimals do
++	assert(GameConfig.Seasons[row.season], `GameConfig.EventAnimals: {row.id} names unknown season {row.season}`)
++	assert(not GameConfig.Animals[row.id], `GameConfig.EventAnimals: {row.id} is already a roster animal`)
++	local incomeByLayer = {}
++	for i, layerIncome in GameConfig.Economy.layerIncome do
++		incomeByLayer[i] = layerIncome * GameConfig.Economy.rarityIncome[row.tier]
++	end
++	GameConfig.Animals[row.id] = {
++		name = row.title,
++		event = row.season, -- no `layer`: it belongs to no biome
++		rarity = row.tier,
++		color = row.color,
++		income = incomeByLayer[1], -- the lowest it earns (biome 1); a caught one earns incomeByLayer[its traits.B]
++		incomeByLayer = incomeByLayer,
++		releaseCoins = incomeByLayer[1] * GameConfig.Economy.releaseCoinsPerIncome,
++	}
++	GameConfig.Roll.oneIn[row.id] = row.oneIn
++	local rows = GameConfig.Roll.events[row.season] or {}
++	GameConfig.Roll.events[row.season] = rows
++	table.insert(rows, { id = row.id, tier = row.tier, oneIn = row.oneIn, lucky = GameConfig.Roll.isLucky(row.tier) })
++end
++
+ -- Placeholder biomes for economy sim v2 only (D1: "30 levels"): src/Dev/EconomySimV2 continues the last world biome's
+ -- band below it for each entry (128 studs, an 8-stud crust); the game never reads them. Empty since 2026-12-12: the
+ -- world has all ten biomes (Void Isles became row 10), so the 30 levels are all the world's own.
+@@ -941,6 +1007,11 @@ GameConfig.Mutations = {
+ 	{ id = "Shadow", name = "Shadow", weight = 0.3, income = 7, lucky = false, color = { 70, 50, 100 } },
+ 	{ id = "Rainbow", name = "Rainbow", weight = 0.2, income = 10, lucky = false, color = { 255, 90, 200 } },
+ 	{ id = "Cosmic", name = "Cosmic", weight = 0.1, income = 15, lucky = false, color = { 150, 90, 255 } },
++	-- Christmas 2026 (Max, 2026-12-11; the VFX chat's colour): `eventOnly` rows roll only while their own sky event runs
++	-- (Snowfall, in the Christmas season), at weight x SkyEvents.boost; every other table leaves them out (SkyEvents.plain
++	-- and SkyEvents.boosted), so the other rows' weights still sum to 100. Weight 1.5 and income x5.5 approved by Max
++	-- 2026-12-18: 1.5 x 4 makes about 1 find in 18 Peppermint while it snows; income between Electric and Diamond.
++	{ id = "Peppermint", name = "Peppermint", weight = 1.5, income = 5.5, lucky = false, color = { 214, 18, 40 }, eventOnly = true },
+ }
+ 
+ ---------------------------------------------------------------------------
+@@ -1012,7 +1083,12 @@ GameConfig.SkyEvents = {
+ 		{ id = "Eclipse", name = "Eclipse", mutation = "Shadow", when = "Day", weight = 1 },
+ 		{ id = "RainbowSky", name = "Rainbow Sky", mutation = "Rainbow", when = "Day", weight = 1 },
+ 		{ id = "MeteorShower", name = "Meteor Shower", mutation = "Cosmic", when = "Night", weight = 1 },
++		-- Christmas 2026 (VFX chat's snow and look, Max approved 2026-12-11): `season` keeps an event out of every slot
++		-- that does not lie wholly inside that season's window (SkyEvents), so the chain of events before the window is
++		-- the one without it. Weight 2 (Max, 2026-12-18): about one slot in five while the season is open.
++		{ id = "Snowfall", name = "Snowfall", mutation = "Peppermint", when = "Any", weight = 2, season = "Christmas2026" },
+ 	},
++	seasons = GameConfig.Seasons, -- the windows `season` names (GameConfig.Seasons, above)
+ }
+ 
+ GameConfig.Sizes = {
+diff --git a/src/Shared/Pure/IncomeMath.luau b/src/Shared/Pure/IncomeMath.luau
+index 5d79357..06d758e 100644
+--- a/src/Shared/Pure/IncomeMath.luau
++++ b/src/Shared/Pure/IncomeMath.luau
+@@ -9,7 +9,9 @@
+ 
+ local IncomeMath = {}
+ 
+-export type Traits = { M: string?, S: string? }
++-- B (Christmas 2026): the biome an event animal was caught in; it earns that biome's income for its tier
++-- (GameConfig.EventAnimals, animal.incomeByLayer). Other animals carry no B.
++export type Traits = { M: string?, S: string?, B: number? }
+ export type TraitDef = { id: string, income: number }
+ 
+ -- { {id=..}, ... } -> { [id] = entry }
+@@ -22,8 +24,14 @@ function IncomeMath.byId(list: { any }): { [string]: any }
+ end
+ 
+ -- income = animal.income * min(mutation multiplier * size multiplier, traitCap).
+--- Unknown or missing traits count as x1, so old saves never break.
+-function IncomeMath.income(animal: { income: number }, traits: Traits?, mutations: { [string]: TraitDef }, sizes: { [string]: TraitDef }, traitCap: number?): number
++-- Unknown or missing traits count as x1, so old saves never break. An event animal (incomeByLayer) earns its caught
++-- biome's row (traits.B); without a known B it earns its `income` (biome 1's).
++function IncomeMath.income(animal: { income: number, incomeByLayer: { number }? }, traits: Traits?, mutations: { [string]: TraitDef }, sizes: { [string]: TraitDef }, traitCap: number?): number
++	local base = animal.income
++	local byLayer = animal.incomeByLayer
++	if byLayer and traits and type(traits.B) == "number" and byLayer[traits.B] then
++		base = byLayer[traits.B]
++	end
+ 	local factor = 1
+ 	if traits then
+ 		local mutation = traits.M and mutations[traits.M]
+@@ -38,7 +46,7 @@ function IncomeMath.income(animal: { income: number }, traits: Traits?, mutation
+ 	if traitCap and factor > traitCap then
+ 		factor = traitCap
+ 	end
+-	return animal.income * factor
++	return base * factor
+ end
+ 
+ -- Whole coins for releasing an animal (at least 1).
+diff --git a/src/Shared/Pure/RollMath.luau b/src/Shared/Pure/RollMath.luau
+index 7893ee4..a39b107 100644
+--- a/src/Shared/Pure/RollMath.luau
++++ b/src/Shared/Pure/RollMath.luau
+@@ -27,12 +27,20 @@
+ --   tag(oneIn, tags)                  the catch's tag by the animal's 1 in N (nil below the first threshold)
+ --   stretch(luck, top, oldTop)        a ladder value moved so oldTop becomes top and x1 stays x1 (two decimals)
+ --   validate(R, tables)               errors on a bad GameConfig.Roll or table
++-- Christmas 2026 (the animals chat's event roll spec, Max approved 2026-12-09): while a season is open, its event list
++-- is walked first, rarest first, each row caught with min(1, luck / N) (lucky = false: x1); the first success wins and
++-- the biome's own walk runs only if none is caught. No fallback and no pity on the event list.
++--   eventFinals(events, rows, luck, pity?, cap?)   finals() with the event list in front: the event rows' chances, and
++--                                     the biome's finals x what the event list leaves (sums to 1); event rows carry
++--                                     event = true. `cap`: the most luck the event rows take (GameConfig.Roll.eventLuckCap)
++--   eventPick(events, rows, luck, rng, step, pity?, cap?)  the same walk as a roll: (row, its chance in eventFinals,
++--                                     caught on the event list)
+ -- Status: specs in tests/RollMath.spec.luau.
+ 
+ local RollMath = {}
+ 
+ export type Row = { id: string, oneIn: number, tier: string?, fallback: boolean?, lucky: boolean? }
+-export type Final = { id: string, tier: string, rank: number, p: number, oneIn: number }
++export type Final = { id: string, tier: string, rank: number, p: number, oneIn: number, event: boolean? }
+ 
+ -- The walk (rarest first; ties keep their listed order) and the fallback.
+ function RollMath.order(rows: { Row }): ({ Row }, Row)
+@@ -90,6 +98,47 @@ function RollMath.finals(rows: { Row }, luck: number, pity: { [string]: number }
+ 	return out
+ end
+ 
++-- The event list's walk: rarest first, ties in their listed order; every row is walked (there is no fallback).
++local function eventWalk(events: { Row }): { Row }
++	local walk = table.clone(events)
++	local index: { [Row]: number } = {}
++	for i, row in walk do
++		index[row] = i
++	end
++	table.sort(walk, function(a: Row, b: Row): boolean
++		if a.oneIn ~= b.oneIn then
++			return a.oneIn > b.oneIn
++		end
++		return index[a] < index[b]
++	end)
++	return walk
++end
++
++function RollMath.eventFinals(events: { Row }?, rows: { Row }, luck: number, pity: { [string]: number }?, cap: number?): { Final }
++	local out = RollMath.finals(rows, luck, pity)
++	if not events or #events == 0 then
++		return out
++	end
++	local eventLuck = math.min(luck, cap or math.huge)
++	local survive = 1
++	local walked: { Final } = {}
++	for _, row in eventWalk(events) do
++		local c = RollMath.chance(row.oneIn, RollMath.luckOf(row, eventLuck))
++		table.insert(walked, { id = row.id, tier = row.tier or "", rank = 0, p = survive * c, oneIn = row.oneIn, event = true })
++		survive *= 1 - c
++	end
++	for _, f in out do
++		f.p *= survive
++	end
++	-- after the biome's rows, commonest first like them
++	for i = #walked, 1, -1 do
++		local f = walked[i]
++		f.rank = #out + 1
++		table.insert(out, f)
++	end
++	return out
++end
++
+ function RollMath.steps(c: number, step: number): { number }
+ 	local out: { number } = {}
+ 	if c <= 0 then
+@@ -133,6 +182,22 @@ function RollMath.pick(rows: { Row }, luck: number, rng: any, step: number, pity
+ 	return fallback, survive
+ end
+ 
++function RollMath.eventPick(events: { Row }?, rows: { Row }, luck: number, rng: any, step: number, pity: { [string]: number }?, cap: number?): (Row, number, boolean)
++	local survive = 1
++	if events then
++		local eventLuck = math.min(luck, cap or math.huge)
++		for _, row in eventWalk(events) do
++			local c = RollMath.chance(row.oneIn, RollMath.luckOf(row, eventLuck))
++			if RollMath.draw(c, rng, step) then
++				return row, survive * c, true
++			end
++			survive *= 1 - c
++		end
++	end
++	local row, p = RollMath.pick(rows, luck, rng, step, pity)
++	return row, survive * p, false
++end
++
+ function RollMath.depthLuck(perLevel: number, level: number, through: number): number
+ 	return perLevel ^ (math.max(level, 1) - 1 + math.clamp(through, 0, 1))
+ end
+diff --git a/src/Shared/Pure/SkyEvents.luau b/src/Shared/Pure/SkyEvents.luau
+index 41465fc..cf13a9c 100644
+--- a/src/Shared/Pure/SkyEvents.luau
++++ b/src/Shared/Pure/SkyEvents.luau
+@@ -13,23 +13,49 @@
+ --   pick(E, n)              slot n's event definition
+ --   boosted(rows, mutation, boost)   the mutation rows with one row's weight x boost, normalised to 100 again
+ --   find(S, E, t, id, days) the first time from t (within `days` days) that event `id` starts, or nil
++--   plain(rows)             the mutation rows without the event-only ones (the table while no event runs)
++--   seasonOpen(E, id, t)    whether season `id` (E.seasons) is open at time t
+ --   validate(S, E, mutations)
++-- Christmas 2026: an event with `season` is left out of every slot that does not lie wholly inside that season's window
++-- (so the chain before the window is the chain without it, and nothing of it runs past the end), and a mutation row with
++-- `eventOnly` rolls only under its own event.
+ -- Status: specs in tests/SkyEvents.spec.luau.
+ 
+ local SkyClock = require(script.Parent.SkyClock)
+ 
+ local SkyEvents = {}
+ 
+-export type Event = { id: string, name: string, mutation: string, when: string, weight: number }
++export type Event = { id: string, name: string, mutation: string, when: string, weight: number, season: string? }
+ export type Running = { id: string, name: string, mutation: string, boost: number, slot: number, startsAt: number, endsAt: number }
+ 
+--- The raw pick for slot n among the events allowed in its phase, leaving out `skip`.
+-local function draw(E: any, n: number, skip: string?): Event
++function SkyEvents.seasonOpen(E: any, id: string, t: number): boolean
++	local s = E.seasons and E.seasons[id]
++	return s ~= nil and t >= s.from and t < s.to
++end
++
++-- When slot n starts (nil without the clock: then no season event can run in it).
++local function slotStart(S: any?, E: any, n: number): number?
++	if not S then
++		return nil
++	end
++	local k = n % #E.slots + 1
++	local day = (n - (k - 1)) // #E.slots
++	return S.epoch + day * SkyClock.length(S) + E.slots[k].at
++end
++
++-- An event may run in a slot from t for `seconds`: no season, or the whole slot inside its season's window.
++local function inSeason(E: any, ev: Event, t: number?, seconds: number): boolean
++	return ev.season == nil or (t ~= nil and SkyEvents.seasonOpen(E, ev.season, t) and SkyEvents.seasonOpen(E, ev.season, t + seconds - 1))
++end
++
++-- The raw pick for slot n among the events allowed in its phase (and season), leaving out `skip`.
++local function draw(E: any, n: number, skip: string?, S: any?): Event
+ 	local slot = E.slots[n % #E.slots + 1]
++	local t = slotStart(S, E, n)
+ 	local allowed: { Event } = {}
+ 	local total = 0
+ 	for _, ev in E.events do
+-		if (ev.when == "Any" or ev.when == slot.when) and ev.id ~= skip and ev.weight > 0 then
++		if (ev.when == "Any" or ev.when == slot.when) and ev.id ~= skip and ev.weight > 0 and inSeason(E, ev, t, slot.seconds) then
+ 			table.insert(allowed, ev)
+ 			total += ev.weight
+ 		end
+@@ -45,21 +71,23 @@ local function draw(E: any, n: number, skip: string?): Event
+ 	return allowed[#allowed]
+ end
+ 
+--- The chain's cache: the last slot walked and its event, for one config table.
++-- The chain's cache: the last slot walked and its event, for one config table and clock.
+ local cacheE: any = nil
++local cacheS: any = nil
+ local cacheN = -1
+ local cacheEvent: Event? = nil
+ 
+-function SkyEvents.pick(E: any, n: number): Event
++-- S (the clock, GameConfig.Sky) dates each slot for the season rule; without it no season event is picked.
++function SkyEvents.pick(E: any, n: number, S: any?): Event
+ 	if n < 0 then
+-		return draw(E, n, nil) -- before the epoch: no chain (never shown in play)
++		return draw(E, n, nil, S) -- before the epoch: no chain (never shown in play)
+ 	end
+-	if cacheE ~= E or n < cacheN then
+-		cacheE, cacheN, cacheEvent = E, -1, nil
++	if cacheE ~= E or cacheS ~= S or n < cacheN then
++		cacheE, cacheS, cacheN, cacheEvent = E, S, -1, nil
+ 	end
+ 	while cacheN < n do
+ 		cacheN += 1
+-		cacheEvent = draw(E, cacheN, if cacheEvent then cacheEvent.id else nil)
++		cacheEvent = draw(E, cacheN, if cacheEvent then cacheEvent.id else nil, S)
+ 	end
+ 	return cacheEvent :: Event
+ end
+@@ -67,7 +95,7 @@ end
+ local function running(S: any, E: any, day: number, k: number): Running
+ 	local slot = E.slots[k]
+ 	local n = day * #E.slots + (k - 1)
+-	local ev = SkyEvents.pick(E, n)
++	local ev = SkyEvents.pick(E, n, S)
+ 	local startsAt = S.epoch + day * SkyClock.length(S) + slot.at
+ 	return { id = ev.id, name = ev.name, mutation = ev.mutation, boost = E.boost, slot = n, startsAt = startsAt, endsAt = startsAt + slot.seconds }
+ end
+@@ -105,11 +133,26 @@ function SkyEvents.find(S: any, E: any, t: number, id: string, days: number): nu
+ 	return nil
+ end
+ 
+--- The rows with `mutation`'s weight x boost, all scaled so they sum to 100 again.
++-- The mutation rows without the event-only ones: the table while no event (or another event) runs.
++function SkyEvents.plain(rows: { any }): { any }
++	local out = {}
++	for _, row in rows do
++		if not row.eventOnly then
++			table.insert(out, row)
++		end
++	end
++	return out
++end
++
++-- The rows with `mutation`'s weight x boost, all scaled so they sum to 100 again. An event-only row stays in only
++-- when it is the boosted one (its own event).
+ function SkyEvents.boosted(rows: { any }, mutation: string, boost: number): { any }
+ 	local out = {}
+ 	local total = 0
+ 	for _, row in rows do
++		if row.eventOnly and row.id ~= mutation then
++			continue
++		end
+ 		local copy = table.clone(row)
+ 		if copy.id == mutation then
+ 			copy.weight *= boost
+@@ -151,12 +194,27 @@ function SkyEvents.validate(S: any, E: any, mutations: { any })
+ 		assert(byId[ev.mutation] and ev.mutation ~= "None", `GameConfig.SkyEvents: {ev.id} boosts unknown mutation {ev.mutation}`)
+ 		assert(ev.when == "Any" or phaseOf[ev.when], `GameConfig.SkyEvents: {ev.id}.when must be "Any" or a phase`)
+ 		assert(type(ev.weight) == "number" and ev.weight >= 0, `GameConfig.SkyEvents: {ev.id} needs a weight`)
++		if ev.season ~= nil then
++			local s = E.seasons and E.seasons[ev.season]
++			assert(s and type(s.from) == "number" and type(s.to) == "number" and s.from < s.to, `GameConfig.SkyEvents: {ev.id} names season {ev.season}, which needs \{ from, to \} in SkyEvents.seasons`)
++		end
++	end
++	-- an event-only mutation needs an event of its own, and only that event may boost it
++	local boostedBy: { [string]: number } = {}
++	for _, ev in E.events do
++		boostedBy[ev.mutation] = (boostedBy[ev.mutation] or 0) + 1
++	end
++	for _, row in mutations do
++		if row.eventOnly then
++			assert(row.id ~= "None", "GameConfig.Mutations: the plain outcome cannot be event-only")
++			assert(boostedBy[row.id] == 1, `GameConfig.Mutations: event-only {row.id} needs exactly one sky event`)
++		end
+ 	end
+ 	-- every slot needs at least two possible events, or "never twice in a row" could not hold
+ 	for i, slot in E.slots do
+ 		local count = 0
+ 		for _, ev in E.events do
+-			if (ev.when == "Any" or ev.when == slot.when) and ev.weight > 0 then
++			if (ev.when == "Any" or ev.when == slot.when) and ev.weight > 0 and ev.season == nil then
+ 				count += 1
+ 			end
+ 		end
+diff --git a/src/Shared/SkyLight.luau b/src/Shared/SkyLight.luau
+index 62c3a1a..0f23e74 100644
+--- a/src/Shared/SkyLight.luau
++++ b/src/Shared/SkyLight.luau
+@@ -104,6 +104,15 @@ SkyLight.events = {
+ 		grade = { Saturation = 0.25, Contrast = 0.12, TintColor = C(240, 230, 255) },
+ 		bloom = { Intensity = 0.8, Size = 28, Threshold = 1 },
+ 	},
++	-- Christmas 2026 (the VFX chat's values of 2026-12-11, approved by Max 2026-12-18; the snow itself is SnowfallFx,
++	-- approved 2026-12-11): soft Christmas snow, a cool haze and a warm top light, a little darker so the flakes read.
++	-- Gentler and warmer than Blizzard.
++	Snowfall = {
++		lighting = { Brightness = 1.7, ExposureCompensation = -0.25, ColorShift_Top = C(255, 236, 210), OutdoorAmbient = C(170, 182, 210), Ambient = C(140, 150, 180), ShadowSoftness = 0.5 },
++		atmosphere = { Density = 0.42, Offset = 0, Color = C(205, 215, 235), Decay = C(150, 165, 205), Haze = 1.4, Glare = 0.3 },
++		grade = { Brightness = 0, Saturation = 0.05, Contrast = 0.08, TintColor = C(242, 246, 255) },
++		bloom = { Intensity = 0.5, Size = 28, Threshold = 1.3 },
++	},
+ }
+ 
+ return SkyLight
+diff --git a/tests/Christmas.spec.luau b/tests/Christmas.spec.luau
+new file mode 100644
+index 0000000..d7fc168
+--- /dev/null
++++ b/tests/Christmas.spec.luau
+@@ -0,0 +1,339 @@
++--!nonstrict
++-- Dig for Animals spec: Christmas 2026. The event animals are walked first while the season is open (RollMath.eventFinals
++-- and eventPick, one walk for the odds and the roll; the event list's luck capped), the Snowfall event runs only in slots
++-- that lie wholly inside the window,
++-- Peppermint rolls only under Snowfall, and an event animal earns the biome it was caught in. Pure logic.
++-- Status: reviewed, not run (written 2026-12-18 for the Christmas wiring, Dec 21-23).
++local ReplicatedStorage = game:GetService("ReplicatedStorage")
++local Game = ReplicatedStorage:WaitForChild("Game")
++local RollMath = require(Game.Pure.RollMath)
++local SkyEvents = require(Game.Pure.SkyEvents)
++local SkyClock = require(Game.Pure.SkyClock)
++local IncomeMath = require(Game.Pure.IncomeMath)
++local DenTables = require(Game.Pure.DenTables)
++local GameConfig = require(Game.GameConfig)
++
++local R, S, E, M = GameConfig.Roll, GameConfig.Sky, GameConfig.SkyEvents, GameConfig.Mutations
++local SEASON = "Christmas2026"
++
++-- NextNumber answers `nums` in turn, then 0.999999 (every later draw fails); NextInteger always fails its step.
++local function scripted(nums: { number })
++	local n = 0
++	local rng = {}
++	function rng:NextInteger(_min: number, _max: number): number
++		return 2
++	end
++	function rng:NextNumber(): number
++		n += 1
++		return nums[n] or 0.999999
++	end
++	return rng
++end
++
++local function sum(finals: { any }): number
++	local total = 0
++	for _, f in finals do
++		total += f.p
++	end
++	return total
++end
++
++local function byId(list: { any }): { [string]: any }
++	local out = {}
++	for _, row in list do
++		out[row.id] = row
++	end
++	return out
++end
++
++local function biomeRows(): { any }
++	return R.tables[GameConfig.Biomes[1].id]
++end
++
++-- The ids of slots 0..last with the clock, walked in one go (SkyEvents.pick caches one chain per config table).
++local function chain(events: any, last: number): { string }
++	local out = {}
++	for n = 0, last do
++		out[n] = SkyEvents.pick(events, n, S).id
++	end
++	return out
++end
++
++local function withoutSeasonEvents(): any
++	local copy = table.clone(E)
++	copy.events = {}
++	for _, ev in E.events do
++		if ev.season == nil then
++			table.insert(copy.events, ev)
++		end
++	end
++	return copy
++end
++
++-- The slot number that starts at or after t, and when it starts.
++local function slotAt(t: number): number
++	local m = SkyClock.at(S, t)
++	return m.day * #E.slots
++end
++
++return function()
++	describe("GameConfig: the Christmas 2026 season", function()
++		it("has a window, and its four event animals in the catalog with one income per biome", function()
++			local s = GameConfig.Seasons[SEASON]
++			expect(s.from < s.to).to.equal(true)
++			-- Max, 2026-12-18: Dec 24 00:00 to Jan 7 00:00 Swedish time (UTC+1 in winter)
++			expect(os.date("!%Y-%m-%d %H:%M", s.from)).to.equal("2026-12-23 23:00")
++			expect(os.date("!%Y-%m-%d %H:%M", s.to)).to.equal("2027-01-06 23:00")
++			expect(GameConfig.SeasonOpen(SEASON, s.from)).to.equal(true)
++			expect(GameConfig.SeasonOpen(SEASON, s.to - 1)).to.equal(true)
++			expect(GameConfig.SeasonOpen(SEASON, s.to)).to.equal(false)
++			expect(GameConfig.SeasonOpen(SEASON, s.from - 1)).to.equal(false)
++			expect(SkyEvents.seasonOpen(E, SEASON, s.from)).to.equal(true)
++			local want = {
++				CandyCaneSerpent = { oneIn = 10000, lucky = true, tier = "Legendary" },
++				GingerbreadBear = { oneIn = 1000, lucky = true, tier = "Epic" },
++				JingleReindeer = { oneIn = 150, lucky = false, tier = "Rare" },
++				FrostFox = { oneIn = 20, lucky = false, tier = "Uncommon" },
++			}
++			local rows = R.events[SEASON]
++			expect(#rows).to.equal(4)
++			for _, row in rows do
++				local w = want[row.id]
++				expect(w).to.be.ok()
++				expect(row.oneIn).to.equal(w.oneIn)
++				expect(row.lucky).to.equal(w.lucky) -- luck on the Bear and the Serpent only (Max, 2026-12-09)
++				expect(row.tier).to.equal(w.tier)
++				expect(row.fallback).to.equal(nil)
++				local animal = GameConfig.Animals[row.id]
++				expect(animal.layer).to.equal(nil) -- in no biome's table and no biome's Index list
++				expect(animal.event).to.equal(SEASON)
++				expect(#animal.incomeByLayer).to.equal(#GameConfig.Economy.layerIncome)
++				for i, v in animal.incomeByLayer do
++					expect(v).to.be.near(GameConfig.Economy.layerIncome[i] * GameConfig.Economy.rarityIncome[w.tier], 1e-9)
++				end
++				expect(animal.income).to.equal(animal.incomeByLayer[1])
++			end
++		end)
++	end)
++
++	describe("RollMath.eventFinals", function()
++		it("is finals() when no season is open", function()
++			local a = RollMath.finals(biomeRows(), 3)
++			local b = RollMath.eventFinals(nil, biomeRows(), 3)
++			local c = RollMath.eventFinals({}, biomeRows(), 3)
++			expect(#b).to.equal(#a)
++			expect(#c).to.equal(#a)
++			for i, f in a do
++				expect(b[i].id).to.equal(f.id)
++				expect(b[i].p).to.equal(f.p)
++				expect(c[i].p).to.equal(f.p)
++			end
++		end)
++		it("walks the event list first, rarest first, and scales the biome's odds by what it leaves", function()
++			local events = R.events[SEASON]
++			for _, luck in { 1, 100 } do
++				local f = RollMath.eventFinals(events, biomeRows(), luck)
++				local plain = byId(RollMath.finals(biomeRows(), luck))
++				local got = byId(f)
++				expect(sum(f)).to.be.near(1, 1e-12)
++				local serpent = math.min(1, luck / 10000)
++				local bear = math.min(1, luck / 1000)
++				local reindeer, fox = 1 / 150, 1 / 20 -- x1: no luck on these two
++				expect(got.CandyCaneSerpent.p).to.be.near(serpent, 1e-15)
++				expect(got.GingerbreadBear.p).to.be.near((1 - serpent) * bear, 1e-15)
++				expect(got.JingleReindeer.p).to.be.near((1 - serpent) * (1 - bear) * reindeer, 1e-15)
++				expect(got.FrostFox.p).to.be.near((1 - serpent) * (1 - bear) * (1 - reindeer) * fox, 1e-15)
++				local left = (1 - serpent) * (1 - bear) * (1 - reindeer) * (1 - fox)
++				for id, row in plain do
++					expect(got[id].p).to.be.near(row.p * left, 1e-15)
++					expect(got[id].event).to.equal(nil)
++				end
++				for _, row in events do
++					expect(got[row.id].event).to.equal(true)
++				end
++				-- the event rows come after the biome's, ranked on from them
++				for i, row in f do
++					expect(row.rank).to.equal(i)
++				end
++				expect(f[#f].id).to.equal("CandyCaneSerpent")
++			end
++		end)
++	end)
++
++	describe("Roll.eventLuckCap", function()
++		it("caps the luck the event list takes, so no luck makes an event animal certain", function()
++			local events = R.events[SEASON]
++			local cap = R.eventLuckCap
++			expect(type(cap) == "number" and cap >= 1).to.equal(true)
++			local luck = 16000 -- about a Rainbow Cake throw at the best gear
++			local f = byId(RollMath.eventFinals(events, biomeRows(), luck, nil, cap))
++			local serpent = math.min(1, cap / 10000)
++			local bear = math.min(1, cap / 1000)
++			expect(serpent < 1 and bear < 1).to.equal(true)
++			expect(f.CandyCaneSerpent.p).to.be.near(serpent, 1e-15)
++			expect(f.GingerbreadBear.p).to.be.near((1 - serpent) * bear, 1e-15)
++			-- the biome's own walk still runs, at the throw's full luck
++			local plain = byId(RollMath.finals(biomeRows(), luck))
++			local left = (1 - serpent) * (1 - bear) * (1 - 1 / 150) * (1 - 1 / 20)
++			for id, row in plain do
++				expect(f[id].p).to.be.near(row.p * left, 1e-15)
++			end
++			-- the roll takes the same cap: a draw just above the capped chance misses the Serpent
++			local row = RollMath.eventPick(events, biomeRows(), luck, scripted({ serpent * 1.01 }), R.step, nil, cap)
++			expect(row.id ~= "CandyCaneSerpent").to.equal(true)
++		end)
++	end)
++
++	describe("RollMath.eventPick", function()
++		it("returns the first event animal caught, with its chance in eventFinals", function()
++			local events = R.events[SEASON]
++			local finals = byId(RollMath.eventFinals(events, biomeRows(), 1))
++			local row, p, seasonal = RollMath.eventPick(events, biomeRows(), 1, scripted({ 0 }), R.step)
++			expect(row.id).to.equal("CandyCaneSerpent")
++			expect(p).to.be.near(finals.CandyCaneSerpent.p, 1e-15)
++			expect(seasonal).to.equal(true)
++			-- the Serpent misses, the Bear is caught
++			row, p, seasonal = RollMath.eventPick(events, biomeRows(), 1, scripted({ 0.5, 0 }), R.step)
++			expect(row.id).to.equal("GingerbreadBear")
++			expect(p).to.be.near(finals.GingerbreadBear.p, 1e-15)
++			expect(seasonal).to.equal(true)
++		end)
++		it("falls through to the biome's own walk, its chance scaled the same way", function()
++			local events = R.events[SEASON]
++			local finals = RollMath.eventFinals(events, biomeRows(), 1)
++			local row, p, seasonal = RollMath.eventPick(events, biomeRows(), 1, scripted({}), R.step)
++			expect(seasonal).to.equal(false)
++			expect(row.fallback).to.equal(true) -- every draw failed: the biome's fallback
++			expect(p).to.be.near(finals[1].p, 1e-15)
++			expect(finals[1].id).to.equal(row.id)
++		end)
++		it("rolls what eventFinals shows (50,000 rolls, biome 1, x1)", function()
++			local events = R.events[SEASON]
++			local shown = byId(RollMath.eventFinals(events, biomeRows(), 1))
++			local rng = Random.new(20261224)
++			local counts = {}
++			local N = 50000
++			for _ = 1, N do
++				local row = RollMath.eventPick(events, biomeRows(), 1, rng, R.step)
++				counts[row.id] = (counts[row.id] or 0) + 1
++			end
++			for id, f in shown do
++				-- within 5 standard deviations (a binomial count), for every row with an expected count of 20 or more
++				local expected = f.p * N
++				if expected >= 20 then
++					local sd = math.sqrt(N * f.p * (1 - f.p))
++					expect(math.abs((counts[id] or 0) - expected) <= 5 * sd).to.equal(true)
++				end
++			end
++		end)
++	end)
++
++	describe("SkyEvents: the Snowfall event in its window only", function()
++		it("leaves the chain before the window as it was without the event", function()
++			local s = GameConfig.Seasons[SEASON]
++			local last = slotAt(s.from) - 1 -- every slot of the sky days that start before the window
++			local withIt = chain(E, last)
++			local without = chain(withoutSeasonEvents(), last)
++			for n = 0, last do
++				expect(withIt[n]).to.equal(without[n])
++				expect(withIt[n] ~= "Snowfall").to.equal(true)
++			end
++		end)
++		it("runs Snowfall inside the window and never after it", function()
++			local s = GameConfig.Seasons[SEASON]
++			local first = SkyEvents.find(S, E, s.from, "Snowfall", 200)
++			expect(first).never.to.equal(nil)
++			expect(first >= s.from and first < s.to).to.equal(true)
++			local running = SkyEvents.eventAt(S, E, first + 1)
++			expect(running.id).to.equal("Snowfall")
++			expect(running.mutation).to.equal("Peppermint")
++			expect(running.endsAt <= s.to).to.equal(true)
++			expect(SkyEvents.find(S, E, s.to, "Snowfall", 200)).to.equal(nil)
++			expect(SkyEvents.find(S, E, S.epoch, "Snowfall", 100)).to.equal(nil) -- the first 100 sky days are before Dec 24
++		end)
++		it("never runs a Snowfall slot past the window's end", function()
++			local s = GameConfig.Seasons[SEASON]
++			local length = SkyClock.length(S)
++			local last = slotAt(s.to) + #E.slots - 1
++			for n = last - 400, last do
++				if SkyEvents.pick(E, n, S).id == "Snowfall" then
++					local k = n % #E.slots + 1
++					local day = (n - (k - 1)) // #E.slots
++					local startsAt = S.epoch + day * length + E.slots[k].at
++					expect(startsAt >= s.from and startsAt + E.slots[k].seconds <= s.to).to.equal(true)
++				end
++			end
++		end)
++		it("still never repeats an event and keeps every slot's phase inside the window", function()
++			local s = GameConfig.Seasons[SEASON]
++			local from = slotAt(s.from) + #E.slots
++			local before = nil
++			local snow = 0
++			for n = from, from + 1999 do
++				local ev = SkyEvents.pick(E, n, S)
++				expect(ev.id ~= before).to.equal(true)
++				before = ev.id
++				local slot = E.slots[n % #E.slots + 1]
++				expect(ev.when == "Any" or ev.when == slot.when).to.equal(true)
++				if ev.id == "Snowfall" then
++					snow += 1
++				end
++			end
++			expect(snow > 0).to.equal(true)
++		end)
++	end)
++
++	describe("Peppermint, the event-only mutation", function()
++		it("is out of the plain table and of every other event's table", function()
++			local plain = SkyEvents.plain(M)
++			local total = 0
++			for _, row in plain do
++				expect(row.id ~= "Peppermint").to.equal(true)
++				total += row.weight
++			end
++			expect(total).to.be.near(100, 1e-9)
++			DenTables.traits("Mutations", plain)
++			local golden = SkyEvents.boosted(M, "Golden", E.boost)
++			expect(byId(golden).Peppermint).to.equal(nil)
++		end)
++		it("rolls only under Snowfall, at its weight x the boost", function()
++			local rows = SkyEvents.boosted(M, "Peppermint", E.boost)
++			local pepRow = byId(M).Peppermint
++			expect(pepRow.eventOnly).to.equal(true)
++			local total = 0
++			for _, row in rows do
++				total += row.weight
++			end
++			expect(total).to.be.near(100, 1e-9)
++			local plainTotal = 0
++			for _, row in SkyEvents.plain(M) do
++				plainTotal += row.weight
++			end
++			expect(byId(rows).Peppermint.weight).to.be.near(100 * pepRow.weight * E.boost / (plainTotal + pepRow.weight * E.boost), 1e-9)
++			DenTables.traits("Mutations (Snowfall)", rows)
++		end)
++		it("is refused without exactly one event of its own", function()
++			expect(function()
++				SkyEvents.validate(S, withoutSeasonEvents(), M)
++			end).to.throw()
++			SkyEvents.validate(S, E, M)
++		end)
++	end)
++
++	describe("IncomeMath: an event animal earns its caught biome", function()
++		it("uses traits.B for an event animal and ignores it for the rest", function()
++			local mutations = IncomeMath.byId(M)
++			local sizes = IncomeMath.byId(GameConfig.Sizes)
++			local cap = GameConfig.Economy.traitIncomeCap
++			local fox = GameConfig.Animals.FrostFox
++			expect(IncomeMath.income(fox, { M = "None", S = "Normal", B = 10 }, mutations, sizes, cap)).to.be.near(fox.incomeByLayer[10], 1e-9)
++			expect(IncomeMath.income(fox, { M = "None", S = "Normal", B = 3 }, mutations, sizes, cap)).to.be.near(fox.incomeByLayer[3], 1e-9)
++			expect(IncomeMath.income(fox, { M = "None", S = "Normal" }, mutations, sizes, cap)).to.be.near(fox.income, 1e-9)
++			expect(IncomeMath.income(fox, { M = "None", S = "Normal", B = 99 }, mutations, sizes, cap)).to.be.near(fox.income, 1e-9)
++			local pep = mutations.Peppermint.income
++			expect(IncomeMath.income(fox, { M = "Peppermint", S = "Normal", B = 5 }, mutations, sizes, cap)).to.be.near(fox.incomeByLayer[5] * math.min(pep, cap), 1e-6)
++			local bunny = GameConfig.Animals.Bunny
++			expect(IncomeMath.income(bunny, { M = "None", S = "Normal", B = 10 }, mutations, sizes, cap)).to.be.near(bunny.income, 1e-9)
++		end)
++	end)
++end
+diff --git a/tests/Passes.spec.luau b/tests/Passes.spec.luau
+index aa88d89..e63b1c2 100644
+--- a/tests/Passes.spec.luau
++++ b/tests/Passes.spec.luau
+@@ -76,7 +76,9 @@ return function()
+ 			expect(C.codes.DIGIN.startsAt).to.equal(nil)
+ 			expect(C.codes.DIGIN.expiresAt).to.equal(nil)
+ 			expect(C.codes.MERRYDIG.enabled).to.equal(true)
+-			expect(os.date("!%Y-%m-%d", C.codes.MERRYDIG.startsAt)).to.equal("2026-12-24")
++			-- Dec 24 00:00 Swedish time (UTC+1), the Christmas window's opening (Max, 2026-12-18)
++			expect(os.date("!%Y-%m-%d %H:%M", C.codes.MERRYDIG.startsAt)).to.equal("2026-12-23 23:00")
++			expect(C.codes.MERRYDIG.startsAt).to.equal(GameConfig.Seasons.Christmas2026.from)
+ 			expect(os.date("!%Y-%m-%d", C.codes.MERRYDIG.expiresAt - 1)).to.equal("2027-01-07")
+ 			expect(C.codes["1KLIKES"].enabled).to.equal(false)
+ 		end)
+diff --git a/tests/SkyEvents.spec.luau b/tests/SkyEvents.spec.luau
+index ea2f050..748e8cc 100644
+--- a/tests/SkyEvents.spec.luau
++++ b/tests/SkyEvents.spec.luau
+@@ -34,7 +34,7 @@ return function()
+ 					expect(boosted[row.id]).to.equal(true)
+ 				end
+ 			end
+-			expect(#M).to.equal(14)
++			expect(#M).to.equal(15) -- Peppermint (Christmas 2026, event-only: Snowfall) is the 15th
+ 			expect(M[1].id).to.equal("None")
+ 		end)
+ 	end)
+@@ -98,7 +98,12 @@ return function()
+ 				seen[ev.id] = true
+ 			end
+ 			for _, ev in E.events do
+-				expect(seen[ev.id]).to.equal(true)
++				-- a season's event (Christmas 2026: Snowfall) runs only with the clock in its window: Christmas.spec
++				if ev.season == nil then
++					expect(seen[ev.id]).to.equal(true)
++				else
++					expect(seen[ev.id]).to.equal(nil)
++				end
+ 			end
+ 			expect(eventById("Aurora").when).to.equal("Night")
+ 			expect(eventById("MeteorShower").when).to.equal("Night")

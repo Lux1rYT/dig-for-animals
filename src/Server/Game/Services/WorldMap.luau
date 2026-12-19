@@ -162,7 +162,7 @@ local function readPlots(centre: Vector3)
 				pad.CanTouch = false
 				pad.Transparency = 1
 				pad.Size = Vector3.new(6, 0.2, 6)
-				pad.CFrame = frame * CFrame.new(at[1], 0.1, at[2])
+				pad.CFrame = frame * CFrame.new(at[1], at[3] or 0.1, at[2]) -- the boulder sits on the pad's centre
 				pad.Parent = model
 				CollectionService:AddTag(pad, "PlotBoulder")
 				boulder = pad
@@ -194,7 +194,10 @@ local function buildRestFloor(current: WorldInfo.Info)
 	folder.Name = "GameWorld"
 	folder.Parent = Workspace
 	local P = GameConfig.Pit
-	local colour = current.bands[1] and current.bands[1].color or { 150, 150, 150 }
+	-- dirt brown when FloorLooks.restDirt is on (2026-12-18); FloorBreak copies this colour, so the crack starts in dirt
+	local colour = if GameConfig.FloorLooks.restDirt
+		then GameConfig.FloorLooks.dirt
+		else current.bands[1] and current.bands[1].color or { 150, 150, 150 }
 	local model = PitGeometry.floor(folder, pit :: PitGeometry.Pit, "RestFloor", current.restY, P.restThickness, {
 		color = Color3.fromRGB(colour[1], colour[2], colour[3]),
 		collide = true,

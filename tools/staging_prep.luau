@@ -10,8 +10,10 @@
 -- Everything else stays as in the dev place: the world, the other chats' Studio-made folders in ServerStorage (they do
 -- not replicate and do not run) and the two world previews in StarterPlayerScripts, which are disabled.
 -- Max publishes the file to the private staging experience under SlopLab and sets that experience's MaxPlayers to 6.
+-- The staging experience (made by Max 2026-12-18): "Dig for Animals STAGING", placeId 129564513635488, creator the group
+-- SlopLab 312246105 (game code checked with GetProductInfoAsync, 2026-12-18). Publish over this place, never a new one.
 
-local BUILD = "staging-2026-12-17b" -- change for each new staging file
+local BUILD = "staging-2026-12-19c" -- change for each new staging file
 
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")

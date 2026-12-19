@@ -42,6 +42,9 @@ export type Upgrades = {
 	close: () -> (),
 	closeButton: TextButton,
 	pressed: BindableEvent, -- Fire(ladderId, expected) when an affordable BUY is tapped: Gear.Upgrade(ladderId, expected)
+	-- 2026-12-18: fires ("SHOVELS") when the header's SHOVELS button is tapped (opts.shovels): the game closes this
+	-- panel and opens the SHOVEL SHOP
+	jump: BindableEvent,
 	setCoins: (coins: number) -> (), -- launch: the wallet's coins only
 }
 
@@ -56,10 +59,26 @@ local function clear(container: Instance)
 	end
 end
 
-function Upgrades.new(gui: ScreenGui): Upgrades
+-- opts.shovels (2026-12-18, Max: the shovels and the gear at the Upgrades stand): a SHOVELS button in the header, left
+-- of the close button (as the SHOP's GIFT). A tap fires jump ("SHOVELS") and the game opens the SHOVEL SHOP, whose
+-- UPGRADES tab leads back here. Off unless the game asks for it
+function Upgrades.new(gui: ScreenGui, opts: { shovels: boolean? }?): Upgrades
 	local panel = Kit.panel({ Name = "Upgrades", Title = "UPGRADES", Icon = "icon_upgrade", Width = WIDTH, Height = HEIGHT, Body = "Dark", Parent = gui })
 	local body = panel.body
 	local pressed = Instance.new("BindableEvent")
+	local jump = Instance.new("BindableEvent")
+	-- 156 units (168 reached 7 to 16 px into the title sign on the phones: the Check pass of 2026-12-18)
+	local SHOVELS_W = 156
+	local shovelsButton: Kit.Button? = nil
+	if opts and opts.shovels then
+		-- in Kit.panel's open/close frame, so it opens and closes with the panel; 62 units tall (46 px on the smallest phone)
+		local popFrame: Instance = panel.root:FindFirstChild("Pop") or panel.root
+		local b = Kit.button({ Name = "Shovels", Swatch = "Green", AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(SHOVELS_W, 62), Text = "SHOVELS", TextSize = 21, Icon = "icon_shovel", IconSize = 38, Corner = 12, Lip = 6, ZIndex = 19, Parent = popFrame })
+		b.button.Activated:Connect(function()
+			jump:Fire("SHOVELS")
+		end)
+		shovelsButton = b
+	end
 
 	Kit.text({ Name = "Rule", Text = "Bought in order. Your best one is always in use, and you keep it when you rebirth.", Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -290, 0, 40), TextSize = 17, Font = "Body", Color = Color3.fromRGB(230, 214, 190), Stroke = 0, X = "left", Wrap = true, ZIndex = 5, Parent = body })
 	-- the wallet, as in the Shop
@@ -153,6 +172,52 @@ function Upgrades.new(gui: ScreenGui): Upgrades
 
 	local function layout(p: Device.Profile)
 		Kit.fitPanel(panel, p, gui, WIDTH, HEIGHT)
+		local b = shovelsButton
+		if b then
+			-- 12 units left of the close button (62 units, centred on its point), placed after the header is
+			local close = panel.close.button
+			b.button.Position = close.Position - UDim2.fromOffset(31 + 12, 0)
+			-- compact header (phones): the title sign is centred and reached under the button. It and its icon step
+			-- left until 12 units are clear; an icon that would enter Roblox's corner (about 172 px) is dropped,
+			-- as Kit.panelCompact does
+			local sign, icon = panel.sign, panel.icon
+			if sign.AnchorPoint.X == 0.5 then
+				local w = panel.root.Size.X.Offset
+				local buttonLeft = w + close.Position.X.Offset - 43 - SHOVELS_W
+				local signRight = w / 2 + sign.Position.X.Offset + sign.Size.X.Offset / 2
+				local over = signRight + 12 - buttonLeft
+				if over > 0 then
+					sign.Position -= UDim2.fromOffset(over, 0)
+					if icon and icon.Visible then
+						icon.Position -= UDim2.fromOffset(over, 0)
+						local scale = panel.fit.Scale
+						local leftGap = (gui.AbsoluteSize.X - w * scale) / 2
+						if leftGap + (icon.Position.X.Offset - icon.Size.X.Offset / 2) * scale < 172 then
+							icon.Visible = false
+						end
+					end
+				end
+			end
+			-- decor standing where the button now is (the lantern hangs by the close button) steps aside
+			local panelW = panel.root.Size.X.Offset
+			local right = close.Position.X.Offset + panelW * close.Position.X.Scale - 43
+			local left = right - SHOVELS_W
+			local d = panel.decor
+			if d then
+				local pieces: { GuiObject } = { d.lantern, d.flower, d.mushroom }
+				for _, tuft in d.tufts do
+					table.insert(pieces, tuft.image)
+				end
+				for _, piece in pieces do
+					local x = piece.Position.X.Offset + piece.Position.X.Scale * panelW
+					local w = piece.Size.X.Offset
+					local pieceLeft = x - piece.AnchorPoint.X * w
+					if piece.Visible and pieceLeft < right + 6 and pieceLeft + w > left - 6 then
+						piece.Visible = false
+					end
+				end
+			end
+		end
 	end
 
 	-- launch (2026-12-10, the game-code chat's S3b): the wallet's coins only, when only they change (the rows' BUY or
@@ -174,6 +239,7 @@ function Upgrades.new(gui: ScreenGui): Upgrades
 		end,
 		closeButton = panel.close.button,
 		pressed = pressed,
+		jump = jump,
 	}
 end
 

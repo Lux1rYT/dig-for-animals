@@ -218,6 +218,15 @@ local function walkStart(plot: PlotState, target: CFrame): CFrame?
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { folder, root.Parent :: Instance }
 	local hit = Workspace:Raycast(origin, Vector3.new(0, -12, 0), params)
+	-- 2026-12-19: the props' unseen collision boxes (the world's SolidPass, attribute SolidPass) are not ground; a walk
+	-- started on one floated over the prop. Look past them (a few at most stand under one point).
+	for _ = 1, 4 do
+		if not (hit and hit.Instance:GetAttribute("SolidPass") ~= nil) then
+			break
+		end
+		params:AddToFilter(hit.Instance)
+		hit = Workspace:Raycast(origin, Vector3.new(0, -12, 0), params)
+	end
 	local ground = if hit then hit.Position else origin - Vector3.new(0, 3, 0)
 	local toward = Vector3.new(target.Position.X - ground.X, 0, target.Position.Z - ground.Z)
 	if toward.Magnitude < 1 then

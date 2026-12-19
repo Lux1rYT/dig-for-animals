@@ -78,7 +78,7 @@ function SkyStandIn.Start()
 		-- S3: the styled HUD's luck chip shows Lucky Hour ("x2 12:34"), so this line stays off with it
 		lucky.Visible = type(kind) == "string" and kind ~= "" and type(left) == "number" and left > 0 and not (GameConfig.Gui and GameConfig.Gui.styledHud == true)
 		if lucky.Visible then
-			lucky.Text = `LUCKY HOUR x{GameConfig.LuckyHour.multiplier}  {mmss(left :: number)}{if kind == "free" then "  FREE" else ""}`
+			lucky.Text = `LUCKY BOOST x{GameConfig.LuckyHour.multiplier}  {mmss(left :: number)}{if kind == "free" then "  FREE" else ""}`
 		end
 		-- round 27 (G31): with the styled sky screens the GUI chat's pill (SkyController) shows the events; this line
 		-- steps aside and the Lucky Hour line sits under the pill

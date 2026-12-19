@@ -987,7 +987,24 @@ function FxKit.screen(): Screen
 		return current
 	end
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local gui = make("ScreenGui", { Name = "FxScreen", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 60, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
+	-- 2026-12-19 (Max, iPhone 16 Pro: a cut-scene's black bars stopped short of the left and right edges): no insets, so
+	-- the bars, the flash and the edge glow reach every edge, the Dynamic Island's strip too. The title card keeps to the
+	-- area it had (IgnoreGuiInset alone meant DeviceSafeInsets): the frame Safe follows an empty probe ScreenGui with
+	-- those insets. (IgnoreGuiInset = true turns CoreUISafeInsets into DeviceSafeInsets and leaves None as it is.)
+	local gui = make("ScreenGui", { Name = "FxScreen", ScreenInsets = Enum.ScreenInsets.None, IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 60, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
+	local probe = make("ScreenGui", { Name = "FxScreenSafeProbe", ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 60 }, playerGui)
+	local safe = make("Frame", { Name = "Safe", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 6 }, gui)
+	local function fitSafe()
+		local at, size = probe.AbsolutePosition - gui.AbsolutePosition, probe.AbsoluteSize
+		if size.X > 0 and size.Y > 0 then
+			safe.Position = UDim2.fromOffset(at.X, at.Y)
+			safe.Size = UDim2.fromOffset(size.X, size.Y)
+		end
+	end
+	fitSafe()
+	probe:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSafe)
+	probe:GetPropertyChangedSignal("AbsolutePosition"):Connect(fitSafe)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitSafe)
 	local barH = Config.Cinematic.bars
 	local top = make("Frame", { Name = "BarTop", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, Size = UDim2.fromScale(1, 0), ZIndex = 5 }, gui)
 	local bottom = make("Frame", { Name = "BarBottom", BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), ZIndex = 5 }, gui)
@@ -1020,7 +1037,7 @@ function FxKit.screen(): Screen
 				table.clear(hiddenGuis)
 			else
 				for _, other in playerGui:GetChildren() do
-					if other:IsA("ScreenGui") and other ~= gui and other.Enabled and not table.find(hiddenGuis, other) then
+					if other:IsA("ScreenGui") and other ~= gui and other ~= probe and other.Enabled and not table.find(hiddenGuis, other) then
 						other.Enabled = false
 						table.insert(hiddenGuis, other)
 					end
@@ -1045,7 +1062,7 @@ function FxKit.screen(): Screen
 		end,
 		title = function(info: { [string]: any }): Title
 			local pal: Palette = info.palette
-			local holder = make("Frame", { Name = "Title", AnchorPoint = Vector2.new(0.5, 0.5), Position = info.position or UDim2.fromScale(0.5, 0.3), Size = info.size or UDim2.fromScale(0.92, 0.34), BackgroundTransparency = 1, ZIndex = 6 }, gui)
+			local holder = make("Frame", { Name = "Title", AnchorPoint = Vector2.new(0.5, 0.5), Position = info.position or UDim2.fromScale(0.5, 0.3), Size = info.size or UDim2.fromScale(0.92, 0.34), BackgroundTransparency = 1, ZIndex = 6 }, safe)
 			local pop = make("UIScale", { Scale = 0.35 }, holder)
 			local fades: { { inst: Instance, prop: string, base: number } } = {}
 			local rays = make("ImageLabel", {

@@ -1,0 +1,40 @@
+# Thumbnail loop log (append-only)
+
+- 2026-12-18: Start. Host and coordinator: Claude Code (Opus 5.5). Plan reviewer: Codex CLI 0.179.0 (model from CLI config, not pinned). Builder: Claude (host). Final inspector: fresh Codex session. Plan: `loop/THUMB_LOOP_PLAN.md`. Plan review rounds max 5; build rounds max 6. Authorization: Max asked to recreate thumbnails until 5 of 5 personas pick ours; no upload, no commit, `final/` untouched. Pre-build commit: 45b7645 (checkout has other chats' uncommitted work; this loop touches only `art/ui/launch/make_front_page_test.py`, `make_thumb_loop.py`, `loop/`, `out/`).
+- Plan review round 1 (Codex, gpt-6-luna per rollout): REVISE, findings R1 (one grid per agent), R2 (title anonymity claim), R3 (income citation). Dispositions: R1 accepted, R2 accepted in part (titles kept, claim removed), R3 accepted (cite DropHud.luau). Result: C:/Users/Bruh/AppData/Local/Temp/claude/s/677989132118/scratchpad/claudex/review1/claudex-x3bl_27r/result.json
+- Plan review round 2 (Codex, resumed): REVISE, R1-R3 resolved; new R4 (1 IN 65K is base odds; luck/pity change live chance). Disposition: accepted in part: plan cites the Index's base odds wording and that luck/pity only make it easier; label kept. Result: C:/Users/Bruh/AppData/Local/Temp/claude/s/677989132118/scratchpad/claudex/review2/claudex-ikyfk7qo/result.json
+- Plan review round 3 (Codex, resumed): REVISE, R4 resolved; new low R5 (confirm-round cost bound). Accepted: max 2 confirm rounds, total at most 80 persona agents. Result: C:/Users/Bruh/AppData/Local/Temp/claude/s/677989132118/scratchpad/claudex/review3/claudex-wukt9w30/result.json
+- Plan review round 4 (Codex, resumed): APPROVED, no findings. Plan SHA256 6e6c3cbc68fc177bff301d4e4b1e043a58e3e7fa6e9c764f202d173269cc70f3. Result: C:/Users/Bruh/AppData/Local/Temp/claude/s/677989132118/scratchpad/claudex/review4/claudex-lq8p89oy/result.json. Builder: Claude (host).
+- Build round 1 (2026-12-18). Candidates in `out/loop/r01/`. Grids `out/frontpage/grid_phone_r01_L1.png` (ours at C) and `grid_phone_r01_L2.png` (ours at F); competitors fixed (Evolve A Pet, Steal An Egg, Throw Food For Animals, Drill to Earth's Core, Depth Incremental). One grid per fresh Sonnet agent.
+  - L1 small to huge: **5 of 5 first** (P1 C, P2 C, P3 C, P4 C, P5 C). Reasons: glowing Phoenix, +5.04M/S, SECRET 1 IN 65K, cute bunny. Skips mention competitors only.
+  - L2 I4 plus: P1 F, P2 C (Steal An Egg: "bird is small and busy"), P4 F, P5 D (Drill to Earth's Core: "looks like the for-Animals games I've already seen"), P3 pending at write time. At most 3 of 5.
+  - L1 qualifies: confirm round 1 next (fresh agents, ours at B and E).
+  - L2 final: P3 picked F, so 3 of 5 (P1, P3, P4).
+- Confirm round 1 (counts as build round 2's vote): L1 in `grid_phone_c1_B.png` (ours at B) and `grid_phone_c1_E.png` (ours at E, bottom row), ten fresh agents.
+  - Grid B: **5 of 5** (all B).
+  - Grid E: 3 of 5. P1, P2, P3 picked E. P4 and P5 picked B (Evolve A Pet). Their skip reasons for ours: "busy, the tiny text is hard to read", "too busy and small to read".
+  - Result: 9 of 10, confirm FAILED. Next: round 3 makes L1 simpler and bigger (fewer pieces, larger text), two variants: L1b keeps the avatar, L1c drops it. Confirm rounds left: 1.
+- Build round 3. Grids `grid_phone_r03_L1b.png` (ours at F) and `grid_phone_r03_L1c.png` (ours at E), both bottom row.
+  - L1b clean, avatar: 4 of 5 (P1, P2, P3, P5 F). P4 picked C (Steal An Egg): "egg was clearer"; on ours: "pretty good, bird and big number".
+  - L1c clean, no avatar: 4 of 5 (P1, P2, P3, P5 E). P4 picked A (Evolve A Pet): on ours "cute but small bunny, bit confusing".
+  - Every miss in rounds 1-3 on L1 came from the casual (P4) or trend (P5) persona and named "small / busy / confusing". Round 4: no avatar, bigger Bunny, two clear groups (Bunny with +3/S left; Phoenix with all its words right), sky (L1d) vs dark warm background (L1e).
+- Build round 4. Grids `grid_phone_r04_L1d.png` (ours at D) and `grid_phone_r04_L1e.png` (ours at F, bottom row).
+  - L1e two groups, dark warm background: **5 of 5 first** (P1-P5 all F). The casual persona: "big golden bird with a huge number and a little bunny turning into it, easy to get in one look".
+  - L1d two groups, sky: P1-P4 picked D; P5 pending at write time.
+  - L1e qualifies: confirm round 2 (the last allowed) next, ours at A and E, fresh agents.
+  - L1d final: P5 picked D ("pops hardest"), so **5 of 5** too. Both round 4 candidates pass the round; L1e goes to confirm (it was complete first). L1d is a ready alternate.
+- Confirm round 2 (L1e, last allowed). Grids `grid_phone_c2_A.png` (ours A, top row) and `grid_phone_c2_E.png` (ours E, bottom row), 10 fresh agents.
+  - Grid A: P1, P3, P5 picked A. P2 picked B (Evolve A Pet): "big $999,999/s three-headed red monster", ours "secret 1 in 65K text is busy". P4 picked B: ours "bunny to bird is small, text tiny, kinda dull and brown".
+  - Grid E: P1, P3, P4 picked E. P2 picked C (Evolve A Pet): "huge $999,999/s next to tiny $3/s ... before/after glow-up". P5 pending at write time.
+  - **FAILED** (at most 7 of 10). Second failed confirm: per plan the loop stops here and reports.
+  - Pattern across both confirms: the misses are the grinder (P2) and casual (P4) when Evolve A Pet sits beside ours. Evolve shows the same small-to-huge idea with a bigger-looking number on a bright sky, and our dark brown version reads "dull". L1d (sky, 5 of 5 in round 4) was never confirmed.
+  - Grid E P5 picked E. Final: **7 of 10** (A grid 3/5, E grid 4/5). Loop stopped at its budget: 4 build rounds, 2 confirm rounds, 50 persona agents.
+- Final inspection (fresh Codex, `runner.py inspect`, base 45b7645, result `scratchpad/claudex/inspect1/claudex-dtvfskib/result.json`): **REVISE**, 2 findings.
+  - THUMB-01 (medium): `SAFE_BOTTOM` is defined but never checked. Accepted as a gap. Measured by hand on `r04/L1e_groups_dark.jpg`: the Phoenix's toes and dig-hole rim reach y≈956, about 6 px into the bottom 12% (950). No text, face or number is there. Art not changed, because a change would void the votes; an automatic check is a follow-up.
+  - THUMB-02 (low): the mock grid draws no player-count overlay, so the "bottom 12%" rule was not tested by the agents. Accepted as a limitation of the test.
+  - Codex limitation: it did not verify agent identities or freshness; the log is the only record.
+- Extra check, sky L1d (Max via master chat: "Yes, check sky"; one round past budget). Same seeds, positions and competitors as confirm 2 (keys identical except our file): `grid_phone_c3_A.png`, `grid_phone_c3_E.png`. No player-count bar added, so the grid stays identical to the L1e check.
+  - Grid A: P1, P3 picked A. P2 picked B (Evolve A Pet): "huge $999,999/s ... next to a tiny $3/s pet"; on ours "numbers are small, the SECRET text is tiny". P4 picked B: ours "too many numbers and tiny words, kinda confusing". P5 picked C (Drill to Earth's Core): ours "seen that 'for Animals' thing a million times". **2 of 5.**
+  - Grid E: P1-P5 all picked E. **5 of 5.**
+  - Total **7 of 10**, the same as L1e (3+4). The test cannot separate L1e from L1d. Both lose in grid A, where ours is top-left and Evolve A Pet sits right beside it. Grinder and casual both read Evolve's "$999,999/s" as the bigger number, though +5.04M/S is 5x larger.
+  - Loop closed. 60 persona agents in all.

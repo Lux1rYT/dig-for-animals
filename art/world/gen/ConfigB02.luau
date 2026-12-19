@@ -41,7 +41,7 @@ return {
 	strongTile = true, -- the strong tile, for a dark wall
 	ceilingTile = true, -- the slab's underside gets our tile (CP2 review: a near-black ceiling read as a void)
 	terraces = {
-		{ floor = 0, inner = 64, outer = 128 }, -- (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) wide lower terrace: glowing pools, a meadow, crystal clusters
+		{ floor = 0.4, inner = 64, outer = 128 }, -- (2026-12-19, flicker fix: was 0, its cap top shared the plane of the next biome's ceiling slab and z-fought; 0.4 as in B05-B10) (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) wide lower terrace: glowing pools, a meadow, crystal clusters
 		{ floor = 42.667, inner = 128, outer = 160 }, -- (2026-12-05, Max's floor edge: was 64, a low curb ring at level II stops +56.3 to +63.3. On the level line +42.667, so every level II stop's dirt covers it and from level III it stands as a wall, see gen/FloorEdges.luau. Not up: the ceiling's underside is band 120, and Geode Hall (40 tall, its burst tuned to end 2.5 under the ceiling) and the 38.8 tree stand on the shelf, so any rise puts them into the ceiling) upper shelf: the crystal forest
 	},
 	-- Terrace tops (CP3 review XB-01, XB-06, B02-11): the flat palette cap rendered as neon cyan and was the brightest,

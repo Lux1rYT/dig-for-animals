@@ -102,8 +102,9 @@ function ShotList.all(cfg: any): { Shot }
 	add({ file = "hub_thumbnail_deep", about = "the same with the dig floor at the bottom of biome 1", pose = "thumbnail", floor = deep })
 	add({ file = "hub_stall_sell", about = "the Sell stall from the ring path", stall = "Station2_Sell1", floor = P.hubFloor })
 	add({ file = "hub_stall_upgrade", about = "the Upgrade stall from the ring path", stall = "Station5_Upgrade", floor = P.hubFloor })
-	add({ file = "hub_stall_pets", about = "the Pets stall from the ring path", stall = "Station8_Pets", floor = P.hubFloor })
-	add({ file = "hub_stall_spare", about = "the half-built spare stall", stall = "Station11_Spare", floor = P.hubFloor })
+	-- the Pets and Spare stalls were removed with Task C (2026-12-19): the Rebirth ring and the leaderboards instead
+	add({ file = "hub_stall_rebirth", about = "the Rebirth ring from the ring path", stall = "Station12_Rebirth", floor = P.hubFloor })
+	add({ file = "hub_stall_leaderboards", about = "the leaderboards from the ring path", stall = "Station7_Leaderboards", floor = P.hubFloor })
 	add({ file = "hub_plot", about = "plot 3 from outside the hub", plot = "Plot3", floor = P.hubFloor })
 	add({ file = "hub_tower", about = "the Dig Tower and the biome map from the south rim", tower = true, floor = P.hubFloor })
 	-- at 135 degrees: at 180 the camera stood over the south diving board, which filled the frame (CP2 review)

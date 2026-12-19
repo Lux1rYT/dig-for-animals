@@ -26,7 +26,9 @@ local Assets = require(script.Parent.Assets)
 local OddsPanel = {}
 
 -- round 25 (D3): base = the animal's base odds ("1 in 800"); oneIn and percent = for you now (Den.GetOdds' rows)
-export type Row = { id: string, name: string, rarity: string, found: boolean, percent: string, oneIn: string, base: string? }
+-- Christmas 2026: `event` is true on a season's event animal (Den.GetOdds row.event): drawn after the biome's own, under
+-- the season's sign, with a striped band and edge (Theme.Season)
+export type Row = { id: string, name: string, rarity: string, found: boolean, percent: string, oneIn: string, base: string?, event: boolean? }
 -- round 27: boost = the sky event's multiplier (4), set on the one mutation row it boosts (its percent and oneIn, like
 -- every row's, already include it). The reply's rows carry no boost: the caller sets boost = event.boost on the row
 -- whose id == event.mutation, nil on every other row and on the sizes
@@ -50,6 +52,7 @@ export type State = {
 	depth: { top: number, bottom: number, perLevel: number }?,
 	pity: { name: string, mult: number, progress: number, startAt: number?, max: number? }?,
 	event: Event?, -- round 27: the sky event running now; nil when none runs
+	season: string?, -- Christmas 2026: the season of the rows with event = true ("Christmas2026"; Theme.Season), nil: Default
 }
 export type OddsPanel = {
 	root: Frame,
@@ -117,13 +120,23 @@ function OddsPanel.new(gui: ScreenGui): OddsPanel
 		Kit.section(list, text, order, rowWidth)
 	end
 
-	local function animalRow(order: number, r: Row)
+	local function animalRow(order: number, r: Row, look: { name: string, base: Color3, stripe: Color3 }?)
 		local rarity = Theme.Rarity[r.rarity] or Theme.Rarity.Common
 		local row = Kit.frame({ Name = r.id, Size = UDim2.fromOffset(rowWidth, 60), BackgroundColor3 = Theme.Color.BodyCard, LayoutOrder = order, ZIndex = 6, Parent = list })
 		Kit.corner(row, 12)
 		Kit.stroke(row, 2.5)
 		local band = Kit.frame({ Name = "Band", Size = UDim2.new(0, 10, 1, 0), BackgroundColor3 = if r.rarity == "Secret" then Color3.fromRGB(60, 60, 70) else rarity, ZIndex = 6, Parent = row })
 		Kit.corner(band, 12)
+		if look then
+			-- Christmas 2026: a season's event animal: a candy-stripe band (the rarity stays in its chip) and an edge in the
+			-- stripe colour inside the ink outline, as the sky event's row has one
+			band.BackgroundColor3 = look.base
+			local stripes = Kit.tile("stripes", 12, { Name = "Stripes", ImageColor3 = look.stripe, ZIndex = 6, Parent = band })
+			Kit.corner(stripes, 12)
+			local ring = Kit.frame({ Name = "EventEdge", Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), ZIndex = 7, Parent = row })
+			Kit.corner(ring, 9)
+			Kit.stroke(ring, 3, look.stripe)
+		end
 		local portraitBox = Kit.frame({ Name = "Portrait", Position = UDim2.fromOffset(18, 5), Size = UDim2.fromOffset(50, 50), BackgroundColor3 = if r.found then rarity:Lerp(Color3.new(1, 1, 1), 0.45) else Color3.fromRGB(70, 74, 104), ZIndex = 6, Parent = row })
 		Kit.corner(portraitBox, 10)
 		Kit.stroke(portraitBox, 2)
@@ -378,8 +391,23 @@ function OddsPanel.new(gui: ScreenGui): OddsPanel
 			end
 			return chance(a) > chance(b)
 		end)
+		-- Christmas 2026: a season's event animals after the biome's own, under the season's sign with a one-line note
+		local seasonal: { Row } = {}
+		for i = #sorted, 1, -1 do
+			if sorted[i].event then
+				table.insert(seasonal, 1, table.remove(sorted, i))
+			end
+		end
 		for _, r in sorted do
 			animalRow(nextOrder(), r)
+		end
+		if #seasonal > 0 then
+			local look = Theme.Season[s.season or ""] or Theme.Season.Default
+			header(nextOrder(), look.name)
+			Kit.text({ Name = "SeasonNote", Text = "They dig up in every biome while the event runs.", Size = UDim2.fromOffset(rowWidth, 26), TextSize = 18, Font = "Body", Color = Color3.fromRGB(205, 210, 238), Stroke = 0, LayoutOrder = nextOrder(), ZIndex = 6, Parent = list })
+			for _, r in seasonal do
+				animalRow(nextOrder(), r, look)
+			end
 		end
 		-- round 25 (D3): under the animals (above them they filled a phone's first screen): the pity, the depth luck
 		if s.pity then

@@ -105,7 +105,7 @@ export type State = {
 	luckyFrom: string?, -- the rarest-luck rule's first tier (GameConfig.Roll.luckyFrom; Max, 2026-12-08: luck boosts only
 	-- Epic and rarer): the SHOVELS note names it. nil: "Epic"
 	focus: string?, -- round 22c: an item's id to open on (the snack bar's BUY opens the rainbow snack's card)
-	boostsNote: string?, -- round 23: a gold line under the boosts (the free path: "Free Lucky Hour: 15 minutes every 200
+	boostsNote: string?, -- round 23: a gold line under the boosts (the free path: "Free Lucky Boost: 15 minutes every 200
 	-- throws. Next in 37."); it stays when a restricted account sees no paid cards
 	codes: Codes.State?, -- round 28 (the CODES tab): the same shape as Codes.State. typed: put in the box once per set()
 	-- that carries it (when the CODES tab next shows, if another tab is open; tab taps and layout passes never put it
@@ -122,6 +122,9 @@ export type Shop = {
 	open: () -> (),
 	close: () -> (),
 	closeButton: TextButton,
+	-- 2026-12-18: fires (name) when a tab that leads out of this shop is tapped: "UPGRADES" (opts.upgradesTab). The
+	-- game closes this shop and opens that screen; nothing else changes here
+	jump: BindableEvent,
 	pressed: BindableEvent, -- fires (kind, id): "buy" | "robux" | "odds" | "gift" (round 20; id nil); round 24: a pack
 	-- button fires ("robux", id, count); round 28: REDEEM on the CODES tab fires ("redeem", code), the code trimmed and in
 	-- upper case, never empty (the server checks it and sends the result back as State.codes)
@@ -211,7 +214,10 @@ end
 -- kind (round 20): "gear" (default) the SHOVEL SHOP, "robux" the SHOP
 -- opts.hide (launch, 2026-12-10): tab names left out of this shop, e.g. { "CODES" } while the codes are not live, or
 -- { "PASSES" } until the passes exist; a set() that asks for a hidden tab opens the first shown one
-function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): Shop
+-- opts.upgradesTab (2026-12-18, Max: the shovels and the gear at the Upgrades stand): the SHOVEL SHOP's column gets
+-- a third plate, UPGRADES. It is a way out, not a page: a tap fires jump ("UPGRADES") and the game opens the Upgrade
+-- workshop (Gui/Upgrades, whose SHOVELS button leads back here). Off unless the game asks for it
+function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }?, upgradesTab: boolean? }?): Shop
 	local robux = kind == "robux"
 	local TABS: { TabDef } = {}
 	local hidden: { [string]: boolean } = {}
@@ -223,6 +229,12 @@ function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): 
 			table.insert(TABS, def)
 		end
 	end
+	local jumpTabs: { [string]: boolean } = {}
+	if not robux and opts and opts.upgradesTab then
+		table.insert(TABS, { name = "UPGRADES", icon = "icon_upgrade", plate = Color3.fromRGB(110, 190, 245) })
+		jumpTabs["UPGRADES"] = true
+	end
+	local jump = Instance.new("BindableEvent")
 	local W = 900
 	-- round 16: the best shovel (Wild Crown) over the SHOVEL SHOP's title; its render already leans. The SHOP has the
 	-- chest (the HUD's SHOP button)
@@ -297,6 +309,9 @@ function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): 
 	local typedPending: string? = nil
 	local innerWidth = 0
 	local phoneLayout = false
+	-- 2026-12-18 (Max's phone test: the shop was slow to open): what the list was last drawn for. layout() draws it
+	-- again only when one of these changed (an open calls set(), then layout(): the list was built twice)
+	local builtWidth, builtPhone, builtScale = -1, false, -1
 	local spinners: { RBXScriptConnection } = {}
 
 	local function stopSpinners()
@@ -805,10 +820,11 @@ function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): 
 
 	local function render(s: State)
 		-- launch: a hidden tab (opts.hide) opens the first shown one
-		if not tabs[s.tab] and TABS[1] then
+		if (not tabs[s.tab] or jumpTabs[s.tab]) and TABS[1] then
 			s.tab = TABS[1].name
 		end
 		state = s
+		builtWidth, builtPhone, builtScale = innerWidth, phoneLayout, panel.fit.Scale
 		stopSpinners()
 		clear(list)
 		list.CanvasPosition = Vector2.zero
@@ -983,7 +999,7 @@ function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): 
 		local width = panel.root.Size.X.Offset
 		-- body width minus the list's padding and scrollbar
 		innerWidth = width - 28 - 12 - 6 - 14 - 8
-		if state then
+		if state and (innerWidth ~= builtWidth or phoneLayout ~= builtPhone or panel.fit.Scale ~= builtScale) then
 			render(state)
 		end
 	end
@@ -1001,6 +1017,10 @@ function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): 
 
 	for name, b in tabs do
 		b.button.Activated:Connect(function()
+			if jumpTabs[name] then
+				jump:Fire(name)
+				return
+			end
 			local s = state
 			if s and s.tab ~= name then
 				s.tab = name
@@ -1040,6 +1060,7 @@ function Shop.new(gui: ScreenGui, kind: string?, opts: { hide: { string }? }?): 
 		end,
 		closeButton = panel.close.button,
 		pressed = pressed,
+		jump = jump,
 		codeBox = if codesView then codesView.box else nil, -- round 28
 	}
 end

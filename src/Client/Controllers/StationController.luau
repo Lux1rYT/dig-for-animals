@@ -70,22 +70,35 @@ local function sellState(mine: any): any
 	return { coins = attr("Coins", 0), used = mine.plotCount or 0, capacity = mine.capacity or 0, animals = animals }
 end
 
+-- The last My Animals state (Burrow.Mine's reply or a Burrow.MineChanged push): the stand opens on it at once.
+local lastMine: any = nil
+
 local function refreshSell()
 	if not sellPanel then
 		return
 	end
 	local result = Net.Request("Burrow.Mine")
 	if result.ok and type(result.data) == "table" then
+		lastMine = result.data
 		sellPanel.set(sellState(result.data))
 	end
 end
 
+-- Opens at once on the last state and asks again in the background (Max's phone test, 2026-12-18: the menus opened up
+-- to 1.5 s late). A sale is the server's to check, so a list a moment old sells nothing it should not.
 local function openSell(pad: BasePart?)
 	if not sellGui or not sellPanel then
 		HudController.Banner("The Sell stand could not be drawn.", nil, 3)
 		return
 	end
 	sellAt = pad
+	if lastMine then
+		sellPanel.set(sellState(lastMine))
+		sellGui.Enabled = true
+		sellPanel.open()
+		task.spawn(refreshSell)
+		return
+	end
 	refreshSell()
 	sellGui.Enabled = true
 	sellPanel.open()
@@ -169,6 +182,17 @@ end
 
 function StationController.Start()
 	buildSell()
+	-- the Sell stand's state between opens (an open stand is not redrawn by it: that would undo the player's picks)
+	Net.On("Burrow.MineChanged", function(state: any)
+		if type(state) == "table" then
+			lastMine = state
+		end
+	end)
+	task.delay(4, function() -- once after the start, clear of the other screens' first requests
+		if not lastMine and not (sellGui and sellGui.Enabled) then
+			refreshSell()
+		end
+	end)
 	-- S3b: the world's ProximityPrompts in the GUI's style (Gui/Prompt, round 10): a navy card with the station's name over
 	-- the action and the key, gamepad button or tap glove for this player's input. Drawn on this client only; a prompt
 	-- the module cannot draw keeps Roblox's own look.

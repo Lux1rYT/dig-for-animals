@@ -82,7 +82,10 @@ local ITEMS: { [string]: { icon: string, label: string } } = {
 	["Animal Index"] = { icon = "icon_book", label = "Index" },
 	Index = { icon = "icon_book", label = "Index" },
 	["Deepest record"] = { icon = "icon_rope", label = "Record" },
-	["Burrow rooms"] = { icon = "icon_fence", label = "Rooms" },
+	-- fence levels (2026-12-18): plot space is the fence level now (a rebirth keeps it, under "Upgrades")
+	["Burrow rooms"] = { icon = "icon_fence", label = "Fence" },
+	Fence = { icon = "icon_fence", label = "Fence" },
+	["Fence level"] = { icon = "icon_fence", label = "Fence" },
 	Upgrades = { icon = "icon_upgrade", label = "Upgrades" }, -- launch: the workshop's ladders (it fell back to the box)
 }
 

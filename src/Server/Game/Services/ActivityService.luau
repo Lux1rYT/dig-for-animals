@@ -15,6 +15,11 @@
 --   * at most dailyCapMinutes count per UTC day.
 -- The rule is ActivityMath (pure, with specs); the numbers are GameConfig.ActiveTime. Saved in the profile slice
 -- "Play" { ActiveSeconds, Day, DaySeconds } (a new slice: old saves get it from PlayerData's reconcile, no migration).
+-- The player list (Max, 2026-12-18; the GUI chat's art/ui/offline/WIRING.md): after Currency's Coins, two more
+-- leaderstats, Rebirths (follows the Rebirths attribute) and Time (ActivityMath.playtime of Play.ActiveSeconds, set
+-- each tick). The list sorts by its first column, so Coins stays the sort key. Time shows the capped active time
+-- (dailyCapMinutes a day), the same number the Dig Cup board uses; an uncapped total would be a new Play field.
+-- Status of the list stats: reviewed, not run.
 -- Status: run in Studio 2026-12-02 (local test place, one player): idle from join counts 0; after one accepted action
 -- (Gear.EquipSnack) 5 s a tick; the window closed at 120 s; a steady walk then counted inside the helper limit, a
 -- hop back and forth to the same spot did not. Not run: the leave path (the last tick on Releasing), the daily cap
@@ -34,6 +39,7 @@ local cfg: ActivityMath.Config? = nil
 local states: { [Player]: ActivityMath.State } = {}
 local lastTick: { [Player]: number } = {}
 local lastPos: { [Player]: Vector3 } = {}
+local listTime: { [Player]: StringValue } = {} -- the player list's Time value
 
 -- A play action the server has just accepted (see the header for the kinds). Cheap; safe before a profile loads.
 function ActivityService.Action(player: Player, kind: string)
@@ -85,7 +91,30 @@ local function accrue(player: Player, profile: any, now: number, helper: boolean
 end
 
 local function forget(player: Player)
-	states[player], lastTick[player], lastPos[player] = nil, nil, nil
+	states[player], lastTick[player], lastPos[player], listTime[player] = nil, nil, nil, nil
+end
+
+-- The player list's Rebirths and Time, after Currency's Coins (Currency makes leaderstats when the profile loads).
+local function addListStats(player: Player, profile: any)
+	local folder = player:WaitForChild("leaderstats", 10)
+	if not folder or not player.Parent then
+		return
+	end
+	local rebirths = Instance.new("IntValue")
+	rebirths.Name = "Rebirths"
+	rebirths.Value = profile.Data.Rebirth and profile.Data.Rebirth.Count or 0
+	rebirths.Parent = folder
+	player:GetAttributeChangedSignal("Rebirths"):Connect(function()
+		local n = player:GetAttribute("Rebirths")
+		rebirths.Value = if type(n) == "number" then n else 0
+	end)
+	local time = Instance.new("StringValue")
+	time.Name = "Time"
+	time.Value = ActivityMath.playtime(if type(profile.Data.Play) == "table" then profile.Data.Play.ActiveSeconds or 0 else 0)
+	time.Parent = folder
+	if states[player] then
+		listTime[player] = time
+	end
 end
 
 function ActivityService.Init(newConfig: ActivityMath.Config)
@@ -96,10 +125,11 @@ function ActivityService.Init(newConfig: ActivityMath.Config)
 	PlayerData.RegisterSlice("Play", function()
 		return { ActiveSeconds = 0, Day = 0, DaySeconds = 0 }
 	end)
-	PlayerData.Loaded:Connect(function(player: Player, _profile: any)
+	PlayerData.Loaded:Connect(function(player: Player, profile: any)
 		local now = os.clock()
 		states[player] = ActivityMath.newState(now)
 		lastTick[player] = now
+		task.spawn(addListStats, player, profile)
 	end)
 	-- The last part of a session goes onto the released profile (PlayerData.Get is nil by now). Release hooks, such as
 	-- the leaderboard's final write, run after these handlers, so they see it.
@@ -129,6 +159,13 @@ function ActivityService.Init(newConfig: ActivityMath.Config)
 				local profile = PlayerData.Get(player)
 				if profile then
 					accrue(player, profile, now, helperNow(player, newConfig))
+					local time = listTime[player]
+					if time and type(profile.Data.Play) == "table" then
+						local text = ActivityMath.playtime(profile.Data.Play.ActiveSeconds or 0)
+						if time.Value ~= text then
+							time.Value = text
+						end
+					end
 				end
 			end
 		end

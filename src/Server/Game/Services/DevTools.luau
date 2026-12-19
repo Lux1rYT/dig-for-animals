@@ -63,6 +63,7 @@ local Policy = require(Lib.Policy)
 local Workspace = game:GetService("Workspace")
 local SkyClock = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("SkyClock"))
 local SkyEvents = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("SkyEvents"))
+local Sky = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Sky"))
 local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("GameConfig")) :: any
 
 local DevTools = {}
@@ -102,7 +103,8 @@ function DevTools.Init(hooks: { passSet: (Player, string, boolean) -> boolean, g
 			return "ok"
 		end
 		if action == "SkyOffset" or action == "SkyEvent" or action == "SkyPhase" then
-			local S, E = GameConfig.Sky, GameConfig.SkyEvents
+			-- this server's own event schedule (2026-12-19, option B: its phase and seed), as the roll and the HUD use
+			local S, E = GameConfig.Sky, Sky.events()
 			local real = Workspace:GetServerTimeNow()
 			local current = ReplicatedStorage:GetAttribute("SkyOffset")
 			local now = real + (if type(current) == "number" then current else 0)
@@ -223,7 +225,7 @@ function DevTools.Init(hooks: { passSet: (Player, string, boolean) -> boolean, g
 			return hooks.deposit(player, list)
 		elseif action == "LuckyHour" then
 			if not GameConfig.LuckyHour.enabled then
-				return "Lucky Hour is off (GameConfig.LuckyHour.enabled)"
+				return "Lucky Boost is off (GameConfig.LuckyHour.enabled)"
 			end
 			if a ~= "paid" and a ~= "free" then
 				return "pass \"paid\" or \"free\""

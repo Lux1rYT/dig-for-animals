@@ -41,7 +41,7 @@ export type Reward = { kind: string, seconds: number?, item: string?, count: num
 export type CodeDef = {
 	enabled: boolean,
 	rewards: { Reward },
-	text: string, -- what the player is told they got ("a free Lucky Hour and 5 Carrots")
+	text: string, -- what the player is told they got ("a free Lucky Boost and 5 Carrots")
 	startsAt: number?, -- unix seconds (UTC)
 	expiresAt: number?, -- unix seconds (UTC)
 }

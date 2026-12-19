@@ -96,13 +96,25 @@ local function topColour(): Color3
 	return if disc and disc:IsA("BasePart") then disc.Color else Color3.fromRGB(108, 88, 72)
 end
 
-local function paintOwn(depth: number)
+-- Your floor's colour at `depth` and its key (the biome row's index, or -1 for the resting floor's dirt): while it is
+-- still at rest it wears the resting floor's dirt (FloorLooks.restDirt, 2026-12-18), so it does not turn the top biome's
+-- colour before you dig.
+local function ownColour(depth: number): (number, Color3)
+	local L = GameConfig.FloorLooks
+	if L.restDirt and depth < L.restDirtStuds then
+		return -1, rgb(L.dirt)
+	end
 	local row = biomeAt(depth)
-	if not own or row.index == colourIndex then
+	return row.index, rgb(row.color)
+end
+
+local function paintOwn(depth: number)
+	local key, colour = ownColour(depth)
+	if not own or key == colourIndex then
 		return
 	end
-	colourIndex = row.index
-	FloorLooks.paint(own :: Model, rgb(row.color)) -- V0 wears the biome's colour, V4 a tint of it
+	colourIndex = key
+	FloorLooks.paint(own :: Model, colour) -- V0 wears the biome's colour, V4 a tint of it
 	if ground then
 		GroundFill.paint(ground, topColour())
 	end
@@ -127,9 +139,9 @@ local function buildOwn()
 	if own then
 		(own :: Model):Destroy()
 	end
-	local row = biomeAt(math.max(World.restY() - ownY, 0))
-	own = FloorLooks.build(folder, pit, look, ownY, rgb(row.color))
-	colourIndex = row.index
+	local key, colour = ownColour(math.max(World.restY() - ownY, 0))
+	own = FloorLooks.build(folder, pit, look, ownY, colour)
+	colourIndex = key
 	if ground then
 		ground.model:Destroy()
 		ground = nil

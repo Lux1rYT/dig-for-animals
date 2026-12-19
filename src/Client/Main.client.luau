@@ -38,12 +38,14 @@ local SkyStandIn = require(Controllers:WaitForChild("SkyStandIn"))
 local SkyController = require(Controllers:WaitForChild("SkyController"))
 local DiveController = require(Controllers:WaitForChild("DiveController"))
 local PlotView = require(Controllers:WaitForChild("PlotView"))
+local FenceController = require(Controllers:WaitForChild("FenceController")) -- fence levels (2026-12-18)
 local StationController = require(Controllers:WaitForChild("StationController"))
 local ShopScreens = require(Controllers:WaitForChild("ShopScreens"))
 local GraphicsQuality = require(Controllers:WaitForChild("GraphicsQuality"))
 local HudScreen = require(Controllers:WaitForChild("HudScreen"))
 local GuideController = require(Controllers:WaitForChild("GuideController"))
 local ChatTags = require(Controllers:WaitForChild("ChatTags")) -- S5: the VIP pass's chat tag
+local OfflineScreen = require(Controllers:WaitForChild("OfflineScreen")) -- 2026-12-18: welcome back panel, leave line
 
 -- The world is the world chat's (Workspace.World); the server reads it and publishes the pit and its biomes
 -- (ReplicatedStorage.WorldInfo). Wait for that once here (S1, 2026-12-02).
@@ -93,8 +95,10 @@ SkyController.Start() -- round 27 (G31): the GUI chat's sky pill in place of the
 DiveController.Start()
 StationController.Start() -- S2: the station prompts open their panels; the Sell stand
 PlotView.Start() -- S2: the stud animals on every plot, the podium, the caught animal's walk
+FenceController.Start() -- fence levels (2026-12-18): a bought fence level builds in on the plot
 GraphicsQuality.Start() -- S3b: the Settings' GRAPHICS row (Low / Medium / High)
 ShopScreens.Start() -- S3b: the styled SHOVEL SHOP, SHOP, Upgrades, Snacks and Rebirth in place of the greybox panels
 HudScreen.Start() -- S3a: the styled HUD, toasts and Settings in place of the greybox (last: it wires the panels above)
 GuideController.Start() -- the guide slice of S3 (2026-12-12): the first-minute guide's first steps, on the styled HUD
 ChatTags.Start()
+OfflineScreen.Start() -- after HudScreen: CLAIM!'s coins fly to the styled HUD's counter

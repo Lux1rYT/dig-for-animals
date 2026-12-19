@@ -80,8 +80,11 @@ WHOLE = ["stud", "paper", "stripes", "pattern_dig", "stitch", "sunburst", "glow"
 # Atlas sheets: cell size in pixels (or (w, h)), the prefix (or list) of keys on each, and the
 # padding inside a cell (0 keeps pixel art at its exact size; it is drawn with Pixelated).
 SHEETS = [
-    # Christmas 2026: the event animals' exact keys, before the roster's "animal_" prefix so they land here
-    ("atlas_xmas", 160, [f"animal_{aid}" for aid, ev in EVENT_ANIMALS.items() if ev == "Christmas2026"], 4),
+    # Christmas 2026: the event animals' exact keys, before the roster's "animal_" prefix so they land here; since
+    # 2026-12-18 also the Snowfall sky picture and the Index section's banner (exact keys, before "sky_" and "banner_").
+    # Cells 330 x 170 so the 320 x 90 pixel-art banner keeps its exact size (the portraits and the picture fit as before)
+    ("atlas_xmas", (330, 170), [f"animal_{aid}" for aid, ev in EVENT_ANIMALS.items() if ev == "Christmas2026"]
+     + ["sky_Snowfall", "banner_Christmas2026"], 4),
     ("atlas_icons", 128, ["icon_", "snack_", "sky_", "rivet", "ring"], 4),  # round 27: sky_<event id>
     ("atlas_animals", 160, ["animal_"], 4),  # round 16: 115 stud animals, split over several sheets
     ("atlas_shovels", 192, ["shovel_"], 4),

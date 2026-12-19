@@ -36,11 +36,16 @@ local Workspace = game:GetService("Workspace")
 
 local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
+local Assets = require(script.Parent.Assets)
 local Device = require(script.Parent.Device)
 local Motion = require(script.Parent.Motion)
 
 local Guide = {}
 
+-- 2026-12-18 (Max: "The players just see an arrow ... adding text on what the players should do", then "Build it" on the
+-- first-minute sample): say(text, opts) with opts makes the line a coach card: the guide (the Bunny) on a round plate
+-- at the left, "STEP 2 OF 3" over the words, the words bigger and white with an ink edge, and under them one short
+-- line saying why ("Dig down to find your first animal!"). say(text) alone draws the paper strip as before.
 -- "auto": the hand picks its side (from above for a button in the screen's lower half, else from the
 -- middle's side); "above", "left", "right": that side is preferred, and the hand still keeps off words.
 -- "below" is read as "auto" (round 30: a glove pointing up reads as one raised finger).
@@ -70,6 +75,13 @@ export type DoneOpts = {
 	text: string?, -- the closing line, held `hold` seconds (default 2.5), with a pinch of dirt off the strip
 	hold: number?,
 }
+-- 2026-12-18: say()'s coach card: the step it is (step of `of`), one short reason under the words, the guide's picture
+export type SayOpts = {
+	why: string?, -- under the words, in Body (wraps past COACH_WHY units)
+	step: number?, -- with `of`: "STEP 2 OF 3" over the words
+	of: number?,
+	guide: string?, -- the picture on the plate (an Assets name; default "animal_Bunny", the first animal a player meets)
+}
 export type Rect = { x: number, y: number, w: number, h: number }
 -- for the preview's checker (absolute pixels)
 export type Debug = {
@@ -87,7 +99,7 @@ export type Debug = {
 }
 
 export type Guide = {
-	say: (string?) -> (), -- nil hides the line
+	say: (string?, SayOpts?) -> (), -- nil hides the line; opts make it a coach card (2026-12-18)
 	point: (GuiObject?, PointSide?, PointOpts?) -> (), -- nil stops pointing
 	beacon: (Vector3?, boolean?) -> (), -- the place (nil clears); alwaysOnTop (default true)
 	layout: (Device.Profile) -> (),
@@ -125,6 +137,8 @@ local AIMS = { 0.5, 0.25, 0.75 }
 local W_CONTROL, W_LINE, W_TEXT, W_BUTTON, W_OWN = 6, 6, 4, 3, 1
 local MAX_PARTS = 400
 local LINE_WRAP = 300 -- round 30: the line's words wrap past this width (units; PRESS E TO DIG AGAIN! is 284)
+-- 2026-12-18: the coach card: its words' size and wrap, the reason line's size and wrap, the guide's plate
+local COACH_TEXT, COACH_WRAP, COACH_WHY_SIZE, COACH_WHY, COACH_PLATE = 34, 420, 20, 400, 88
 -- round 30: done(): the green ring's time, how long the line's stamp is held, the panel check's hold
 local DONE_RING, DONE_HOLD, DONE_PANEL = 0.45, 0.7, 0.5
 local DIP, DIP_TIME = 0.93, 0.16 -- opts.dip: the target's scale on the touch, and its way back (Back Out)
@@ -306,15 +320,32 @@ function Guide.new(gui: ScreenGui): Guide
 	Kit.stroke(line, 3.5)
 	Kit.padding(line, 18, 10, 22, 10)
 	-- round 30: a column: the words' row, and under it the paws (pips)
-	local lineCol = Kit.frame({ Name = "Col", Size = UDim2.new(), AutomaticSize = Enum.AutomaticSize.XY, ZIndex = 41, Parent = line })
-	Kit.list(lineCol, false, 4, "center")
+	-- 2026-12-18: a row: the coach card's guide plate (hidden on a plain line), then the column
+	local lineWrap = Kit.frame({ Name = "Wrap", Size = UDim2.new(), AutomaticSize = Enum.AutomaticSize.XY, ZIndex = 41, Parent = line })
+	Kit.list(lineWrap, true, 14)
+	local plate = Kit.frame({ Name = "Guide", Size = UDim2.fromOffset(COACH_PLATE, COACH_PLATE), BackgroundColor3 = WHITE, LayoutOrder = 0, Visible = false, ZIndex = 41, Parent = lineWrap })
+	Kit.round(plate)
+	Kit.stroke(plate, 3)
+	Kit.gradient(plate, Theme.Swatch.Green.top:Lerp(WHITE, 0.35), Theme.Swatch.Green.top)
+	local plateArt = Kit.image("animal_Bunny", { Name = "Art", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.fromScale(0.96, 0.96), ZIndex = 42, Parent = plate })
+	local plateArtName = "animal_Bunny"
+	local lineCol = Kit.frame({ Name = "Col", Size = UDim2.new(), AutomaticSize = Enum.AutomaticSize.XY, LayoutOrder = 1, ZIndex = 41, Parent = lineWrap })
+	local colList = Kit.list(lineCol, false, 4, "center")
+	-- 2026-12-18: the coach card's step ("STEP 2 OF 3") over the words, and its reason under them
+	local stepText = Kit.text({ Name = "Step", Text = "", Size = UDim2.new(), TextSize = 18, Font = "Body", Color = Theme.Color.PaperInk, Stroke = 0, X = "left", AutoX = true, LayoutOrder = 0, Visible = false, ZIndex = 42, Parent = lineCol })
+	stepText.AutomaticSize = Enum.AutomaticSize.XY
 	local lineRow = Kit.frame({ Name = "Row", Size = UDim2.new(), AutomaticSize = Enum.AutomaticSize.XY, LayoutOrder = 1, ZIndex = 41, Parent = lineCol })
 	Kit.list(lineRow, true, 10)
 	local rowBump = Kit.new("UIScale", { Name = "Bump", Parent = lineRow })
-	Kit.image("icon_paw", { Size = UDim2.fromOffset(40, 40), LayoutOrder = 1, ZIndex = 42, Parent = lineRow })
+	local paw = Kit.image("icon_paw", { Size = UDim2.fromOffset(40, 40), LayoutOrder = 1, ZIndex = 42, Parent = lineRow })
 	local lineText = Kit.text({ Name = "Text", Text = "", Size = UDim2.new(), TextSize = 28, Font = "Display", Color = Theme.Color.PaperInk, Stroke = 0, Wrap = true, LayoutOrder = 2, ZIndex = 42, Parent = lineRow })
 	lineText.AutomaticSize = Enum.AutomaticSize.XY
 	Kit.new("UISizeConstraint", { MaxSize = Vector2.new(520, 140), Parent = lineText })
+	-- 2026-12-18: the coach card's words are white with an ink edge (the plain strip keeps ink words, no edge)
+	local coachStroke = Kit.new("UIStroke", { Name = "CoachStroke", Thickness = 3, Color = INK, LineJoinMode = Enum.LineJoinMode.Round, Enabled = false, Parent = lineText })
+	local lineInk = Theme.Color.PaperInk -- the words' colour when no stamp shows (WHITE on a coach card)
+	local whyText = Kit.text({ Name = "Why", Text = "", Size = UDim2.new(), TextSize = COACH_WHY_SIZE, Font = "Body", Color = Theme.Color.PaperInk, Stroke = 0, X = "left", Wrap = true, LayoutOrder = 3, Visible = false, ZIndex = 42, Parent = lineCol })
+	whyText.AutomaticSize = Enum.AutomaticSize.Y
 	-- round 30: the paws (pips): 22 units, 8 apart; the empty ones faint
 	local pipRow = Kit.frame({ Name = "Pips", Size = UDim2.new(), AutomaticSize = Enum.AutomaticSize.XY, LayoutOrder = 2, Visible = false, ZIndex = 41, Parent = lineCol })
 	Kit.list(pipRow, true, 8)
@@ -365,7 +396,7 @@ function Guide.new(gui: ScreenGui): Guide
 	local doneBox: Rect? = nil
 	local doneCorner = 12
 	local doneUntil = -math.huge -- a say() before then waits (the stamp is held)
-	local queued: { text: string? }? = nil
+	local queued: { text: string?, opts: SayOpts? }? = nil
 	-- opts.dip: the UIScale the guide put on its target (back to 1 when the pointing ends)
 	local dipScale: UIScale? = nil
 
@@ -988,7 +1019,7 @@ function Guide.new(gui: ScreenGui): Guide
 		doneBox = nil
 		doneUntil = -math.huge
 		doneRoot.Visible, lineCheck.Visible, panelCheck.Visible = false, false, false
-		lineText.TextColor3 = Theme.Color.PaperInk
+		lineText.TextColor3 = lineInk
 		rowBump.Scale = 1
 	end
 
@@ -1061,7 +1092,7 @@ function Guide.new(gui: ScreenGui): Guide
 				local q = queued
 				queued = nil
 				endDone()
-				say(if q then q.text else nil)
+				say(if q then q.text else nil, if q then q.opts else nil)
 				refresh()
 			end
 		elseif not busy then
@@ -1221,7 +1252,7 @@ function Guide.new(gui: ScreenGui): Guide
 		local q = queued
 		if q and now >= doneUntil and doneMode ~= "end" then
 			queued = nil
-			say(q.text)
+			say(q.text, q.opts)
 		end
 		if #avoidList > 0 then
 			placeLine()
@@ -1325,10 +1356,10 @@ function Guide.new(gui: ScreenGui): Guide
 	end)
 
 	-------------------------------------------------------------------- API
-	say = function(text: string?)
+	say = function(text: string?, opts: SayOpts?)
 		if Motion.now() < doneUntil then
 			-- round 30: a step's done stamp is held a moment: the next line waits for it
-			queued = { text = text }
+			queued = { text = text, opts = opts }
 			refresh()
 			return
 		end
@@ -1357,7 +1388,11 @@ function Guide.new(gui: ScreenGui): Guide
 		end
 		-- compared upper-cased (the label holds it so): a mixed-case line sent again each frame does not pop
 		local upper = string.upper(text)
-		local changed = lineText.Text ~= upper or not line.Visible
+		-- 2026-12-18: the coach card's parts (a plain say() turns them off)
+		local coach = opts ~= nil
+		local stepLine = if opts and opts.step and opts.of then `STEP {opts.step} OF {opts.of}` else ""
+		local why = if opts then opts.why or "" else ""
+		local changed = lineText.Text ~= upper or not line.Visible or plate.Visible ~= coach or stepText.Text ~= stepLine or whyText.Text ~= why
 		if lineExit then
 			-- the line was leaving: stop the shrink and pop it back
 			lineExit:Cancel()
@@ -1370,10 +1405,33 @@ function Guide.new(gui: ScreenGui): Guide
 			endDone()
 		end
 		lineText.Text = upper
+		plate.Visible = coach
+		paw.Visible = not coach
+		coachStroke.Enabled = coach
+		lineText.TextSize = if coach then COACH_TEXT else 28
+		lineInk = if coach then WHITE else Theme.Color.PaperInk
+		if doneMode ~= "end" then
+			lineText.TextColor3 = lineInk
+		end
+		colList.HorizontalAlignment = if coach then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Center
+		stepText.Text = stepLine
+		stepText.Visible = stepLine ~= ""
+		local guideName = if opts and opts.guide then opts.guide else "animal_Bunny"
+		if guideName ~= plateArtName then
+			plateArtName = guideName
+			Assets.Apply(plateArt, guideName)
+		end
+		whyText.Text = why
+		whyText.Visible = why ~= ""
+		if why ~= "" then
+			-- 2026-12-18 phone check: at 14 px on the Galaxy A16 the Body words draw 2.5% wider than measured, so a reason
+			-- that just fits wrapped its last word ("animal!") alone onto a second row; 6% and 4 units of slack keep it on one
+			whyText.Size = UDim2.fromOffset(math.min(math.ceil(Kit.textWidth(why, COACH_WHY_SIZE, "Body") * 1.06) + 4, COACH_WHY), 0)
+		end
 		-- round 30: the words' width is measured, not left to AutomaticSize: wrapped words inside the line's auto-sized
 		-- column kept the last line's width (DIG AGAIN! after a shorter line showed only DIG). One line up to
 		-- LINE_WRAP units, wrapped past that (a long line on one row would not fit between the phone's corner cards)
-		local width = math.min(math.ceil(Kit.textWidth(upper, lineText.TextSize, "Display")) + 2, LINE_WRAP)
+		local width = math.min(math.ceil(Kit.textWidth(upper, lineText.TextSize, "Display")) + 2, if coach then COACH_WRAP else LINE_WRAP)
 		lineText.AutomaticSize = Enum.AutomaticSize.Y
 		lineText.Size = UDim2.fromOffset(width, 0)
 		line.Visible = true

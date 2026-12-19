@@ -349,6 +349,9 @@ ArtConfig.Hints = {
 	-- Seconds: a longer wait than this is the early-rope lock, shown as "Lantern recharging: N s". Keep it above the
 	-- normal wait after a dive (about GameConfig.Dive.cooldownSeconds + 0.3 s once the client is back to Idle).
 	rechargeFrom = 2,
+	-- Seconds: a DIG tap inside that short rest waits it out plus this much, then starts (2026-12-18; the server and the
+	-- client's GetServerTimeNow can differ a little)
+	readyMargin = 0.15,
 	diveBannerSeconds = 1.5, -- "Diving to <layer>  -  using your <snack>"
 }
 

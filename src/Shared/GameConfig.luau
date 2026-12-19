@@ -449,6 +449,10 @@ GameConfig.Floors = {
 GameConfig.FloorLooks = {
 	use = "V0",
 	dirt = { 120, 86, 60 }, -- the floor's top (the world's digFloor)
+	-- The resting floor (WorldMap's RestFloor) and your own floor while it is still at rest wear `dirt` instead of the top
+	-- biome's colour (Max's Saturday pick, 2026-12-18: "dirt brown"). The crust, the landing and the HUD keep the biome's.
+	restDirt = true,
+	restDirtStuds = 1, -- your own floor wears the dirt until it is this many studs below the resting floor
 	-- V4, the ground (after the world chat's blind scores, 2026-12-02: V0 7.9 / 8.3, V1 5.4 / 6.3, V2 1.3 / 0.4, V3 7.5 /
 	-- 8.3 in Blossom Valley / Glow Circuit; V1 lost on its free-standing rim and its orange-brown): muted brown, no rim,
 	-- `tint` of the way toward the biome's dig colour. The shovel drop's crusts and ending B's floor use it.
@@ -974,6 +978,8 @@ GameConfig.Sky = {
 --   freeEveryThrows  every this many throws, everyone gets the same time free (the free way to earn it; 0 = none)
 -- One x2 at a time (Pure/LuckyMath): paid time first, free time after; never x4. LuckyHourService.
 GameConfig.LuckyHour = {
+	-- Players see it as "Lucky Boost" (Max, 2026-12-18). The key, the product key and the save slice keep the
+	-- name LuckyHour, so product ids and saved data do not change.
 	-- On (Max, 2026-12-02: "Yes, both": Lucky Hour as built, and a rainbow snack beside it). false switches it off: then
 	-- comment its product out of LihFolkConfig.Receipts too (Receipts.Start refuses a product with no grant).
 	enabled = true,
@@ -985,13 +991,19 @@ GameConfig.LuckyHour = {
 	saveEverySeconds = 10,
 }
 
--- Sky events: two a day, the same on every server. Each slot starts `at` seconds into the day and lasts `seconds`; its
--- event is picked by weight from the events allowed in that slot's phase (`when`: "Day", "Night" or "Any"), from a
--- seeded Random for that slot's number, never the same event as the slot before. While it runs, its mutation's weight
--- is multiplied by `boost` and the table is normalised again (the plain outcome shrinks a little). The roll, the Odds
--- panel and the drop's luck card all read the event running at that moment. No paid way to start one.
+-- Sky events. The day has two slots; each starts `at` seconds into the day and lasts `seconds`; its event is picked by
+-- weight from the events allowed in that slot's phase (`when`: "Day", "Night" or "Any"), from a seeded Random for that
+-- slot's number, never the same event as the event before. While it runs, its mutation's weight is multiplied by
+-- `boost` and the table is normalised again (the plain outcome shrinks a little). The roll, the Odds panel and the
+-- drop's luck card all read the event running at that moment. No paid way to start one.
+-- 2026-12-19 (Max, via the master: rarer, "spawn seperate" on each server, "not 4x"; option B for launch): an event
+-- runs on one slot in `every` only (5: about one every 50 minutes, 3 minutes long, by day and by night in turn;
+-- `every` must be odd while there are two slots), and each server picks its own phase and seed at start (Shared/Sky),
+-- so servers run different events at different times. `seed` is only the fallback before a client has the server's.
+-- `boost` was 4. Max's full design (a random 40-80 minute gap per server) is for after launch.
 GameConfig.SkyEvents = {
-	boost = 4,
+	boost = 2.5,
+	every = 5,
 	-- round 27 (G31, 2026-12-05): the GUI chat's sky screens are wired (SkyController's pill, the event banner, the dig
 	-- tag and badge, the Odds event row). false: SkyStandIn's greybox event line instead, and none of those
 	styled = true,
@@ -1187,7 +1199,10 @@ GameConfig.Backpacks = {
 	{ id = "Rucksack", name = "Rucksack", price = 1200, size = 20 },
 	{ id = "ExplorerPack", name = "Explorer Pack", price = 15000, size = 30 },
 	{ id = "Trunk", name = "Travel Trunk", price = 250000, size = 45 },
-	{ id = "Wagon", name = "Animal Wagon", price = 2000000, size = 60 },
+	-- 1,600,000 (was 2,000,000) and the Marble boulder 900,000 (was 1,100,000), 2026-12-18: with the fence ladder
+	-- (Burrow.roomPrices) no fence is bought between 4 and 54 min, and the longest wait between buys in the first
+	-- 30 min rose to 3:19 (the D1 target is 3:00). These two fill the gap: 2:55 (economy sim v2, typical bot).
+	{ id = "Wagon", name = "Animal Wagon", price = 1600000, size = 60 },
 }
 
 GameConfig.Habitats = {
@@ -1251,7 +1266,7 @@ GameConfig.Smash = {
 		{ id = "Pebbles", name = "Pebble Pile", price = 150, perSmash = 2, color = { 165, 155, 140 } },
 		{ id = "Chalk", name = "Chalk Rock", price = 47000, perSmash = 3, color = { 235, 230, 215 } },
 		{ id = "Granite", name = "Granite", price = 230000, perSmash = 6, color = { 150, 150, 155 } },
-		{ id = "Marble", name = "Marble", price = 1100000, perSmash = 10, color = { 235, 228, 240 } },
+		{ id = "Marble", name = "Marble", price = 900000, perSmash = 10, color = { 235, 228, 240 } }, -- was 1,100,000 (2026-12-18: Backpacks, Wagon)
 		{ id = "Basalt", name = "Basalt", price = 3400000, perSmash = 18, color = { 70, 72, 85 } },
 		{ id = "Obsidian", name = "Obsidian", price = 10000000, perSmash = 30, color = { 40, 30, 50 } },
 		{ id = "Jade", name = "Jade Boulder", price = 20000000, perSmash = 55, color = { 70, 190, 130 } },
@@ -1321,13 +1336,20 @@ GameConfig.Coax = {
 -- Burrow and income
 ---------------------------------------------------------------------------
 
+-- Fence levels (Max, 2026-12-18, for the launch of Dec 20: "For each upgrade they can equip 2 more pets. Max pets are 20
+-- so level 1 is max 10 pets"): the plot's space is still saved as Burrow.Rooms x animalsPerRoom, now 5 to 10 "rooms" of
+-- 2, so 10, 12, 14, 16, 18 and 20 animals. Fence level = Rooms - startRooms + 1 (GearMath.fenceLevel), 1 to 6; each
+-- level has its own fence look on the plot (GameConfig.Plot.fences). The levels are bought with coins in order and kept
+-- through a rebirth (decision Q8), as rooms were. Before 2026-12-18: 2 rooms of 3 to start, 8 more, 6 to 30 animals.
 GameConfig.Burrow = {
-	startRooms = 2,
-	animalsPerRoom = 3,
+	startRooms = 5,
+	animalsPerRoom = 2,
 	heldSeconds = 45, -- how long haul animals wait when the burrow is full
-	-- Price of each extra room, in order (room 3, room 4, ...). Rooms are kept
-	-- through a rebirth (decision Q8). maxRooms = startRooms + #roomPrices.
-	roomPrices = { 400, 3000, 20000, 120000, 700000, 4000000, 20000000, 100000000 },
+	-- Price of each fence level after the first, in order (level 2 to level 6). maxRooms = startRooms + #roomPrices.
+	-- Max, 2026-12-18 ("C, cheap first fence"): level 2 early (about 3.5 min in), then mid-to-late game: level 3 in the
+	-- first life, level 4 after about 2 rebirths, level 5 after about 4, level 6 after about 7 (economy sim v2, typical
+	-- bot). Late income reaches billions per second, so the top levels cost billions to trillions.
+	roomPrices = { 3000, 20000000, 600000000, 12000000000, 2500000000000 },
 }
 
 ---------------------------------------------------------------------------
@@ -1339,7 +1361,67 @@ GameConfig.Burrow = {
 ---------------------------------------------------------------------------
 
 GameConfig.Plot = {
-	expansionAt = { 13, 22 }, -- plot space at which Expansion1 / Expansion2 open (decision 5)
+	-- plot space at which Expansion1 / Expansion2 open (decision 5). Since the fence levels (2026-12-18) a plot holds 20
+	-- at most: the paddock's 12 spots, then Expansion1 from 14 (fence level 3); Expansion2 never opens.
+	expansionAt = { 13 },
+	-- Fence levels (2026-12-18): level 1 is the plot template's own fence (its parts tagged `tag`, else named FencePost or
+	-- Fence<Back|Left|Right|Front...>); level n >= 2 is ServerStorage[folder]["Level" .. n], a Model in the plot's own
+	-- frame (pivot on the paddock's ground at its centre, -Z towards the pit), cloned into the plot in place of the
+	-- template's fence. The gate stays the same on every level. A missing level keeps the template's fence (reported once).
+	-- `animation`: the client's build-in when a level is bought. "build" is the fence animation chat's FenceBuild
+	-- (Controllers/FenceBuild, 4.4 s: dust, every piece rises in turn from the gate, sparkles, the hit with a flash, a
+	-- light column at the gate and a ring over the grass; numbers in `build`). "pop" is game code's plain pop-in (the
+	-- pieces pop up from the gate outwards over `popSeconds`, then a white flash). FenceController falls back to "pop"
+	-- if FenceBuild fails to start. Dec 20 choice: "build" if it passes game code's check in the dev place with the
+	-- real fence models by Sat 2026-12-19 10:00, else "pop".
+	fences = {
+		folder = "PlotFences",
+		tag = "PlotFence",
+		animation = "build",
+		popSeconds = 0.8,
+		-- FenceBuild's numbers (from art/world/props_stud/fence_anim/FenceBuildConfig.luau, 2026-12-18). Times are
+		-- seconds from the buy; the hit (T) is when the gate slams down. Sizes are studs. Colours are { r, g, b }.
+		build = {
+			-- how pieces are hidden before they rise: "LocalTransparencyModifier" in the game (client only)
+			hideWith = "LocalTransparencyModifier",
+			-- beat 1, anticipation (0 - 0.45 s): dust round the plot, the old fence sinks (only when passed), the gate shivers
+			dust = { at = 0.02, perSide = 8 },
+			sink = { from = 0, seconds = 0.35 },
+			shiver = { from = 0.15, to = 0.45, amp = 0.12, hz = 22 },
+			-- beat 2, the build (0.45 - 2.67 s): a piece starts at from + key * span (key 0 at the gate, 1 at the back
+			-- middle), rises its own height + `below` with an overshoot over `rise` and pops at `popAt` of its rise.
+			-- `cluster`: parts whose centres lie this close (studs, seen from above) rise as one piece; `groupTol`: pieces
+			-- this close in angle (radians) round the plot's middle share one beat (a mirrored pair).
+			build = { from = 0.45, span = 2.0, rise = 0.22, below = 0.5, popAt = 0.45, sparks = 4, dust = 2, pool = 8, cluster = 2.5, groupTol = 0.03 },
+			-- beat 3, the hit: the gate hops (only when a gate Model is passed) and slams at T = hop.hit; a fence piece whose
+			-- name contains "Gate" drops from `heroDrop` studs above instead
+			hop = { up = 2.55, top = 2.8, hit = 2.92, height = 1.4 },
+			heroDrop = 8,
+			flash = { fill = 0.45, outline = 0.1, seconds = 0.35 },
+			column = { needles = 14, glow = true, glowUp = 18, glowSize = 6, glowSquash = 1.6 },
+			ring = { r0 = 22, r1 = 62, seconds = 0.7, lift = 0.08 },
+			pool = { size = 34, seconds = 0.35 },
+			sparkle = { perSide = 10 },
+			gateDust = 10,
+			-- beat 4, settle: everything home and cleaned up
+			done = 4.4,
+			-- particle sizes (half the drawn width), for a camera about 60 studs from the plot
+			sizes = { spark = 2.4, sparkHot = 1.6, dust = 2.6, sideSpark = 2.6, needle = 2.8, gateDust = 3.2 },
+			-- colours: each level's `main` is the ring, the column and half the sparkles; `ink` a dark edge under the ring
+			hot = { 255, 250, 235 },
+			dustColor = { 250, 244, 228 },
+			default = { main = { 255, 210, 80 } },
+			levels = {
+				[2] = { main = { 255, 210, 80 } }, -- sunny yellow
+				[3] = { main = { 255, 150, 50 } }, -- lantern orange
+				[4] = { main = { 255, 120, 190 } }, -- blossom pink
+				[5] = { main = { 70, 210, 255 }, ink = { 10, 60, 120 } }, -- crystal cyan
+				[6] = { main = { 255, 196, 50 } }, -- gold
+			},
+			-- VfxTextures names
+			textures = { spark = "star4", dust = "puff", glow = "glow", ringShock = "ringShock", ringGlow = "ringGlow" },
+		},
+	},
 	-- where animals may stand: the paddock, then each expansion once open (x1, x2, z1, z2)
 	paddock = { -30, 30, -22, 22 },
 	expansions = { { -30, 30, 26, 46 }, { -30, 30, 50, 70 } },
@@ -1357,8 +1439,11 @@ GameConfig.Plot = {
 	-- the plot's own props, kept clear (x, z, width, depth): trough, hay, pond, shade tree
 	blockers = { { -21, -20, 9, 5 }, { 23.5, -19.3, 7, 7 }, { 26.5, 19, 12, 10 }, { -26.5, 18.5, 13, 11 } },
 	podium = { fit = 6 }, -- the podium shows a copy of your best animal (rarity, then income), fitted to this many studs
-	boulderAt = { 22, -33 }, -- Boulder Smash's site when the plot has no PlotBoulder marker (decision 7a): the front
-	-- corner by the gate, outside the fence beside the spawn pad
+	-- Boulder Smash's site when the plot has no PlotBoulder marker: x, z in the plot's frame, then the pad's centre height
+	-- in that frame. Moved off the walkway (Max's Saturday pick, 2026-12-18; the world chat picked the spot): left of the
+	-- gate on the owner-sign side, on the grass at y 0 (0.3 below the frame's Grass top), 16.8 studs clear of every fence
+	-- level, seen from the spawn. Was { 22, -33 } at height 0.1 (decision 7a), on the path in front of the plot.
+	boulderAt = { 56, -26, -0.3 },
 	walk = { speed = 16, maxSeconds = 8, newSeconds = 20 }, -- a caught animal walks to its place (only if caught
 	-- this many seconds ago or less, so taking one out of the backpack does not walk)
 	-- The animals mill about on the plots (Max, 2026-12-05: "make the animals walk around the plot so they just dont
@@ -1492,28 +1577,30 @@ GameConfig.CoinPacks = {
 
 -- The Developer Product ids, in ONE place. 0 = not created yet: the item shows "not on sale yet" and cannot be
 -- prompted or granted. Only Max creates products (Creator Dashboard) and types their ids here. Never a price.
+-- Max sent the ids on 2026-12-18 (master chat); not yet checked with GetProductInfo from the live experience.
 GameConfig.ProductIds = {
-	LuckyHour = 0,
-	RainbowCake = 0,
-	RainbowCake3 = 0,
-	RainbowCake10 = 0,
-	Training2 = 0,
-	Training4 = 0,
-	Training8 = 0,
-	Training16 = 0,
-	Coins1h = 0,
-	Coins5h = 0,
-	Coins15h = 0,
-	Coins48h = 0,
+	LuckyHour = 124637072576008, -- shown as "Lucky Boost"
+	RainbowCake = 103937444620400,
+	RainbowCake3 = 113125171872779,
+	RainbowCake10 = 123026688418370,
+	Training2 = 83944568986664,
+	Training4 = 124241229183057,
+	Training8 = 86873172762570,
+	Training16 = 80801883554376,
+	Coins1h = 119121269147031,
+	Coins5h = 122666515192960,
+	Coins15h = 122490613985186,
+	Coins48h = 123848609033805,
 }
 
 -- The three launch game passes (S5; Max, 2026-12-10: x2 Coins 399 R$, Fast Dig 199 R$, VIP 249 R$). Max creates them on
 -- the experience and sends the ids; 0 = NOT ON SALE (the card says so and the server refuses the prompt). Ownership:
 -- LihFolk Shop (LihFolkConfig.passes); the effects: Services/PassService. None changes odds.
+-- Max sent the ids on 2026-12-18 (master chat); not yet checked with GetProductInfo from the live experience.
 GameConfig.PassIds = {
-	DoubleCoins = 0,
-	FastDig = 0,
-	Vip = 0,
+	DoubleCoins = 84909121390158,
+	FastDig = 102387745929480,
+	Vip = 134200053554252,
 }
 
 GameConfig.Passes = {
@@ -1583,6 +1670,18 @@ GameConfig.Onboarding = {
 -- have throws count as done"). The first throw cannot be skipped or hurried (Max: "Off for first throw"): the strike
 -- tells the client (drop.firstThrow), and the server ends a first throw no sooner than its show has landed.
 ---------------------------------------------------------------------------
+
+-- The loading screen (ReplicatedFirst/Loader with the GUI chat's Gui/Loading; Max's Saturday pick, 2026-12-18). It never
+-- blocks play: the bar is full at maxSeconds whatever, and with no PLAY! tap for playWaitSeconds the screen leaves by
+-- itself. GuideController starts the guide when the screen is gone, or at the latest after maxSeconds + playWaitSeconds +
+-- guideSlackSeconds (the loader died). The loader carries copies of these numbers for its first moments.
+GameConfig.Loading = {
+	minSeconds = 2, -- the screen shows at least this long, so it never flashes
+	maxSeconds = 25, -- a slow load: the bar fills and PLAY! shows all the same
+	tipSeconds = 4, -- a new tip under the bar this often
+	playWaitSeconds = 30, -- no tap on PLAY! for this long: the screen leaves by itself
+	guideSlackSeconds = 10,
+}
 
 GameConfig.Guide = {
 	on = true, -- false: no guide at all (the old prompt line stays the only help)

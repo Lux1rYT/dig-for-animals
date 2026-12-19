@@ -11,6 +11,8 @@ local CollectionService = game:GetService("CollectionService")
 
 -- Edit-time counts in the dev place's Workspace.World.Surface, hub v1, 2026-12-12.
 -- LF_Ground (786) is only reported: the hub kit v2 may change how many props carry it.
+-- 2026-12-18 (fence levels): Expansion2 is gone from every plot (plot space tops out at 20), so 6 PlotExpansion
+-- markers (was 12) and 4 ropes and 4 stakes a plot (was 8 and 8); today's fence carries the new tag PlotFence.
 local BASELINE_TAGS: { [string]: number } = {
 	StationPrompt = 24,
 	StationNPC = 12,
@@ -19,7 +21,7 @@ local BASELINE_TAGS: { [string]: number } = {
 	PlotDisplay = 6,
 	PlotAnimalSpot = 72,
 	PlotClaimPad = 6,
-	PlotExpansion = 12,
+	PlotExpansion = 6,
 	BiomeLanding = 1,
 	BiomeMapRow = 30,
 	ElevatorStop = 1,
@@ -78,9 +80,9 @@ for i = 1, 6 do
 	end
 	check(
 		plot:IsA("Model") and plot:GetAttribute("Plot") == i and spawn == 1 and sign == 1 and signText and grass == 1
-			and rope == 8 and stake == 8,
+			and rope == 4 and stake == 4,
 		string.format(
-			"Plot%d: %s, Plot=%s, PlotSpawn %d, PlotOwnerSign %d (TextLabel %s), Grass %d, ropes %d, stakes %d (want Model, %d, 1, 1 yes, 1, 8, 8)",
+			"Plot%d: %s, Plot=%s, PlotSpawn %d, PlotOwnerSign %d (TextLabel %s), Grass %d, ropes %d, stakes %d (want Model, %d, 1, 1 yes, 1, 4, 4)",
 			i, plot.ClassName, tostring(plot:GetAttribute("Plot")), spawn, sign, tostring(signText), grass, rope, stake, i
 		)
 	)

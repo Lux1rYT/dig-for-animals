@@ -738,8 +738,15 @@ local function reconcile(player: Player, profile: any)
 			changed = true
 		end
 	end
-	if type(burrow.Rooms) ~= "number" or burrow.Rooms < config().burrow.startRooms then
+	if type(burrow.Rooms) ~= "number" or burrow.Rooms ~= burrow.Rooms or burrow.Rooms < config().burrow.startRooms then
 		burrow.Rooms = config().burrow.startRooms
+		changed = true
+	elseif burrow.Rooms > GearMath.maxRooms(config().burrow) then
+		-- fence levels (2026-12-18): never more than the top level, whatever an older or edited save says
+		burrow.Rooms = GearMath.maxRooms(config().burrow)
+		changed = true
+	elseif burrow.Rooms ~= math.floor(burrow.Rooms) then
+		burrow.Rooms = math.floor(burrow.Rooms)
 		changed = true
 	end
 	-- The backpack (D1): only owned animals in it; an older save (every animal on the plot) or a plot over its spots
@@ -922,6 +929,11 @@ function BurrowService.Init(newConfig: Config)
 		if changedPush then
 			changedPush:FireAll(index, 0, 0, {})
 		end
+	end)
+	-- A plot can be given after the save has loaded (Studio's in-memory store loads at once, 2026-12-18): publish again
+	-- then, so the plot gets its space, its fence level and its animals at once, and the first fence bought plays.
+	PlotService.Assigned:Connect(function(player: Player)
+		publish(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		incomeRate[player] = nil

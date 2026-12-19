@@ -5,7 +5,7 @@
 -- DIGCAST TX-1, page 5: EVENTS (beside the ON AIR bay, x 12..548). A band switch picks:
 --   GOLD RUSH   RANDOM or one of the five biomes, and a length; the game's Gold Rush banner shows it. Gold Rush has no
 --               rules in GameConfig yet, so what it does in a biome is the game-code chat's to define.
---   LUCKY HOUR  gives every player in reach the game's Lucky Hour (GameConfig.LuckyHour: x2 for 15 min); stacks add time.
+--   LUCKY BOOST gives every player in reach the game's Lucky Boost (GameConfig.LuckyHour: x2 for 15 min); stacks add time.
 --               A toggle also gives it to players who join while it runs.
 --   SCHEDULE    queued actions (kept in MemoryStore, so they run even if this server closes), each with CANCEL; QUEUE
 --               repeats a recent action from the log after a delay.
@@ -21,7 +21,7 @@ local LEFT, CENTER = Kit.LEFT, Kit.CENTER
 
 local AdminEvents = {}
 
-local BANDS = { "GOLD RUSH", "LUCKY HOUR", "SCHEDULE" }
+local BANDS = { "GOLD RUSH", "LUCKY BOOST", "SCHEDULE" }
 local LENGTHS = { 1, 3, 5, 10, 15 }
 local DELAYS = { 5, 15, 30, 60, 120, 240 }
 local STACK_LABELS = { "1 STACK", "2 STACKS", "3 STACKS", "4 STACKS" }
@@ -89,7 +89,7 @@ function AdminEvents.new(deck: Frame, ctx: any)
 		end
 	end
 
-	-------------------------------------------------------------------- LUCKY HOUR
+	-------------------------------------------------------------------- LUCKY BOOST
 	local lucky = box(root, "LuckyHour", 0, 0, Kit.W, Kit.H, nil, 4)
 	local stackBand = Kit.band(lucky, "Stacks", 12, 149, 536, STACK_LABELS, function(label)
 		stacks = table.find(STACK_LABELS, label) or 1
@@ -157,7 +157,7 @@ function AdminEvents.new(deck: Frame, ctx: any)
 		data = s.events or {}
 		bandSwitch.set(band)
 		gold.Visible = band == "GOLD RUSH"
-		lucky.Visible = band == "LUCKY HOUR"
+		lucky.Visible = band == "LUCKY BOOST"
 		schedule.Visible = band == "SCHEDULE"
 		info.Visible = band ~= "SCHEDULE"
 		local reach = v.reach(true)
@@ -177,14 +177,14 @@ function AdminEvents.new(deck: Frame, ctx: any)
 			goldLength.set(tostring(minutes) .. " MIN")
 			info.Text = if biome == "RANDOM" then "The server picks the biome; the Gold Rush banner names it." else "The game's Gold Rush banner names " .. name .. "."
 			goldFire.set(v.fire("GOLD RUSH", string.format("%s · %d MIN · %s", name, minutes, reach)))
-		elseif band == "LUCKY HOUR" then
+		elseif band == "LUCKY BOOST" then
 			local l = data.lucky or {}
 			local per = l.minutes or 15
 			stackBand.set(STACK_LABELS[stacks])
 			joinToggle.set(joiners)
 			luckyValue.Text = string.format("%s · %d MIN", Kit.mult(l.mult or 2), stacks * per)
-			info.Text = string.format("%s luck from the game's Lucky Hour. Each stack adds %d min.", Kit.mult(l.mult or 2), per)
-			luckyFire.set(v.fire("LUCKY HOUR", string.format("%s · %d MIN%s · %s", Kit.mult(l.mult or 2), stacks * per, if joiners then " · +JOINERS" else "", reach)))
+			info.Text = string.format("%s luck from the game's Lucky Boost. Each stack adds %d min.", Kit.mult(l.mult or 2), per)
+			luckyFire.set(v.fire("LUCKY BOOST", string.format("%s · %d MIN%s · %s", Kit.mult(l.mult or 2), stacks * per, if joiners then " · +JOINERS" else "", reach)))
 		else
 			local recent = data.recent or {}
 			local r = recent[recentPick]

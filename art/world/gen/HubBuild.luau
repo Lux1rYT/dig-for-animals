@@ -7,6 +7,10 @@
 -- (SurfaceBlockout.luau) stays as the record of what was measured.
 -- Every stud and colour comes from WorldConfig (Surface, HubParts, Hub, Shared, StationGroups, Stations).
 -- Folders: Ground, PitRim, PlotPaths, Plots, Stations, DigTower, Boundary, Decor.
+-- 2026-12-19 (Max): Config.Hub.tower.use false (the default now) builds no DigTower: the cage floor stays as
+-- PitRim.LiftPlate and Decor.TowerPark (Config.Hub.towerSpot) stands in its place; HubTests.mapSight needs the tower.
+-- 2026-12-19 (Max, Task C): Config.Hub.stands.cleanup leaves the removed stations unbuilt and cleans every kept stand
+-- (cleanStand below; Hub.cleanStations does the same to a live hub).
 -- Placement fractions of a part's own size (halves, quarters) stay in code; every other stud comes from the config.
 -- Status: run in Studio 2026-11-30 (Phase 2, with the CP2 review fixes). The modelled stands (Config.Hub.stands,
 -- standStall below): run in Studio 2026-12-01 on a throwaway hub copy (the kit's IMPORT.md, "The hub swap"), then the
@@ -125,7 +129,7 @@ local function rim(root: Instance, cfg: any, L: any, roles: { [number]: string }
 	local notch = { { -Sh.notchWidth / 2, Sh.notchWidth / 2 } }
 	local stairOuter = R + S.stairWidth
 	local notchBack = R + Sh.notchDepth
-	local blush = { color = C.teaser, collide = true }
+	local blush = { color = C.pitWall or C.teaser, collide = true }
 	local function only(role: string, value: any): (number) -> any
 		return function(i: number): any
 			return if roles[i] == role then value else "skip"
@@ -144,7 +148,7 @@ local function rim(root: Instance, cfg: any, L: any, roles: { [number]: string }
 	band(folder, cfg, "RimTopWellOut", stairOuter, L.rimOuter, top, th, plankA, only("stair", "full"), H.rimPlanks, plankB)
 	band(folder, cfg, "RimTopNotchIn", R, notchBack, top, th, plankA, only("notch", notch))
 	band(folder, cfg, "RimTopNotchOut", notchBack, L.rimOuter, top, th, plankA, only("notch", "full"), H.rimPlanks, plankB)
-	-- the pit wall under it, in the first biome's colour, with our tile
+	-- the pit wall under it, in dark earth (pitWall; the first biome's teaser colour before 2026-12-18), with our tile
 	local u = Art.ringTileU(cfg, R)
 	for _, e in band(folder, cfg, "RimWall", R, stairOuter, bodyTop, bodyH, blush, plain) do
 		Art.tileWall(cfg, e.part, "Back", false, u, e.from + half)
@@ -381,8 +385,8 @@ local function plotTemplate(cfg: any, kit: Instance): Model
 	end
 	local tree = Art.place(kit, P.tree, CFrame.new(P.treeAt + Vector3.new(0, g, 0)) * CFrame.Angles(0, math.rad(P.treeYaw), 0), m)
 	tree.Name = "ShadeTree"
-	-- two marked expansion footprints behind the paddock
-	for e = 1, cfg.PLOT_EXPANSIONS do
+	-- the marked expansion footprints behind the paddock (one since the fence levels, 2026-12-18)
+	for e = 1, cfg.PLOT_EXPANSIONS_MARKED or cfg.PLOT_EXPANSIONS do
 		local z = d + (e - 0.5) * cfg.PLOT_EXPANSION_DEPTH
 		local depth = cfg.PLOT_EXPANSION_DEPTH - HP.expansionGap
 		-- the plate is the PlotExpansion marker and is not drawn: a tiled plate on the grass clashed with the ground's
@@ -604,6 +608,123 @@ local function standStall(model: Model, cfg: any, spot: any, slot: any, look: an
 	if St.footProps then
 		footProps(model, cfg, cf, kit, dressKey)
 	end
+	if St.cleanup and St.cleanup.use then
+		Hub.cleanStand(model, cfg, slot, kind, cf)
+	end
+end
+
+-- True when Hub.stands.cleanup removes this station (its slot is left as grass).
+local function removedStation(cfg: any, slot: any): boolean
+	local Cl = cfg.Hub.stands and cfg.Hub.stands.cleanup
+	return Cl ~= nil and Cl.use == true and Cl.remove[slot.id] == true
+end
+Hub.removedStation = removedStation
+
+-- Task C, one kept stand (Config.Hub.stands.cleanup; Max via the master chat, 2026-12-19: "Yes, your picks"). Runs
+-- on a stand just built by standStall and on a live hub's stand (Hub.cleanStations), so both give the same parts:
+-- the ground pads go, the prompt point, the walls, the covers, the name board and the line are added, the back
+-- texts are removed. A station already cleaned (attribute Cleaned) is left alone. cf is the station's frame (its
+-- pivot: -Z faces the ring path).
+function Hub.cleanStand(model: Model, cfg: any, slot: any, kind: any, cf: CFrame)
+	local Cl = cfg.Hub.stands.cleanup
+	local K = Cl.kinds[kind.model]
+	if not K or model:GetAttribute("Cleaned") then
+		return
+	end
+	local StandSign = require(script.Parent.StandSign) :: any
+	local C = cfg.Hub.colors
+	local stand = model:FindFirstChild(kind.model)
+	assert(stand and stand:IsA("Model"), `{model.Name} has no {kind.model}`)
+	local root = stand:FindFirstChild("Root")
+	assert(root and root:IsA("BasePart"), `{model.Name}.{kind.model} has no Root part`)
+	local function socket(name: string): CFrame
+		local a = root:FindFirstChild(name)
+		assert(a and a:IsA("Attachment"), `{kind.model} has no {name} socket`)
+		return root.CFrame * a.CFrame
+	end
+	-- the two ground pads go
+	for _, name in { "PromptZonePath", "PromptZonePit" } do
+		local pad = model:FindFirstChild(name)
+		if pad then
+			pad:Destroy()
+		end
+	end
+	-- the prompt point: hidden, not solid, at anchorUp above the grass, `out` in front of the socket
+	if K.prompt then
+		local at = cf:PointToObjectSpace(socket(K.prompt.socket).Position)
+		local a = Kit.box(model, "PromptAnchor", Vector3.one * Cl.anchorSize, cf * CFrame.new(at.X, Cl.anchorUp, at.Z - K.prompt.out), { color = C.cream, transparency = 1 })
+		a:SetAttribute("Station", model:GetAttribute("Station"))
+		a:SetAttribute("StationId", slot.id)
+		a:SetAttribute("Reach", Cl.reach)
+		a:SetAttribute("LF_AllowOverlap", true)
+		Art.tag(a, "StationPrompt")
+		local point = Instance.new("Attachment")
+		point.Name = "PromptPoint"
+		point.Parent = a
+	end
+	-- unseen walls, in the stand with its own Collide_ boxes
+	for _, w in K.walls or {} do
+		local lo, hi = w[2], w[3]
+		Kit.box(stand, w[1], hi - lo, cf * CFrame.new((lo + hi) / 2), { color = C.cream, transparency = 1, collide = true })
+	end
+	-- the back texts go; plain wood boards cover their white plates
+	for _, name in K.cut or {} do
+		local c = model:FindFirstChild(name)
+		if c then
+			c:Destroy()
+		end
+	end
+	for _, c in K.covers or {} do
+		Kit.box(model, c[1], Vector3.new(c[3].X, c[3].Y, Cl.coverDepth), socket(c[2]) * CFrame.new(0, 0, c[4]), { color = Cl.coverColor })
+	end
+	-- the name board towards the ring path
+	if K.nameBoard then
+		local nb = K.nameBoard
+		local board = Kit.box(model, "NameBoard", nb.size, socket(nb.socket) * CFrame.new(0, nb.up, -nb.out), { color = Cl.coverColor })
+		StandSign.sign(board, Enum.NormalId.Front, slot.title, nil, nil)
+	end
+	-- the one line on the front plate (its old words go)
+	if K.line then
+		local carrier = model:FindFirstChild(K.line)
+		assert(carrier and carrier:IsA("BasePart"), `{model.Name} has no {K.line}`)
+		for _, g in carrier:GetChildren() do
+			if g:IsA("SurfaceGui") then
+				g:Destroy()
+			end
+		end
+		StandSign.sign(carrier, Enum.NormalId.Front, nil, slot.line, StandSign.ACCENT[(string.gsub(slot.id, "%d+$", ""))])
+	end
+	model:SetAttribute("Cleaned", true)
+end
+
+-- Task C on a live hub (the in-place run): removes the stations in Hub.stands.cleanup.remove and cleans every kept
+-- stand, exactly as a rebuild would. Returns a line per change.
+function Hub.cleanStations(stations: Instance, cfg: any): { string }
+	local St = cfg.Hub.stands
+	assert(St and St.use and St.cleanup and St.cleanup.use, "Hub.stands.cleanup is off")
+	local byId = {}
+	for _, s in cfg.Stations do
+		byId[s.id] = s
+	end
+	local lines = {}
+	for _, st in stations:GetChildren() do
+		local id = st:GetAttribute("StationId")
+		local slot = if type(id) == "string" then byId[id] else nil
+		if st:IsA("Model") and slot then
+			if removedStation(cfg, slot) then
+				table.insert(lines, `removed {st.Name}`)
+				st:Destroy()
+			else
+				local kind = St.kinds[(string.gsub(slot.id, "%d+$", ""))]
+				if kind and not st:GetAttribute("Cleaned") then
+					Hub.cleanStand(st, cfg, slot, kind, st:GetPivot())
+					table.insert(lines, `cleaned {st.Name}`)
+				end
+			end
+		end
+	end
+	table.sort(lines)
+	return lines
 end
 
 -- One stall slot, after Max's concept pictures 13 and 14 (2026-11-30): four thick wooden posts, a lean-to awning
@@ -743,6 +864,18 @@ end
 local function tower(root: Instance, cfg: any, L: any)
 	local S, HP, H, C, T, Sh = cfg.Surface, cfg.HubParts, cfg.Hub, cfg.Hub.colors, cfg.Hub.tower, cfg.Shared
 	local R = cfg.PIT_RADIUS
+	if not T.use then
+		-- no tower (Max, 2026-12-19): the parked cage's floor stays over the notch as a walkable plate in PitRim, with
+		-- the same size, place, colour, attribute and tags as the cage floor below
+		local cage = T.cage
+		local cageOut = R + (Sh.notchDepth - cage.Z) / 2 + cage.Z / 2
+		local cageBase = Kit.frame(cfg, 0, cageOut, H.rimRise)
+		local plate = Kit.box(root:FindFirstChild("PitRim"), "LiftPlate", Vector3.new(cage.X, T.cageFloor, cage.Z), cageBase * CFrame.new(0, -T.cageFloor / 2, 0), { color = C.metalDark, collide = true })
+		plate:SetAttribute("Biome", 0)
+		Art.tag(plate, "ElevatorStop")
+		Art.tag(plate, "BiomeLanding")
+		return
+	end
 	local model = Art.model("DigTower", "dig_tower")
 	local inner, outer = R + S.rimLipWidth + S.towerLeg / 2, R + S.rimLipWidth + S.towerDepth - S.towerLeg / 2
 	local mid = (inner + outer) / 2
@@ -969,6 +1102,10 @@ local function decor(root: Instance, cfg: any, L: any, kit: Instance, rng: Rando
 		end
 		-- the park behind the Dig Tower
 		cluster(cfg, kit, Kit.folder(folder, "NorthPark"), H.clusters.North, 0, H.northAnchor)
+		-- where the Dig Tower stood, with the tower off (Max, 2026-12-19)
+		if not H.tower.use then
+			cluster(cfg, kit, Kit.folder(folder, "TowerPark"), H.towerSpot, 0, H.towerSpotAnchor)
+		end
 	end
 	-- trees on the park ring between the expansions and the boundary cliff
 	local park = Kit.folder(folder, "ParkRing")
@@ -1057,9 +1194,13 @@ function Hub.build(cfg: any, kit: Instance): Folder
 	rim(root, cfg, L, roles, kit)
 	paths(root, cfg, L, kit)
 	plots(root, cfg, L, kit)
+	-- fence levels (2026-12-18): today's fence and its bunting tagged PlotFence, so game code can hide them under a level
+	require(script.Parent.PlotFences).tagTemplate(root)
 	local stations = Kit.folder(root, "Stations")
 	for _, spot in L.stations do
-		station(stations, cfg, spot, kit, stands)
+		if not removedStation(cfg, spot.station or cfg.Stations[spot.index]) then
+			station(stations, cfg, spot, kit, stands)
+		end
 	end
 	tower(root, cfg, L)
 	boundary(root, cfg, L, kit, rng)

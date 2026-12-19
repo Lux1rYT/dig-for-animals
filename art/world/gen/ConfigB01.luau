@@ -48,7 +48,7 @@ return {
 	ceilingTile = true, -- the slab's underside gets our tile (CP2 review: a flat ceiling read as a void)
 	wallColor = "cliffDeep", -- fix round 3: the colour key every cliff of the shell takes over the palette's cliff (Biome01.deepWall), a clear value step under the tree
 	terraces = {
-		{ floor = 0, inner = 64, outer = 96 }, -- (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it, see gen/FloorEdges.luau) lower terrace: ponds, footbridges, lanterns. At +8, not the bible's +12 (Max, 2026-12-01, option A of the Phase 3 fix spec): the bottom floor faces a 4-stud ledge and the close view sees across this terrace
+		{ floor = 0.4, inner = 64, outer = 96 }, -- (2026-12-19, flicker fix: was 0, its cap top shared the plane of the next biome's ceiling slab and z-fought; 0.4 as in B05-B10) (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it, see gen/FloorEdges.luau) lower terrace: ponds, footbridges, lanterns. At +8, not the bible's +12 (Max, 2026-12-01, option A of the Phase 3 fix spec): the bottom floor faces a 4-stud ledge and the close view sees across this terrace
 		{ floor = 42.667, inner = 96, outer = 128 }, -- (2026-12-05, Max's floor edge with the final stop depths: was 36, a 3-7 stud step over level III's shallowest stops +28.7..+32.7 once intoStuds went back to 10; on the level line +42.667 it is a wall over level III and under level II's dirt) middle terrace: the landmarks' feet, the groves at its lip and the tea garden
 		{ floor = 85.333, inner = 128, outer = 160 }, -- (2026-12-05, Max's floor edge: was 88; on the level line +85.333) balcony: groves at its lip, the tea pavilion at north, the waterfalls' sources
 	},

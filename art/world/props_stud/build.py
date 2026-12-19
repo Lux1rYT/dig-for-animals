@@ -81,11 +81,33 @@ def render_material(name):
     return m
 
 
+def prop_quads(fn, bounds):
+    """the faces of one prop. A prop whose build has `subs` (pit_v1.Piece) is made of several grids, each moved by its
+    own 4 x 4 matrix (Blender axes) before the faces are merged per colour: a shovel built upright and then leaned, a
+    piece built on the half-stud grid and then shifted onto a pivot that is off it. Returns quads, partial, lo, hi."""
+    subs = getattr(fn, 'subs', None)
+    if not subs:
+        g = Grid(*bounds)
+        fn(g)
+        quads, partial = g.quads()
+        lo, hi = g.bounds()
+        return quads, partial, lo, hi
+    quads, partial = {}, 0
+    for f, b, M in subs:
+        g = Grid(*b)
+        f(g)
+        q, p = g.quads()
+        partial += p
+        L, t = (np.eye(3), np.zeros(3)) if M is None else (np.asarray(M, float)[:3, :3], np.asarray(M, float)[:3, 3])
+        for key, qs in q.items():
+            quads.setdefault(key, []).extend((c @ L.T + t, L @ np.asarray(n, float), uv, st) for c, n, uv, st in qs)
+    V = np.concatenate([c for qs in quads.values() for c, _, _, _ in qs])
+    return quads, partial, V.min(0), V.max(0)
+
+
 def build_prop(name, collection, offset=(0, 0, 0)):
-    fn, (x, y, z), setup = PROPS[name]
-    g = Grid(x, y, z)
-    fn(g)
-    quads, partial = g.quads()
+    fn, bounds, setup = PROPS[name]
+    quads, partial, plo, phi = prop_quads(fn, bounds)
     root = bpy.data.objects.new(name, None)
     root.empty_display_size = 1
     root.location = offset
@@ -116,8 +138,7 @@ def build_prop(name, collection, offset=(0, 0, 0)):
         parts.append(dict(name=f'{name}_{key}', key=key, quads=len(qs), tris=2 * len(qs), studded=int(studded),
                           lo=lo.tolist(), hi=hi.tolist(), verts=V, faces=faces, uvs=np.array(uvs),
                           normals=np.array([q[1] for q in qs])))
-    lo, hi = g.bounds()
-    return root, parts, dict(lo=lo.tolist(), hi=hi.tolist(), partial=partial, setup=setup)
+    return root, parts, dict(lo=np.asarray(plo).tolist(), hi=np.asarray(phi).tolist(), partial=partial, setup=setup)
 
 
 # ------------------------------------------------------------------------------------------------------ rendering
@@ -209,7 +230,8 @@ def studio_json(name, parts, info):
                                  centre=[round(c, 4) for c in centre.tolist()], size=[round(s, 4) for s in (hi - lo).tolist()],
                                  v=[round(c, 4) for c in Vc.reshape(-1).tolist()], t=[i for t in tris for i in t],
                                  uv=[round(c, 4) for c in uv.reshape(-1).tolist()],
-                                 n=[int(round(c)) for c in N.reshape(-1).tolist()]))
+                                 n=[int(round(c)) if abs(c - round(c)) < 1e-6 else round(c, 4)   # a leaned sub-grid's
+                                    for c in N.reshape(-1).tolist()]))                           # normals are not whole
     json.dump(out, open(os.path.join(OUT, 'studio', name + '.json'), 'w'))
 
 
@@ -284,7 +306,7 @@ if '--no-render' not in flags:
 
     # the lineup: every ground prop in a row by height, with a player-sized block
     ground_props = [n for n in results if not results[n][2]['setup'].get('sky')]
-    ground_props.sort(key=lambda n: results[n][2]['hi'][2])
+    ground_props.sort(key=lambda n: (results[n][2]['setup'].get('order', 0), results[n][2]['hi'][2]))   # a kit may fix the order
     x = 0.0
     placed = []
     for name in ground_props:

@@ -116,7 +116,7 @@ end
 -- number is more than the shovel's own (those are the only luck sources: Main and LuckyHourService's AddLuckSource).
 function HudController.LuckFrom(baseLuck: number): string
 	local shovel = GameConfig.Shovels[math.clamp(attr("ShovelTier", 1), 1, #GameConfig.Shovels)]
-	return if baseLuck > shovel.luck * 1.001 then "shovel and Lucky Hour" else "shovel"
+	return if baseLuck > shovel.luck * 1.001 then "shovel and Lucky Boost" else "shovel"
 end
 
 -- One short line at the bottom of the screen, or nothing.
@@ -379,7 +379,7 @@ local function renderOdds()
 	end
 	local odds = result.data
 	local L = GameConfig.Luck
-	title.Text = `Den odds  -  {odds.snackName}  -  Luck x{Ui.luck(odds.luck)}{if odds.preview then "  WITH LUCKY HOUR (not bought yet)" elseif odds.paidLuckActive then " (includes paid boosts)" else ""}`
+	title.Text = `Den odds  -  {odds.snackName}  -  Luck x{Ui.luck(odds.luck)}{if odds.preview then "  WITH LUCKY BOOST (not bought yet)" elseif odds.paidLuckActive then " (includes paid boosts)" else ""}`
 	local order = 0
 	local white = Color3.new(1, 1, 1)
 	local O = ArtConfig.Odds
@@ -708,16 +708,8 @@ function HudController.Start()
 	player:GetAttributeChangedSignal("EffectiveLuck"):Connect(refreshLuckIcon)
 	refreshLuckIcon()
 
-	-- Welcome back: offline earnings were paid when the profile loaded.
-	local function welcome()
-		local paid = attr("OfflineCoins", 0)
-		if paid > 0 then
-			local minutes = math.floor(attr("OfflineSeconds", 0) / 60)
-			HudController.Banner(`Welcome back! Your burrow earned {Ui.number(paid)} coins in {minutes} min`, Color3.fromRGB(255, 220, 90), 5)
-		end
-	end
-	player:GetAttributeChangedSignal("OfflineCoins"):Connect(welcome)
-	task.delay(2, welcome)
+	-- Welcome back: since 2026-12-18 the GUI chat's WELCOME BACK panel shows the offline pay (OfflineScreen), after
+	-- the loading screen; the banner line that was here is gone.
 	close.Activated:Connect(function()
 		panel.Visible = false
 	end)

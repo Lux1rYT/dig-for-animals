@@ -21,6 +21,7 @@ local ProductPrice = {}
 local prices: { [string]: number } = {}
 local RETRY_SECONDS = 30
 local askedAt: { [string]: number } = {}
+local asking: { [string]: boolean } = {} -- a request to Roblox is on its way for this key
 
 local function idOf(key: string): (number, Enum.InfoType)
 	local product = LihFolkConfig.Receipts.products[key]
@@ -48,11 +49,19 @@ function ProductPrice.fetch(key: string): number?
 	if id <= 0 then
 		return nil
 	end
+	if asking[key] then
+		-- another caller is asking Roblox now: wait for that answer rather than report no price
+		while asking[key] do
+			task.wait()
+		end
+		return prices[key]
+	end
 	local now = os.clock()
 	if askedAt[key] and now - askedAt[key] < RETRY_SECONDS then
 		return nil -- Roblox did not answer a moment ago: do not ask on every redraw
 	end
 	askedAt[key] = now
+	asking[key] = true
 	local ok, info = pcall(function()
 		return (MarketplaceService :: any):GetProductInfoAsync(id, infoType)
 	end)
@@ -61,6 +70,7 @@ function ProductPrice.fetch(key: string): number?
 			return MarketplaceService:GetProductInfo(id, infoType)
 		end)
 	end
+	asking[key] = nil
 	if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
 		prices[key] = info.PriceInRobux
 		return info.PriceInRobux
@@ -68,15 +78,24 @@ function ProductPrice.fetch(key: string): number?
 	return nil
 end
 
+-- Every key at once (one after another, the SHOP's first open waited for each key in turn: Max's phone test, 2026-12-18).
 function ProductPrice.load(keys: { string }, done: (() -> ())?)
-	task.spawn(function()
-		for _, key in keys do
-			ProductPrice.fetch(key)
-		end
+	local left = #keys
+	if left == 0 then
 		if done then
-			done()
+			task.spawn(done)
 		end
-	end)
+		return
+	end
+	for _, key in keys do
+		task.spawn(function()
+			pcall(ProductPrice.fetch, key)
+			left -= 1
+			if left == 0 and done then
+				done()
+			end
+		end)
+	end
 end
 
 return ProductPrice

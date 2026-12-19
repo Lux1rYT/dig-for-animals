@@ -12,11 +12,18 @@
 -- expansionAt); clients draw the animals (PlotView) from BurrowService's pushes; WorldMap makes the Boulder Smash pad.
 -- S2 status: run in Studio 2026-12-05 (play solo): Space set on the plot, Expansion1's rope and stakes hidden at space 15,
 -- Expansion2's kept. Not run: Expansion2 opening, the markers coming back when a player leaves.
+-- Fence levels (Max, 2026-12-18, for the launch): SetSpace also puts up the plot's fence level (GearMath.fenceLevel,
+-- GameConfig.Plot.fences): level 1 is the template's own fence; level 2 to 6 are clones of ServerStorage.PlotFences.
+-- Level<n>, in the template fence's place. The gate is never touched. The plot's FenceLevel attribute says the level to
+-- clients; FenceUpgradedAt (server time) is set only when the same owner goes up a level, for the client's build-in
+-- (FenceController). Status: reviewed, not run.
 -- Status: run in Studio 2026-12-02 (S1 play test in build/DigForAnimalsDev-World.rbxl, play solo: plot 1 given on joining, spawn on its pad, the same after a death). Not run: two or more players,
 -- leaving, fall recovery.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Signal = require(ReplicatedStorage:WaitForChild("LihFolk"):WaitForChild("Signal"))
@@ -24,6 +31,7 @@ local GameConfig = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("
 local WorldMap = require(script.Parent.WorldMap)
 local Funnel = require(script.Parent.Funnel)
 local PassService = require(script.Parent.PassService) -- S5: the VIP pass's plot sign
+local GearMath = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Pure"):WaitForChild("GearMath"))
 
 local FREE_TEXT = "Unclaimed" -- the world's own text on a free plot's sign
 
@@ -104,8 +112,118 @@ local function showExpansions(index: number, open: number)
 	end
 end
 
--- The plot's space (its spots): opens Expansion1 / 2 at GameConfig.Plot.expansionAt (decision 5). The plot model's
--- Space attribute says it to clients; their layout reads the space from the Burrow push.
+-- Fence levels (2026-12-18). The template's own fence (level 1): the plot's parts tagged Plot.fences.tag, else the parts
+-- named FencePost or Fence<Back|Left|Right|Front...> and everything inside a model of such a name; never a Gate part.
+local templateFence: { [number]: { { part: BasePart, transparency: number, collide: boolean, query: boolean, faces: { { face: Decal, transparency: number } } } } } = {}
+local fenceLevel: { [number]: number } = {} -- the level shown on each plot
+local ownerLevel: { [number]: number } = {} -- the level set for the plot's current owner (nil until their first)
+local reportedMissing: { [number]: boolean } = {}
+
+local function isFenceName(name: string): boolean
+	return name == "FencePost" or string.match(name, "^Fence[BLRF]") ~= nil
+end
+
+local function templateFenceOf(index: number)
+	local list = templateFence[index]
+	if list then
+		return list
+	end
+	list = {}
+	local seen: { [BasePart]: boolean } = {}
+	local tag = GameConfig.Plot.fences.tag
+	local function add(part: BasePart)
+		if not seen[part] and not string.match(part.Name, "^Gate") then
+			seen[part] = true
+			-- its decals and textures too (they draw on a transparent part)
+			local faces = {}
+			for _, c in part:GetChildren() do
+				if c:IsA("Decal") then
+					table.insert(faces, { face = c, transparency = c.Transparency })
+				end
+			end
+			table.insert(list, { part = part, transparency = part.Transparency, collide = part.CanCollide, query = part.CanQuery, faces = faces })
+		end
+	end
+	local function addAll(root: Instance)
+		if root:IsA("BasePart") then
+			add(root)
+		end
+		for _, d in root:GetDescendants() do
+			if d:IsA("BasePart") then
+				add(d)
+			end
+		end
+	end
+	local model = plots[index].model
+	local tagged = false
+	for _, d in model:GetDescendants() do
+		if CollectionService:HasTag(d, tag) then
+			tagged = true
+			addAll(d)
+		end
+	end
+	if not tagged then
+		for _, d in model:GetDescendants() do
+			if isFenceName(d.Name) and (d:IsA("BasePart") or d:IsA("Model") or d:IsA("Folder")) then
+				addAll(d)
+			end
+		end
+	end
+	templateFence[index] = list
+	return list
+end
+
+local function showFence(index: number, level: number)
+	if fenceLevel[index] == level then
+		return
+	end
+	local plot = plots[index]
+	local F = GameConfig.Plot.fences
+	local folder = ServerStorage:FindFirstChild(F.folder)
+	local source = if level >= 2 and folder then folder:FindFirstChild(`Level{level}`) else nil
+	if level >= 2 and not (source and source:IsA("Model")) then
+		if not reportedMissing[level] then
+			reportedMissing[level] = true
+			warn(`[PlotService] no fence model ServerStorage.{F.folder}.Level{level}: the plot keeps its template fence`)
+		end
+		source = nil
+	end
+	local old = plot.model:FindFirstChild("FenceLevel")
+	if old then
+		old:Destroy()
+	end
+	local hide = source ~= nil
+	for _, f in templateFenceOf(index) do
+		f.part.Transparency = if hide then 1 else f.transparency
+		f.part.CanCollide = if hide then false else f.collide
+		f.part.CanQuery = if hide then false else f.query
+		for _, d in f.faces do
+			d.face.Transparency = if hide then 1 else d.transparency
+		end
+	end
+	if source then
+		local fence = (source :: Model):Clone()
+		fence.Name = "FenceLevel"
+		-- Streaming (2026-12-18, rehearsal test): a Default model reached the client empty, with its parts a moment
+		-- after the FenceUpgradedAt stamp, so the build-in found no pieces. Atomic sends the fence whole; Parts lets
+		-- FenceController wait for every piece all the same.
+		fence.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+		local parts = 0
+		for _, d in fence:GetDescendants() do
+			if d:IsA("BasePart") then
+				parts += 1
+			end
+		end
+		fence:SetAttribute("Parts", parts)
+		fence:PivotTo(plot.frame)
+		fence.Parent = plot.model
+	end
+	fenceLevel[index] = level
+	plot.model:SetAttribute("FenceLevel", level)
+end
+
+-- The plot's space (its spots): opens Expansion1 / 2 at GameConfig.Plot.expansionAt (decision 5) and puts up its fence
+-- level. The plot model's Space attribute says it to clients; their layout reads the space from the Burrow push.
 function PlotService.SetSpace(index: number, space: number)
 	local plot = plots[index]
 	if not plot or plot.model:GetAttribute("Space") == space then
@@ -119,6 +237,14 @@ function PlotService.SetSpace(index: number, space: number)
 		end
 	end
 	showExpansions(index, open)
+	local level = GearMath.fenceLevel(space, GameConfig.Burrow)
+	local before = ownerLevel[index]
+	ownerLevel[index] = level
+	showFence(index, level)
+	if before ~= nil and level > before then
+		-- the same owner bought a level: clients near the plot build the new fence in (FenceController)
+		plot.model:SetAttribute("FenceUpgradedAt", Workspace:GetServerTimeNow())
+	end
 end
 
 local function onPlayerAdded(player: Player)
@@ -158,6 +284,8 @@ local function onPlayerRemoving(player: Player)
 	plots[index].model:SetAttribute("OwnerUserId", 0)
 	plots[index].model:SetAttribute("Space", nil)
 	showExpansions(index, 0)
+	ownerLevel[index] = nil
+	showFence(index, 1) -- a free plot shows the template's fence
 	setSign(index, FREE_TEXT)
 	PlotService.Freed:Fire(index, player)
 end
@@ -190,7 +318,20 @@ function PlotService.Init()
 	restY = WorldMap.Info().restY
 	for index in plots do
 		plots[index].model:SetAttribute("OwnerUserId", 0)
+		plots[index].model:SetAttribute("FenceLevel", 1)
+		fenceLevel[index] = 1
 	end
+	-- fence levels: say once at start which level models the place has (the build log of the dev place and staging)
+	local F = GameConfig.Plot.fences
+	local folder = ServerStorage:FindFirstChild(F.folder)
+	local have = {}
+	for level = 2, 1 + #GameConfig.Burrow.roomPrices do
+		if folder and folder:FindFirstChild(`Level{level}`) then
+			table.insert(have, level)
+		end
+	end
+	local parts = if plots[1] then #templateFenceOf(1) else 0
+	print(`[PlotService] fence levels: template fence on {parts} parts of plot 1; models for levels {if #have > 0 then table.concat(have, ", ") else "none"}`)
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
 	for _, player in Players:GetPlayers() do

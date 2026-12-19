@@ -1821,6 +1821,77 @@ def sky_Starlight():
     return svg("", f'<path d="{star}"/>', art)
 
 
+# ------------------------------------------------------------------ sky event: Snowfall (Christmas 2026, 2026-12-18)
+# Different from Blizzard (one big ice flake and wind): a soft, fat snow cloud with round-armed flakes drifting straight
+# down from it, and a peppermint (the event's mutation, Peppermint (214, 18, 40)) caught in the snow.
+SNOWFALL_CLOUD = [(150, 196, 62), (238, 148, 84), (332, 182, 70), (398, 226, 46), (98, 238, 38)]  # lumps: x, y, r
+SNOWFALL_CLOUD_BASE = (66, 218, 372, 64)  # x, y, width, height of the flat underside
+# flakes: centre, arm reach, arm width, tilt (degrees); one big, one small, a speck
+SNOWFALL_FLAKES = [(148, 384, 78, 30, 12), (270, 322, 40, 19, -6)]
+SNOWFALL_DOTS = [(238, 432, 15), (96, 296, 12)]  # the round flakes still falling: x, y, r
+SNOWFALL_MINT = (378, 400, 80)  # the peppermint: centre and radius
+SNOWFALL_RED, SNOWFALL_RED_DARK = "#D6122A", "#9C0C1E"
+
+
+def _snowfall_flake(cx, cy, reach, aw, tilt):
+    """One fat snowflake as filled shapes: six round-ended arms, a V of short branches on each, a round middle."""
+    parts = []
+    for k in range(6):
+        a = tilt + k * 60
+        parts.append(f'<rect x="{f(-aw / 2)}" y="{f(-reach)}" width="{f(aw)}" height="{f(reach)}" rx="{f(aw / 2)}" '
+                     f'transform="translate({f(cx)} {f(cy)}) rotate({f(a)})"/>')
+        bw, bl = aw * 0.82, reach * 0.42
+        for side in (-1, 1):
+            parts.append(f'<rect x="{f(-bw / 2)}" y="{f(-bl)}" width="{f(bw)}" height="{f(bl)}" rx="{f(bw / 2)}" '
+                         f'transform="translate({f(cx)} {f(cy)}) rotate({f(a)}) translate(0 {f(-reach * 0.6)}) rotate({side * 50})"/>')
+    parts.append(f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(aw * 0.95)}"/>')
+    return "".join(parts)
+
+
+def _snowfall_mint(cx, cy, r):
+    """A round peppermint: eight curved wedges, red and white in turn, under a pale rim. Returns (fill art, outline)."""
+    wedges = []
+    n = 8
+    for i in range(n):
+        a0, a1 = -100 + i * 360 / n, -100 + (i + 1) * 360 / n
+        p0, p1 = pt(cx, cy, r, a0), pt(cx, cy, r, a1)
+        c0 = pt(cx, cy, r * 0.55, a0 + 22)  # the swirl: each edge bows clockwise
+        c1 = pt(cx, cy, r * 0.55, a1 + 22)
+        if i % 2 == 0:
+            d = (f"M {f(cx)} {f(cy)} Q {xy(c0)} {xy(p0)} A {f(r)} {f(r)} 0 0 1 {xy(p1)} Q {xy(c1)} {f(cx)} {f(cy)} Z")
+            wedges.append(f'<path d="{d}" fill="{SNOWFALL_RED}"/>')
+    disc = f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}"/>'
+    return disc, "".join(wedges)
+
+
+def sky_Snowfall():
+    """Snowfall (Christmas 2026): a plump snow cloud, two fat flakes and round flakes drifting straight down under it,
+    and a peppermint swirl sitting in the snow at the lower right."""
+    cloud = "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in SNOWFALL_CLOUD)
+    bx, by, bw, bh = SNOWFALL_CLOUD_BASE
+    cloud += f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="{bh // 2}"/>'
+    cd, ca = cel(cloud, "#EEF4FC", "#BCCBE0", "#FFFFFF", s=18, l=10, ink=False)
+    flakes = "".join(_snowfall_flake(*fl) for fl in SNOWFALL_FLAKES)
+    fd, fa = cel(flakes, "#F4FAFF", "#9EC4EA", "#FFFFFF", s=7, l=5, ink=False)
+    dots = "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in SNOWFALL_DOTS)
+    dd, da = cel(dots, "#F4FAFF", "#9EC4EA", "#FFFFFF", s=5, l=3, ink=False)
+    mx, my, mr = SNOWFALL_MINT
+    mint_disc, swirl = _snowfall_mint(mx, my, mr)
+    md, ma = cel(mint_disc, "#FFFFFF", "#E3D6DC", "#FFFFFF", s=12, l=6, ink=False)
+    # the mint's rim and a hard glint at its top left; a second shadow crescent darkens the red on the lower right
+    mint = (ma + swirl
+            + f'<circle cx="{mx}" cy="{my}" r="{mr - 14}" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-opacity="0.55"/>'
+            + f'<path d="M {xy(pt(mx, my, mr - 9, 200))} A {mr - 9} {mr - 9} 0 0 1 {xy(pt(mx, my, mr - 9, 250))}" fill="none" '
+              f'stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>'
+            + f'<circle cx="{mx}" cy="{my}" r="{mr}" fill="none" stroke="{INK}" stroke-width="{LINE}"/>')
+    # one hard glint on the big lump's lit shoulder (no seams: two seams read as a sleeping face)
+    seam = hl(f"M {xy(pt(238, 148, 58, 200))} A 58 58 0 0 1 {xy(pt(238, 148, 58, 245))}", 14, 0.95)
+    defs = cd + fd + dd + md
+    art = ca + seam + fa + da + mint
+    sil = cloud + flakes + dots + mint_disc
+    return svg(defs, sil, art)
+
+
 # The outer corona's flame tongues: (base centre angle, base half width in degrees, reach, lean of the tip in degrees).
 # Hand-placed round the clock: uneven reach, uneven width, most leaning clockwise, two leaning back.
 ECLIPSE_TONGUES = [(-90, 15, 216, 11), (-48, 11, 184, 6), (-10, 13, 206, 13), (30, 12, 196, -5), (70, 16, 214, 9),
@@ -2232,6 +2303,7 @@ ICONS = {
     "sky_Eclipse": sky_Eclipse,
     "sky_RainbowSky": sky_RainbowSky,
     "sky_MeteorShower": sky_MeteorShower,
+    "sky_Snowfall": sky_Snowfall,  # Christmas 2026: on the Christmas sheet (atlas_xmas)
 }
 
 # the HUD button colour each icon sits on (Hud.luau plates and Theme.Swatch bottoms), for the review sheet
@@ -2284,6 +2356,7 @@ PLATES = {
     "sky_Eclipse": (66, 47, 37),
     "sky_RainbowSky": (66, 47, 37),
     "sky_MeteorShower": (66, 47, 37),
+    "sky_Snowfall": (66, 47, 37),
 }
 
 

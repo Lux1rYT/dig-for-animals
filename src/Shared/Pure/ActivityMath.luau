@@ -96,4 +96,17 @@ function ActivityMath.minutes(activeSeconds: number): number
 	return math.floor(activeSeconds / 60)
 end
 
+-- The player list's Time column (Max, 2026-12-18, GUI chat's art/ui/offline/WIRING.md): "42m", "3h 5m", "2d 4h".
+function ActivityMath.playtime(activeSeconds: number): string
+	local m = ActivityMath.minutes(activeSeconds)
+	if m < 60 then
+		return `{m}m`
+	end
+	local h = m // 60
+	if h < 24 then
+		return `{h}h {m % 60}m`
+	end
+	return `{h // 24}d {h % 24}h`
+end
+
 return ActivityMath

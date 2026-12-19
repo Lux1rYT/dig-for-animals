@@ -54,6 +54,7 @@ local NO_SNACK = GameConfig.SnackOrder[1]
 
 -- The caller's own Index (species -> how many were ever caught), as Burrow.Index last gave it.
 local counts: { [string]: number } = {}
+local countsLoaded = false -- a Burrow.Index reply has landed (an empty one is a new player's)
 
 local function attr(name: string, default: any): any
 	local value = player:GetAttribute(name)
@@ -80,13 +81,31 @@ local function chipOf(Theme: any, index: number): Color3
 	return if style then Ui.rgb(style.shades[1]) elseif row and row.color then Ui.rgb(row.color) else Color3.fromRGB(120, 120, 140)
 end
 
-local function fetchIndex(): boolean
+-- true when the reply landed; the second value: it differs from the counts held before.
+local function fetchIndex(): (boolean, boolean)
 	local result = Net.Request("Burrow.Index")
 	if result.ok and type(result.data) == "table" and type(result.data.counts) == "table" then
-		counts = result.data.counts
-		return true
+		local new = result.data.counts
+		local changed = false
+		for species, n in new do
+			if counts[species] ~= n then
+				changed = true
+				break
+			end
+		end
+		if not changed then
+			for species in counts do
+				if new[species] == nil then
+					changed = true
+					break
+				end
+			end
+		end
+		counts = new
+		countsLoaded = true
+		return true, changed
 	end
-	return false
+	return false, false
 end
 
 local function caught(species: string): number
@@ -186,7 +205,7 @@ local function startOdds(Theme: any, Kit: any, Device: any)
 		local D3 = odds.roll
 		local source: string
 		if odds.preview then
-			source = `WITH LUCKY HOUR (not bought yet): luck {luck}.`
+			source = `WITH LUCKY BOOST (not bought yet): luck {luck}.`
 		elseif odds.snackLuck > 1 then
 			source = `With {odds.snackName}: luck {luck} = {Kit.luckText(odds.baseLuck)} x the snack's {Kit.luckText(odds.snackLuck)}.`
 		else
@@ -218,15 +237,30 @@ local function startOdds(Theme: any, Kit: any, Device: any)
 		}
 	end
 
+	-- The last reply for each snack and boost preview. An open shows the one it has at once and asks again in the
+	-- background; the fresh reply replaces it a round trip later (Max's phone test, 2026-12-18: the menus opened up to
+	-- 1.5 s late). Only a snack or preview never asked for waits for the server.
+	local seen: { [string]: any } = {}
+	local function keyOf(): string
+		return `{snack or attr("Snack", NO_SNACK)}|{preview or ""}`
+	end
+	local function usable(result: any): boolean
+		return result.ok and type(result.data) == "table" and type(result.data.layers) == "table" and #result.data.layers > 0
+	end
+
 	-- Asks the server and draws its reply. false: no reply to draw (the panel keeps what it had).
 	local function fetch(): boolean
 		token += 1
 		local mine = token
+		local key = keyOf()
 		local result = Net.Request("Den.GetOdds", snack or attr("Snack", NO_SNACK), preview)
+		if usable(result) then
+			seen[key] = result.data
+		end
 		if mine ~= token then
 			return true -- a newer request is on its way
 		end
-		if not result.ok or type(result.data) ~= "table" or type(result.data.layers) ~= "table" or #result.data.layers == 0 then
+		if not usable(result) then
 			return false
 		end
 		last = result.data
@@ -234,26 +268,48 @@ local function startOdds(Theme: any, Kit: any, Device: any)
 		return true
 	end
 
-	local function open(previewName: string?, snackId: string?)
-		snack, preview = snackId, previewName
-		fetchIndex()
-		token += 1
-		local mine = token
-		local result = Net.Request("Den.GetOdds", snack or attr("Snack", NO_SNACK), preview)
-		if mine ~= token then
-			return
-		end
-		if not result.ok or type(result.data) ~= "table" or type(result.data.layers) ~= "table" or #result.data.layers == 0 then
-			HudController.Banner("The odds are loading. Try again in a moment.", Color3.fromRGB(255, 200, 120), 1.5)
-			return
-		end
-		last = result.data
+	local function show(reply: any)
+		last = reply
 		biome = openBiome(last.layers)
 		gui.Enabled = true
 		panel.set(stateOf(last))
 		panel.layout(Device.Profile(gui))
 		panel.open()
 	end
+
+	local function open(previewName: string?, snackId: string?)
+		snack, preview = snackId, previewName
+		-- the found marks: drawn now from the counts held, and again if the fresh counts differ
+		task.spawn(function()
+			local _, changed = fetchIndex()
+			if changed and last and isOpen() then
+				panel.set(stateOf(last))
+			end
+		end)
+		local held = seen[keyOf()]
+		if held then
+			show(held)
+			task.spawn(fetch)
+			return
+		end
+		token += 1
+		local mine = token
+		local key = keyOf()
+		local result = Net.Request("Den.GetOdds", snack or attr("Snack", NO_SNACK), preview)
+		if usable(result) then
+			seen[key] = result.data
+		end
+		if mine ~= token then
+			return
+		end
+		if not usable(result) then
+			HudController.Banner("The odds are loading. Try again in a moment.", Color3.fromRGB(255, 200, 120), 1.5)
+			return
+		end
+		show(result.data)
+	end
+	-- the snack in use now, asked once at the start, so the first open from the HUD is at once too
+	task.spawn(fetch)
 
 	panel.biomePicked.Event:Connect(function(index: number)
 		if type(index) ~= "number" then
@@ -367,34 +423,146 @@ local function startIndex(Theme: any, _Kit: any, Device: any)
 		for _, entry in odds.mutations do
 			local def = MUTATIONS[entry.id]
 			if entry.id ~= "None" and def and def.color then
-				table.insert(mutations, { id = entry.id, color = Ui.rgb(def.color), oneIn = entry.oneIn })
+				-- income: what the mutation multiplies, shown after the odds on the MUTATIONS cards (optional for the Journal)
+				table.insert(mutations, { id = entry.id, color = Ui.rgb(def.color), oneIn = entry.oneIn, income = `x{def.income} coins` })
 			end
 		end
 		return { biomes = biomes, biome = openBiome(odds.layers), selected = "", detail = false, found = found, total = total, mutations = mutations }
 	end
 
-	local function open()
-		local odds = Net.Request("Den.GetOdds", attr("Snack", NO_SNACK), nil)
-		if not odds.ok or type(odds.data) ~= "table" or type(odds.data.layers) ~= "table" or #odds.data.layers == 0 or not fetchIndex() then
-			HudController.Banner("The Index is loading. Try again in a moment.", Color3.fromRGB(255, 200, 120), 1.5)
-			return
-		end
-		-- the mutations on the animals owned now (the server keeps no list of every mutation ever caught)
-		local owned: { [string]: { [string]: boolean } } = {}
-		local mine = Net.Request("Burrow.Mine")
-		if mine.ok and type(mine.data) == "table" and type(mine.data.animals) == "table" then
-			for _, a in mine.data.animals do
+	-- What the Index draws from, kept between opens: an open draws it at once and asks again in the background (Max's
+	-- phone test, 2026-12-18: the Index waited for three replies in a row, up to 1.5 s). Asked once at the start; only an
+	-- open before any reply has landed waits.
+	local odds: any = nil -- the last Den.GetOdds reply (the snack in use)
+	-- the mutations on the animals owned now (the server keeps no list of every mutation ever caught); Burrow.MineChanged
+	-- keeps it current between opens
+	local owned: { [string]: { [string]: boolean } } = {}
+	local shown: any = nil -- the state the panel holds (the Journal writes the player's open card into it)
+	local shownSig = ""
+
+	local function ownedOf(mine: any): { [string]: { [string]: boolean } }
+		local out: { [string]: { [string]: boolean } } = {}
+		if type(mine) == "table" and type(mine.animals) == "table" then
+			for _, a in mine.animals do
 				if type(a.id) == "string" and type(a.mutation) == "string" then
-					owned[a.id] = owned[a.id] or {}
-					owned[a.id][a.mutation] = true
+					out[a.id] = out[a.id] or {}
+					out[a.id][a.mutation] = true
 				end
 			end
 		end
-		gui.Enabled = true
-		panel.set(stateOf(odds.data, owned))
+		return out
+	end
+	Net.On("Burrow.MineChanged", function(state: any)
+		owned = ownedOf(state)
+	end)
+
+	-- Everything a fresh reply can change on the screen, so a refresh that changes nothing leaves the panel alone.
+	local function signatureOf(state: any): string
+		local parts = { `{state.found}/{state.total}` }
+		for _, b in state.biomes do
+			table.insert(parts, `{b.name}|{b.locked}|{b.gate or ""}`)
+			for _, a in b.animals do
+				local muts = {}
+				for id in a.mutations or {} do
+					table.insert(muts, id)
+				end
+				table.sort(muts)
+				table.insert(parts, `{a.id}|{a.caught}|{a.oneIn}|{a.base}|{a.income}|{table.concat(muts, ",")}`)
+			end
+		end
+		for _, m in state.mutations do
+			table.insert(parts, `m:{m.id}|{m.oneIn}`)
+		end
+		return table.concat(parts, ";")
+	end
+
+	-- Every set() rebuilds the page, so the panel is only given a state that differs from the one it holds (the
+	-- GUI chat's C1, 2026-12-18). keepCard: a refresh while open keeps the player's open card.
+	local function draw(keepCard: boolean)
+		local state = stateOf(odds, owned)
+		local sig = signatureOf(state)
+		if shown and sig == shownSig then
+			return
+		end
+		if keepCard and shown then
+			state.selected = shown.selected
+			state.detail = shown.detail
+		end
+		shown, shownSig = state, sig
+		panel.set(state)
+	end
+
+	-- The three replies the Index draws from, asked at the same time (one after another they took three round trips).
+	local function refresh(): boolean
+		local left = 3
+		local finished = Instance.new("BindableEvent")
+		local function done()
+			left -= 1
+			if left == 0 then
+				finished:Fire()
+			end
+		end
+		task.spawn(function()
+			local reply = Net.Request("Den.GetOdds", attr("Snack", NO_SNACK), nil)
+			if reply.ok and type(reply.data) == "table" and type(reply.data.layers) == "table" and #reply.data.layers > 0 then
+				odds = reply.data
+			end
+			done()
+		end)
+		task.spawn(function()
+			fetchIndex()
+			done()
+		end)
+		task.spawn(function()
+			local mine = Net.Request("Burrow.Mine")
+			if mine.ok then
+				owned = ownedOf(mine.data)
+			end
+			done()
+		end)
+		if left > 0 then
+			finished.Event:Wait()
+		end
+		finished:Destroy()
+		return odds ~= nil and countsLoaded
+	end
+
+	local function isOpen(): boolean
+		return gui.Enabled and panel.root.Visible
+	end
+
+	-- Layout first, then the state, then show (the order the Journal expects; a layout with nothing new draws nothing).
+	local function show()
 		panel.layout(Device.Profile(gui))
+		draw(false)
+		gui.Enabled = true
 		panel.open()
 	end
+
+	local function open()
+		if odds and countsLoaded then
+			show()
+			task.spawn(function()
+				if refresh() and isOpen() then
+					draw(true)
+				end
+			end)
+			return
+		end
+		if not refresh() then
+			HudController.Banner("The Index is loading. Try again in a moment.", Color3.fromRGB(255, 200, 120), 1.5)
+			return
+		end
+		show()
+	end
+	-- Asked once a moment after the start (clear of the other screens' first requests) and built then, with the gui
+	-- still off, so the cards are made during loading and not on the first press.
+	task.delay(2, function()
+		if refresh() and not isOpen() then
+			panel.layout(Device.Profile(gui))
+			draw(false)
+		end
+	end)
 
 	-- S2: the Index station's prompt opens it too (StationController)
 	indexOpener = function()

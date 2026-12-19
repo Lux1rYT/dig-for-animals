@@ -15,8 +15,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Dev = {}
 
 Dev.MODULES = { "ConfigB01", "ConfigB02", "ConfigB03", "ConfigB04", "ConfigB05", "ConfigB06", "ConfigB07", "ConfigB08", "ConfigB09", "ConfigB10", "WorldConfig", "Kit", "Layout", "LihFolkWorld", "SurfaceBlockout", "BiomeBlockout", "Checks", "View", "Swatch", "BiomePalette",
-	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "BiomePropsCells", "BiomeProps", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "Biome06", "Biome07", "Biome08", "Biome09", "Biome10", "SharedBuild", "BiomeAmbience",
-	"AmbienceTools", "WorldChecks", "FloorEdges", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "XmasDressing", "XmasHub", "Dev" }
+	"LeadSilhouettes", "TestScenes", "HubTests", "Art", "StandSign", "HubBuild", "PropSwap", "BiomeReveal", "BiomeBuild", "BiomePropsCells", "BiomeProps", "Biome01", "Biome02", "Biome03", "Biome04", "Biome05", "Biome06", "Biome07", "Biome08", "Biome09", "Biome10", "SharedBuild", "BiomeAmbience",
+	"AmbienceTools", "WorldChecks", "FloorEdges", "Shots", "BandTests", "ShotList", "PlayTests", "PlayTestsClient", "XmasDressing", "XmasRoofs", "XmasHub", "PlotFences", "SolidPass", "Dev" }
 -- 2026-12-07: port 34997 (another chat's file server holds 34999). A `Server` attribute on ServerStorage.WorldGen
 -- overrides it, so a reload keeps the port without editing this file.
 Dev.SERVER = (function(): string
@@ -89,7 +89,9 @@ function Dev.actions.hub(): string
 	local built = Hub.build(Config, kit)
 	local summary = counts(built)
 	Art.deploy(world():FindFirstChild("Surface"), built)
-	return string.format("hub rebuilt in %.2f s: %s", os.clock() - t0, summary)
+	-- 2026-12-19: the props' unseen collision boxes (SolidPass); a new Surface has none until this runs
+	local solid = (require(gen.SolidPass) :: any).apply(world():FindFirstChild("Surface"))
+	return string.format("hub rebuilt in %.2f s: %s\n%s", os.clock() - t0, summary, solid)
 end
 
 function Dev.actions.hubCheck(): string

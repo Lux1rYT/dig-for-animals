@@ -68,7 +68,7 @@ return {
 	wallFallback = true,
 	fallback = { cliff = Color3.fromRGB(48, 72, 126), facade = Color3.fromRGB(64, 96, 160) }, -- #30487E (luminance 0.068) and #4060A0, the values Max approved (fix round 3; round 2 had a facade of 80, 114, 180)
 	terraces = {
-		{ floor = 0, inner = 64, outer = 96 }, -- (2026-12-05, Max's floor edge: was 4; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) the street: the Ring Reactor, vending cubes, cable pylons, animal spots (level with the bottom floor)
+		{ floor = 0.4, inner = 64, outer = 96 }, -- (2026-12-19, flicker fix: was 0, its cap top shared the plane of the next biome's ceiling slab and z-fought; 0.4 as in B05-B10) (2026-12-05, Max's floor edge: was 4; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) the street: the Ring Reactor, vending cubes, cable pylons, animal spots (level with the bottom floor)
 		{ floor = 42.667, inner = 96, outer = 128 }, -- (2026-12-05, Max's floor edge: was 52; on the level line +42.667, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) the rooftops: three landmarks, vents, screens, parked drones
 		{ floor = 85.333, inner = 128, outer = 160 }, -- (2026-12-05, Max's floor edge: was 100; on the level line +85.333, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) the skyline deck: tower tops, antennas, a group per place (34.7 studs under the ceiling; was 20)
 	},

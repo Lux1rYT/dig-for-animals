@@ -124,7 +124,7 @@ function RebirthController.Start()
 		lines[6].Text = `Dig Power   {Ui.number(attr("DigPower", 0))}  ->  {GameConfig.Dig.startPower}   <font color="{RED}"><b>RESETS: you dig from {World.rows()[1].name} again</b></font>`
 		lines[7].Text = `Burrow animals   {attr("BurrowCount", 0)}  ->  0   <font color="{RED}"><b>RESETS</b></font>`
 		lines[8].Text = `Snacks   all  ->  none   <font color="{RED}"><b>RESETS</b></font>`
-		keeps.Text = `<font color="{KEEP}"><b>You keep:</b> your shovels and their luck, your lantern and cage, your boulder{if attr("TrainingMultiplier", 1) > 1 then ` and your x{attr("TrainingMultiplier", 1)} training` else ""}, your burrow rooms, your animal index and your Personal Record.</font>`
+		keeps.Text = `<font color="{KEEP}"><b>You keep:</b> your shovels and their luck, your lantern and cage, your boulder{if attr("TrainingMultiplier", 1) > 1 then ` and your x{attr("TrainingMultiplier", 1)} training` else ""}, your fence level, your animal index and your Personal Record.</font>`
 		if not ready and needed then
 			button.Text = `Open the {needed.name} first`
 			button.BackgroundColor3 = Color3.fromRGB(90, 95, 110)

@@ -55,7 +55,7 @@ export type Biome = {
 	state: string, -- "open" | "locked" | "soon"
 	gate: string?, -- a locked biome: what opens it ("Needs 15K Dig Power")
 	-- the server's numbers, from Den.GetOdds' layers[i] (the game-code chat, 2026-12-07: the same computeFinals as the
-	-- roll, so they match it): the total luck at the throw's landing spot (shovel, snack, Lucky Hour and the depth
+	-- roll, so they match it): the total luck at the throw's landing spot (shovel, snack, Lucky Boost and the depth
 	-- factor) and the rarest animal's "1 in N" for this player there ("1 in 65"). nil: not drawn
 	landLuck: number?,
 	rarestHere: string?,

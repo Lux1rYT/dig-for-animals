@@ -3,8 +3,9 @@
 -- sample: "Approve + whole bowl white". World chat, 2026-12-12. Two halves:
 --
 --   edit time  XmasHub.bake(opts) lays the props chat's Christmas set (XmasDressing: a snow cap on every hub prop,
---              FenceLights on the plots' rail bays, the tree and the gift piles) into ServerStorage.WorldXmas.Dressing,
---              out of the world. It needs the hub v2 props in the world (the caps are cut to them) and
+--              FenceLights on the plots' rail bays, the tree and the gift piles) and the roof snow (XmasRoofs: the
+--              stalls, the stands and the Dig Tower; Max, 2026-12-18) into ServerStorage.WorldXmas._Christmas, out of
+--              the world. It needs the hub v2 props in the world (the caps are cut to them) and
 --              ServerStorage.PropKit.Xmas (Max's import, then PropKitSetup). XmasHub.install() puts a copy of this
 --              module at ServerStorage.WorldXmas.XmasHub, where the game's server code can require it.
 --   runtime    XmasHub.set(true) hides the plots' bunting, turns the bowl white (the ground parts below, picked by
@@ -183,8 +184,8 @@ function XmasHub.set(on: boolean): string
 	local dressing = "not baked"
 	local d = w:FindFirstChild(XmasHub.DRESSING)
 	if d then
-		dressing = string.format("in (%s caps, %s lights, %s placed)", tostring(d:GetAttribute("Caps")),
-			tostring(d:GetAttribute("Lights")), tostring(d:GetAttribute("Placed")))
+		dressing = string.format("in (%s caps, %s lights, %s placed, %s roof parts)", tostring(d:GetAttribute("Caps")),
+			tostring(d:GetAttribute("Lights")), tostring(d:GetAttribute("Placed")), tostring(d:GetAttribute("Roofs") or 0))
 	elseif store():FindFirstChild(XmasHub.DRESSING) then
 		dressing = "parked"
 	end
@@ -218,12 +219,17 @@ function XmasHub.bake(opts: { hubData: any, kit: Instance?, lightPlots: { string
 		placements = opts.placements or XmasHub.PLACEMENTS,
 		parent = store(),
 	})
+	local roofs = script.Parent:FindFirstChild("XmasRoofs")
+	local roofReport = "no roof snow (no XmasRoofs module)"
+	if roofs then
+		roofReport = (require(roofs) :: any).apply(folder, w:WaitForChild("Surface"))
+	end
 	if wasOn then
 		folder.Parent = w
 	end
-	return string.format("baked %s: %s caps, %s lights, %s placed (%d instances)", if wasOn then "into the world" else "and parked",
+	return string.format("baked %s: %s caps, %s lights, %s placed (%d instances); %s", if wasOn then "into the world" else "and parked",
 		tostring(folder:GetAttribute("Caps")), tostring(folder:GetAttribute("Lights")), tostring(folder:GetAttribute("Placed")),
-		#folder:GetDescendants())
+		#folder:GetDescendants(), roofReport)
 end
 
 -- Edit time: a copy of this module at ServerStorage.WorldXmas.XmasHub (the runtime half needs nothing else).

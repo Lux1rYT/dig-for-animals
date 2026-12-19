@@ -67,6 +67,13 @@ local function inputKind(): string
 end
 
 local DIG_LINE = { touch = "Tap DIG!", keyboard = "Press E to dig!", gamepad = "Press X to dig!" }
+-- The coach card (the GUI chat's first-minute build, 2026-12-18): the step count and one short reason under the line.
+-- Two cards: the first throw keeps no line (a card at the top covered the dig bar's top on phones; the bar's own TAP AT
+-- THE TOP! and the hand teach it).
+local COACH = {
+	first_go = { step = 1, of = 2, why = "Your first dig starts down there." },
+	first_dig = { step = 2, of = 2, why = "Dig down to find your first animal!" },
+}
 
 function GuideController.Start()
 	local G = GameConfig.Guide
@@ -122,11 +129,11 @@ function GuideController.Start()
 		if step == "first_go" then
 			hud.setOnly({})
 			local pit = World.pit()
-			guide.say("Jump in the pit!")
+			guide.say("Jump in the pit!", COACH.first_go)
 			guide.beacon(Vector3.new(pit.centre.X, World.restY() + G.beaconLift, pit.centre.Z), true)
 		elseif step == "first_dig" then
 			hud.setOnly({ "Dig" })
-			guide.say(DIG_LINE[kind] or DIG_LINE.touch)
+			guide.say(DIG_LINE[kind] or DIG_LINE.touch, COACH.first_dig)
 			local key = hud.keys.Dig
 			if keyText and keyText:IsA("TextLabel") then
 				keyText.Text = if kind == "gamepad" then "X" else "E"
@@ -157,8 +164,17 @@ function GuideController.Start()
 		-- "quiet": the show, nothing drawn
 	end
 
+	-- nothing is drawn under the loading screen: wait for PLAY! (ReplicatedFirst/Loader sets LoadingDone), or at the
+	-- latest the whole screen's time (GameConfig.Loading), so the guide starts even if the loader died
+	local Lc = GameConfig.Loading
+	local loadingCap = Lc.maxSeconds + Lc.playWaitSeconds + Lc.guideSlackSeconds
+	local startedAt = os.clock()
+	local function loadingUp(): boolean
+		return player:GetAttribute("LoadingDone") ~= true and os.clock() - startedAt < loadingCap
+	end
+
 	local function check()
-		if finished then
+		if finished or loadingUp() then
 			return
 		end
 		local step = GuideMath.first({

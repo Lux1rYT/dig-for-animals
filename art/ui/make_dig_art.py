@@ -527,8 +527,9 @@ def _disc(img, cx, cy, r, c, ry=None):
                 _px(img, x, y, c)
 
 
-def make_banner(index: int, pal: dict, w=320, h=90) -> Image.Image:
-    kind = BIOME_KIND[index]
+def make_banner(index: int, pal: dict, w=320, h=90, kind=None) -> Image.Image:
+    # Christmas 2026: `kind` names an event's banner ("xmas"), drawn like a biome's; `index` seeds it (10 and up)
+    kind = kind or BIOME_KIND[index]
     rnd = random.Random(100 + index * 7)
     img = np.zeros((h, w, 3), np.uint8)
     sky = [hexrgb(c) for c in pal["backdrop"]]
@@ -759,6 +760,8 @@ def _props(img, kind, surf, rnd, cap, cliff, accent, glow, sky):
             _rect(img, cx, s - 8, cx + 14, s, (250, 206, 70))
             _rect(img, cx, s - 8, cx + 14, s - 7, (255, 236, 150))
             _disc(img, cx + 5, s - 4, 1.6, (200, 150, 40))
+    elif kind == "xmas":
+        _xmas_props(img, surf, rnd, cap, accent, glow)
     elif kind == "void":
         for ix, iy, iw in ((14, 6, 26), (96, 12, 18), (200, 4, 22)):
             _rect(img, ix, iy, ix + iw, iy + 3, cap)
@@ -773,6 +776,75 @@ def _props(img, kind, surf, rnd, cap, cliff, accent, glow, sky):
             x, y = rnd.randrange(w), rnd.randrange(30, h)
             if y > surf[x] + 5:
                 _px(img, x, y, accent)
+
+
+# Christmas 2026 (2026-12-18): the Index's "Christmas 2026" section banner, a snowy night over the dig site. Our own
+# palette and props (pines with lights, presents, a candy cane, falling snow); drawn like the biome banners.
+XMAS_PALETTE = {
+    "cliff": "#7A5A48", "cap": "#F4F8FF", "accent": "#D6122A", "glow": "#FFD36A",
+    "backdrop": ["#0B1433", "#122050", "#1B2E6A", "#284184", "#3B5AA0"],
+    "dig": {"base": "#4A3A34", "ore": "#3FBF5A"},
+}
+
+
+def _xmas_props(img, surf, rnd, cap, accent, glow):
+    h, w = img.shape[:2]
+    snow = (244, 248, 255)
+    # falling snow over the sky (fat two-pixel flakes and specks), none on the ground
+    for _ in range(70):
+        x, y = rnd.randrange(w), rnd.randrange(0, 27)
+        if y < surf[x] - 2:
+            _px(img, x, y, snow)
+            if rnd.random() < 0.35:
+                _px(img, x + 1, y, (210, 222, 245))
+                _px(img, x, y + 1, (210, 222, 245))
+    # a moon at the top right (the cards cover most of the right, its top edge shows)
+    _disc(img, 300, 9, 6, (250, 244, 214))
+    _disc(img, 302, 8, 5, (255, 252, 236))
+    # three pines with snow on their tiers and coloured lights, left of the middle: a phone crops about 25 px off each
+    # side and the Index's cards cover the right, so the props sit between x 30 and 170
+    lights = [accent, glow, (90, 200, 255), (110, 220, 110)]
+    for tx, ht in ((36, 18), (60, 16), (138, 19)):
+        s = surf[tx]
+        _rect(img, tx - 1, s - 4, tx + 2, s, (96, 62, 40))
+        for k in range(3):
+            top = s - 4 - ht + k * ht // 3
+            half = 3 + (k + 1) * ht // 9
+            for y in range(top, top + ht // 3 + 2):
+                hw = max(1, int(half * (y - top + 1) / (ht // 3 + 2)))
+                _rect(img, tx - hw, y, tx + hw + 1, y + 1, (34, 120, 70) if (y + tx) % 5 else (26, 96, 56))
+            _rect(img, tx - half // 2, top + ht // 3, tx + half // 2 + 1, top + ht // 3 + 1, snow)  # snow on the tier's edge
+            for j in range(2):
+                lx = tx + rnd.randint(-half + 2, half - 2)
+                _px(img, lx, top + ht // 3 - 1 - j * 2, lights[(k + j + tx) % 4])
+        _px(img, tx, s - 5 - ht, glow)  # the star on top
+        for dx, dy in ((1, 0), (-1, 0), (0, -1)):
+            _px(img, tx + dx, s - 5 - ht + dy, glow)
+    # presents in the snow, each with a ribbon
+    for gx, gw, gh, gc, rc in ((74, 9, 7, accent, glow), (85, 7, 5, (60, 140, 220), snow), (152, 8, 6, (110, 200, 90), accent)):
+        s = surf[gx]
+        _rect(img, gx, s - gh, gx + gw, s + 1, gc)
+        _rect(img, gx, s - gh, gx + gw, s - gh + 1, tuple(min(255, int(c * 1.25)) for c in gc))
+        _rect(img, gx + gw // 2, s - gh, gx + gw // 2 + 1, s + 1, rc)
+        _rect(img, gx, s - gh // 2, gx + gw, s - gh // 2 + 1, rc)
+        _px(img, gx + gw // 2 - 1, s - gh - 1, rc)
+        _px(img, gx + gw // 2 + 1, s - gh - 1, rc)
+    # a candy cane stuck in the snow
+    cx = 110
+    s = surf[cx]
+    for k, y in enumerate(range(s - 16, s + 1)):
+        _rect(img, cx, y, cx + 2, y + 1, accent if (k // 2) % 2 else snow)
+    for k, (dx, dy) in enumerate(((1, -17), (2, -18), (3, -18), (4, -17), (5, -16), (5, -15))):
+        _rect(img, cx + dx - 1, s + dy, cx + dx + 1, s + dy + 1, accent if k % 2 else snow)
+    # soft drifts on the surface
+    for dx0, dw in ((24, 14), (96, 10), (160, 16)):
+        s = surf[dx0]
+        _rect(img, dx0, s - 2, dx0 + dw, s, cap)
+        _rect(img, dx0 + 2, s - 3, dx0 + dw - 2, s - 2, cap)
+
+
+def make_xmas_banner() -> Image.Image:
+    return make_banner(10, XMAS_PALETTE, kind="xmas")
 
 
 def load_palettes():
@@ -809,6 +881,7 @@ def make_all() -> dict:
         out["decor_gem_" + name] = make_gem(color)
     for i, pal in enumerate(load_palettes()):
         out["banner_" + BIOME_IDS[i]] = make_banner(i, pal)
+    out["banner_Christmas2026"] = make_xmas_banner()  # Christmas 2026: on the Christmas sheet (atlas_xmas)
     return out
 
 

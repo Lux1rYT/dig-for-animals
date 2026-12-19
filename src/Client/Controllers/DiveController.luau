@@ -564,7 +564,24 @@ local function startDive()
 	levelBest = attr("RecordDepth", 0)
 	cuedLevel = 0
 	setState("Starting")
+	-- A tap inside the short rest after a dive waits out the rest of it and then starts, instead of a "Busy" reply that
+	-- locked DIG for H.refusalSeconds (Max's phone test, 2026-12-18). The early-rope lock (longer than H.rechargeFrom)
+	-- is still refused with its own line below. One retry covers the client's and the server's clocks not quite agreeing.
+	local function restLeft(): number
+		return attr("DiveReadyAt", 0) - Workspace:GetServerTimeNow()
+	end
+	local rest = restLeft()
+	if rest > 0 and rest <= H.rechargeFrom then
+		task.wait(rest + H.readyMargin)
+	end
 	local result = Net.Request("Dive.Start", target())
+	if not result.ok and result.code == "Busy" then
+		rest = restLeft()
+		if rest <= H.rechargeFrom then
+			task.wait(math.max(rest, 0) + H.readyMargin)
+			result = Net.Request("Dive.Start", target())
+		end
+	end
 	if not result.ok then
 		local text = MESSAGES[result.code] or Feedback.Text(result.code)
 		local left = attr("DiveReadyAt", 0) - Workspace:GetServerTimeNow()

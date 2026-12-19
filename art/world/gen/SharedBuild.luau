@@ -103,7 +103,8 @@ function Shared.build(cfg: any): (Folder, Folder)
 	local Sh, H = cfg.Shared, cfg.Hub
 	local R = cfg.PIT_RADIUS
 	local root = Kit.folder(nil, "Shared")
-	local top = H.rimRise + Sh.railTop
+	-- with the Dig Tower gone (Hub.tower.use off, 2026-12-19) the rail ends just under the notch's LiftPlate
+	local top = H.rimRise + (if H.tower.use then Sh.railTop else Sh.railTopNoTower)
 	local bottom = -cfg.SURFACE_THICKNESS - cfg.BuiltBiomes * cfg.BIOME_HEIGHT
 	local length = top - bottom
 	local mid = (top + bottom) / 2

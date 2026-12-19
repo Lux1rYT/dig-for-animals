@@ -230,6 +230,12 @@ function Biome.shell(cfg: any, B: any, root: Instance): any
 		local function capRing(name: string, r0: number, r1: number, yTop: number, height: number, color: Color3, material: Enum.Material?): { any }
 			local look = { color = color, material = material, collide = pitEdge, query = true }
 			local made = {}
+			-- (2026-12-19, biome floor flicker fix, Research/Biome review 2026-12-19/flicker) no cap reaches under the biome's
+			-- bottom: there its pit face shared the next biome's trim ring plane (streaks on the pit wall at every seam)
+			height = math.min(height, yTop - L.bottom)
+			if height <= 0.01 then
+				return made
+			end
 			local function add(list: { any }, inner: number)
 				for _, e in list do
 					e.inner = inner

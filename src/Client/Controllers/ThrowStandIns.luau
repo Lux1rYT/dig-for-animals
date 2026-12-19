@@ -215,6 +215,7 @@ function ThrowStandIns.Start()
 		end
 		return nil
 	end
+	local drawn = false -- the panel holds a server reply (the first count below, or Burrow.MineChanged): it opens at once
 	local function show(state: any)
 		if type(state) ~= "table" then
 			return
@@ -233,6 +234,7 @@ function ThrowStandIns.Start()
 			spot = { gain = spot.gain, price = spot.price, affordable = attr("Coins", 0) >= spot.price }
 		end
 		panel.set({ animals = animals, capacity = state.capacity, backpackSize = state.backpackSize, spot = spot, better = state.better })
+		drawn = true
 	end
 	Net.On("Burrow.MineChanged", show)
 	local function ask(name: string, ...: any)
@@ -264,7 +266,22 @@ function ThrowStandIns.Start()
 		Text = "MY ANIMALS",
 		BackgroundColor3 = Color3.fromRGB(70, 140, 90),
 	}, screen)
+	-- Opens at once on what the panel already holds and asks again in the background (the spot's price against the coins
+	-- now); only before any reply has landed does the open wait for one (Max's phone test, 2026-12-18: the menus opened
+	-- up to 1.5 s late).
 	local function openPanel()
+		if drawn then
+			panelGui.Enabled = true
+			panel.layout(Device.Profile(panelGui))
+			panel.open()
+			task.spawn(function()
+				local result = Net.Request("Burrow.Mine")
+				if result.ok then
+					show(result.data)
+				end
+			end)
+			return
+		end
 		local result = Net.Request("Burrow.Mine")
 		if result.ok then
 			panelGui.Enabled = true

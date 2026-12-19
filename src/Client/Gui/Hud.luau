@@ -57,7 +57,7 @@ export type State = {
 	questsReady: number?, -- round 11: quests whose reward waits to be claimed (the QUESTS badge)
 	betterAnimals: number?, -- round 20: animals EQUIP BEST would put out on the plot (the MY ANIMALS count)
 	luckBoost: string?, -- round 12: a running luck boost's real time left, "14:32"; luck already includes the boost
-	luckBoostTag: string?, -- round 23 (Lucky Hour, Max: "Yes, both"): leads the time line on the luck chip ("x2 12:34")
+	luckBoostTag: string?, -- round 23 (Lucky Boost, Max: "Yes, both"): leads the time line on the luck chip ("x2 12:34")
 	sky: SkyBanner.State?, -- round 27: the running sky event, or the next one (SkyBanner); nil: no pill
 }
 
@@ -761,7 +761,7 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 		luckLabel.Size = if boosted then UDim2.new(1, -48, 0, 24) else UDim2.new(1, -48, 1, -4)
 		luckLabel.TextSize = if boosted then 22 else 25
 		boostTime.Visible = boosted
-		-- round 23: Lucky Hour's "x2" leads the time line ("x2 12:34"; a badge on the chip's corner touched the hammer
+		-- round 23: Lucky Boost's "x2" leads the time line ("x2 12:34"; a badge on the chip's corner touched the hammer
 		-- chip beside it)
 		boostTime.Text = if s.luckBoostTag then `{s.luckBoostTag} {s.luckBoost or ""}` else (s.luckBoost or "")
 		if luckStroke then
@@ -1054,7 +1054,7 @@ function Hud.new(gui: ScreenGui, topRow: GuiObject?): Hud
 	end
 
 	-- round 13, part 2: where rewards fly to (Reveal's collect flight bumps the icon and the value)
-	-- round 23: the luck chip too (the free Lucky Hour's clover flies to it)
+	-- round 23: the luck chip too (the free Lucky Boost's clover flies to it)
 	local targets = { coins = { icon = coinIcon, value = coinsLabel }, luck = { icon = luckChip:FindFirstChild("Icon") :: GuiObject, value = luckLabel } }
 	-- the press effects without a press (the preview's motion frames; tests)
 	local function pressFx(name: string)

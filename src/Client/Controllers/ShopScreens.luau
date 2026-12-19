@@ -347,7 +347,7 @@ local function robuxState(Kit: any): any
 		local p = previews.lucky
 		local price = ProductPrice.get(L.productKey)
 		local card: any = {
-			id = "LuckyHour", kind = "boost", title = "LUCKY HOUR",
+			id = "LuckyHour", kind = "boost", title = "LUCKY BOOST",
 			text = `x{L.multiplier} luck on every throw for {L.seconds // 60} minutes of play.`,
 			robux = price, icon = "icon_clover", swatch = "Green", tag = `{L.seconds // 60} MIN`, odds = true,
 			state = if price then "buy" else "soon",
@@ -356,7 +356,7 @@ local function robuxState(Kit: any): any
 		if p then
 			if p.maxed then
 				card.state, card.left = "full", mmss(left)
-				card.effect = "You have all the Lucky Hour time you can bank."
+				card.effect = "You have all the Lucky Boost time you can bank."
 			elseif p.extends then
 				card.state = if price then "active" else "soon"
 				card.left = mmss(left)
@@ -465,13 +465,20 @@ local function robuxState(Kit: any): any
 		boulders = {},
 		boosts = boosts,
 		luckyFrom = GameConfig.Roll.luckyFrom,
-		boostsNote = if L.enabled then `Free Lucky Hour: {L.seconds // 60} minutes every {L.freeEveryThrows} throws. Next in {freeIn}.` else nil,
+		boostsNote = if L.enabled then `Free Lucky Boost: {L.seconds // 60} minutes every {L.freeEveryThrows} throws. Next in {freeIn}.` else nil,
 		codes = { status = codesStatus.status, ok = codesStatus.ok, used = usedCodes(), typed = codesStatus.typed },
 	}
 end
 
+-- `done` always runs once, after the answer (a fetch already under way is waited for, not asked twice).
 local function fetch(name: string, done: () -> ())
 	if fetching[name] then
+		task.spawn(function()
+			while fetching[name] do
+				task.wait()
+			end
+			done()
+		end)
 		return
 	end
 	fetching[name] = true
@@ -526,9 +533,12 @@ local function upgradesState(): any
 				return `+{math.floor((b.income / a.income - 1) * 100 + 0.5)}% INCOME`
 			end),
 			{
-				id = "Room", title = "PLOT SPACE", icon = "icon_fence", color = Color3.fromRGB(255, 204, 90),
+				-- fence levels (2026-12-18): each level is a new fence on the plot and 2 more animals on it
+				id = "Room", title = "FENCE", icon = "icon_fence", color = Color3.fromRGB(255, 204, 90),
 				tier = rooms - B.startRooms + 1, tiers = 1 + #B.roomPrices,
-				now = `{cap} animals on your plot`, next = if roomPrice then `{cap + per} animals` else nil,
+				-- the card's Now field is 236 units wide (GUI chat, 2026-12-18), so the lines stay short
+				now = `Level {rooms - B.startRooms + 1}: {cap} animals`,
+				next = if roomPrice then `Level {rooms - B.startRooms + 2}: {cap + per} animals` else nil,
 				gain = if roomPrice then `+{per} ANIMALS` else nil, price = roomPrice, expected = if roomPrice then rooms + 1 else nil,
 			},
 		},
@@ -581,7 +591,10 @@ local returnTo: Screen? = nil -- the shop an ODDS button left: it opens again wh
 
 local function startShops(Shop: any, Kit: any)
 	-- the SHOVEL SHOP
-	local gGui, gPanel = makeScreen("ShovelShopStyled", 8, Shop, "gear")
+	-- 2026-12-19 (Max: "Wire it"; the shovels and the gear at the Upgrades stand): the SHOVEL SHOP's third plate, UPGRADES,
+	-- leads to the Upgrades panel, and Upgrades' SHOVELS button back here (Gui/Shop opts.upgradesTab, Gui/Upgrades
+	-- opts.shovels). Client only: each side closes itself and opens the other in the same frame (no HUD flash).
+	local gGui, gPanel = makeScreen("ShovelShopStyled", 8, Shop, "gear", { upgradesTab = true })
 	local gear: Screen
 	gear = {
 		name = "ShovelShop", gui = gGui, panel = gPanel, skip = SHOP_WALLET,
@@ -602,6 +615,12 @@ local function startShops(Shop: any, Kit: any)
 		end,
 	}
 	screens.gear = gear
+	gPanel.jump.Event:Connect(function(name: string)
+		if name == "UPGRADES" then
+			closeScreen(gear)
+			ShopScreens.Open("upgrades")
+		end
+	end)
 	gPanel.pressed.Event:Connect(function(kind: string, id: string?)
 		if kind ~= "buy" or not id then
 			return
@@ -640,24 +659,30 @@ local function startShops(Shop: any, Kit: any)
 		end,
 	}
 	screens.robux = robux
-	local function refetch()
-		local function done()
-			if isOpen(robux) then
+	-- The four answers the SHOP shows (three server previews and Roblox's prices), asked together; the open panel is drawn
+	-- once when all four are in, not once per answer (each draw rebuilt the list, up to four times while it opened: the
+	-- stutter in Max's phone test, 2026-12-18; the GUI chat's C2).
+	local function prefetch()
+		local left = 4
+		local function one()
+			left -= 1
+			if left == 0 and isOpen(robux) then
 				render(robux)
 			end
 		end
-		fetch("lucky", done)
-		fetch("cake", done)
-		fetch("coins", done)
+		fetch("lucky", one)
+		fetch("cake", one)
+		fetch("coins", one)
+		ProductPrice.load(productKeys(), one)
 	end
-	robux.onOpen = function()
-		refetch()
-		ProductPrice.load(productKeys(), function()
-			if isOpen(robux) then
-				render(robux)
-			end
-		end)
-	end
+	robux.onOpen = prefetch
+	-- once at the start too, when the profile is ready, so the first open already has the prices and previews
+	task.spawn(function()
+		while attr("DataReady", false) ~= true do
+			player:GetAttributeChangedSignal("DataReady"):Wait()
+		end
+		prefetch()
+	end)
 	rPanel.pressed.Event:Connect(function(kind: string, id: any, count: any)
 		local R = GameConfig.RainbowCake
 		if kind == "gift" then
@@ -716,8 +741,7 @@ local function startShops(Shop: any, Kit: any)
 		if purchased and userId == player.UserId then
 			task.delay(1, function()
 				if isOpen(robux) then
-					refetch()
-					render(robux)
+					prefetch() -- draws once, when all four answers are in
 				end
 			end)
 		end
@@ -725,7 +749,7 @@ local function startShops(Shop: any, Kit: any)
 end
 
 local function startUpgrades(Upgrades: any, Kit: any)
-	local gui, panel = makeScreen("UpgradesStyled", 8, Upgrades)
+	local gui, panel = makeScreen("UpgradesStyled", 8, Upgrades, { shovels = true })
 	local s: Screen
 	s = {
 		name = "Upgrades", gui = gui, panel = panel, skip = { coins = true },
@@ -740,6 +764,12 @@ local function startUpgrades(Upgrades: any, Kit: any)
 		end,
 	}
 	screens.upgrades = s
+	panel.jump.Event:Connect(function(name: string)
+		if name == "SHOVELS" then
+			closeScreen(s)
+			ShopScreens.Open("gear")
+		end
+	end)
 	panel.pressed.Event:Connect(function(id: string, expected: number?)
 		local result = request("Gear.Upgrade", id, expected)
 		if result and result.ok then

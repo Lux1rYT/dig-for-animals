@@ -67,6 +67,13 @@ Sheet: `screens/xmas_hub_v001/XMAS_hub_snow_light_v001.jpg` (the world place, de
    frames with everything on, then the hand-over to game code. Target: by about Dec 20-21, so game code can wire it
    Dec 21-23.
 
+## Roof snow (done 2026-12-18)
+
+Max, through the master chat, 2026-12-18: "Yes, add snow" on the stalls, the leaderboard and the Dig Tower. Built from
+plain parts by `gen/XmasRoofs.luau` into `_Christmas.Roofs` (189 parts), so it sits behind the same switch. No import.
+Checks and numbers: `HANDOVER.md`, section "Checks run in the world place (2026-12-18)". Frames:
+`screens/xmas_hub_v003/`.
+
 ## For game code (at the Christmas wiring, Dec 21-23)
 
 - Require `ServerStorage.WorldXmas.XmasHub` and call `set(true)` when the Christmas window opens and `set(false)` when

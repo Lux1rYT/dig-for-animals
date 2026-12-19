@@ -32,6 +32,17 @@ function GearMath.maxRooms(burrow: { startRooms: number, roomPrices: { number } 
 	return burrow.startRooms + #burrow.roomPrices
 end
 
+-- The plot's fence level (2026-12-18) for a plot space: 1 at the start, one more per level bought, clamped into
+-- 1 .. 1 + #roomPrices (a bad or out-of-range space gives the nearest level).
+function GearMath.fenceLevel(space: number, burrow: { startRooms: number, animalsPerRoom: number, roomPrices: { number } }): number
+	local top = 1 + #burrow.roomPrices
+	if type(space) ~= "number" or space ~= space then
+		return 1
+	end
+	local level = math.floor(space / burrow.animalsPerRoom) - burrow.startRooms + 1
+	return math.clamp(level, 1, top)
+end
+
 -- Errors unless the ladder starts free and both price and `stat` rise every step.
 function GearMath.validateLadder(label: string, ladder: { any }, stat: string)
 	assert(#ladder >= 1, `{label}: needs at least one tier`)

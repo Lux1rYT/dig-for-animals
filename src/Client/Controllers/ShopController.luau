@@ -126,7 +126,7 @@ local function gearInfo(kind: string): (string, string?, number?)
 		local cap = attr("BurrowCapacity", GameConfig.Burrow.startRooms * per)
 		local rooms = cap // per
 		local price = GearMath.roomPrice(rooms, GameConfig.Burrow)
-		local now = `<b>Plot</b>  {cap} spots`
+		local now = `<b>Fence {rooms - GameConfig.Burrow.startRooms + 1}</b>  {cap} spots` -- fence levels (2026-12-18)
 		return now, if price then `{cap + per} spots` else nil, price
 	end
 	local ladder, tier, stat, unit
@@ -320,17 +320,17 @@ local function refreshLucky()
 	local L = GameConfig.LuckyHour
 	local allowed = attr("PaidRandomAllowed", false) == true
 	local p = luckyPreview
-	local lines = { `<b>Lucky Hour</b>  x{L.multiplier} luck on every throw for {mmss(L.seconds)} (it counts down while you play)` }
+	local lines = { `<b>Lucky Boost</b>  x{L.multiplier} luck on every throw for {mmss(L.seconds)} (it counts down while you play)` }
 	if not allowed then
-		lines = { "<b>Lucky Hour</b>  not available on your account" }
+		lines = { "<b>Lucky Boost</b>  not available on your account" }
 	elseif p then
 		if p.extends then
-			table.insert(lines, `Adds {mmss(L.seconds)} to your Lucky Hour: luck stays x{Ui.luck(p.luckNow)} ({mmss(attr("LuckyHourLeft", 0))} left)`)
+			table.insert(lines, `Adds {mmss(L.seconds)} to your Lucky Boost: luck stays x{Ui.luck(p.luckNow)} ({mmss(attr("LuckyHourLeft", 0))} left)`)
 		else
 			table.insert(lines, `<font color="#c8f0c8">{p.animal} ({p.layer}): {p.now} -> {p.after}   luck x{Ui.luck(p.luckNow)} -> x{Ui.luck(p.luckWith)}{if p.uncapped then "" else ` (most x{p.cap})`}</font>`)
 		end
 		if p.maxed then
-			table.insert(lines, "You have the most Lucky Hour time you can hold.")
+			table.insert(lines, "You have the most Lucky Boost time you can hold.")
 		end
 	end
 	table.insert(lines, `Free: one every {L.freeEveryThrows} throws (next in {attr("LuckyHourFreeIn", L.freeEveryThrows)})`)

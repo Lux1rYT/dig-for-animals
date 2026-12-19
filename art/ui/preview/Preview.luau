@@ -27,7 +27,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local REPO = "http://127.0.0.1:8765/"
 local TEX = "http://127.0.0.1:8766/"
-local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "SkyBanner", "Hud", "Journal", "Shop", "Settings", "Offline", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent", "BackpackFull", "DigReach", "BiomePicker", "AdminKit", "AdminAir", "AdminCast", "AdminSky", "AdminLuck", "AdminEvents", "AdminPlayers", "AdminNetwork", "AdminLog", "AdminSetup", "AdminPanel" }
+local MODULES = { "Theme", "AssetMap", "Assets", "Device", "Motion", "Kit", "SkyBanner", "Hud", "Journal", "Shop", "Settings", "Offline", "LeaveLine", "Rebirth", "OddsPanel", "CatchCard", "Snacks", "Daily", "Toasts", "SmashHud", "Codes", "DiveHud", "DiveSummary", "Upgrades", "Sell", "PlotFull", "Guide", "Loading", "AnimalTag", "PlotSign", "Announce", "Prompt", "RebirthDone", "Quests", "Reveal", "DigCharge", "BiomeBanner", "MyAnimals", "DropHud", "Advent", "BackpackFull", "DigReach", "BiomePicker", "AdminKit", "AdminAir", "AdminCast", "AdminSky", "AdminLuck", "AdminEvents", "AdminPlayers", "AdminNetwork", "AdminLog", "AdminSetup", "AdminPanel" }
 local TOPBAR = 58 -- px the Roblox top bar takes (read live in the game; a fixed guess here)
 
 local Preview = {}
@@ -180,7 +180,7 @@ local function rankedOdds(tiers: { any }, luck: number): { [string]: number }
 	return out
 end
 
--- round 31 phase B: the admin desk's pages (DIGCAST TX-1). Sky events, mutation colours, Lucky Hour, rarities, gear
+-- round 31 phase B: the admin desk's pages (DIGCAST TX-1). Sky events, mutation colours, Lucky Boost, rarities, gear
 -- ladders and biomes are the game's (GameConfig.SkyEvents, Mutations, LuckyHour, RarityOrder, Shovels 24, Backpacks 6,
 -- Habitats 8, Burrow 2 + 8 rooms; Theme.Biomes); servers, players, messages, admins and the log are made up
 local ADMIN_SKY = {
@@ -239,7 +239,7 @@ local function adminPages(Theme: any): { [string]: any }
 			nextIn = 312,
 			quick = {
 				{ id = "Luck2", line1 = "x2 LUCK", line2 = "15 MIN" },
-				{ id = "LuckyHour", line1 = "LUCKY HOUR", line2 = "1 STACK" },
+				{ id = "LuckyHour", line1 = "LUCKY BOOST", line2 = "1 STACK" },
 				{ id = "GoldRush", line1 = "GOLD RUSH", line2 = "RANDOM" },
 				{ id = "Aurora", line1 = "AURORA", line2 = "3 MIN" },
 				{ id = "ClearSky", line1 = "CLEAR SKY", line2 = "NATURAL" },
@@ -253,7 +253,7 @@ local function adminPages(Theme: any): { [string]: any }
 			seconds = 8,
 			countdown = 120,
 			sign = true,
-			saved = { "Server restart in 5 minutes", "Lucky Hour is live!", "Gold Rush in Crystal Falls", "Welcome, diggers!" },
+			saved = { "Server restart in 5 minutes", "Lucky Boost is live!", "Gold Rush in Crystal Falls", "Welcome, diggers!" },
 			poll = { q = "Which sky event next?", options = { "Aurora", "Lava Moon", "Rainbow Sky", "Meteor Shower" }, seconds = 60 },
 		},
 		sky = {
@@ -288,7 +288,7 @@ local function adminPages(Theme: any): { [string]: any }
 			queue = {
 				{ id = "q7", at = "21:16", startsIn = 552, label = "Gold Rush · Crystal Falls", scope = "ALL" },
 				{ id = "q8", at = "22:00", startsIn = 3192, label = "x2 Luck · 30 min", scope = "ALL" },
-				{ id = "q9", at = "22:30", startsIn = 4992, label = "Banner: Lucky Hour is live!", scope = "SRV 9C1E" },
+				{ id = "q9", at = "22:30", startsIn = 4992, label = "Banner: Lucky Boost is live!", scope = "SRV 9C1E" },
 			},
 		},
 		people = {
@@ -328,7 +328,7 @@ local function adminPages(Theme: any): { [string]: any }
 				{ id = "r103", t = "20:58", admin = "Pip", role = "MOD", scope = "THIS", kind = "EVENTS", what = "Gold Rush in Crystal Falls, 3 min", result = "OK" },
 				{ id = "r102", t = "20:52", admin = "Pip", role = "MOD", scope = "UNIVERSE", kind = "MOD", what = "Muted hop for 15 min", result = "OK" },
 				{ id = "r101", t = "20:40", admin = "Max", role = "OWNER", scope = "ALL", kind = "LUCK", what = "Luck x50 for 2 h", result = "REFUSED", args = "Luck.Set mult=50 minutes=120", detail = "refused: over the server luck limit (x20)", mine = true },
-				{ id = "r100", t = "20:31", admin = "Max", role = "OWNER", scope = "ALL", kind = "CAST", what = "Banner: Lucky Hour is live!", result = "FAILED", mine = true },
+				{ id = "r100", t = "20:31", admin = "Max", role = "OWNER", scope = "ALL", kind = "CAST", what = "Banner: Lucky Boost is live!", result = "FAILED", mine = true },
 				{ id = "r099", t = "20:12", admin = "Max", role = "OWNER", scope = "SRV 9C1E", kind = "NET", what = "Ping", result = "OK", mine = true },
 			},
 		},
@@ -441,17 +441,20 @@ function Preview.sample(): { [string]: any }
 	-- odds from GameConfig.Mutations (weights out of 100). Round 22c: eleven since D2 (Lava, Toxic, Electric, Shadow,
 	-- Cosmic added; Neon hot pink; Rainbow drawn in Theme.Rainbow, its colour only a fallback)
 	local mutations = {
-		{ id = "Muddy", color = rgb(110, 80, 50), oneIn = "1 in 20" },
-		{ id = "Frozen", color = rgb(170, 220, 255), oneIn = "1 in 33" },
-		{ id = "Golden", color = rgb(255, 200, 40), oneIn = "1 in 50" },
-		{ id = "Lava", color = rgb(255, 90, 30), oneIn = "1 in 100" },
-		{ id = "Toxic", color = rgb(130, 230, 40), oneIn = "1 in 100" },
-		{ id = "Neon", color = rgb(255, 40, 200), oneIn = "1 in 83" },
-		{ id = "Electric", color = rgb(255, 230, 60), oneIn = "1 in 200" },
-		{ id = "Diamond", color = rgb(190, 240, 255), oneIn = "1 in 167" },
-		{ id = "Shadow", color = rgb(70, 50, 100), oneIn = "1 in 333" },
-		{ id = "Rainbow", color = rgb(255, 90, 200), oneIn = "1 in 500" },
-		{ id = "Cosmic", color = rgb(150, 90, 255), oneIn = "1 in 1,000" },
+		-- 2026-12-18: thirteen (Silver and Ruby since 2026-12-07) and what each pays (the MUTATIONS tab's "x3 coins")
+		{ id = "Muddy", color = rgb(110, 80, 50), oneIn = "1 in 20", income = "x1.5 coins" },
+		{ id = "Frozen", color = rgb(170, 220, 255), oneIn = "1 in 33", income = "x2 coins" },
+		{ id = "Golden", color = rgb(255, 200, 40), oneIn = "1 in 50", income = "x3 coins" },
+		{ id = "Silver", color = rgb(200, 206, 220), oneIn = "1 in 67", income = "x3.2 coins" },
+		{ id = "Lava", color = rgb(255, 90, 30), oneIn = "1 in 100", income = "x3.5 coins" },
+		{ id = "Toxic", color = rgb(130, 230, 40), oneIn = "1 in 100", income = "x3.5 coins" },
+		{ id = "Neon", color = rgb(255, 40, 200), oneIn = "1 in 83", income = "x4 coins" },
+		{ id = "Electric", color = rgb(255, 230, 60), oneIn = "1 in 200", income = "x5 coins" },
+		{ id = "Diamond", color = rgb(190, 240, 255), oneIn = "1 in 167", income = "x6 coins" },
+		{ id = "Ruby", color = rgb(224, 20, 60), oneIn = "1 in 250", income = "x6.5 coins" },
+		{ id = "Shadow", color = rgb(70, 50, 100), oneIn = "1 in 333", income = "x7 coins" },
+		{ id = "Rainbow", color = rgb(255, 90, 200), oneIn = "1 in 500", income = "x10 coins" },
+		{ id = "Cosmic", color = rgb(150, 90, 255), oneIn = "1 in 1,000", income = "x15 coins" },
 	}
 	local function a(id: string, name: string, rarity: string, found: boolean, extra: { [string]: any }?): { [string]: any }
 		local t: { [string]: any } = { id = id, name = name, rarity = rarity, found = found }
@@ -631,9 +634,9 @@ function Preview.sample(): { [string]: any }
 	local boostedLuck = math.min(LUCK * 2, LUCK_CAP)
 	local pBoosted = rankedOdds(tiers2, boostedLuck)
 	local boosts = {
-		-- round 23: Lucky Hour (Max: "Yes, both"; the game-code chat's data: LuckyHour.Preview gives the before and after,
+		-- round 23: Lucky Boost (Max: "Yes, both"; the game-code chat's data: LuckyHour.Preview gives the before and after,
 		-- "Golden Hamster 1 in 100 -> 1 in 50" in its example; the price is Roblox's, 0 until the product exists)
-		{ id = "LuckyHour", kind = "boost", title = "LUCKY HOUR", text = "x2 luck on every throw for 15 minutes of play.", robux = 49, icon = "icon_clover", swatch = "Green", tag = "15 MIN", odds = true, effect = `Your luck {x(LUCK)}, with it {x(boostedLuck)}`, example = "Golden Hamster 1 in 100, with it 1 in 50" },
+		{ id = "LuckyHour", kind = "boost", title = "LUCKY BOOST", text = "x2 luck on every throw for 15 minutes of play.", robux = 49, icon = "icon_clover", swatch = "Green", tag = "15 MIN", odds = true, effect = `Your luck {x(LUCK)}, with it {x(boostedLuck)}`, example = "Golden Hamster 1 in 100, with it 1 in 50" },
 		-- round 22c: the Robux snack Max asked for (it replaces the Robux Golden Truffles: coins snacks are never sold for
 		-- Robux, decision Q6). Its luck lines are real: the cap is lifted for its throw
 		{ id = "RainbowCake", kind = "boost", title = "RAINBOW CAKE", text = "One throw: x100 luck, past the cap, and a PERFECT dig.", robux = 49, icon = "snack_RainbowCake", swatch = "Purple", tag = "1 THROW", odds = true, effect = `Your luck {x(LUCK)}, on its throw {x(LUCK * RAINBOW_LUCK)}`, example = "Diamond Rhino 1 in 16, on its throw 1 in 2.5" },
@@ -673,11 +676,11 @@ function Preview.sample(): { [string]: any }
 			b.example = "Golden Hamster 1 in 50 now"
 		end
 	end)
-	-- round 23: the bank of Lucky Hour time is full (grey FULL), and no Roblox price yet (NOT ON SALE)
+	-- round 23: the bank of Lucky Boost time is full (grey FULL), and no Roblox price yet (NOT ON SALE)
 	local boostsFull = variant(function(b)
 		if b.id == "LuckyHour" then
 			b.state, b.left = "full", "58:10"
-			b.effect = "You have all the Lucky Hour time you can bank."
+			b.effect = "You have all the Lucky Boost time you can bank."
 			b.example = nil
 		end
 	end)
@@ -699,7 +702,7 @@ function Preview.sample(): { [string]: any }
 			b.note = if b.id == "RainbowCake" then "Not for sale on your account. Free: one every 1,000 throws." else "Luck boosts are not available on your account."
 		end
 	end)
-	-- round 23: Lucky Hour's card is hidden on a restricted account (the game-code chat); its free line stays
+	-- round 23: Lucky Boost's card is hidden on a restricted account (the game-code chat); its free line stays
 	for i = #boostsRestricted, 1, -1 do
 		if boostsRestricted[i].id == "LuckyHour" then
 			table.remove(boostsRestricted, i)
@@ -825,6 +828,40 @@ function Preview.sample(): { [string]: any }
 		odds_sky_dark = oddsSky("Eclipse", "Eclipse", "Shadow", rgb(70, 50, 100), "1:40"),
 		odds_sky_rainbow = oddsSky("RainbowSky", "Rainbow Sky", "Rainbow", rgb(255, 90, 200), "2:59"),
 	}
+	-- Christmas 2026 (2026-12-18): the Snowfall sky event (Peppermint, eventOnly) and the season's four animals, tried
+	-- before the biome's own (RollMath.eventFinals). Sample odds at luck x2.4 from GameConfig.EventAnimals; the biome's
+	-- rows keep their sample odds (layout only)
+	do
+		local s = oddsSky("Snowfall", "Snowfall", "Peppermint", rgb(214, 18, 40), "4:12")
+		local weights = table.clone(MUTATION_WEIGHTS)
+		table.insert(weights, { id = "Peppermint", weight = 1.5, color = rgb(214, 18, 40) })
+		local total = 0
+		for _, m in weights do
+			total += if m.id == "Peppermint" then m.weight * SKY_BOOST else m.weight
+		end
+		local muts = {}
+		for _, m in weights do
+			if m.id ~= "None" then
+				local w = if m.id == "Peppermint" then m.weight * SKY_BOOST else m.weight
+				table.insert(muts, { id = m.id, color = m.color, percent = percentText(w * 100 / total), oneIn = oneIn(w / total), boost = if m.id == "Peppermint" then SKY_BOOST else nil })
+			end
+		end
+		s.mutations = muts
+		local rows = {}
+		local survive = 1
+		for _, r in { { "CandyCaneSerpent", "Candy Cane Serpent", "Legendary", false, 10000 }, { "GingerbreadBear", "Gingerbread Bear", "Epic", false, 1000 }, { "JingleReindeer", "Jingle Reindeer", "Rare", true, 150 }, { "FrostFox", "Frost Fox", "Uncommon", true, 20 } } do
+			local c = math.min(1, 2.4 / r[5])
+			local p = survive * c
+			survive *= 1 - c
+			table.insert(rows, { id = r[1], name = r[2], rarity = r[3], found = r[4], base = oneInN(r[5]), oneIn = oneInN(1 / p), percent = pct(p), event = true })
+		end
+		for _, r in oddsD3.rows do
+			table.insert(rows, r)
+		end
+		s.rows = rows
+		s.season = "Christmas2026"
+		oddsSkyStates.odds_xmas = s
+	end
 	local oddsBiomes = {}
 	local diveBiomes = {}
 	for i, b in biomes do
@@ -947,25 +984,27 @@ function Preview.sample(): { [string]: any }
 	local function ladders(backpack: number, habitat: number, rooms: number): { any }
 		local B = { { "Pouch", 0, 10 }, { "Satchel", 150, 15 }, { "Rucksack", 1200, 20 }, { "Explorer Pack", 15000, 30 }, { "Travel Trunk", 250000, 45 }, { "Animal Wagon", 2000000, 60 } }
 		local H = { { "Dirt Patch", 0, 1 }, { "Grass Patch", 300, 1.1 }, { "Garden", 2000, 1.21 }, { "Meadow", 12000, 1.33 }, { "Grove", 70000, 1.46 }, { "Pond Garden", 400000, 1.61 }, { "Sanctuary", 1300000, 1.77 }, { "Animal Paradise", 6000000, 1.95 } }
-		local roomPrices = { 400, 3000, 20000, 120000, 700000, 4000000, 20000000, 100000000 }
 		local b, h = B[backpack], H[habitat]
 		local nb, nh = B[backpack + 1], H[habitat + 1]
 		local function times(x: number): string
 			local t = string.format("%.2f", x):gsub("0+$", ""):gsub("%.$", "")
 			return "x" .. t
 		end
-		local roomTier = rooms - 1 -- 2 rooms is the first step
+		local fence = math.clamp(rooms - 1, 1, 6) -- 2 rooms is the first step: fence level 1
+		local fencePrices = { 3000, 20000, 120000, 700000, 4000000 } -- GameConfig.Burrow.roomPrices (levels 2 to 6)
 		return {
 			{ id = "Backpack", title = "BACKPACK", icon = "icon_backpack", color = rgb(110, 190, 245), tier = backpack, tiers = #B, now = `{b[1]}, room for {b[3]}`, next = nb and nb[1], gain = nb and `+{nb[3] - b[3]} ROOM`, price = nb and nb[2], expected = nb and backpack + 1 },
 			{ id = "Habitat", title = "HABITAT", icon = "icon_habitat", color = rgb(140, 220, 110), tier = habitat, tiers = #H, now = `{h[1]}, income {times(h[3])}`, next = nh and nh[1], gain = nh and `+{math.floor((nh[3] / h[3] - 1) * 100 + 0.5)}% INCOME`, price = nh and nh[2], expected = nh and habitat + 1 },
-			{ id = "Room", title = "PLOT SPACE", icon = "icon_fence", color = rgb(255, 204, 90), tier = roomTier, tiers = 1 + #roomPrices, now = `{rooms * 3} animals on your plot`, next = if roomPrices[rooms - 1] then `{(rooms + 1) * 3} animals` else nil, gain = if roomPrices[rooms - 1] then "+3 ANIMALS" else nil, price = roomPrices[rooms - 1], expected = if roomPrices[rooms - 1] then rooms + 1 else nil },
+			-- fence levels (2026-12-18): level = rooms - 1 here (2 = level 1, 10 animals), 6 levels of +2 (GameConfig.Burrow);
+			-- the short "Level n: N animals" fits the card's Now line (236 units) on every device
+			{ id = "Room", title = "FENCE", icon = "icon_fence", color = rgb(255, 204, 90), tier = fence, tiers = 1 + #fencePrices, now = `Level {fence}: {8 + 2 * fence} animals`, next = if fencePrices[fence] then `Level {fence + 1}: {10 + 2 * fence} animals` else nil, gain = if fencePrices[fence] then "+2 ANIMALS" else nil, price = fencePrices[fence], expected = if fencePrices[fence] then rooms + 1 else nil },
 		}
 	end
 	local adminExtra = adminPages(Theme)
 	return {
 		quests = { tabs = questTabs, tab = "Daily" },
-		upgrades = { coins = coins, ladders = ladders(2, 3, 3) }, -- a Satchel, a Garden, 9 spots
-		upgradesMax = { coins = 31_400_000, ladders = ladders(6, 8, 9) }, -- the best backpack and habitat; one room left
+		upgrades = { coins = coins, ladders = ladders(2, 3, 3) }, -- a Satchel, a Garden, fence level 2 (12 animals)
+		upgradesMax = { coins = 31_400_000, ladders = ladders(6, 8, 9) }, -- the best backpack, habitat and fence (level 6, 20 animals)
 		sell = { coins = coins, used = 7, capacity = 9, animals = plotAnimals },
 		-- round 20: MY ANIMALS. The plot's 7 of 9 (3 rooms), a backpack of 4; EQUIP BEST puts the Crystal Deer and the
 		-- Cave Frog out (+2, the HUD's count); the next room is +3 spots for 3K (GameConfig.Burrow.roomPrices[2])
@@ -1004,8 +1043,8 @@ function Preview.sample(): { [string]: any }
 		backpackFullTitan = { weakest = { uid = "b9", id = "AlbinoCrocodile", name = "Colossal Albino Crocodile", rarity = "Legendary", mutation = RAINBOW, coins = 1_240_000, onPlot = false, income = "+12.4K/s" }, plot = { used = 27, capacity = 27 }, backpack = { used = 30, size = 30 }, nextPack = { name = "Travel Trunk", size = 45, price = 250_000, affordable = false, expected = 5 } },
 		hud = { coins = coins, income = 24, luck = LUCK, power = 1480, biome = 2, gateFrom = 500, gateNext = 2500, found = found, total = total, shovelAlert = true, shopNew = true, dailyReady = true, questsReady = 2, betterAnimals = 2 },
 		journal = { biomes = biomes, biome = 1, selected = "Fox", found = found, total = total, mutations = mutations },
-		shop = { tab = "SHOVELS", coins = coins, luck = LUCK, power = 1480, shovels = shovels, boulders = boulders, boosts = boosts, examples = true, boostsNote = "Free Lucky Hour: 15 minutes every 200 throws. Next in 37 throws." },
-		shopLate = { tab = "SHOVELS", coins = 250_000_000, luck = 6.5, power = 1480, shovels = lateShovels, boulders = boulders, boosts = boosts, examples = true, boostsNote = "Free Lucky Hour: 15 minutes every 200 throws. Next in 37 throws." },
+		shop = { tab = "SHOVELS", coins = coins, luck = LUCK, power = 1480, shovels = shovels, boulders = boulders, boosts = boosts, examples = true, boostsNote = "Free Lucky Boost: 15 minutes every 200 throws. Next in 37 throws." },
+		shopLate = { tab = "SHOVELS", coins = 250_000_000, luck = 6.5, power = 1480, shovels = lateShovels, boulders = boulders, boosts = boosts, examples = true, boostsNote = "Free Lucky Boost: 15 minutes every 200 throws. Next in 37 throws." },
 		boostsActive = boostsActive,
 		boostsFull = boostsFull,
 		boostsSoon = boostsSoon,
@@ -1108,9 +1147,10 @@ function Preview.sample(): { [string]: any }
 		settingsLow = { Graphics = "Low", Music = 0, OthersEffects = false },
 		offline = {
 			coins = "+" .. Hud.Number(offlineCoins),
-			away = "You were away for 1 h 32 min",
-			note = "Your animals keep earning while you're away: 5% of their coins, for up to 2 hours.",
+			away = "Your animals earned this in 1 h 32 min.", -- 2026-12-18: the rebuilt panel (no note: the leave line says it)
 		},
+		-- 2026-12-18: the line over the Roblox menu (GameConfig.Income.offlineMaxSeconds)
+		leave = { maxSeconds = 2 * 3600 },
 		rebirth = { -- GameConfig.Rebirth: cost 100M x 5^n, coins x2^n; Q8 keeps and resets
 			rebirths = 0,
 			now = 1,
@@ -1328,7 +1368,9 @@ function Preview.build(): string
 	local journalGui = screen("DraftJournal", 21, Enum.ScreenInsets.DeviceSafeInsets)
 	local journal = mods.Journal.new(journalGui)
 	local shopGui = screen("DraftShop", 20, Enum.ScreenInsets.DeviceSafeInsets)
-	local shop = mods.Shop.new(shopGui)
+	-- 2026-12-18: the SHOVEL SHOP with its UPGRADES tab and the workshop with its SHOVELS button (both off in the game
+	-- until it asks for them)
+	local shop = mods.Shop.new(shopGui, "gear", { upgradesTab = true })
 	-- round 20: the Robux SHOP apart from the SHOVEL SHOP (Max: "i dont want players to confuse the shovel shop with the robux shop")
 	local robuxShopGui = screen("DraftRobuxShop", 21, Enum.ScreenInsets.DeviceSafeInsets)
 	local robuxShop = mods.Shop.new(robuxShopGui, "robux")
@@ -1339,6 +1381,9 @@ function Preview.build(): string
 	local settings = mods.Settings.new(settingsGui)
 	local offlineGui = screen("DraftOffline", 23, Enum.ScreenInsets.DeviceSafeInsets)
 	local offline = mods.Offline.new(offlineGui)
+	-- 2026-12-18: the line shown while the Roblox menu is open
+	local leaveGui = screen("DraftLeave", 95, Enum.ScreenInsets.CoreUISafeInsets)
+	local leave = mods.LeaveLine.new(leaveGui)
 	local rebirthGui = screen("DraftRebirth", 24, Enum.ScreenInsets.DeviceSafeInsets)
 	local rebirth = mods.Rebirth.new(rebirthGui)
 	local oddsGui = screen("DraftOdds", 25, Enum.ScreenInsets.DeviceSafeInsets)
@@ -1366,7 +1411,7 @@ function Preview.build(): string
 	local summary = mods.DiveSummary.new(summaryGui)
 	-- round 6
 	local upgradesGui = screen("DraftUpgrades", 31, Enum.ScreenInsets.DeviceSafeInsets)
-	local upgrades = mods.Upgrades.new(upgradesGui)
+	local upgrades = mods.Upgrades.new(upgradesGui, { shovels = true })
 	local sellGui = screen("DraftSell", 32, Enum.ScreenInsets.DeviceSafeInsets)
 	local sell = mods.Sell.new(sellGui)
 	local plotFullGui = screen("DraftPlotFull", 33, Enum.ScreenInsets.DeviceSafeInsets)
@@ -1430,6 +1475,7 @@ function Preview.build(): string
 		catch = catch,
 		settings = settings,
 		offline = offline,
+		leave = leave,
 		rebirth = rebirth,
 		odds = odds,
 		snacks = snacks,
@@ -1459,7 +1505,7 @@ function Preview.build(): string
 		reveal = reveal,
 		digCharge = digCharge,
 		biomeBanner = biomeBanner,
-		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, admin = adminGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, backpackFull = backpackFullGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui, mutationChips = mutationChipsGui, biomePick = biomePickGui, biomeChip = biomeChipGui },
+		guis = { biomeBanner = biomeBannerGui, digCharge = digChargeGui, digWipe = digWipeGui, reveal = revealGui, hud = hudGui, hudTop = topGui, journal = journalGui, shop = shopGui, robuxShop = robuxShopGui, catch = catchGui, settings = settingsGui, offline = offlineGui, leave = leaveGui, rebirth = rebirthGui, odds = oddsGui, snacks = snacksGui, daily = dailyGui, toasts = toastsGui, smash = smashGui, codes = codesGui, admin = adminGui, dive = diveGui, summary = summaryGui, upgrades = upgradesGui, sell = sellGui, plotFull = plotFullGui, myAnimals = myAnimalsGui, backpackFull = backpackFullGui, drop = dropGui, dropLines = dropLinesGui, advent = adventGui, guide = guideGui, loading = loadingGui, announce = announceGui, rebirthDone = rebirthDoneGui, quests = questsGui, ghost = ghostGui, mutationChips = mutationChipsGui, biomePick = biomePickGui, biomeChip = biomeChipGui },
 		kind = "desktop",
 	}
 	Preview.relayout()
@@ -1470,6 +1516,7 @@ function Preview.build(): string
 	robuxShop.set(robuxStart)
 	settings.set(data.settings)
 	offline.set(data.offline)
+	leave.set(data.leave)
 	rebirth.set(data.rebirth)
 	odds.set(data.odds)
 	snacks.set(data.snacks)
@@ -1485,7 +1532,7 @@ function Preview.build(): string
 	plotFull.set(data.plotFull)
 	myAnimals.set(data.myAnimals)
 	backpackFull.set(data.backpackFull)
-	loading.set({ progress = 0.64, tip = "Tip: snacks make rare animals more likely. Pick one before you dig!", done = false })
+	loading.set({ progress = 0.64, tip = mods.Loading.TIPS[1], done = false })
 	-- the first rebirth (GameConfig.Rebirth: x2 coins); kept and reset by decision Q8, in short words
 	rebirthDone.set({ rebirths = 1, multiplier = 2, keep = { "Shovels", "Boulders", "Index", "Deepest record" }, reset = { "Coins", "Dig Power", "Snacks", "Plot animals" } })
 	-- round 22: Kit panels start closed (the game opens them); the preview shows each one, and P.show turns its gui on
@@ -1774,7 +1821,7 @@ local function adminState(which: string, base: { [string]: any }): { [string]: a
 		s.page = "EVENTS"
 	elseif which == "admin_events_lucky" then
 		s.page = "EVENTS"
-		s.events = with(s.events, { band = "LUCKY HOUR" })
+		s.events = with(s.events, { band = "LUCKY BOOST" })
 	elseif which == "admin_events_schedule" then
 		s.page = "EVENTS"
 		s.events = with(s.events, { band = "SCHEDULE" })
@@ -1835,7 +1882,7 @@ function Preview.show(which: string): string
 	-- first_dig on a gamepad (no glove, X) and with Reduced Motion; step_done (a step's stamp); equip_best and its stamp
 	-- (Max's call 3); stand_close (BACKPACK FULL again in the stand lesson: the hand on its X, Max's call 2); guide_end
 	-- (the closing line)
-	local GUIDE_VARIANT = { first_dig_gamepad = "first_dig", first_dig_reduced = "first_dig", step_done = "first_dig", equip_best = "buy_spots", equip_best_done = "buy_spots", stand_close = "full_sell", guide_end = "stand_go" }
+	local GUIDE_VARIANT = { coach_go = "first_go", coach_dig = "first_dig", coach_throw = "first_throw", first_dig_gamepad = "first_dig", first_dig_reduced = "first_dig", step_done = "first_dig", equip_best = "buy_spots", equip_best_done = "buy_spots", stand_close = "full_sell", guide_end = "stand_go" }
 	local variant = which
 	which = GUIDE_VARIANT[which] or which
 	-- Reduced Motion for first_dig_reduced only: the next state, whatever it is, turns it off again
@@ -1856,9 +1903,9 @@ function Preview.show(which: string): string
 	-- block-out's fall camera); the HUD hidden as the drop hides it; Roblox's controls (ghosts) stay, as in the drop
 	-- round 22: drop_catch_pack, the card of an animal that goes to the backpack (TO BACKPACK), with NEW! too
 	-- round 22c: drop_rainbow, a rainbow snack throw (the cap lifted): luck x1,518 on the card, the catch a Secret
-	-- round 23: drop_lucky, a throw under Lucky Hour (the tag under the luck card; the luck already doubled)
+	-- round 23: drop_lucky, a throw under Lucky Boost (the tag under the luck card; the luck already doubled)
 	-- round 25 (D3): drop_odds*, the catch card with the whole catch's "1 in N" and its luck tag (GameConfig.Roll.tags)
-	-- round 27: drop_sky (falling under Golden Hour: its tag under the luck card), drop_sky_lucky (Lucky Hour and Lava
+	-- round 27: drop_sky (falling under Golden Hour: its tag under the luck card), drop_sky_lucky (Lucky Boost and Lava
 	-- Moon at once: both tags on one axis left of the ladder's column, the ladder a step lower), drop_sky_rim (the same at
 	-- the rim: the shovel knob at the tube's top beside the tags), drop_sky_catch (a Golden catch under Golden Hour: the
 	-- sky badge on the mutation chip, with NEW!, the odds bar and its luck tag), drop_sky_catch_dark (a Shadow catch
@@ -1920,7 +1967,7 @@ function Preview.show(which: string): string
 		local r = cam:WorldToViewportPoint(Vector3.new(0, worldY(DROP_RECORD), 0))
 		local recordY = if depth < DROP_RECORD and r.Z > 0 and r.Y >= 0 and r.Y <= cam.ViewportSize.Y then r.Y else nil
 		local luck = if odds then odds.luck elseif which == "drop_fall" or which == "drop_sky" then 3.16 elseif which == "drop_deep" then 6.98 elseif which == "drop_rainbow" then 1518.4 elseif which == "drop_lucky" or which == "drop_sky_lucky" then 6.32 elseif which == "drop_sky_rim" then 2 else 7.59
-		hud.update({ depth = depth, biome = b, level = level, through = through, luck = luck, tier = if which == "drop_rainbow" then "Secret" else DROP_TIERS[b], focus = Vector2.new(p.X, p.Y), recordY = recordY, boost = if which == "drop_lucky" or which == "drop_sky_lucky" or which == "drop_sky_rim" then "LUCKY HOUR x2" else nil, event = DROP_SKY[which] })
+		hud.update({ depth = depth, biome = b, level = level, through = through, luck = luck, tier = if which == "drop_rainbow" then "Secret" else DROP_TIERS[b], focus = Vector2.new(p.X, p.Y), recordY = recordY, boost = if which == "drop_lucky" or which == "drop_sky_lucky" or which == "drop_sky_rim" then "LUCKY BOOST x2" else nil, event = DROP_SKY[which] })
 		hud.setSkip(not stopped)
 		if which == "drop_record" then
 			hud.newRecord()
@@ -2019,7 +2066,7 @@ function Preview.show(which: string): string
 	local firstStates = { first_spawn = true, first_go = true, first_behind = true, first_coax = true, first_dig = true, first_throw = true, first_throw_rest = true, first_throw_early = true, dig_again = true, full_sell = true, open_animals = true, buy_spots = true, stand_go = true, stand_sell = true }
 	-- the steps on a panel (the panel hides the HUD on touch, as everywhere)
 	local guidePanels = { full_sell = true, buy_spots = true, stand_sell = true }
-	local loadingState = which == "loading" or which == "loading_done"
+	local loadingState = which == "loading" or which == "loading_done" or which == "loading_ready" or which == "loading_back" -- 2026-12-18: the rebuilt screen
 	-- round 9: announcements over the depth gauge
 	local announceStates = { announce_epic = true, announce_rare = true, announce_divine = true, announce_insane = true, announce_find = true, announce_secret = true, announce_break = true, announce_rush = true, announce_sky = true, announce_sky_long = true, announce_sky_dark = true, announce_sky_rainbow = true }
 	-- round 27: a sky event starts (Announce's "sky" kind): Golden Hour; the longest first line (Starlight, Diamond); a
@@ -2031,7 +2078,7 @@ function Preview.show(which: string): string
 		announce_sky_rainbow = { id = "RainbowSky", name = "Rainbow Sky", mutation = "Rainbow", color = Color3.fromRGB(255, 90, 200), boost = 4 },
 	}
 	local digging = digStates[which] == true and which ~= "digspot" and which ~= "digspot_rush" and which ~= "digspot_rush_other"
-	-- round 23: reveal_lucky, the free Lucky Hour every 200 throws (its clover flies to the HUD's luck chip)
+	-- round 23: reveal_lucky, the free Lucky Boost every 200 throws (its clover flies to the HUD's luck chip)
 	local revealState = which == "reveal" or which == "reveal_unlock" or which == "reveal_chest" or which == "reveal_lucky"
 	-- round 15: walking up to the pit and the dig bar
 	-- round 22: the snack chip's states charge like dig_charge (dig_snack: a snack to use; armed; none left)
@@ -2085,7 +2132,7 @@ function Preview.show(which: string): string
 		local h = table.clone(d.data.hud)
 		h.luck = h.luck * 2
 		h.luckBoost = "12:34"
-		h.luckBoostTag = "x2" -- round 23: Lucky Hour
+		h.luckBoostTag = "x2" -- round 23: Lucky Boost
 		d.hud.set(h)
 	elseif skyStates[which] then
 		local h = table.clone(d.data.hud)
@@ -2215,12 +2262,20 @@ function Preview.show(which: string): string
 	end
 	guide.avoid(topParts)
 	local touchScreen = d.kind == "phone" or d.kind == "tablet"
+	-- 2026-12-18: the coach card (Max's "Build it" on the first-minute sample): the coach_ states draw their step with
+	-- the step, the guide and one short reason; the others keep the plain strip
+	local function coach(step: number, why: string): any
+		-- 2026-12-18 phone check: two cards, not three. On the first throw a card at the top covered the top of the dig
+		-- bar (the spot it told players to stop at) and found no room beside it on phones, so that step keeps no line:
+		-- the bar's own TAP AT THE TOP! and the hand teach it (as in round 30)
+		return if string.sub(variant, 1, 6) == "coach_" then { step = step, of = 2, why = why } else nil
+	end
 	if which == "first_dig" then
 		-- round 29, the throw loop's first DIG: in the pit, DIG has popped up; the hand points on every device. Round 30:
 		-- on keyboards the hand taps DIG's E chip, which dips (DIG itself never fakes a press); on a gamepad there is no
 		-- glove (a glove means touch): the halo and the ring keep the beat on the X chip
 		local gamepad = variant == "first_dig_gamepad"
-		guide.say(if touchScreen then "Tap DIG!" elseif gamepad then "Press X to dig!" else "Press E to dig!")
+		guide.say(if touchScreen then "Tap DIG!" elseif gamepad then "Press X to dig!" else "Press E to dig!", coach(2, "Dig down to find your first animal!"))
 		local key = d.hud.keys.Dig
 		if not touchScreen and key.Visible then
 			guide.point(key, nil, { dip = not gamepad, hand = not gamepad, read = true, spot = d.hud.buttons.Dig }) -- read: the glove keeps off the key's letter; spot: DIG lit round it
@@ -2233,6 +2288,7 @@ function Preview.show(which: string): string
 		-- comes in while the tube rises; then the frozen clock runs on to the state's moment
 		local Motion = d.mods.Motion
 		guide.keep({ d.digCharge.root })
+		-- 2026-12-18: coach_throw shows that the coach cards leave this step alone (no line over the bar)
 		-- round 30: no spotlight on the first throw (the dig bar has to stay bright too)
 		guide.point(d.hud.buttons.Dig, "above", { beat = { clock = d.digCharge.elapsed, period = DIG_BAR.swing, contact = d.digCharge.timeFor(d.mods.Theme.Motion.guide.contactH) }, dim = false })
 		Preview.throwAt(FIRST_THROW[which])
@@ -2285,11 +2341,26 @@ function Preview.show(which: string): string
 		else
 			target = view.Position - view.LookVector * 90 - Vector3.new(0, 20, 0)
 		end
-		guide.say("Jump in the pit!") -- round 29 (round 7: "Go to the dig spot!" / "This way to dig!")
+		guide.say("Jump in the pit!", coach(1, "Your first dig starts down there.")) -- round 29 (round 7: "Go to the dig spot!" / "This way to dig!")
 		guide.beacon(target, false)
 	end
-	if which == "loading" or which == "loading_done" then
-		d.loading.set({ progress = 0.64, tip = "Tip: snacks make rare animals more likely. Pick one before you dig!", done = which == "loading_done" })
+	if loadingState then
+		-- 2026-12-18: the rebuilt loading screen: digging (64%), ready for a new player, ready for a returning one with
+		-- the longest display name Roblox allows (20 letters)
+		local tips = d.mods.Loading.TIPS
+		if which == "loading" then
+			d.loading.set({ progress = 0.64, tip = tips[1], done = false })
+		elseif which == "loading_back" then
+			d.loading.set({ progress = 1, tip = tips[3], done = true, name = "Bartholomew_TheGreat", returning = true })
+		else
+			d.loading.set({ progress = 1, done = true, name = "soes" })
+		end
+		-- the picture is not uploaded yet: the preview shows a local copy (rbxasset://, installed in Studio's content
+		-- folder for the check and removed after), when one is set
+		local backdrop = d.loading.root:FindFirstChild("Backdrop", true)
+		if backdrop and G.GuiDraftBackdrop then
+			(backdrop :: ImageLabel).Image = G.GuiDraftBackdrop
+		end
 	end
 	d.guis.dive.Enabled = digStates[which] == true
 	d.guis.summary.Enabled = which == "summary" or which == "summary_empty"
@@ -2460,7 +2531,7 @@ function Preview.show(which: string): string
 	d.guis.hud.Enabled = not (panel and touch)
 	d.guis.hudTop.Enabled = d.guis.hud.Enabled
 	-- round 22c: boosts_rainbow, the SHOP opened from the snack bar's BUY, on the rainbow snack's card
-	-- round 23: boosts_full (Lucky Hour's bank full) and boosts_soon (no Roblox price yet)
+	-- round 23: boosts_full (Lucky Boost's bank full) and boosts_soon (no Roblox price yet)
 	local boostTab = which == "boosts" or which == "boosts_active" or which == "boosts_max" or which == "boosts_restricted" or which == "boosts_rainbow" or which == "boosts_full" or which == "boosts_soon" or string.sub(which, 1, 15) == "boosts_training" or which == "boosts_packs" or which == "boosts_soldout"
 	-- round 20: two shops: the SHOVEL SHOP (shovels, boulders) and the Robux SHOP (boosts, and "passes")
 	local coinsTab = which == "coins" or which == "coins_soon" -- round 24
@@ -2470,7 +2541,7 @@ function Preview.show(which: string): string
 	robuxTab = robuxTab or codesTab
 	d.guis.shop.Enabled = which == "shop" or which == "shop_late" or which == "boulders"
 	d.guis.robuxShop.Enabled = robuxTab
-	d.guis.journal.Enabled = which == "journal" or which == "journal_locked" or which == "journal_detail" or which == "journal_d3" or which == "journal_11" or which == "journal_11_locked"
+	d.guis.journal.Enabled = which == "journal" or which == "journal_locked" or which == "journal_detail" or which == "journal_d3" or which == "journal_11" or which == "journal_11_locked" or which == "journal_xmas" or which == "journal_xmas_over" or which == "journal_xmas_card" or which == "journal_mutations" or which == "journal_mutations_none" or which == "journal_mutations_all" or which == "journal_rewards"
 	d.guis.snacks.Enabled = which == "snacks"
 	d.guis.daily.Enabled = which == "daily"
 	d.guis.toasts.Enabled = which == "toasts"
@@ -2505,6 +2576,13 @@ function Preview.show(which: string): string
 		task.wait(0.05)
 	end
 	d.guis.offline.Enabled = which == "offline"
+	-- 2026-12-18: the line over the Roblox menu (Roblox draws the menu itself; here the line shows on the dimmed HUD)
+	d.guis.leave.Enabled = which == "leave"
+	if which == "leave" then
+		d.leave.show()
+	else
+		d.leave.hide()
+	end
 	d.guis.rebirth.Enabled = which == "rebirth" or which == "rebirth_ready" or which == "rebirth_confirm" or which == "rebirth_bought" or which == "rebirth_bought_ready"
 	d.guis.odds.Enabled = which == "odds" or which == "odds2" or which == "odds_boost" or which == "odds_d3" or which == "odds_d3_deep" or (d.data.oddsSky or {})[which] ~= nil -- round 27: the sky event states
 	d.guis.catch.Enabled = which == "catch" or which == "catch_rare"
@@ -2615,7 +2693,35 @@ function Preview.show(which: string): string
 		else
 			d.shop.set(shopState)
 		end
+	elseif which == "journal_mutations" or which == "journal_mutations_none" or which == "journal_mutations_all" or which == "journal_rewards" then
+		-- 2026-12-18: the MUTATIONS tab (the sample's own animals; none found; every one found, on every found animal) and
+		-- the REWARDS tab's COMING SOON page
+		local s = table.clone(d.data.journal)
+		s.detail = false
+		s.tab = if which == "journal_rewards" then "REWARDS" else "MUTATIONS"
+		if which ~= "journal_mutations" and which ~= "journal_rewards" then
+			local all = {}
+			if which == "journal_mutations_all" then
+				for _, m in s.mutations do
+					all[m.id] = true
+				end
+			end
+			local biomes = {}
+			for i, b in s.biomes do
+				local copy = table.clone(b)
+				copy.animals = {}
+				for k, animal in b.animals do
+					local one = table.clone(animal)
+					one.mutations = all
+					copy.animals[k] = one
+				end
+				biomes[i] = copy
+			end
+			s.biomes = biomes
+		end
+		d.journal.set(s)
 	elseif which == "journal" then
+		d.data.journal.tab = nil
 		d.data.journal.biome = 1
 		d.data.journal.selected = "Fox"
 		d.data.journal.detail = false
@@ -2659,6 +2765,26 @@ function Preview.show(which: string): string
 		d.data.journal.selected = "Fox"
 		d.data.journal.detail = true
 		d.journal.set(d.data.journal)
+	elseif which == "journal_xmas" or which == "journal_xmas_over" or which == "journal_xmas_card" then
+		-- Christmas 2026 (2026-12-18): the season block over the biomes, live with two found, over with one, and the
+		-- card of one not found yet
+		local s = table.clone(d.data.journal)
+		local live = which ~= "journal_xmas_over"
+		local function a(id: string, name: string, rarity: string, found: boolean, base: string): { [string]: any }
+			return { id = id, name = name, rarity = rarity, found = found, caught = if found then 1 else nil, base = base, income = if found then "+48/s" else nil, best = if found then "Normal" else nil, mutations = {} }
+		end
+		s.season = { id = "Christmas2026", name = "Christmas 2026", live = live, ends = if live then "Until Jan 6" else nil, animals = {
+			a("FrostFox", "Frost Fox", "Uncommon", true, "1 in 20"),
+			a("JingleReindeer", "Jingle Reindeer", "Rare", live, "1 in 150"),
+			a("GingerbreadBear", "Gingerbread Bear", "Epic", false, "1 in 1K"),
+			a("CandyCaneSerpent", "Candy Cane Serpent", "Legendary", false, "1 in 10K"),
+		} }
+		s.found += if live then 2 else 1
+		s.total += 4
+		s.biome = 0
+		s.selected = if which == "journal_xmas_card" then "CandyCaneSerpent" else ""
+		s.detail = which == "journal_xmas_card"
+		d.journal.set(s)
 	end
 	local found = Lighting:FindFirstChild("DraftBlur")
 	local blur: BlurEffect
@@ -2741,11 +2867,11 @@ function Preview.revealSample(which: string): { [string]: any }
 		}
 	end
 	if which == "reveal_lucky" then
-		-- round 23: the free Lucky Hour every 200 throws (GameConfig.LuckyHour.freeEveryThrows); after TAP TO CONTINUE the
+		-- round 23: the free Lucky Boost every 200 throws (GameConfig.LuckyHour.freeEveryThrows); after TAP TO CONTINUE the
 		-- clover flies to the HUD's luck chip, which turns gold with the time left
 		local d = G.GuiDraft
 		return {
-			headline = "FREE LUCKY HOUR!",
+			headline = "FREE LUCKY BOOST!",
 			name = "x2 LUCK FOR 15:00",
 			icon = "icon_clover",
 			note = "Every 200 throws. It counts down while you play.",
@@ -3049,7 +3175,7 @@ function Preview.clean(): string
 			gui:Destroy()
 		end
 	end
-	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftRobuxShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftMyAnimals", "DraftBackpackFull", "DraftDrop", "DraftDropLines", "DraftAdvent", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftBiomeBanner", "DraftGhosts", "DraftMutationChips", "StrokeTest" } do
+	for _, name in { "DraftHud", "DraftHudTop", "DraftJournal", "DraftShop", "DraftRobuxShop", "DraftCatch", "DraftSettings", "DraftOffline", "DraftLeave", "DraftRebirth", "DraftOdds", "DraftSnacks", "DraftDaily", "DraftToasts", "DraftSmash", "DraftCodes", "DraftDive", "DraftSummary", "DraftUpgrades", "DraftSell", "DraftPlotFull", "DraftMyAnimals", "DraftBackpackFull", "DraftDrop", "DraftDropLines", "DraftAdvent", "DraftGuide", "DraftLoading", "DraftAnnounce", "DraftRebirthDone", "DraftQuests", "DraftReveal", "DraftDigCharge", "DraftDigWipe", "DraftBiomeBanner", "DraftGhosts", "DraftMutationChips", "StrokeTest" } do
 		local g = StarterGui:FindFirstChild(name)
 		if g then
 			g:Destroy()

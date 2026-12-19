@@ -303,10 +303,35 @@ end
 -- a second end in the last state asked for.
 local PANELS: { [GuiObject]: any } = setmetatable({}, { __mode = "k" }) :: any
 local INTENT: { [GuiObject]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- 2026-12-18: each panel gui's backdrop fade (Kit.backdrop makes it): fade(1) in, fade(0) out
+local BACKDROP_FADE: { [ScreenGui]: (number) -> () } = setmetatable({}, { __mode = "k" }) :: any
+
+-- The backdrop of root's gui fades in with the panel and out with it: out only when no other panel of that gui is
+-- still open.
+local function backdropFade(root: GuiObject, to: number)
+	local found = root:FindFirstAncestorWhichIsA("ScreenGui")
+	if not found or not found:IsA("ScreenGui") then
+		return
+	end
+	local gui: ScreenGui = found
+	local fade = BACKDROP_FADE[gui]
+	if not fade then
+		return
+	end
+	if to == 0 then
+		for _, child in gui:GetChildren() do
+			if child ~= root and child:IsA("GuiObject") and child.Visible and child:GetAttribute("KitPanel") then
+				return
+			end
+		end
+	end
+	fade(to)
+end
 
 -- Opens a panel: it rises out of the ground (Pop scale from Theme.Motion.openFrom and a short
 -- climb, Back Out), dirt bursts from its bottom edge and the grass tufts pop up after it lands.
--- Input works from the first frame. Under Reduced Motion it simply appears.
+-- Input works from the first frame. Under Reduced Motion it simply appears. The dim behind it fades in either way
+-- (Kit.backdrop).
 function Kit.open(root: GuiObject, pop: UIScale)
 	local M = Theme.Motion
 	local intent = (INTENT[root] or 0) + 1
@@ -315,6 +340,7 @@ function Kit.open(root: GuiObject, pop: UIScale)
 	local rec = PANELS[root]
 	local wasOpen = root.Visible and pop.Scale > M.closeTo + 0.01
 	root.Visible = true
+	backdropFade(root, 1) -- a close that this open overtakes had begun to fade the dim out
 	if not wasOpen then
 		Kit.sound("open")
 	end
@@ -371,6 +397,7 @@ function Kit.close(root: GuiObject, pop: UIScale, done: (() -> ())?)
 		finish()
 		return
 	end
+	backdropFade(root, 0) -- the dim leaves with the panel, not a frame after it
 	Kit.sound("close")
 	local s0, y0 = pop.Scale, popFrame.Position.Y.Offset
 	Motion.run(function(t)
@@ -1217,11 +1244,15 @@ function Kit.backdrop(gui: ScreenGui): ScreenGui?
 	pcall(function()
 		(back :: any).SafeAreaCompatibility = Enum.SafeAreaCompatibility.None
 	end)
-	Kit.frame({ Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 8, 6), BackgroundTransparency = 0.5, Parent = back })
+	local DIM, ROOTS = 0.5, 0.15 -- the dim's and the roots' transparency when fully shown
+	local dim = Kit.frame({ Name = "Dim", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(12, 8, 6), BackgroundTransparency = DIM, Parent = back })
+	local edges: { Frame } = {}
+	local rootImages: { ImageLabel } = {}
 	-- the walls of the hole: soil darkening every edge
 	local wall = Color3.fromRGB(30, 19, 14)
 	local function edge(name: string, size: UDim2, pos: UDim2, anchor: Vector2, rotation: number)
 		local f = Kit.frame({ Name = name, Size = size, Position = pos, AnchorPoint = anchor, BackgroundColor3 = wall, BackgroundTransparency = 0, Parent = back })
+		table.insert(edges, f)
 		Kit.new("UIGradient", {
 			Rotation = rotation,
 			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(0.55, 0.6), NumberSequenceKeypoint.new(1, 1) }),
@@ -1238,11 +1269,64 @@ function Kit.backdrop(gui: ScreenGui): ScreenGui?
 			AnchorPoint = Vector2.new(if side == "l" then 0 else 1, 0),
 			Position = UDim2.fromScale(if side == "l" then 0 else 1, 0),
 			Size = UDim2.fromScale(0.42, 0.42),
-			ImageTransparency = 0.15,
+			ImageTransparency = ROOTS,
 			Parent = back,
 		})
 		Kit.new("UIAspectRatioConstraint", { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height, Parent = roots })
+		table.insert(rootImages, roots)
 	end
+	-- 2026-12-18 (Max: "Make the animation for the background ... better because they just spawn in"): the backdrop
+	-- fades in as its panel opens and out as it closes; it was on or off in one frame. Fades only (nothing moves), so
+	-- Reduced Motion keeps them. It never takes input, so the panel is tappable from its first frame as before.
+	-- shown: 0 clear, 1 as designed
+	local shown, target, fadeId, fading = 1, 1, 0, false
+	local function apply(a: number)
+		shown = a
+		dim.BackgroundTransparency = 1 - (1 - DIM) * a
+		for _, f in edges do
+			f.BackgroundTransparency = 1 - a
+		end
+		for _, image in rootImages do
+			image.ImageTransparency = 1 - (1 - ROOTS) * a
+		end
+	end
+	-- stops a fade and sets the backdrop at once
+	local function settle(a: number)
+		fadeId += 1
+		fading = false
+		target = a
+		apply(a)
+	end
+	local function fade(to: number)
+		if target == to and (fading or shown == to) then
+			return
+		end
+		local from = shown
+		local seconds = (if to > from then Theme.Motion.dimIn else Theme.Motion.dimOut) * math.abs(to - from)
+		-- the preview's frozen clock: no fade (a capture would catch it half way)
+		if seconds <= 0 or Motion.isFrozen() then
+			settle(to)
+			return
+		end
+		fadeId += 1
+		local id = fadeId
+		target = to
+		fading = true
+		local direction = if to > from then Enum.EasingDirection.Out else Enum.EasingDirection.In
+		Motion.run(function(t)
+			if fadeId ~= id then
+				return true
+			end
+			local a = math.clamp(t / seconds, 0, 1)
+			apply(from + (to - from) * Motion.ease(a, Enum.EasingStyle.Quad, direction))
+			if a >= 1 then
+				fading = false
+				return true
+			end
+			return false
+		end)
+	end
+	BACKDROP_FADE[gui] = fade
 	-- round 22 (the game-code chat, wiring My Animals: the dim covered the screen while the panel was closed): the dim
 	-- shows while the gui is on and one of its panels (a root marked KitPanel) is open
 	local function refresh()
@@ -1255,7 +1339,15 @@ function Kit.backdrop(gui: ScreenGui): ScreenGui?
 				end
 			end
 		end
-		back.Enabled = open
+		if open and not back.Enabled then
+			-- coming on: from clear
+			settle(0)
+			back.Enabled = true
+			fade(1)
+		elseif not open and back.Enabled then
+			back.Enabled = false
+			settle(0)
+		end
 	end
 	gui:GetPropertyChangedSignal("Enabled"):Connect(refresh)
 	BACKDROP_REFRESH[gui] = refresh

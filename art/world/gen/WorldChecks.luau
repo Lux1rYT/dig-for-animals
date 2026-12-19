@@ -34,7 +34,7 @@ WorldChecks.PARAMS = {
 	overlapTolerance = 0.3, -- studs two props may sink into each other before it counts
 	auditMaxUnits = 4000,
 	animalSpots = { 8, 12 }, -- AnimalSpot markers per biome (brief section 12)
-	plot = { PlotClaimPad = 1, PlotOwnerSign = 1, PlotDisplay = 1, PlotAnimalSpot = 12, PlotSpawn = 1, PlotExpansion = 2 },
+	plot = { PlotClaimPad = 1, PlotOwnerSign = 1, PlotDisplay = 1, PlotAnimalSpot = 12, PlotSpawn = 1, PlotExpansion = 1 },
 	station = { StationPrompt = 2, StationNPC = 1 },
 	biome = { BiomeNameplate = 5, ElevatorStop = 1, BiomeLanding = 1 },
 	dressing = { "Heroes", "Props", "Flow", "Floating", "Lights", "Markers" }, -- a biome's folders the audit looks at (its shell is its ground)
@@ -268,8 +268,9 @@ function WorldChecks.biomeMarkers(biome: Instance, markers: Instance?): (boolean
 	return ok, table.concat(parts, ", ")
 end
 
--- Markers of the hub: every plot and every stall carries its full set.
-function WorldChecks.hubMarkers(surface: Instance): (boolean, string)
+-- Markers of the hub: every plot and every stall carries its full set. With cfg and Hub.stands.cleanup on (Task C,
+-- 2026-12-19) a kept stand has one StationPrompt (its PromptAnchor), or none when its kind has no prompt.
+function WorldChecks.hubMarkers(surface: Instance, cfg: any?): (boolean, string)
 	local P = WorldChecks.PARAMS
 	local ok = true
 	local bad = {}
@@ -289,9 +290,21 @@ function WorldChecks.hubMarkers(surface: Instance): (boolean, string)
 		end
 	end
 	if stations then
+		local St = cfg and cfg.Hub.stands
+		local Cl = if St and St.use and St.cleanup and St.cleanup.use then St.cleanup else nil
 		for _, st in stations:GetChildren() do
 			stationCount += 1
-			for tag, want in P.station do
+			local wants = P.station
+			if Cl then
+				local id = st:GetAttribute("StationId")
+				local kind = if type(id) == "string" then St.kinds[(string.gsub(id, "%d+$", ""))] else nil
+				local K = kind and Cl.kinds[kind.model]
+				if K then
+					wants = table.clone(P.station)
+					wants.StationPrompt = if K.prompt then 1 else 0
+				end
+			end
+			for tag, want in wants do
 				local n = tagged(st, tag)
 				if n ~= want then
 					ok = false
@@ -303,7 +316,7 @@ function WorldChecks.hubMarkers(surface: Instance): (boolean, string)
 	local stops = tagged(surface, "ElevatorStop")
 	if stops ~= 1 then
 		ok = false
-		table.insert(bad, `ElevatorStop at the Dig Tower {stops} of 1`)
+		table.insert(bad, `surface ElevatorStop (the cage floor, or the LiftPlate with the tower off) {stops} of 1`)
 	end
 	return ok, string.format("%d plots and %d stalls with full marker sets%s", plotCount, stationCount, short(bad, 500))
 end
@@ -340,7 +353,7 @@ function WorldChecks.run(cfg: any): ({ string }, boolean)
 	table.insert(lines, fail(hubClean) .. " HubTests.check: " .. hub)
 	local hubHits = WorldChecks.propOverlaps(surface)
 	table.insert(lines, string.format("%s Surface props against each other, decor included: %d%s", fail(#hubHits == 0), #hubHits, short(hubHits, 900, "Workspace%.World%.Surface%.")))
-	local okHub, hubMarks = WorldChecks.hubMarkers(surface)
+	local okHub, hubMarks = WorldChecks.hubMarkers(surface, cfg)
 	table.insert(lines, fail(okHub) .. " Surface markers: " .. hubMarks)
 	-- the modelled stands (the stands session's check; "stands off" while Config.Hub.stands.use is false)
 	local nStand, standLines = HubTests.stands(surface, cfg)
@@ -518,7 +531,7 @@ function WorldChecks.selfTest(cfg: any): { string }
 		end
 		if pad then
 			CollectionService:RemoveTag(pad, "PlotClaimPad")
-			verdict("a plot without its claim pad tag", (WorldChecks.hubMarkers(surface)) == false)
+			verdict("a plot without its claim pad tag", (WorldChecks.hubMarkers(surface, cfg)) == false)
 			CollectionService:AddTag(pad, "PlotClaimPad")
 		end
 	end

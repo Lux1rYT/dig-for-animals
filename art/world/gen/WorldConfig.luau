@@ -30,7 +30,10 @@ Config.BIOME_COUNT = 10
 Config.PLOT_COUNT = 6 -- the layout also has to work with 8
 Config.PLOT_WIDTH = 64 -- inside the fence, along the ring
 Config.PLOT_DEPTH = 48 -- inside the fence, away from the pit
-Config.PLOT_EXPANSIONS = 2
+Config.PLOT_EXPANSIONS = 2 -- the room the layout keeps behind each paddock
+-- the expansion footprints marked in a plot (stakes, ropes, the PlotExpansion plate). Fence levels (Max, 2026-12-18):
+-- a plot holds 20 animals at most, so only Expansion1 ever opens (GameConfig.Plot.expansionAt); Expansion2 is gone.
+Config.PLOT_EXPANSIONS_MARKED = 1
 Config.PLOT_EXPANSION_DEPTH = 24
 Config.WALK_SPEED = 16 -- studs per second (Roblox default)
 
@@ -255,18 +258,20 @@ Config.HubParts = {
 -- `label` is the 3-8 word sign; `icon` is the short word on the floating icon.
 Config.Stations = {
 	{ id = "Index", label = "Animal Index Board", icon = "INDEX", group = "info" },
-	{ id = "Sell1", label = "Sell Your Animals", icon = "SELL", group = "sell" },
+	{ id = "Sell1", label = "Sell Your Animals", icon = "SELL", group = "sell", title = "SELL", line = "Animals for coins" },
 	{ id = "Gear", label = "Shovels and Gear", icon = "GEAR", group = "shop" },
 	{ id = "Codes", label = "Codes and Gifts", icon = "CODES", group = "info" },
-	{ id = "Upgrade", label = "Upgrade Workshop Here", icon = "UPGRADE", group = "power" },
-	{ id = "Sell2", label = "Sell Your Animals", icon = "SELL", group = "sell" },
+	{ id = "Upgrade", label = "Upgrade Workshop Here", icon = "UPGRADE", group = "power", title = "UPGRADES", line = "Shovels and gear" },
+	{ id = "Sell2", label = "Sell Your Animals", icon = "SELL", group = "sell", title = "SELL", line = "Animals for coins" },
 	{ id = "Leaderboards", label = "Top Diggers Board", icon = "TOP", group = "info" },
 	{ id = "Pets", label = "Pet Shop Here", icon = "PETS", group = "shop" },
 	{ id = "Event", label = "Event Stage Today", icon = "EVENT", group = "event" },
-	{ id = "Sell3", label = "Sell Your Animals", icon = "SELL", group = "sell" },
+	{ id = "Sell3", label = "Sell Your Animals", icon = "SELL", group = "sell", title = "SELL", line = "Animals for coins" },
 	{ id = "Spare", label = "Coming Soon Here", icon = "SOON", group = "event" },
-	{ id = "Rebirth", label = "Rebirth Shrine Here", icon = "REBIRTH", group = "power" },
+	{ id = "Rebirth", label = "Rebirth Shrine Here", icon = "REBIRTH", group = "power", title = "REBIRTH", line = "Reset for more coins" },
 }
+-- `title` and `line` (2026-12-19, Task C): the name board and the one line of a kept stand (Hub.stands.cleanup), in
+-- the GUI chat's words (art/ui/stands/StandSign.luau). With the cleanup on, `label` is no longer shown on a stand.
 
 -- One look per group: colour, roof shape (awning, gable, stepped, board, tent). Greybox colours only.
 Config.StationGroups = {
@@ -519,6 +524,9 @@ Config.Hub = {
 		cable = Color3.fromRGB(60, 58, 64),
 		lampGlow = Color3.fromRGB(140, 118, 60), -- warm lantern light as a Neon part colour (the colour x0.55; Neon brightens it)
 		teaser = Color3.fromRGB(230, 169, 182), -- Blossom Valley's wall: the pit's top 16 studs hint at what is below
+		-- the pit's wall under the rim (HubBuild's RimWall bands), dark earth since 2026-12-18 (Max, through the master
+		-- chat: "Which ever they want"; picture B, with the tile): a clear step under the dirt floor and the dressing
+		pitWall = Color3.fromRGB(84, 58, 40),
 		paw = Color3.fromRGB(170, 126, 86),
 		padNeon = Color3.fromRGB(148, 118, 30), -- hazard yellow as a Neon part colour (x0.58, as measured for a like yellow)
 		fireNeon = Color3.fromRGB(204, 98, 8), -- fire as a Neon part colour (a deep orange; amber renders yellow on Neon)
@@ -543,6 +551,11 @@ Config.Hub = {
 	parkExtra = { ahead = { 2.2, 3.4 }, inward = { 5, 9 } }, -- a small prop beside every second park tree: degrees ahead, studs inward
 	-- The Dig Tower's art (its sizes are Config.Surface.tower*).
 	tower = {
+		-- Max, 2026-12-19, through the master chat: "remove the big tower that shows the different biomes". false builds
+		-- no Dig Tower and no biome map: only the parked cage's floor stays in the notch, as PitRim.LiftPlate (the
+		-- surface's ElevatorStop and BiomeLanding), the elevator rail ends under it (Shared.railTopNoTower) and a small
+		-- park stands where the legs stood (Hub.towerSpot). true builds the tower as before.
+		use = false,
 		hazardBands = { 1, 5 }, -- heights of the two striped bands on every leg
 		hazardBand = 2, -- band height
 		hazardProud = 0.3,
@@ -704,6 +717,12 @@ Config.Hub = {
 		Event = { { "SpeakerStack", -6.4, -10.2, 0, 1 }, { "SpeakerStack", 6.4, -10.2, 0, 1 }, { "CrateSmall", -6.2, 10, -8, 1 }, { "Barrel", 6.2, 10, 0, 1 } },
 		Leaderboards = { { "DirtBones", -6.3, -10.9, 15, 1 }, { "PodiumSet", 6.3, -10.4, 0, 1 }, { "CrateSmall", -6.2, 10, -8, 1 }, { "Barrel", 6.2, 10, 0, 1 } },
 		Spare = { { "Planks", -6.2, -10.6, 80, 0.8 }, { "Sawhorse", 6.2, -10.4, 10, 1 }, { "CrateSmall", -6.2, 10, -8, 1 }, { "DirtBones", 6.2, 10.2, 40, 1 } },
+		-- Gear and Codes: Default's path-side props only (2026-12-19, with the Dig Tower removed). The walking routes now
+		-- pass in front of these two stalls, and the walk test's planner (PlayTests) cut straight through the crate and
+		-- the barrel on their pit side (its navigation mesh does not see their small collision boxes) and stuck there:
+		-- 3 of 18 walks. Without those two props all 18 pass (measured on a copy of the dev place, 2026-12-19).
+		Gear = { { "DirtBones", -6.3, -10.9, 15, 1 }, { "ToolLean", -7.1, -8.9, 0, 1 }, { "Wheelbarrow", 6.3, -11.2, 82, 0.78 } },
+		Codes = { { "DirtBones", -6.3, -10.9, 15, 1 }, { "ToolLean", -7.1, -8.9, 0, 1 }, { "Wheelbarrow", 6.3, -11.2, 82, 0.78 } },
 	},
 	-- Modelled stands in place of the generated stall: the Blender stands of art/world/kit (IMPORT.md there, "The hub
 	-- swap"). ON since Max approved the swap (2026-12-01, "Yes, rebuild the hub"): a stall whose kind (its id without
@@ -757,6 +776,53 @@ Config.Hub = {
 		-- one template, so they already share what they can (5 stands: 28 unique meshes of 40). Every other MeshPart in
 		-- the hub is still held to the rule. Only while `use` is on.
 		uniqueMeshException = true,
+		-- Task C, the hub stands cleanup (Max via the master chat, 2026-12-19: "Yes, your picks", after the Sell1
+		-- sample of 2026-12-18). With `use` on, HubBuild leaves the stations in `remove` unbuilt (the slot stays grass),
+		-- and every kept stand is cleaned by HubBuild's cleanStand: the two ground pads go; the prompt sits on one
+		-- hidden PromptAnchor (tag StationPrompt, attributes Station, StationId and Reach, Attachment PromptPoint) in
+		-- front of the counter; unseen walls close the back and sides (and the gap above the counter), so the prompt
+		-- shows only from the front at reach 8; the back texts go and plain wood boards cover their white plates; the
+		-- path side gets a name board and the line on the front plate, drawn by the GUI chat's StandSign (a copy of
+		-- art/ui/stands/StandSign.luau in gen). The same function runs on a live hub (Hub.cleanStations), so a rebuild
+		-- and an in-place run give the same parts.
+		-- Kinds by stand model. prompt: the socket the anchor is measured from and how far in front of it (studs
+		-- towards the ring path); walls: { name, low corner, high corner } in the station's frame (x along, y up from
+		-- the grass, z towards the pit); cut: carriers removed; covers: { name, socket, width x height, studs off the
+		-- socket towards the pit }; nameBoard: on a socket, its size, raised by `up`, `out` studs towards the ring
+		-- path; line: the carrier that gets the line. A kind without `prompt` (the leaderboards: the boards are the
+		-- station) loses its pads and gets no anchor.
+		cleanup = {
+			use = true,
+			remove = { Index = true, Gear = true, Codes = true, Pets = true, Event = true, Spare = true },
+			reach = 8, -- the prompt's distance (the Reach attribute; Sell1 sample: nearest root behind 10.46, beside 8.63)
+			anchorUp = 2.5, -- the anchor's centre above the grass (the GUI chat: the card's centre sits 2.5 above it)
+			anchorSize = 0.2,
+			coverDepth = 0.1,
+			coverColor = Color3.fromRGB(120, 78, 44), -- plain wood, as the sample
+			kinds = (function()
+				local V = Vector3.new
+				-- the Sell and Upgrade stands share one frame (measured on Station2_Sell1, 2026-12-18)
+				local stall = {
+					prompt = { socket = "CounterFront", out = 0.6 },
+					walls = {
+						{ "Collide_BlockBack", V(-7.06, 0.15, 4.46), V(6.94, 10.15, 4.91) },
+						{ "Collide_BlockSideL", V(6.95, 0.15, -4.23), V(7.4, 10.15, 4.91) },
+						{ "Collide_BlockSideR", V(-7.51, 0.15, -4.23), V(-7.06, 10.15, 4.91) },
+						{ "Collide_BlockFront", V(-7.06, 3.76, -4.23), V(6.94, 9.95, -3.78) },
+					},
+					cut = { "SignTextFront", "SignTextBack", "PanelWordText" },
+					covers = { { "BackCoverTop", "SignBack", V(7.35, 1.75, 0), 0.06 }, { "BackCoverPanel", "PanelWord", V(8.35, 1.68, 0), 0.07 } },
+					nameBoard = { socket = "SignFace", size = V(12, 3.2, 0.25), up = 0, out = 0.15 },
+					line = "LabelPlateText",
+				}
+				return {
+					SellHubStand = stall,
+					UpgradeHubStand = stall,
+					RebirthLandmark = { prompt = { socket = "Prompt", out = 1.8 }, line = "LabelPlateText" },
+					LeaderboardStand = {},
+				}
+			end)(),
+		},
 	},
 	-- The Blender prop kit in place of the block-built hub props (art/world/props_stud; Max 2026-12-02: "Yes, hub
 	-- swap"). Off: the hub builds part for part as before. On (gen/PropSwap.luau): every kit model named in `kit` is a
@@ -960,6 +1026,11 @@ Config.Hub = {
 			{ "FlowersA", -22, 48, 0, 1 }, { "Bush", 30, 58, 60, 1, { soft = true } }, { "Signpost", -40, 30, 96, 1 }, { "Crates", 44, 34, 8, 1 }, { "Rock", -18, 72, 200, 1.3 } },
 	},
 	northAnchor = 140, -- the north park's cluster anchor, studs from the pit centre (behind the Dig Tower)
+	-- Where the Dig Tower stood, with tower.use off (2026-12-19): two trees, a bench facing the pit and a lamp, in the
+	-- grass between the rim (80) and the ring path (108), clear of the Rebirth and Index stands (their boxes start 17
+	-- and 15 studs either side of north). Same rows as clusters (kit model, studs clockwise, studs outward, yaw, scale).
+	towerSpot = { { "TreeS", -8.5, 19, 10, 1 }, { "TreeS", 7, 21, 200, 1 }, { "Bench", -2, 8, 180, 1 }, { "Lamp", 4, 8, 0, 1 } },
+	towerSpotAnchor = 80, -- studs from the pit centre: the rim's outer edge
 }
 
 -- The shared vertical elements (WORLD_BRIEF 7.5): the elevator notch and rail at north, the depth ruler beside it,
@@ -974,6 +1045,7 @@ Config.Shared = {
 	tie = Vector3.new(5.4, 0.6, 0.6),
 	rack = Vector3.new(1.2, 0, 0.5), -- the toothed strip between the rails: width and depth (it is as long as the rail)
 	railTop = 8, -- the rail reaches this far above the rim (into the parked cage)
+	railTopNoTower = -0.7, -- with Hub.tower.use off: the rail's top this far from the rim's top, just under the LiftPlate
 	rulerSide = 3.5, -- the depth ruler: a mast inside the notch, this far clockwise of its middle ...
 	rulerOut = 0.6, -- ... its middle this far behind the pit wall's line
 	rulerStrip = Vector3.new(0.8, 0, 0.8), -- the mast's width and depth (it is as long as the rail)

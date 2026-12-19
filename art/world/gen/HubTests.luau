@@ -669,14 +669,91 @@ function HubTests.stands(root: Instance, cfg: any): (number, { string })
 				body:Destroy()
 			end
 			local standRoot = stand and stand:FindFirstChild("Root")
+			-- Task C (Hub.stands.cleanup): a cleaned stand's cut carriers and its line carrier are checked below instead
+			local Cl = St.cleanup
+			local K = if Cl and Cl.use then Cl.kinds[kind.model] else nil
+			local skip: { [string]: boolean } = {}
+			if K then
+				for _, name in K.cut or {} do
+					skip[name] = true
+				end
+				if K.line then
+					skip[K.line] = true
+				end
+			end
 			for _, b in St.boards do
-				if standRoot and standRoot:FindFirstChild(b[2]) then
+				if standRoot and standRoot:FindFirstChild(b[2]) and not skip[b[1]] then
 					local carrier = st:FindFirstChild(b[1])
 					local gui = carrier and carrier:FindFirstChild("Sign_" .. b[4])
 					local label = gui and gui:FindFirstChild("Label")
 					local want = slots[id :: string] and slots[id :: string][b[5]]
 					if not (label and label:IsA("TextLabel") and label.Text == want) then
 						table.insert(bad, `no words "{tostring(want)}" on {b[1]}`)
+					end
+				end
+			end
+			if K then
+				local slot = slots[id :: string]
+				if not st:GetAttribute("Cleaned") then
+					table.insert(bad, "not cleaned")
+				end
+				for _, name in { "PromptZonePath", "PromptZonePit" } do
+					if st:FindFirstChild(name) then
+						table.insert(bad, "a ground pad is left: " .. name)
+					end
+				end
+				for name in skip do
+					if name ~= K.line and st:FindFirstChild(name) then
+						table.insert(bad, name .. " is left")
+					end
+				end
+				local anchors = {}
+				for _, c in st:GetChildren() do
+					if c.Name == "PromptAnchor" then
+						table.insert(anchors, c)
+					end
+				end
+				local a = anchors[1]
+				if K.prompt then
+					if #anchors ~= 1 or not a:IsA("BasePart") then
+						table.insert(bad, `{#anchors} PromptAnchor`)
+					elseif not (CollectionService:HasTag(a, "StationPrompt") and a:GetAttribute("StationId") == id and a:GetAttribute("Reach") == Cl.reach and a.Transparency == 1 and not a.CanCollide and a:FindFirstChild("PromptPoint")) then
+						table.insert(bad, "the PromptAnchor lacks its tag, StationId, Reach, PromptPoint or is seen or solid")
+					elseif math.abs(low(a) + a.Size.Y / 2 - Cl.anchorUp) > tol then
+						table.insert(bad, string.format("PromptAnchor centre %.3f above the grass", low(a) + a.Size.Y / 2))
+					end
+				elseif #anchors > 0 then
+					table.insert(bad, "a PromptAnchor on a stand without a prompt")
+				end
+				for _, w in K.walls or {} do
+					local wall = stand and stand:FindFirstChild(w[1])
+					if not (wall and wall:IsA("BasePart") and wall.CanCollide and wall.Transparency == 1) then
+						table.insert(bad, "no solid unseen " .. w[1])
+					end
+				end
+				for _, c in K.covers or {} do
+					if not st:FindFirstChild(c[1]) then
+						table.insert(bad, "no " .. c[1])
+					end
+				end
+				-- the StandSign words: the name board's title (upper case, as StandSign writes it) and the line
+				local function words(part: Instance?, path: { string }): string?
+					local node: Instance? = part and part:FindFirstChild("StandSign_Front")
+					for _, n in path do
+						node = node and node:FindFirstChild(n)
+					end
+					return if node and node:IsA("TextLabel") then node.Text else nil
+				end
+				if K.nameBoard then
+					local want = string.upper(slot and slot.title or "?")
+					if words(st:FindFirstChild("NameBoard"), { "Title", "Face", "Text" }) ~= want then
+						table.insert(bad, `no name board "{want}"`)
+					end
+				end
+				if K.line then
+					local want = slot and slot.line or "?"
+					if words(st:FindFirstChild(K.line), { "Line", "Text" }) ~= want then
+						table.insert(bad, `no line "{want}" on {K.line}`)
 					end
 				end
 			end
@@ -691,6 +768,16 @@ function HubTests.stands(root: Instance, cfg: any): (number, { string })
 			faults += #bad
 			table.insert(lines, string.format("%s: %s; lowest %.3f (stand) and %.3f (station) above the grass; icon centre %s; %s", st.Name, kind.model, standLow, stationLow,
 				if iconAt then string.format("%.2f", iconAt) else "-", if #bad == 0 then "ok" else table.concat(bad, ", ")))
+		end
+	end
+	local Cl = St.cleanup
+	if Cl and Cl.use then
+		for _, st in stations:GetChildren() do
+			local id = st:GetAttribute("StationId")
+			if type(id) == "string" and Cl.remove[id] then
+				faults += 1
+				table.insert(lines, st.Name .. ": removed by Hub.stands.cleanup but still here")
+			end
 		end
 	end
 	table.sort(lines)

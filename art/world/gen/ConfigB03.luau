@@ -43,7 +43,7 @@ return {
 	strongTile = false, -- the soft tile, for a bright wall (BiomePalette[3].tile = "soft")
 	ceilingTile = true, -- the sponge underside carries our tile
 	terraces = {
-		{ floor = 0, inner = 64, outer = 96 }, -- (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) lower terrace: the basins, the Sweet Shop's front, the Layer Cake Tower, the gardens, animal spots
+		{ floor = 0.4, inner = 64, outer = 96 }, -- (2026-12-19, flicker fix: was 0, its cap top shared the plane of the next biome's ceiling slab and z-fought; 0.4 as in B05-B10) (2026-12-05, Max's floor edge: was 8; on the level line, so the stop's dirt covers it or it stands as a wall, see gen/FloorEdges.luau) lower terrace: the basins, the Sweet Shop's front, the Layer Cake Tower, the gardens, animal spots
 		{ floor = 85.333, inner = 96, outer = 160 }, -- (2026-12-05, Max's floor edge with the final stop depths: was 74, and before that 72. Level II stops went back to intoStuds 10 (+75.3 to +43.7), so the plateau at 74 was a 0.7-7.7 stud curb at stops +66.3 to +73.3. On the level line +85.333 it stands 10 or more over every level II stop and 1 under the shallowest level I stop (+86.3), see gen/FloorEdges.luau. The Dispenser's body and the giant lolly's stick are shorter, so their crowns still end 2 under the ceiling (band 118)) the plateau, the cake's flat top: the Fountain, the Dispenser, the Lollies, the gate (34.667 studs of headroom; was 46)
 	},
 	-- The shared fix round 2 keys (BiomeBuild): the terrace tops a calm caramel wafer checker with a cream lip at each pit edge

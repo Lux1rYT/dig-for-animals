@@ -2,41 +2,55 @@
  "files": {
   "atlas_xmas": {
    "file": "dfa_ui_atlas_xmas.png",
-   "images": 4,
+   "images": 6,
    "size": [
-    640,
-    160
+    990,
+    340
    ]
   }
  },
  "images": {
   "animal_CandyCaneSerpent": {
-   "h": 156,
+   "h": 160,
    "sheet": "atlas_xmas",
-   "w": 101,
-   "x": 29,
-   "y": 2
+   "w": 104,
+   "x": 113,
+   "y": 5
   },
   "animal_FrostFox": {
-   "h": 152,
+   "h": 156,
    "sheet": "atlas_xmas",
-   "w": 156,
-   "x": 162,
-   "y": 4
+   "w": 160,
+   "x": 415,
+   "y": 7
   },
   "animal_GingerbreadBear": {
-   "h": 156,
+   "h": 160,
    "sheet": "atlas_xmas",
-   "w": 112,
-   "x": 344,
-   "y": 2
+   "w": 115,
+   "x": 767,
+   "y": 5
   },
   "animal_JingleReindeer": {
-   "h": 156,
+   "h": 160,
    "sheet": "atlas_xmas",
-   "w": 92,
-   "x": 514,
-   "y": 2
+   "w": 94,
+   "x": 118,
+   "y": 175
+  },
+  "banner_Christmas2026": {
+   "h": 90,
+   "sheet": "atlas_xmas",
+   "w": 320,
+   "x": 335,
+   "y": 210
+  },
+  "sky_Snowfall": {
+   "h": 128,
+   "sheet": "atlas_xmas",
+   "w": 128,
+   "x": 761,
+   "y": 191
   }
  }
 }

@@ -123,6 +123,7 @@ function Juice.Start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Juice"
 	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None -- 2026-12-19: the screen tint reaches every edge (iPhone Dynamic Island)
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 0 -- under the HUD
 	local frame = Instance.new("Frame")

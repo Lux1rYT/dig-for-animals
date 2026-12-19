@@ -12,9 +12,19 @@
 -- From Max's references (2026-12-02: biome banners with silhouette cards and a bar under each)
 -- we take the conventions only; the banner art is our own (art/ui/make_dig_art.py).
 -- Rounds 1 to 12 drew a ring-bound journal; its animal page lives on as the pop-up card.
--- Tabs: Animals, Mutations, Rewards (only Animals is drawn in this draft).
+-- Tabs: ANIMALS (the banners), MUTATIONS and REWARDS; a tap on a tab shows its page (State.tab; nil: ANIMALS).
+-- MUTATIONS (2026-12-18, Max: "Build them"): every mutation as a card with its coin and chip in its colour, its odds,
+-- what it pays (Mutation.income, optional) and the player's animals that have it now. It reads the same Animal.mutations
+-- maps the animal's card reads, so "found" means "on an animal you own now" (the server keeps no list of every
+-- mutation ever caught). One not found yet is grey with a lock and is named "???" (Max, 2026-12-18: "Show ???"); its
+-- odds stay, as an unfound animal's CHANCE does, and what it pays is hidden, as an unfound animal's EARNS is. The
+-- animal's own card names it "???" too (2026-12-19); the Odds panel keeps every name (the paid-odds disclosure).
+-- REWARDS: a COMING SOON page until the game has rewards to hand over (nothing to claim, no numbers).
 -- Sizes in design units; every text is 17 units or more (12.7 px on the smallest phone, scale
 -- 0.747). Renders data handed to set(); no game state. Not wired into the game yet.
+-- Christmas 2026 (2026-12-18): a season's animals get their own block over the biomes (State.season): its banner
+-- (banner_<season id>, on the Christmas sheet), an EVENT chip, "Until Jan 6" or "Event over", a one-line note and its
+-- own bar. The caller hands it over while the season is open or once the player has caught one of its animals.
 
 local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
@@ -44,10 +54,21 @@ export type Biome = {
 	gate: string?, -- what opens a locked biome ("2.5K Dig Power opens it")
 	animals: { Animal },
 }
-export type Mutation = { id: string, color: Color3, oneIn: string }
+-- income: what the mutation pays, in words ("x3 coins"; GameConfig.Mutations[...].income); nil: not shown
+export type Mutation = { id: string, color: Color3, oneIn: string, income: string? }
+-- Christmas 2026: a season's animals (GameConfig.EventAnimals rows of one season)
+export type Season = {
+	id: string, -- GameConfig.Seasons id ("Christmas2026"): its banner (banner_<id>) and its look (Theme.Season)
+	name: string, -- "Christmas 2026"
+	live: boolean, -- the season is open now
+	ends: string?, -- while live: "Until Jan 6" (the last day, in the player's own time)
+	animals: { Animal },
+}
 export type State = {
 	biomes: { Biome },
-	biome: number, -- the biome scrolled to
+	season: Season?, -- Christmas 2026: the season block over the biomes; nil: none
+	tab: string?, -- 2026-12-18: the page shown, "ANIMALS" (nil too), "MUTATIONS" or "REWARDS"; a tab tap sets it
+	biome: number, -- the biome scrolled to (0: the season block)
 	selected: string, -- the animal whose card is open (with detail)
 	detail: boolean?, -- show the selected animal's card
 	found: number,
@@ -74,6 +95,10 @@ local CARD_W, CARD_H, GAP = 128, 100, 11 -- round 25: 84 before the odds line
 local BANNER_H = 2 * CARD_H + GAP + 22
 local BAR_H = 34
 local TOP = 70 -- the tab row at the top of the body
+local MUT_H = 100 -- a card of the MUTATIONS tab
+-- on the dark cards: words that are not the main thing, and a coin not found yet
+local DIM = Color3.fromRGB(205, 194, 182)
+local UNFOUND = Color3.fromRGB(104, 88, 76)
 
 -- Rarity colours made dark enough to read on paper.
 local function inkOf(rarity: string): Color3
@@ -125,12 +150,14 @@ function Journal.new(gui: ScreenGui): Journal
 	}
 	local tabRow = Kit.frame({ Name = "Tabs", Position = UDim2.fromOffset(10, 6), Size = UDim2.new(1, -20, 0, 60), ZIndex = 6, Parent = body })
 	Kit.list(tabRow, true, 12)
+	local tabButtons: { [string]: any } = {}
 	for i, def in tabDefs do
 		local active = i == 1
 		-- 60 units tall: 44.8 px on the smallest phone
 		local w = math.ceil(Kit.textWidth(def.name, 21, "Display")) + 70
 		local b = Kit.button({ Name = def.name, Swatch = if active then def.swatch else "Dark", Size = UDim2.fromOffset(w, 60), Text = def.name, TextSize = 21, Icon = def.icon, IconSize = 28, Corner = 12, Lip = 6, LayoutOrder = i, ZIndex = 6, Parent = tabRow })
 		b.button.Name = def.name
+		tabButtons[def.name] = b
 	end
 	local countSign, countText = Kit.sign({ Name = "Count", Text = "0/0 FOUND", Height = 36, TextSize = 21, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 6), ZIndex = 7, Parent = body })
 	local countBar = Kit.progress({ Size = UDim2.fromOffset(160, 14), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 48), Fill = 0, Swatch = "Green", Text = "", TextSize = 17, ZIndex = 7, Parent = body })
@@ -140,6 +167,18 @@ function Journal.new(gui: ScreenGui): Journal
 	local scroller = Kit.scroll({ Name = "Biomes", Position = UDim2.fromOffset(0, TOP + 6), Size = UDim2.new(1, 0, 1, -TOP - 6), ScrollBarThickness = 8, ZIndex = 5, Parent = body })
 	Kit.list(scroller, false, 16)
 	Kit.padding(scroller, 12, 2, 24, 14)
+
+	-------------------------------------------------------------------- the MUTATIONS tab
+	-- the same place and padding as the banners; the cards' width comes from layout() (two a row, three on a wide panel)
+	local mutScroller = Kit.scroll({ Name = "MutationList", Position = UDim2.fromOffset(0, TOP + 6), Size = UDim2.new(1, 0, 1, -TOP - 6), ScrollBarThickness = 8, Visible = false, ZIndex = 5, Parent = body })
+	Kit.padding(mutScroller, 12, 4, 24, 14)
+	local mutCards = Kit.new("UIGridLayout", { CellSize = UDim2.fromOffset(400, MUT_H), CellPadding = UDim2.fromOffset(GAP, GAP), SortOrder = Enum.SortOrder.LayoutOrder, Parent = mutScroller })
+
+	-------------------------------------------------------------------- the REWARDS tab (nothing to claim yet)
+	local rewards = Kit.frame({ Name = "Rewards", Position = UDim2.fromOffset(0, TOP + 6), Size = UDim2.new(1, 0, 1, -TOP - 6), Visible = false, ZIndex = 5, Parent = body })
+	Kit.image("icon_chest", { Name = "Chest", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 0.5, -34), Size = UDim2.fromOffset(90, 90), ZIndex = 6, Parent = rewards })
+	Kit.sign({ Name = "Soon", Text = "COMING SOON!", Height = 50, TextSize = 30, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, -24), ZIndex = 7, Parent = rewards })
+	Kit.text({ Name = "Line", Text = "Rewards for filling your Index are on the way.", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.5, 40), Size = UDim2.new(1, -60, 0, 52), TextSize = 21, Font = "Body", Stroke = 2.5, Y = "top", Wrap = true, ZIndex = 6, Parent = rewards })
 
 	-------------------------------------------------------------------- the animal's card (pop-up)
 	local scrim = Kit.new("TextButton", { Name = "Detail", Text = "", AutoButtonColor = false, BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.35, Size = UDim2.fromScale(1, 1), ZIndex = 20, Visible = false, Parent = body })
@@ -194,16 +233,80 @@ function Journal.new(gui: ScreenGui): Journal
 	local state: State? = nil
 	local bannerWidth = 700
 	local render: (State) -> ()
-	-- where the list stays when render() rebuilds it for a tapped card (without it the list jumped back to
-	-- state.biome behind the detail card when the card was in another biome)
-	local keepScroll: Vector2? = nil
+	local fillCard: (State) -> ()
+	-- 2026-12-18 (Max's phone test: the Index was slow): what the page was last drawn for. layout() draws it again only
+	-- when one of these changed (an open calls set(), then layout(): every banner and card was built twice)
+	local builtWidth, builtScale = -1, -1
+	-- G3 (2026-12-19): the ANIMALS list is built again only when what it draws changed. listSig is that data as one
+	-- string (every field of every biome, season and animal: ADD A FIELD HERE when a new one is drawn in the list),
+	-- listWidth and listScale the size it was built for, listHeights each block's height (index 0: the season block)
+	-- for the jump to a biome. keepPlace: a tab tap leaves the list where the player scrolled it.
+	local listSig, listWidth, listScale = "", -1, -1
+	local listHeights: { [number]: number } = {}
+	local keepPlace = false
+	local function animalsSig(s: State): string
+		local out: { string } = {}
+		local n = 0
+		local function add(v: any)
+			n += 1
+			out[n] = tostring(v)
+		end
+		local function animals(list: { Animal })
+			add(#list)
+			for _, a in list do
+				add(a.id)
+				add(a.name)
+				add(a.rarity)
+				add(a.found)
+				add(a.caught)
+				add(a.oneIn)
+				add(a.base)
+				add(a.income)
+				add(a.best)
+				add(a.note)
+				local has = a.mutations
+				for _, m in s.mutations do
+					add(if has and has[m.id] then 1 else 0)
+				end
+			end
+		end
+		for _, m in s.mutations do
+			add(m.id)
+			add(m.oneIn)
+			add(m.color)
+		end
+		local season = s.season
+		if season then
+			add(season.id)
+			add(season.name)
+			add(season.live)
+			add(season.ends)
+			animals(season.animals)
+		end
+		add(#s.biomes)
+		for _, b in s.biomes do
+			add(b.id)
+			add(b.name)
+			add(b.chip)
+			add(b.locked)
+			add(b.gate)
+			animals(b.animals)
+		end
+		return table.concat(out, "\31")
+	end
 
-	local function openCard(s: State, a: Animal)
+	-- 2026-12-18: a tapped animal fills its card only. The banners behind it stay as they are (every biome was rebuilt
+	-- here, and the list had to be put back where it was).
+	-- G3: the card buttons can be older than the state (the list is kept while its data is the same), so the state
+	-- shown now is used, not the one the button was built for.
+	local function openCard(_: State, a: Animal)
+		local s = state
+		if not s then
+			return
+		end
 		s.selected = a.id
 		s.detail = true
-		keepScroll = scroller.CanvasPosition
-		render(s)
-		keepScroll = nil
+		fillCard(s)
 		cardPop.Scale = 0.86
 		Kit.tween(cardPop, 0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
 	end
@@ -235,7 +338,9 @@ function Journal.new(gui: ScreenGui): Journal
 		end)
 	end
 
-	local function biomeBlock(s: State, b: Biome, order: number): number
+	-- Christmas 2026: `season` draws the block as a season's: a night-sky fallback under its banner, an edge in its stripe
+	-- colour, the EVENT chip with "Until ..." or "Event over", a note, and the bar in its colour
+	local function biomeBlock(s: State, b: Biome, order: number, season: Season?): number
 		local found = 0
 		for _, a in b.animals do
 			if a.found then
@@ -249,7 +354,7 @@ function Journal.new(gui: ScreenGui): Journal
 		local rows = math.max(1, math.ceil(n / cols))
 		local bannerH = math.max(BANNER_H, rows * CARD_H + (rows - 1) * GAP + 22)
 		local block = Kit.frame({ Name = "Biome_" .. order, Size = UDim2.new(1, 0, 0, bannerH + 8 + BAR_H), LayoutOrder = order, ZIndex = 5, Parent = scroller })
-		local banner = Kit.frame({ Name = "Banner", Size = UDim2.new(1, 0, 0, bannerH), BackgroundColor3 = b.chip:Lerp(Color3.new(0, 0, 0), 0.5), ClipsDescendants = true, ZIndex = 5, Parent = block })
+		local banner = Kit.frame({ Name = "Banner", Size = UDim2.new(1, 0, 0, bannerH), BackgroundColor3 = if season then Color3.fromRGB(18, 32, 80) else b.chip:Lerp(Color3.new(0, 0, 0), 0.5), ClipsDescendants = true, ZIndex = 5, Parent = block })
 		Kit.corner(banner, 14)
 		Kit.stroke(banner, 3)
 		local art = Kit.image("banner_" .. idOf(b), { Name = "Art", Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ZIndex = 5, Parent = banner })
@@ -258,6 +363,13 @@ function Journal.new(gui: ScreenGui): Journal
 		if b.locked then
 			local veil = Kit.frame({ Name = "Veil", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Ink, BackgroundTransparency = 0.38, ZIndex = 6, Parent = banner })
 			Kit.corner(veil, 14)
+		end
+		local look = if season then (Theme.Season[season.id] or Theme.Season.Default) else nil
+		if look then
+			-- Christmas 2026: the season's edge inside the ink outline (as its rows in the Odds panel have)
+			local ring = Kit.frame({ Name = "SeasonEdge", Position = UDim2.fromOffset(3, 3), Size = UDim2.new(1, -6, 1, -6), ZIndex = 6, Parent = banner })
+			Kit.corner(ring, 11)
+			Kit.stroke(ring, 3, look.stripe)
 		end
 		-- the cards: two or three rows on the right; the name and the art on the left
 		local gridW = cols * CARD_W + (cols - 1) * GAP
@@ -288,12 +400,20 @@ function Journal.new(gui: ScreenGui): Journal
 		else
 			Kit.text({ Text = b.name, Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = size, Font = "Display", Stroke = 3.5, X = "left", LayoutOrder = 2, ZIndex = 8, Parent = row })
 		end
+		if season and look then
+			-- Christmas 2026: the EVENT chip and the time ("Until Jan 6", "Event over"), then what to do
+			local tagRow = Kit.frame({ Name = "Season", Position = UDim2.fromOffset(14, nameH + 14), Size = UDim2.fromOffset(room, 32), ZIndex = 8, Parent = banner })
+			Kit.list(tagRow, true, 10)
+			Kit.chip({ Parent = tagRow, Text = "EVENT", Color = look.stripe, Height = 30, TextSize = 19, LayoutOrder = 1, ZIndex = 8 })
+			Kit.text({ Name = "Time", Text = if season.live then (season.ends or "") else "Event over", Size = UDim2.new(0, 0, 1, 0), AutoX = true, TextSize = 19, Font = "Body", Stroke = 2.5, X = "left", LayoutOrder = 2, ZIndex = 8, Parent = tagRow })
+			Kit.text({ Name = "Note", Text = if season.live then "They dig up in every biome while the event runs." else "The animals you caught stay yours.", Position = UDim2.fromOffset(16, nameH + 54), Size = UDim2.fromOffset(room, 50), TextSize = 19, Font = "Body", Stroke = 2.5, X = "left", Y = "top", Wrap = true, ZIndex = 8, Parent = banner })
+		end
 		if b.locked then
 			Kit.text({ Name = "Gate", Text = b.gate or "Dig deeper to open it", Position = UDim2.fromOffset(16, nameH + 12), Size = UDim2.fromOffset(room, 46), TextSize = 19, Font = "Body", Stroke = 2.5, X = "left", Y = "top", Wrap = true, ZIndex = 8, Parent = banner })
 		end
 		-- the bar under the banner, in the biome's colour
 		local pct = math.floor(found / math.max(n, 1) * 100)
-		local bar = Kit.progress({ Size = UDim2.new(1, 0, 0, BAR_H), Position = UDim2.fromOffset(0, bannerH + 8), Fill = found / math.max(n, 1), Swatch = "Green", Text = `{b.name} {found}/{n} - {pct}%`, TextSize = 19, ZIndex = 6, Parent = block })
+		local bar = Kit.progress({ Size = UDim2.new(1, 0, 0, BAR_H), Position = UDim2.fromOffset(0, bannerH + 8), Fill = found / math.max(n, 1), Swatch = "Green", Text = if season then `{b.name}: {found}/{n} - {pct}%` else `{b.name} {found}/{n} - {pct}%`, TextSize = 19, ZIndex = 6, Parent = block })
 		local fillGradient = bar.fill:FindFirstChildOfClass("UIGradient")
 		if fillGradient then
 			fillGradient.Color = ColorSequence.new(b.chip:Lerp(WHITE, 0.3), b.chip)
@@ -301,12 +421,136 @@ function Journal.new(gui: ScreenGui): Journal
 		return bannerH + 8 + BAR_H
 	end
 
-	local function fillCard(s: State)
+	-- The page shown: a state from the game has no tab (ANIMALS); a tab tap sets it.
+	local function tabOf(s: State): string
+		local tab = s.tab
+		if tab == "MUTATIONS" or tab == "REWARDS" then
+			return tab
+		end
+		return "ANIMALS"
+	end
+
+	-- The mutations the player has on an animal now (the MUTATIONS tab's "found"), by id.
+	local function knownMutations(s: State): { [string]: boolean }
+		local known: { [string]: boolean } = {}
+		local function look(list: { Animal })
+			for _, a in list do
+				local muts = a.mutations
+				if a.found and muts then
+					for id, has in muts do
+						if has == true then
+							known[id] = true
+						end
+					end
+				end
+			end
+		end
+		if s.season then
+			look(s.season.animals)
+		end
+		for _, b in s.biomes do
+			look(b.animals)
+		end
+		return known
+	end
+
+	-- A card of the MUTATIONS tab, `w` units wide. True: the player has an animal with it now.
+	local function mutationCard(s: State, m: Mutation, order: number, w: number): boolean
+		-- the player's animals that have it, in the Index's order (the season's first)
+		local on: { Animal } = {}
+		local function look(list: { Animal })
+			for _, a in list do
+				if a.found and a.mutations ~= nil and a.mutations[m.id] == true then
+					table.insert(on, a)
+				end
+			end
+		end
+		if s.season then
+			look(s.season.animals)
+		end
+		for _, b in s.biomes do
+			look(b.animals)
+		end
+		local has = #on > 0
+		local plate = Kit.frame({ Name = m.id, BackgroundColor3 = Theme.Color.BodyCard, BackgroundTransparency = if has then 0 else 0.45, LayoutOrder = order, ZIndex = 6, Parent = mutScroller })
+		Kit.corner(plate, 12)
+		Kit.stroke(plate, 3)
+		-- the coin, as on the animal's card: its colour (Rainbow its gradient), or grey with a lock
+		local special = if has then Theme.MutationGradients[string.upper(m.id)] else nil
+		local coin = Kit.frame({ Name = "Coin", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), Size = UDim2.fromOffset(60, 60), BackgroundColor3 = if special then WHITE elseif has then m.color else UNFOUND, ZIndex = 7, Parent = plate })
+		Kit.round(coin)
+		if special then
+			Kit.new("UIGradient", { Name = "Special", Color = special, Rotation = 45, Parent = coin })
+		end
+		Kit.stroke(coin, 3)
+		if has then
+			local shine = Kit.frame({ Name = "Shine", Position = UDim2.fromOffset(11, 8), Size = UDim2.fromOffset(24, 14), BackgroundColor3 = WHITE, BackgroundTransparency = 0.35, ZIndex = 8, Parent = coin })
+			Kit.round(shine)
+		else
+			Kit.image("icon_lock", { Name = "Lock", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(34, 34), ZIndex = 8, Parent = coin })
+		end
+		local x = 84
+		local room = w - x - 10
+		-- the name: its chip (Kit.chip keeps every mutation's colour readable on the brown cards). Not found: "???" (Max,
+		-- 2026-12-18: "Show ???"), as an unfound animal's card: the name and what it pays are hidden, the odds stay
+		if has then
+			Kit.chip({ Parent = plate, Text = string.upper(m.id), Color = m.color, Height = 30, TextSize = 19, Position = UDim2.fromOffset(x, 8), ZIndex = 7 })
+		else
+			Kit.text({ Name = "Name", Text = "???", Position = UDim2.fromOffset(x, 8), Size = UDim2.fromOffset(room, 30), TextSize = 21, Font = "Body", Color = DIM, Stroke = 2.5, X = "left", ZIndex = 7, Parent = plate })
+		end
+		-- its odds and what it pays (the body font: "1 in 500" keeps its small letters)
+		Kit.text({ Name = "Odds", Text = if has and m.income then `{m.oneIn}   {m.income}` else m.oneIn, Position = UDim2.fromOffset(x, 41), Size = UDim2.fromOffset(room, 24), TextSize = 19, Font = "Body", Color = if has then Theme.Color.Coin else DIM, Stroke = 2.5, X = "left", ZIndex = 7, Parent = plate })
+		if not has then
+			Kit.text({ Name = "Missing", Text = "Not found yet", Position = UDim2.fromOffset(x, 68), Size = UDim2.fromOffset(room, 24), TextSize = 17, Font = "Body", Color = DIM, Stroke = 2.5, X = "left", ZIndex = 7, Parent = plate })
+			return false
+		end
+		-- the animals that have it: as many pictures as fit, then "+3"
+		local row = Kit.frame({ Name = "On", Position = UDim2.fromOffset(x, 68), Size = UDim2.fromOffset(room, 24), ZIndex = 7, Parent = plate })
+		Kit.list(row, true, 6)
+		local heading = "FOUND ON"
+		local headingW = math.ceil(Kit.textWidth(heading, 17, "Body")) + 4
+		Kit.text({ Name = "Heading", Text = heading, Size = UDim2.new(0, headingW, 1, 0), TextSize = 17, Font = "Body", Color = DIM, Stroke = 2.5, X = "left", LayoutOrder = 0, ZIndex = 7, Parent = row })
+		local PIC, MORE = 36, 34
+		local fit = math.max(1, math.floor((room - headingW) / (PIC + 6)))
+		local shown = if #on <= fit then #on else math.max(1, math.floor((room - headingW - MORE - 6) / (PIC + 6)))
+		for i = 1, shown do
+			Kit.image("animal_" .. on[i].id, { Name = on[i].id, Size = UDim2.new(0, PIC, 1, 0), LayoutOrder = i, ZIndex = 7, Parent = row })
+		end
+		if #on > shown then
+			Kit.text({ Name = "More", Text = `+{#on - shown}`, Size = UDim2.new(0, MORE, 1, 0), TextSize = 17, Font = "Body", Stroke = 2.5, X = "left", LayoutOrder = shown + 1, ZIndex = 7, Parent = row })
+		end
+		return true
+	end
+
+	-- Draws the MUTATIONS tab; returns how many the player has.
+	local function mutationList(s: State): number
+		clear(mutScroller)
+		local got = 0
+		local w = mutCards.CellSize.X.Offset
+		for order, m in s.mutations do
+			if mutationCard(s, m, order, w) then
+				got += 1
+			end
+		end
+		mutScroller.CanvasPosition = Vector2.zero
+		return got
+	end
+
+	fillCard = function(s: State)
 		local a: Animal? = nil
+		local inSeason = false
 		for _, b in s.biomes do
 			for _, x in b.animals do
 				if x.id == s.selected and x.name ~= "???" then
 					a = x
+				end
+			end
+		end
+		if s.season then
+			for _, x in s.season.animals do
+				if x.id == s.selected and x.name ~= "???" then
+					a = x
+					inSeason = true
 				end
 			end
 		end
@@ -322,14 +566,22 @@ function Journal.new(gui: ScreenGui): Journal
 		photoGradient.Color = ColorSequence.new(rarityColor:Lerp(WHITE, 0.62), rarityColor:Lerp(WHITE, 0.18))
 		Assets.Apply(photoImage, "animal_" .. a.id)
 		photoImage.ImageColor3 = if a.found then WHITE else Color3.fromRGB(34, 22, 30)
-		caption.Text = if a.found then `CAUGHT x{a.caught or 1}` else "NOT FOUND YET"
+		-- "3 CAUGHT", not "CAUGHT x3": Max's rule, a count is never written with an "x"
+		caption.Text = if a.found then `{a.caught or 1} CAUGHT` else "NOT FOUND YET"
 		caption.TextColor3 = if a.found then Color3.fromRGB(46, 150, 46) else FAINT
 		chanceLabel.Text = a.base or a.oneIn or "?"
 		earnsLabel.Text = if a.found then (a.income or "") else "???"
 		bestLabel.Text = if a.found then (a.best or "-") else "-"
-		note.Text = if a.found then (a.note or "") else "Dig deeper in this biome to find it."
+		local missing = if not inSeason then "Dig deeper in this biome to find it."
+			elseif s.season and s.season.live then "Dig in any biome while the event runs to find it."
+			else "It came with the event; it is over now."
+		note.Text = if a.found then (a.note or "") else missing
 		clear(mutGrid)
 		local got = 0
+		-- 2026-12-19 (Max: hide the names of unfound mutations here too): a mutation the player has on no animal is
+		-- named "???", as on the MUTATIONS tab. One known from another animal keeps its name, with the lock (not on
+		-- this animal). The odds stay.
+		local known = knownMutations(s)
 		for order, m in s.mutations do
 			local has = a.found and a.mutations ~= nil and a.mutations[m.id] == true
 			if has then
@@ -350,7 +602,7 @@ function Journal.new(gui: ScreenGui): Journal
 			else
 				Kit.image("icon_lock", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(24, 24), ZIndex = 23, Parent = coin })
 			end
-			Kit.text({ Text = m.id, Position = UDim2.fromOffset(40, 0), Size = UDim2.new(1, -40, 0, 20), TextSize = 17, Font = "Body", Color = if has then PAPER_INK else FAINT, Stroke = 0, X = "left", ZIndex = 23, Parent = cell })
+			Kit.text({ Name = "Name", Text = if known[m.id] then m.id else "???", Position = UDim2.fromOffset(40, 0), Size = UDim2.new(1, -40, 0, 20), TextSize = 17, Font = "Body", Color = if has then PAPER_INK else FAINT, Stroke = 0, X = "left", ZIndex = 23, Parent = cell })
 			Kit.text({ Text = m.oneIn, Position = UDim2.fromOffset(40, 20), Size = UDim2.new(1, -40, 0, 20), TextSize = 17, Font = "Body", Color = FAINT, Stroke = 0, X = "left", ZIndex = 23, Parent = cell })
 		end
 		mutCount.Text = `{got}/{#s.mutations}`
@@ -359,21 +611,68 @@ function Journal.new(gui: ScreenGui): Journal
 
 	render = function(s: State)
 		state = s
+		builtWidth, builtScale = bannerWidth, panel.fit.Scale
+		-- read once and cleared, whichever page is drawn: only the render a tab tap asked for keeps the list's place
+		local keep = keepPlace
+		keepPlace = false
+		-- the tabs: the open one in its colour, its page shown; only that page is drawn
+		local tab = tabOf(s)
+		for _, def in tabDefs do
+			Kit.setSwatch(tabButtons[def.name], if def.name == tab then def.swatch else "Dark")
+		end
+		scroller.Visible = tab == "ANIMALS"
+		mutScroller.Visible = tab == "MUTATIONS"
+		rewards.Visible = tab == "REWARDS"
+		if tab == "MUTATIONS" then
+			local got = mutationList(s)
+			countText.Text = `{got}/{#s.mutations} FOUND`
+			countBar.set(got / math.max(#s.mutations, 1))
+			countBar.root.Size = UDim2.fromOffset(countSign.Size.X.Offset, 14)
+			scrim.Visible = false
+			return
+		end
 		countText.Text = `{s.found}/{s.total} FOUND`
 		countBar.set(s.found / math.max(s.total, 1))
 		countBar.root.Size = UDim2.fromOffset(countSign.Size.X.Offset, 14)
-		clear(scroller)
+		if tab == "REWARDS" then
+			scrim.Visible = false
+			return
+		end
+		local sig = animalsSig(s)
+		local rebuilt = sig ~= listSig or bannerWidth ~= listWidth or panel.fit.Scale ~= listScale
+		if rebuilt then
+			listSig, listWidth, listScale = sig, bannerWidth, panel.fit.Scale
+			clear(scroller)
+			listHeights = {}
+			-- Christmas 2026: the season block first (LayoutOrder 0); biome 0 scrolls to it
+			local season = s.season
+			if season and #season.animals > 0 then
+				local seasonBiome: Biome = { id = season.id, name = season.name, chip = (Theme.Season[season.id] or Theme.Season.Default).stripe, locked = false, animals = season.animals }
+				listHeights[0] = biomeBlock(s, seasonBiome, 0, season)
+			end
+			for i, b in s.biomes do
+				listHeights[i] = biomeBlock(s, b, i)
+			end
+		elseif keep then
+			-- back from another tab with the same list: it stays where the player left it
+			fillCard(s)
+			return
+		end
 		-- the blocks differ in height since round 26: the jump to a biome adds up the ones above it
 		local y = 0
-		for i, b in s.biomes do
-			local h = biomeBlock(s, b, i)
-			if i < (s.biome or 1) then
+		local seasonH = listHeights[0]
+		if seasonH and (s.biome or 1) >= 1 then
+			y += seasonH + 16
+		end
+		for i = 1, #s.biomes do
+			local h = listHeights[i]
+			if h and i < (s.biome or 1) then
 				y += h + 16
 			end
 		end
 		-- CanvasPosition is in screen pixels (the panel's UIScale applies), the list in units; set
 		-- again after the list has its size (AutomaticCanvasSize settles a frame later)
-		local target = keepScroll or Vector2.new(0, y * panel.fit.Scale)
+		local target = Vector2.new(0, y * panel.fit.Scale)
 		scroller.CanvasPosition = target
 		task.defer(function()
 			scroller.CanvasPosition = target
@@ -381,6 +680,17 @@ function Journal.new(gui: ScreenGui): Journal
 		fillCard(s)
 	end
 
+	for name, b in tabButtons do
+		b.button.Activated:Connect(function()
+			local s = state
+			if s and tabOf(s) ~= name then
+				s.tab = name
+				s.detail = false
+				keepPlace = true
+				render(s)
+			end
+		end)
+	end
 	scrim.Activated:Connect(function()
 		local s = state
 		if s then
@@ -410,7 +720,12 @@ function Journal.new(gui: ScreenGui): Journal
 		local cardH = math.min(bodyH - 14, 334)
 		card.Size = UDim2.fromOffset(cardW, cardH)
 		mutLayout.CellSize = UDim2.fromOffset(math.floor((cardW - 222 - 16 - 12) / 3), 40) -- 12: room for the scroll bar
-		if state then
+		-- the MUTATIONS tab: two cards a row, three on a wide panel
+		local cols = if bannerWidth >= 3 * 330 + 2 * GAP then 3 else 2
+		mutCards.CellSize = UDim2.fromOffset(math.floor((bannerWidth - (cols - 1) * GAP) / cols), MUT_H)
+		-- the page again only when its width or the panel's scale changed (the names' room, the cards' width and the
+		-- list's place in pixels come from them)
+		if state and (bannerWidth ~= builtWidth or panel.fit.Scale ~= builtScale) then
 			render(state)
 		end
 	end

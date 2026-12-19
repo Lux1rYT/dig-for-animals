@@ -205,6 +205,10 @@ Theme.Motion = {
 	closeTo = 0.92,
 	closeTime = 0.14,
 	closeSink = 22,
+	-- 2026-12-18 (Max: "they just spawn in"): the dim and the hole's walls behind a panel fade in as it opens and out
+	-- as it closes (Kit.backdrop)
+	dimIn = 0.18,
+	dimOut = 0.14,
 	blur = 12, -- background blur while a panel is open
 	sunburstSpeed = 18, -- degrees per second behind featured cards
 	badgeRock = 8, -- degrees a notification badge rocks either way
@@ -310,6 +314,14 @@ Theme.Motion.guide = {
 	spotGlide = 0.2,
 }
 
+-- Christmas 2026 (2026-12-18): a season's look, by its id in GameConfig.Seasons. The Odds panel draws a season's event
+-- animals under a sign with this name, each row with a striped band (base under stripe) and an edge in `stripe`; the
+-- Index's event section uses the name. A season without a row here gets Default.
+Theme.Season = {
+	Christmas2026 = { name = "CHRISTMAS 2026", base = rgb(255, 255, 255), stripe = rgb(214, 18, 40) },
+	Default = { name = "EVENT ANIMALS", base = rgb(255, 236, 170), stripe = rgb(240, 150, 30) },
+} :: { [string]: { name: string, base: Color3, stripe: Color3 } }
+
 -- Round 22c: the rainbow, one sequence for the Rainbow mutation's chips and coins and the Robux rainbow snack.
 Theme.Rainbow = ColorSequence.new({
 	ColorSequenceKeypoint.new(0, rgb(240, 72, 72)),
@@ -351,7 +363,9 @@ Theme.Chip = {
 	stroke = 2, -- the words' ink stroke
 	paleStroke = Theme.Size.textStroke, -- ... on a pale fill
 	minText = 17, -- the words' size when the caller gives none, at least (the panel minimum; a HUD chip passes 18 or more)
-	-- the chips that may get the rim: the eleven mutations (GameConfig.Mutations), by upper-case name
+	-- the chips that may get the rim: the eleven mutations (GameConfig.Mutations), by upper-case name; since 2026-12-18
+	-- also Christmas 2026's Peppermint (214, 18, 40), which rolls only under the Snowfall sky event (luminance 0.15, over
+	-- rimBelow: no rim, like Lava; listed so it is known as a mutation chip)
 	mutations = {
 		MUDDY = true,
 		FROZEN = true,
@@ -364,6 +378,7 @@ Theme.Chip = {
 		SHADOW = true,
 		RAINBOW = true,
 		COSMIC = true,
+		PEPPERMINT = true,
 	} :: { [string]: boolean },
 }
 

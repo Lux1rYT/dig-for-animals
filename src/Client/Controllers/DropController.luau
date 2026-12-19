@@ -1541,7 +1541,7 @@ function DropController.Play(data: any, opts: { [string]: any }?): boolean
 	local boostTag: string? = nil
 	local luckyKind = player:GetAttribute("LuckyHourKind")
 	if GameConfig.LuckyHour and GameConfig.LuckyHour.enabled and type(luckyKind) == "string" and luckyKind ~= "" then
-		boostTag = `LUCKY HOUR x{GameConfig.LuckyHour.multiplier}`
+		boostTag = `LUCKY BOOST x{GameConfig.LuckyHour.multiplier}`
 	end
 	-- round 27 (G31): the sky event this throw's mutation was rolled under (the strike reply's drop.event). Its tag hangs
 	-- under the luck card through the fall, and its picture badges the catch's mutation chip when that is its mutation.

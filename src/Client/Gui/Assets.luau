@@ -31,7 +31,7 @@ Assets.Ids = {
 	atlas_decor = "rbxassetid://89113597153818",
 	atlas_icons = "rbxassetid://136931768554012",
 	atlas_shovels = "rbxassetid://71586510346001",
-	-- atlas_xmas = "rbxassetid://", -- Christmas 2026: the four event animals (art/ui/upload_xmas/, uploaded apart from the launch pack)
+	-- atlas_xmas = "rbxassetid://", -- Christmas 2026: the four event animals, the Snowfall sky picture and the Index section's banner (art/ui/upload_xmas/, uploaded apart from the launch pack; the sheet of 2026-12-18)
 	glow = "rbxassetid://114008560858966",
 	grass_blades = "rbxassetid://83943910400016",
 	grass_drips = "rbxassetid://98879440764388",
@@ -45,6 +45,7 @@ Assets.Ids = {
 	tape = "rbxassetid://95809611963402",
 	turf = "rbxassetid://103420802495812",
 	wood = "rbxassetid://116602302334092",
+	loading_backdrop = "rbxassetid://126219769683872", -- 2026-12-18: the loading screen's picture (art/ui/loading/loading_backdrop_upload.png, 1024 x 576), uploaded on its own; not in AssetMap
 } :: { [string]: string }
 
 local preview: { [string]: any } = {}
@@ -59,7 +60,7 @@ function Assets.Has(name: string): boolean
 		return true
 	end
 	local entry = AssetMap.Images[name]
-	return entry ~= nil and Assets.Ids[entry.sheet] ~= nil
+	return (entry ~= nil and Assets.Ids[entry.sheet] ~= nil) or Assets.Ids[name] ~= nil
 end
 
 -- Points an ImageLabel or ImageButton at the named image (and its atlas rectangle).
@@ -71,7 +72,8 @@ function Assets.Apply(target: ImageLabel | ImageButton, name: string)
 		target.ImageRectSize = Vector2.zero
 		return
 	end
-	local entry = AssetMap.Images[name]
+	-- 2026-12-18: an image uploaded on its own (not in the pack, so not in AssetMap) is found by its own name in Ids
+	local entry: any = AssetMap.Images[name] or (if Assets.Ids[name] then { sheet = name } else nil)
 	local id = entry and Assets.Ids[entry.sheet]
 	if not entry or not id then
 		return

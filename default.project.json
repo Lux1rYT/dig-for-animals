@@ -45,6 +45,21 @@
         "$path": "src/Config/LihFolkSecrets.luau"
       }
     },
+    "ReplicatedFirst": {
+      "Loader": {
+        "$path": "src/First/Loader.client.luau"
+      },
+      "Gui": {
+        "$className": "Folder",
+        "Loading": { "$path": "src/Client/Gui/Loading.luau" },
+        "Theme": { "$path": "src/Client/Gui/Theme.luau" },
+        "Kit": { "$path": "src/Client/Gui/Kit.luau" },
+        "Device": { "$path": "src/Client/Gui/Device.luau" },
+        "Motion": { "$path": "src/Client/Gui/Motion.luau" },
+        "Assets": { "$path": "src/Client/Gui/Assets.luau" },
+        "AssetMap": { "$path": "src/Client/Gui/AssetMap.luau" }
+      }
+    },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {

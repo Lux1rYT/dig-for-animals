@@ -77,19 +77,78 @@ return function()
 			expect(a.endsAt).to.equal(a.startsAt + 180)
 			expect(a.boost).to.equal(E.boost)
 		end)
-		it("runs only inside the slots: one by day, one at night", function()
+		it("runs only inside the slots, on one slot in `every` (2026-12-19: 5, by day and by night in turn)", function()
+			-- the config has no phase: slot 0 (day 0's day slot) is the first active one, then 5 (day 2's night slot), 10
+			expect(E.every).to.equal(5)
+			expect(E.boost).to.equal(2.5)
 			expect(SkyEvents.eventAt(S, E, S.epoch + 419)).to.equal(nil)
 			expect(SkyEvents.eventAt(S, E, S.epoch + 420)).never.to.equal(nil)
 			expect(SkyEvents.eventAt(S, E, S.epoch + 600)).to.equal(nil)
-			expect(SkyEvents.eventAt(S, E, S.epoch + 990)).never.to.equal(nil)
-			expect(SkyEvents.eventAt(S, E, S.epoch + 1170)).to.equal(nil)
-			local nextOne = SkyEvents.nextAt(S, E, S.epoch + 1180)
-			expect(nextOne.startsAt).to.equal(S.epoch + 1200 + 420)
+			expect(SkyEvents.eventAt(S, E, S.epoch + 990)).to.equal(nil) -- slot 1: no event
+			expect(SkyEvents.eventAt(S, E, S.epoch + 1200 + 420)).to.equal(nil) -- slot 2
+			expect(SkyEvents.eventAt(S, E, S.epoch + 2400 + 990)).never.to.equal(nil) -- slot 5, at night
+			expect(SkyEvents.eventAt(S, E, S.epoch + 2400 + 1170)).to.equal(nil)
+			local nextOne = SkyEvents.nextAt(S, E, S.epoch + 600)
+			expect(nextOne.startsAt).to.equal(S.epoch + 2400 + 990)
+			expect(nextOne.slot).to.equal(5)
+			-- over 50 days: an event 1 slot in 5, 3 minutes each, so 6 % of the time; never two slots in a row
+			local on, last = 0, -5
+			for n = 0, 99 do
+				if SkyEvents.active(E, n) then
+					on += 1
+					expect(n - last).to.equal(5)
+					last = n
+				end
+			end
+			expect(on).to.equal(20)
+		end)
+		it("gives each server its own phase and seed: other times and other events, the same for the same numbers", function()
+			local function with(phase, seed)
+				local copy = table.clone(E)
+				copy.phase, copy.seed = phase, seed
+				return copy
+			end
+			local a, a2, b = with(3, 111), with(3, 111), with(1, 999)
+			SkyEvents.validate(S, a, M)
+			SkyEvents.validate(S, b, M)
+			-- phase 3: slots 3, 8, 13 run; phase 1: slots 1, 6, 11
+			expect(SkyEvents.active(a, 3)).to.equal(true)
+			expect(SkyEvents.active(a, 0)).to.equal(false)
+			expect(SkyEvents.active(b, 1)).to.equal(true)
+			local t = S.epoch + 1200 * 4 + 450 -- day 4's day slot: slot 8
+			expect(SkyEvents.eventAt(S, a, t)).never.to.equal(nil)
+			expect(SkyEvents.eventAt(S, b, t)).to.equal(nil)
+			-- the same phase and seed in two tables (a server and its client): the same events
+			local same = 0
+			for day = 0, 199 do
+				local ta = SkyEvents.nextAt(S, a, S.epoch + 1200 * day)
+				local tb = SkyEvents.nextAt(S, a2, S.epoch + 1200 * day)
+				expect(ta.startsAt).to.equal(tb.startsAt)
+				expect(ta.id).to.equal(tb.id)
+			end
+			-- another seed on the same slots: mostly other events
+			local c = with(3, 222)
+			for j = 0, 99 do
+				local n = 3 + 5 * j
+				if SkyEvents.pick(a, n).id == SkyEvents.pick(c, n).id then
+					same += 1
+				end
+			end
+			expect(same < 50).to.equal(true)
+			expect(function()
+				SkyEvents.validate(S, with(5, 1), M)
+			end).to.throw()
+			local even = table.clone(E)
+			even.every = 4
+			expect(function()
+				SkyEvents.validate(S, even, M)
+			end).to.throw()
 		end)
 		it("never repeats an event, keeps night events at night and day events by day, and uses every event", function()
 			local seen = {}
 			local before = nil
-			for n = 0, 2999 do
+			for j = 0, 2999 do
+				local n = j * E.every -- the active slots (the config's phase is 0)
 				local ev = SkyEvents.pick(E, n)
 				expect(ev.id ~= before).to.equal(true)
 				before = ev.id
@@ -108,7 +167,7 @@ return function()
 		end)
 		it("finds the next time an event starts (the DevTools jump)", function()
 			local t = S.epoch + 1200 * 10
-			local at = SkyEvents.find(S, E, t, "MeteorShower", 60)
+			local at = SkyEvents.find(S, E, t, "MeteorShower", 400)
 			expect(at).never.to.equal(nil)
 			local running = SkyEvents.eventAt(S, E, at + 1)
 			expect(running.id).to.equal("MeteorShower")

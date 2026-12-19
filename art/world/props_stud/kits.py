@@ -25,6 +25,22 @@ def get(name='hub'):
     if name == 'xmasview':                     # the same, with each snow cap shown on its hub prop (render sheets only)
         import xmas
         return xmas.VIEW_PROPS, xmas.PALETTE, dict(key='XmasView', name='Christmas hub (views)', glb='XmasView.glb')
+    if name == 'fences':                       # the plot fence levels (fences.py): post, bay and gate per level
+        import fences
+        return fences.PROPS, fences.PALETTE, dict(key='Fences', name='Plot fence levels', glb='FenceLevels.glb')
+    if name == 'fencesview':                   # the same, each level as the plot's front shows it (sheets only)
+        import fences
+        return fences.VIEW_PROPS, fences.VIEW_PALETTE, dict(key='FencesView', name='Plot fence levels (views)', glb='FenceViews.glb')
+    if name.startswith('fences2'):            # plot fence levels, round 2 (fences_v2): fences2[view][:lv_a,lv_b,...]
+        import fences_v2
+        base, _, names = name.partition(':')
+        P, C = fences_v2.kit(names.split(',') if names else None, view=base == 'fences2view', import_only=base == 'fences2kit')
+        key = {'fences2view': 'FencesV2View', 'fences2kit': 'FenceLevelsKit'}.get(base, 'FencesV2')
+        return P, C, dict(key=key, name='Plot fence levels v2', glb=key + '.glb')
+    if name == 'pit':                          # the pit dressing (pit_v1): heaps, hole, spills, for PitDressing's swap
+        import pit_v1
+        P, C = pit_v1.kit()
+        return P, C, dict(key='PitKit', name='Pit dressing', glb='PitKit.glb')
     if name.startswith('file:'):              # one prop module, for design variants: file:<path to .py>
         from biome_v2 import b05              # or file:<folder>: every module in it (a batch checked together)
         import os

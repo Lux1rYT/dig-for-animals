@@ -255,6 +255,15 @@ local function floorBelow(at: Vector3): number
 	params.FilterDescendantsInstances = ignore
 	params.IgnoreWater = true
 	local hit = Workspace:Raycast(at + UP * 1.5, Vector3.new(0, -40, 0), params)
+	-- 2026-12-19: the props' unseen collision boxes (the world's SolidPass, attribute SolidPass) are not a floor; bricks
+	-- landed in mid-air on one. Look past them (a few at most stand under one point).
+	for _ = 1, 4 do
+		if not (hit and hit.Instance:GetAttribute("SolidPass") ~= nil) then
+			break
+		end
+		params:AddToFilter(hit.Instance)
+		hit = Workspace:Raycast(at + UP * 1.5, Vector3.new(0, -40, 0), params)
+	end
 	return if hit then hit.Position.Y else at.Y - 2
 end
 
